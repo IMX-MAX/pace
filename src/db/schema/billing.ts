@@ -1,4 +1,4 @@
-import { date, index, integer, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { customType, date, index, integer, jsonb, numeric, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { createdAt, id } from "./_shared";
 import { changeOrders } from "./changes";
 import { projects } from "./projects";
@@ -20,10 +20,54 @@ export const jobCosts = pgTable(
     amountCents: integer("amount_cents").notNull(),
     incurredOn: date("incurred_on"),
     receiptKey: text("receipt_key"),
+    /** Set when this cost was entered as a full receipt; the receipt holds the line items. */
+    receiptId: uuid("receipt_id").references(() => receipts.id, { onDelete: "cascade" }),
     note: text("note"),
     createdAt: createdAt(),
   },
   (t) => [index("job_costs_project_idx").on(t.projectId)],
+);
+
+const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
+
+/** A whole receipt: vendor, date, items, tax and total, plus the scanned image. Contractor-only. */
+export const receipts = pgTable(
+  "receipts",
+  {
+    id: id(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    kind: costKind("kind").notNull().default("materials"),
+    vendor: text("vendor"),
+    purchasedOn: date("purchased_on"),
+    subtotalCents: integer("subtotal_cents").notNull().default(0),
+    taxCents: integer("tax_cents").notNull().default(0),
+    totalCents: integer("total_cents").notNull(),
+    note: text("note"),
+    imageData: bytea("image_data"),
+    imageType: text("image_type"),
+    /** Raw OCR output kept for reference when a receipt was scanned. */
+    ocr: jsonb("ocr"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("receipts_project_idx").on(t.projectId)],
+);
+
+export const receiptItems = pgTable(
+  "receipt_items",
+  {
+    id: id(),
+    receiptId: uuid("receipt_id")
+      .notNull()
+      .references(() => receipts.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    description: text("description").notNull(),
+    quantity: numeric("quantity", { precision: 12, scale: 3 }).notNull().default("1"),
+    unitPriceCents: integer("unit_price_cents").notNull(),
+    totalCents: integer("total_cents").notNull(),
+  },
+  (t) => [index("receipt_items_receipt_idx").on(t.receiptId, t.position)],
 );
 
 /** One final bill per project. Its lines are a snapshot taken when the bill is drawn up. */

@@ -36,6 +36,13 @@
       "when": 1796242636003,
       "tag": "0004_messages_branding_icons",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796253961617,
+      "tag": "0005_teams_receipts_prefs",
+      "breakpoints": true
     }
   ]
 }
