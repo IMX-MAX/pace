@@ -1,4 +1,6 @@
-import { date, index, integer, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { customType, date, index, integer, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+
+const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
 import { createdAt, id, updatedAt } from "./_shared";
 import { clients, members, organizations } from "./organizations";
 
@@ -53,7 +55,10 @@ export const photos = pgTable(
       .references(() => projects.id, { onDelete: "cascade" }),
     phaseId: uuid("phase_id").references(() => phases.id, { onDelete: "set null" }),
     caption: text("caption"),
-    storageKey: text("storage_key").notNull(),
+    /** Object-storage key once photos move out of Postgres; until then the resized image lives in `data`. */
+    storageKey: text("storage_key"),
+    contentType: text("content_type"),
+    data: bytea("data"),
     takenAt: timestamp("taken_at", { withTimezone: true }),
     createdAt: createdAt(),
   },

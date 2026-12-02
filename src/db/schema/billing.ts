@@ -1,4 +1,4 @@
-import { date, index, integer, pgEnum, pgTable, text, uuid } from "drizzle-orm/pg-core";
+import { date, index, integer, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { createdAt, id } from "./_shared";
 import { changeOrders } from "./changes";
 import { projects } from "./projects";
@@ -26,16 +26,23 @@ export const jobCosts = pgTable(
   (t) => [index("job_costs_project_idx").on(t.projectId)],
 );
 
-export const invoices = pgTable("invoices", {
-  id: id(),
-  projectId: uuid("project_id")
-    .notNull()
-    .references(() => projects.id, { onDelete: "cascade" }),
-  number: text("number").notNull().unique(),
-  status: invoiceStatus("status").notNull().default("draft"),
-  issuedOn: date("issued_on"),
-  createdAt: createdAt(),
-});
+/** One final bill per project. Its lines are a snapshot taken when the bill is drawn up. */
+export const invoices = pgTable(
+  "invoices",
+  {
+    id: id(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    number: text("number").notNull(),
+    status: invoiceStatus("status").notNull().default("draft"),
+    taxRateBps: integer("tax_rate_bps").notNull().default(1300),
+    issuedOn: date("issued_on"),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("invoices_project_idx").on(t.projectId)],
+);
 
 /** Each line traces to a quote section or an approved change order. */
 export const invoiceLines = pgTable(

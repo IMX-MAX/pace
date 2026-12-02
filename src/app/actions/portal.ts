@@ -1,0 +1,93 @@
+"use server";
+
+import { and, eq, inArray, isNull } from "drizzle-orm";
+import { getDb, schema } from "@/db";
+import { addDays } from "@/lib/dates";
+import { type ActionResult, attempt, UserError } from "@/server/result";
+import { refreshRecord } from "@/server/revalidate";
+
+/* The client link has no account: the unguessable token is the credential, checked on every call. */
+
+async function projectByToken(token: string) {
+  if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) throw new UserError("This link isn't valid anymore. Ask your contractor for a new one.");
+  const [project] = await getDb().select().from(schema.projects).where(eq(schema.projects.clientLinkToken, token)).limit(1);
+  if (!project) throw new UserError("This link isn't valid anymore. Ask your contractor for a new one.");
+  return project;
+}
+
+export async function approveQuote(token: string, quoteId: string): Promise<ActionResult> {
+  return attempt(
+    "approveQuote",
+    async () => {
+      const project = await projectByToken(token);
+      const db = getDb();
+      const [quote] = await db
+        .update(schema.quotes)
+        .set({ status: "approved", approvedAt: new Date() })
+        .where(and(eq(schema.quotes.id, quoteId), eq(schema.quotes.projectId, project.id), eq(schema.quotes.allowLinkApproval, true), inArray(schema.quotes.status, ["sent", "viewed"])))
+        .returning({ id: schema.quotes.id });
+      if (!quote) throw new UserError("This quote can't be approved from here. It may have changed; refresh to see the latest.");
+      await db.update(schema.projects).set({ status: "active" }).where(eq(schema.projects.id, project.id));
+      refreshRecord(token);
+    },
+    "Quote approved",
+  );
+}
+
+export async function decideChange(token: string, changeId: string, decision: "approved" | "declined"): Promise<ActionResult> {
+  return attempt(
+    "decideChange",
+    async () => {
+      if (decision !== "approved" && decision !== "declined") throw new UserError("Pick approve or decline.");
+      const project = await projectByToken(token);
+      const db = getDb();
+      const [change] = await db
+        .update(schema.changeOrders)
+        .set({ status: decision, decidedAt: new Date() })
+        .where(and(eq(schema.changeOrders.id, changeId), eq(schema.changeOrders.projectId, project.id), eq(schema.changeOrders.status, "pending")))
+        .returning();
+      if (!change) throw new UserError("This change was already decided or withdrawn. Refresh to see the latest.");
+      if (decision === "approved" && change.scheduleDays && project.finishesOn) {
+        await db.update(schema.projects).set({ finishesOn: addDays(project.finishesOn, change.scheduleDays) }).where(eq(schema.projects.id, project.id));
+      }
+      refreshRecord(token);
+    },
+    decision === "approved" ? "Change approved. Your total is updated" : "Change declined",
+  );
+}
+
+export async function answerDecision(token: string, decisionId: string, choice: string): Promise<ActionResult> {
+  return attempt(
+    "answerDecision",
+    async () => {
+      const project = await projectByToken(token);
+      const db = getDb();
+      const [decision] = await db.select().from(schema.decisions).where(and(eq(schema.decisions.id, decisionId), eq(schema.decisions.projectId, project.id))).limit(1);
+      if (!decision) throw new UserError("This question was withdrawn. Refresh to see the latest.");
+      if (!decision.options.includes(choice)) throw new UserError("Pick one of the options.");
+      const [saved] = await db
+        .update(schema.decisions)
+        .set({ choice, decidedAt: new Date() })
+        .where(and(eq(schema.decisions.id, decisionId), isNull(schema.decisions.decidedAt)))
+        .returning({ id: schema.decisions.id });
+      if (!saved) throw new UserError("You already answered this one.");
+      refreshRecord(token);
+    },
+    `Saved: ${choice}`,
+  );
+}
+
+/** Lets the contractor see when the client first opened a sent quote. */
+export async function markQuoteViewed(token: string): Promise<void> {
+  try {
+    const project = await projectByToken(token);
+    const updated = await getDb()
+      .update(schema.quotes)
+      .set({ status: "viewed", viewedAt: new Date() })
+      .where(and(eq(schema.quotes.projectId, project.id), eq(schema.quotes.status, "sent")))
+      .returning({ id: schema.quotes.id });
+    if (updated.length) refreshRecord(token);
+  } catch (error) {
+    if (!(error instanceof UserError)) console.error("[action] markQuoteViewed failed", error);
+  }
+}

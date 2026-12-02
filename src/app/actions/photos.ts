@@ -1,0 +1,52 @@
+"use server";
+
+import { and, eq } from "drizzle-orm";
+import { getDb, schema } from "@/db";
+import { text, uuid } from "@/server/form";
+import { type ActionResult, attempt, UserError } from "@/server/result";
+import { refreshRecord } from "@/server/revalidate";
+import { memberForAction, projectForAction } from "@/server/session";
+
+const MAX_BYTES = 3 * 1024 * 1024;
+const TYPES = ["image/jpeg", "image/png", "image/webp"];
+
+/** Photos are resized in the browser first; posting one publishes it on the client link. */
+export async function postPhoto(_prev: ActionResult | null, form: FormData): Promise<ActionResult> {
+  return attempt(
+    "postPhoto",
+    async () => {
+      const { project } = await projectForAction(String(form.get("projectId") ?? ""));
+      const file = form.get("photo");
+      if (!(file instanceof File) || file.size === 0) throw new UserError("Pick a photo to post.");
+      if (!TYPES.includes(file.type)) throw new UserError("Photos need to be JPEG, PNG or WebP.");
+      if (file.size > MAX_BYTES) throw new UserError("That photo is over 3 MB, even after resizing. Try a smaller one.");
+      const phaseId = uuid(form, "phaseId");
+      await getDb().insert(schema.photos).values({
+        projectId: project.id,
+        phaseId,
+        caption: text(form, "caption", { label: "the caption", max: 120 }),
+        contentType: file.type,
+        data: Buffer.from(await file.arrayBuffer()),
+        takenAt: new Date(file.lastModified || Date.now()),
+      });
+      refreshRecord(project.clientLinkToken);
+    },
+    "Photo posted to the client link",
+  );
+}
+
+export async function deletePhoto(photoId: string): Promise<ActionResult> {
+  return attempt("deletePhoto", async () => {
+    const { org } = await memberForAction();
+    const db = getDb();
+    const [row] = await db
+      .select({ token: schema.projects.clientLinkToken })
+      .from(schema.photos)
+      .innerJoin(schema.projects, eq(schema.projects.id, schema.photos.projectId))
+      .where(and(eq(schema.photos.id, photoId), eq(schema.projects.organizationId, org.id)))
+      .limit(1);
+    if (!row) throw new UserError("That photo doesn't exist anymore.");
+    await db.delete(schema.photos).where(eq(schema.photos.id, photoId));
+    refreshRecord(row.token);
+  });
+}

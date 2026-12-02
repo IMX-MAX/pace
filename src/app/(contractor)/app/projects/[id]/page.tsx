@@ -1,0 +1,211 @@
+import { IconEdit, IconHomeFilled, IconLockFilled, IconReceipt } from "@tabler/icons-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ChangeCard } from "@/components/app/change-card";
+import { CopyLink } from "@/components/app/copy-link";
+import { History } from "@/components/app/history";
+import { Ledger } from "@/components/app/ledger";
+import { PhotoForm } from "@/components/app/photo-form";
+import { PhotoGrid } from "@/components/app/photo-grid";
+import { AddCostDialog, AddNoteDialog, AddPhaseDialog, AskDecisionDialog, SendChangeDialog } from "@/components/app/project-dialogs";
+import { type ProjectTab, ProjectTabs } from "@/components/app/project-tabs";
+import { DeleteCost, DeleteNote, DeletePhoto, NudgeButton, PhaseActions, WithdrawChange, WithdrawDecision } from "@/components/app/record-actions";
+import { QuoteBadge } from "@/components/app/status-badge";
+import { Timeline } from "@/components/app/timeline";
+import { Page, Topbar } from "@/components/app/topbar";
+import { fmtDay, fmtStamp, fmtStampDay, todayString } from "@/lib/dates";
+import { cents } from "@/lib/money";
+import { loadPrivateRecord, loadSharedRecord, projectInOrg } from "@/server/queries/project";
+import { requireMember } from "@/server/session";
+
+export const metadata: Metadata = { title: "Job", robots: { index: false } };
+
+const TABS: ProjectTab[] = ["quote", "schedule", "photos", "changes"];
+const COST_LABEL = { materials: "Materials", labour: "Labour", subcontractor: "Subcontractors", permit: "Permits", other: "Other" } as const;
+
+export default async function ProjectPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> }) {
+  const [{ id }, { tab }, { org }] = await Promise.all([params, searchParams, requireMember()]);
+  if (!(await projectInOrg(org.id, id))) notFound();
+  const [r, priv] = await Promise.all([loadSharedRecord(id), loadPrivateRecord(id)]);
+  if (!r) notFound();
+
+  const { project, client, quote, totals } = r;
+  const first = client?.name.split(" ")[0] ?? "the client";
+  const approved = quote?.status === "approved";
+  const blocked = new Map(r.openDecisions.filter((d) => d.blocksPhaseId).map((d) => [d.blocksPhaseId!, `Waiting: ${d.title}`]));
+  const byKind = Object.entries(COST_LABEL).map(([k, label]) => ({ label, amount: priv.costs.filter((c) => c.kind === k).reduce((a, c) => a + c.amountCents, 0) })).filter((x) => x.amount);
+  const margin = totals.agreed - priv.spent;
+  const pending = r.changes.filter((c) => c.status === "pending");
+
+  return (
+    <>
+      <Topbar
+        actions={
+          <>
+            {approved && (
+              <Link className="tpill" href={`/app/projects/${id}/bill`} style={{ textDecoration: "none" }}>
+                <IconReceipt className="ti" size={16} aria-hidden />Final bill
+              </Link>
+            )}
+            <CopyLink token={project.clientLinkToken} />
+            {approved && <SendChangeDialog projectId={id} clientFirst={first} />}
+          </>
+        }
+      >
+        <span className="tpill"><IconHomeFilled className="ti" size={16} aria-hidden />{client?.name.split(" ").at(-1) ?? project.name}</span>
+      </Topbar>
+      <Page>
+        <header className="dash-head rise" style={{ alignItems: "center" }}>
+          <span className="project__icon project__icon--mono" style={{ width: 44, height: 44, borderRadius: 12 }}><IconHomeFilled className="ti" size={20} aria-hidden /></span>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <h1 className="t-title" style={{ margin: 0 }}>{project.name}</h1>
+            <p>{[client?.name, project.address, project.startsOn && `${fmtDay(project.startsOn)} – ${fmtDay(project.finishesOn)}`].filter(Boolean).join(" · ")}</p>
+          </div>
+          {r.current && <span className="badge">{r.current.name} · {r.progress}%</span>}
+          {r.openDecisions.length + pending.length > 0 && <span className="badge badge--wait">{r.openDecisions.length + pending.length} waiting on {first}</span>}
+        </header>
+
+        <div className="client__grid" style={{ gridTemplateColumns: "minmax(0,1.7fr) minmax(0,1fr)" }}>
+          <ProjectTabs
+            initial={TABS.includes(tab as ProjectTab) ? (tab as ProjectTab) : "quote"}
+            panels={{
+              quote: (
+                <section className="card card--stack">
+                  <div className="panel__head" style={{ paddingBottom: 12 }}>
+                    <h3>Itemized quote</h3>
+                    <span className="spacer" />
+                    {quote && <QuoteBadge status={quote.status} />}
+                    {quote && !approved && (
+                      <Link className="btn btn--outline btn--sm" href={`/app/projects/${id}/quote`}><IconEdit className="ti" size={14} aria-hidden />Edit quote</Link>
+                    )}
+                    {approved && <span className="t-caption muted">Approved by {first} {fmtStampDay(quote.approvedAt)}</span>}
+                  </div>
+                  {quote?.sections.map((s) => (
+                    <div key={s.id}>
+                      <div className="qsec__head"><span className="t-ui">{s.title}</span><span className="spacer" /><span className="num t-ui">{cents(s.totalCents)}</span></div>
+                      {s.items.map((i) => (
+                        <div key={i.id} className="qline">
+                          <span>{i.description}</span>
+                          <span className="muted">{Number(i.quantity).toLocaleString()} {i.unit ?? ""}</span>
+                          <span className="muted">{cents(i.unitPriceCents)}</span>
+                          <span>{cents(i.totalCents)}</span>
+                        </div>
+                      ))}
+                      {s.items.length === 0 && <div className="qline"><span className="muted">No lines yet</span><span /><span /><span /></div>}
+                    </div>
+                  ))}
+                  {quote && (
+                    <div className="qline" style={{ padding: "12px 16px" }}>
+                      <span className="t-ui">Quote total</span><span className="muted">HST {cents(quote.tax)}</span><span /><span className="t-ui">{cents(quote.total)}</span>
+                    </div>
+                  )}
+                </section>
+              ),
+              schedule: (
+                <section className="card">
+                  <div className="panel__head">
+                    <h3>Schedule</h3><span className="spacer" />
+                    <AddPhaseDialog projectId={id} defaultStart={r.phases.at(-1)?.endsOn ?? project.startsOn ?? todayString()} />
+                  </div>
+                  <Timeline phases={r.phases} blocked={blocked} actions={(p) => <PhaseActions id={p.id} status={p.status} />} empty="Add phases so you and the client can see what's done and what's next." />
+                </section>
+              ),
+              photos: (
+                <section className="card">
+                  <div className="panel__head"><h3>Progress photos</h3><span className="spacer" /><span className="t-caption muted">Posted photos show on the client link</span></div>
+                  <div className="panel__body stack" style={{ gap: 12 }}>
+                    <PhotoForm projectId={id} phases={r.phases.map((p) => ({ id: p.id, name: p.name }))} />
+                    <PhotoGrid photos={r.photos} actions={(p) => <span style={{ position: "absolute", right: 4, top: 4 }}><DeletePhoto id={p.id} /></span>} empty="Post a photo from site." />
+                  </div>
+                </section>
+              ),
+              changes: (
+                <div className="stack" style={{ gap: 12 }}>
+                  {!approved && <div className="card card__pad t-label muted">Changes start once {first} approves the quote. Until then, edit the quote itself.</div>}
+                  {pending.map((c) => (
+                    <ChangeCard key={c.id} change={c} agreed={totals.agreed} actions={<><WithdrawChange id={c.id} /><NudgeButton token={project.clientLinkToken} first={first} /></>} />
+                  ))}
+                  {approved && pending.length === 0 && <div className="card card__pad t-label muted">No changes waiting on {first}.</div>}
+                  <div className="card">
+                    <div className="panel__head" style={{ paddingBottom: 4 }}>
+                      <h3>Decisions</h3><span className="spacer" />
+                      <AskDecisionDialog projectId={id} clientFirst={first} phases={r.phases.map((p) => ({ id: p.id, name: p.name }))} />
+                    </div>
+                    {r.decisions.length === 0 ? (
+                      <div className="panel__body t-label muted">Ask {first} to pick finishes and colors here. Each answer is saved with the time.</div>
+                    ) : (
+                      <div className="history">
+                        {r.decisions.map((d) => (
+                          <div key={d.id} className="history__row">
+                            <span className="mono t-caption muted">Ask</span>
+                            <div style={{ minWidth: 0 }}>
+                              <div className="truncate" style={{ fontWeight: 500 }}>{d.title}</div>
+                              <div className="t-caption muted">{d.decidedAt ? `${d.choice} · ${fmtStamp(d.decidedAt)}` : d.options.join(" / ")}</div>
+                            </div>
+                            {d.decidedAt ? <span className="badge badge--good">Decided</span> : <span className="badge badge--wait">Waiting</span>}
+                            {!d.decidedAt ? <WithdrawDecision id={d.id} /> : <span />}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <div className="card">
+                    <div className="panel__head" style={{ paddingBottom: 4 }}><h3>Change history</h3></div>
+                    <History changes={r.changes} />
+                  </div>
+                </div>
+              ),
+            }}
+          />
+
+          <div className="stack" style={{ gap: 12 }}>
+            <div className="card">
+              <div className="panel__head"><h3>Agreed total</h3><span className="spacer" /><span className="t-caption muted">{first} sees this</span></div>
+              <Ledger totals={totals} approvedAt={quote?.approvedAt ?? null} />
+            </div>
+            <div className="card card--stack private-card">
+              <div className="panel__head" style={{ paddingBottom: 12 }}>
+                <h3>Job costs</h3><span className="spacer" />
+                <span className="private-tag"><IconLockFilled className="ti" size={12} aria-hidden />Only you</span>
+              </div>
+              <div className="ledger">
+                {byKind.map((k) => <div key={k.label} className="ledger__row"><span>{k.label}</span><b>{cents(k.amount)}</b></div>)}
+                <div className="ledger__total"><span className="t-ui">Spent to date</span><span className="t-heading num" style={{ marginLeft: "auto" }}>{cents(priv.spent)}</span></div>
+                {totals.agreed > 0 && (
+                  <div className="ledger__row"><span className="muted">Projected margin</span><b className={`delta ${margin >= 0 ? "delta--up" : "delta--down"}`}>{cents(margin)} · {Math.round((margin / totals.agreed) * 100)}%</b></div>
+                )}
+              </div>
+              <div className="panel__body">
+                <div className="row"><div className="insp-label">Receipts</div><span className="spacer" /><AddCostDialog projectId={id} /></div>
+                <div className="stack" style={{ gap: 2, margin: "0 -8px" }}>
+                  {priv.costs.length === 0 && <span className="t-caption muted" style={{ padding: "4px 8px" }}>Costs and receipts you add stay private.</span>}
+                  {priv.costs.map((c) => (
+                    <div key={c.id} className="srow">
+                      <IconReceipt className="ti" size={16} aria-hidden />
+                      <span className="srow__label">{c.vendor ?? COST_LABEL[c.kind]}</span>
+                      <span className="srow__meta">{fmtDay(c.incurredOn)} · {cents(c.amountCents, { exact: true })}</span>
+                      <DeleteCost id={c.id} />
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="panel__body">
+                <div className="row"><div className="insp-label">Internal notes</div><span className="spacer" /><AddNoteDialog projectId={id} /></div>
+                <div className="stack" style={{ gap: 8 }}>
+                  {priv.notes.length === 0 && <span className="t-caption muted">Notes for your crew. The client never sees them.</span>}
+                  {priv.notes.map((n) => (
+                    <div key={n.id} className="row" style={{ alignItems: "flex-start", gap: 8 }}>
+                      <div className="t-label" style={{ flex: 1, whiteSpace: "pre-wrap" }}>{n.body}<div className="t-caption muted">{fmtStamp(n.createdAt)}</div></div>
+                      <DeleteNote id={n.id} />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </Page>
+    </>
+  );
+}

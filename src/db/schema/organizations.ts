@@ -1,4 +1,4 @@
-import { index, pgEnum, pgTable, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { index, integer, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { createdAt, id, updatedAt } from "./_shared";
 
 export const memberRole = pgEnum("member_role", ["owner", "lead", "office", "subcontractor"]);
@@ -9,6 +9,12 @@ export const organizations = pgTable("organizations", {
   name: text("name").notNull(),
   slug: text("slug").notNull().unique(),
   logoKey: text("logo_key"),
+  trade: text("trade"),
+  city: text("city"),
+  phone: text("phone"),
+  /** Default for new quotes; each quote keeps its own copy. */
+  taxRateBps: integer("tax_rate_bps").notNull().default(1300),
+  setupDismissedAt: timestamp("setup_dismissed_at", { withTimezone: true }),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
@@ -20,6 +26,8 @@ export const members = pgTable(
     organizationId: uuid("organization_id")
       .notNull()
       .references(() => organizations.id, { onDelete: "cascade" }),
+    /** Neon Auth (Better Auth) user id. */
+    userId: text("user_id").notNull().unique(),
     name: text("name").notNull(),
     email: text("email").notNull(),
     role: memberRole("role").notNull().default("lead"),
