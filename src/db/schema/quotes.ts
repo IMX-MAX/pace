@@ -35,6 +35,7 @@ export const quoteSections = pgTable(
       .references(() => quotes.id, { onDelete: "cascade" }),
     position: integer("position").notNull(),
     title: text("title").notNull(),
+    icon: text("icon"),
   },
   (t) => [index("quote_sections_quote_idx").on(t.quoteId, t.position)],
 );

@@ -1,5 +1,7 @@
-import { index, integer, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, customType, index, integer, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { createdAt, id, updatedAt } from "./_shared";
+
+const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
 
 export const memberRole = pgEnum("member_role", ["owner", "lead", "office", "subcontractor"]);
 
@@ -9,6 +11,18 @@ export const organizations = pgTable("organizations", {
   name: text("name").notNull(),
   slug: text("slug").notNull().unique(),
   logoKey: text("logo_key"),
+  logoData: bytea("logo_data"),
+  logoType: text("logo_type"),
+  /** Hex color used for accents on the client link. */
+  brandColor: text("brand_color"),
+  email: text("email"),
+  website: text("website"),
+  /** Client link options. */
+  portalWelcome: text("portal_welcome"),
+  portalShowPhotos: boolean("portal_show_photos").notNull().default(true),
+  portalShowTimeline: boolean("portal_show_timeline").notNull().default(true),
+  portalShowHistory: boolean("portal_show_history").notNull().default(true),
+  portalShowContact: boolean("portal_show_contact").notNull().default(true),
   trade: text("trade"),
   city: text("city"),
   phone: text("phone"),

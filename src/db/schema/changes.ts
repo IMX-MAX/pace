@@ -14,6 +14,7 @@ export const changeOrders = pgTable(
       .references(() => projects.id, { onDelete: "cascade" }),
     number: integer("number").notNull(),
     title: text("title").notNull(),
+    icon: text("icon"),
     description: text("description"),
     amountCents: integer("amount_cents").notNull(),
     scheduleDays: integer("schedule_days").notNull().default(0),
