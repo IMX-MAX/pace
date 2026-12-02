@@ -56,7 +56,7 @@ export function ChoiceButtons({ token, id, options }: { token: string; id: strin
       {options.map((o) => {
         const [label, color] = o.split("|");
         return (
-          <button key={o} type="button" role="radio" aria-checked={picked === o} aria-pressed={picked === o} disabled={pending} onClick={() => pick(o)}>
+          <button key={o} type="button" role="radio" aria-checked={picked === o} disabled={pending} onClick={() => pick(o)}>
             {color && SWATCH.test(color) && <i style={{ background: color }} />}
             {label}
           </button>

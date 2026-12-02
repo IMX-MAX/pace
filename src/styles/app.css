@@ -116,3 +116,7 @@ a.list-row:hover { background: color-mix(in oklch, var(--surface), var(--foregro
 .btn--good:hover { background: color-mix(in oklab, var(--success) 75%, var(--foreground)); }
 .qsec > summary { cursor: pointer; list-style: none; }
 .qsec > summary::-webkit-details-marker { display: none; }
+.choice button[aria-checked="true"] { box-shadow: var(--shadow-well), 0 0 0 2px var(--primary); }
+.segmented a { position: relative; z-index: 1; display: inline-flex; align-items: center; height: 26px; padding: 0 12px; border-radius: var(--radius-pill); font-size: 13px; font-weight: 500; color: var(--muted-foreground); transition: color 160ms var(--ease-out), background 160ms var(--ease-out); }
+.segmented a:hover { color: var(--foreground); }
+.segmented a[aria-pressed="true"] { color: var(--foreground); background: var(--card); box-shadow: var(--shadow-raised); }

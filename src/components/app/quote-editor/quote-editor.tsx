@@ -33,12 +33,8 @@ export function QuoteEditor({ quote, projectId, clientFirst, token }: Props) {
 
   const subtotal = sections.reduce((a, s) => a + sectionCents(s), 0);
   const tax = Math.round((subtotal * taxRateBps) / 10_000);
-  let left = subtotal;
-  const payments = PAYMENT_SPLIT.map((p, i) => {
-    const amount = i === PAYMENT_SPLIT.length - 1 ? left : Math.round(subtotal * p.share);
-    left -= amount;
-    return { ...p, amount };
-  });
+  const early = PAYMENT_SPLIT.slice(0, -1).map((p) => Math.round(subtotal * p.share));
+  const payments = PAYMENT_SPLIT.map((p, i) => ({ ...p, amount: early[i] ?? subtotal - early.reduce((a, b) => a + b, 0) }));
 
   const dirty = () => setSave("dirty");
   function edit(fn: (s: SectionState[]) => SectionState[]) {
