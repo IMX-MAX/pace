@@ -92,3 +92,16 @@ a.list-row:hover { background: color-mix(in oklch, var(--surface), var(--foregro
 @media (max-width: 520px) { .tpl-grid { grid-template-columns: minmax(0, 1fr); } }
 .auth-card--wide { max-width: 460px; }
 .auth-shell .steps { justify-content: center; flex-wrap: wrap; }
+
+.setup { margin-bottom: 12px; }
+.setup__bar { height: 4px; margin: 0 16px; border-radius: 99px; background: var(--well); overflow: hidden; }
+.setup__bar span { display: block; height: 100%; border-radius: inherit; background: var(--pace, #909cc2); transition: width 500ms var(--ease-out); }
+.setup__list { list-style: none; margin: 0; padding: 10px 8px 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 8px; }
+.setup__item > a, .setup__item > span { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; font-size: 13px; color: var(--foreground-soft); text-decoration: none; }
+.setup__item > a:hover { background: var(--well); color: var(--foreground); }
+.setup__item svg { color: var(--muted-foreground); flex-shrink: 0; }
+.setup__item[data-done] span span { color: var(--muted-foreground); text-decoration: line-through; text-decoration-color: color-mix(in oklab, var(--muted-foreground) 50%, transparent); }
+.setup__item[data-done] svg { color: var(--success, #2f9e5b); }
+.setup__item[data-next] > a { color: var(--foreground); font-weight: 500; }
+.setup__item[data-next] svg { color: var(--pace-ink); }
+@media (max-width: 720px) { .setup__list { grid-template-columns: minmax(0, 1fr); } }

@@ -2,6 +2,7 @@ import { IconAlertCircleFilled, IconArrowRight, IconCircleCheckFilled, IconFileD
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CopyLink } from "@/components/app/copy-link";
+import { SetupChecklist } from "@/components/app/setup-checklist";
 import { JobBadge, QuoteBadge, ChangeBadge } from "@/components/app/status-badge";
 import { Page, Topbar } from "@/components/app/topbar";
 import { fmtDay, fmtStamp, greeting, relativeDays, todayString } from "@/lib/dates";
@@ -53,6 +54,8 @@ export default async function DashboardPage() {
             </p>
           </div>
         </header>
+
+        <SetupChecklist org={org} jobs={jobs} />
 
         {jobs.length === 0 ? (
           <div className="card empty rise">
