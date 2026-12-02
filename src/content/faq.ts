@@ -27,7 +27,7 @@ export const faqGroups: { id: string; title: string; items: Faq[] }[] = [
     items: [
       { q: "Can I bring an existing job in halfway through?", a: "Yes. Import the original quote, mark finished phases as done and send the link. Anything new from that point is tracked." },
       { q: "How long does setup take?", a: "Most crews send their first client link within ten minutes. Enterprise plans include guided onboarding and data import." },
-      { q: "Who on my team can see what?", a: "Starter includes 3 users with full access. Enterprise adds roles, so leads, office staff and subcontractors only see what they need." },
+      { q: "Who on my team can see what?", a: "The Pace plan includes 3 users with full access. Enterprise adds roles, so leads, office staff and subcontractors only see what they need." },
     ],
   },
   {
@@ -36,7 +36,7 @@ export const faqGroups: { id: string; title: string; items: Faq[] }[] = [
     items: [
       { q: "Can I cancel anytime?", a: "Yes. Monthly plans stop at the end of the month and annual plans at the end of the year. You can export every project before you go." },
       { q: "Where is my data stored?", a: "Project data lives in a managed Postgres database with daily backups and point-in-time restore. Photos and receipts are stored separately and served through signed links." },
-      { q: "Is there a free plan?", a: "No. Starter is $60 a month, or $50 a month billed annually, for a crew of three. Book a demo and we'll set up your first job with you." },
+      { q: "Is there a free plan?", a: "No. The Pace plan is $60 a month, or $50 a month billed annually, for a crew of three. Book a demo and we'll set up your first job with you." },
     ],
   },
 ];

@@ -1,3 +1,4 @@
+import { liveThread } from "@/server/realtime";
 import { IconEdit, IconEye, IconHomeFilled, IconLockFilled, IconReceipt } from "@/lib/icons";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -35,7 +36,7 @@ const COST_LABEL = { materials: "Materials", labour: "Labour", subcontractor: "S
 export default async function ProjectPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> }) {
   const [{ id }, { tab }, { org }] = await Promise.all([params, searchParams, requireMember()]);
   if (!(await projectInOrg(org.id, id))) notFound();
-  const [r, priv, thread] = await Promise.all([loadSharedRecord(id), loadPrivateRecord(id), loadThread(id)]);
+  const [r, priv, thread, live] = await Promise.all([loadSharedRecord(id), loadPrivateRecord(id), loadThread(id), liveThread(id, { projectId: id })]);
   if (!r) notFound();
 
   const { project, client, quote, totals } = r;
@@ -174,7 +175,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
               messages: (
                 <section className="card card--stack">
                   <div className="panel__head" style={{ paddingBottom: 8 }}><h3>Messages with {first}</h3><span className="spacer" /><span className="t-caption muted">{first} sees this thread on their link</span></div>
-                  <ProjectThread projectId={id} items={thread} clientFirst={first} />
+                  <ProjectThread projectId={id} items={thread} clientFirst={first} live={live} />
                 </section>
               ),
             }}

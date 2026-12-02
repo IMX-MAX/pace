@@ -47,7 +47,7 @@ export async function PortalView({ params }: { params: Promise<{ token: string }
         </div>
         <span className="spacer" />
         <ThemeToggle className="tpill" />
-        {prefs.messages && <PortalChat token={token} items={p.thread} contractorFirst={contractorFirst} preview={preview} />}
+        {prefs.messages && <PortalChat token={token} items={p.thread} live={p.live} contractorFirst={contractorFirst} preview={preview} />}
       </div>
       <div className="client__page">
         {preview && (

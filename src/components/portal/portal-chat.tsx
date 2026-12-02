@@ -2,11 +2,19 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { sendClientMessage } from "@/app/actions/messages";
+import { LiveThread } from "@/components/shared/live-thread";
 import { Thread, type ThreadItem } from "@/components/shared/thread";
+import type { LiveThread as Live } from "@/server/realtime";
 import { IconMessageCircleFilled, IconX } from "@/lib/icons";
 
-/** Support-style chat in the top-right corner of the client link. */
-export function PortalChat({ token, items, contractorFirst, preview }: { token: string; items: ThreadItem[]; contractorFirst: string; preview: boolean }) {
+type Props = { token: string; items: ThreadItem[]; contractorFirst: string; preview: boolean };
+
+/** Support-style chat in the top-right corner of the client link, live over Neon Realtime. */
+export function PortalChat({ live, items, ...rest }: Props & { live: Live | null }) {
+  return <LiveThread live={live} items={items}>{(list) => <Chat items={list} {...rest} />}</LiveThread>;
+}
+
+function Chat({ token, items, contractorFirst, preview }: Props) {
   const key = `pace-chat-seen:${token}`;
   const [open, setOpen] = useState(false);
   const [seen, setSeen] = useState<number | null>(null);
