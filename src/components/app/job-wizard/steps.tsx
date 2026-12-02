@@ -1,4 +1,4 @@
-import { IconCheck } from "@tabler/icons-react";
+import { IconCheck } from "@/lib/icons";
 
 /** Numbered progress for multi-step flows; done steps get a check. */
 export function Steps({ steps, current }: { steps: string[]; current: number }) {

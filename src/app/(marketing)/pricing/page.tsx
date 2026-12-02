@@ -1,4 +1,4 @@
-import { IconCheck, IconMinus } from "@tabler/icons-react";
+import { IconCheck, IconMinus } from "@/lib/icons";
 import type { Metadata } from "next";
 import { FaqList } from "@/components/landing/faq-list";
 import { PricingTiers } from "@/components/landing/pricing-tiers";
@@ -9,7 +9,7 @@ import { comparison } from "@/content/pricing";
 
 export const metadata: Metadata = {
   title: "Pricing",
-  description: "Starter is $49.99 a month, or $40 a month billed annually, for a crew of three. Clients are always free.",
+  description: "The Pace plan is $60 a month, or $50 a month billed annually, for a crew of three. Clients are always free.",
 };
 
 function Cell({ v }: { v: string | boolean }) {
@@ -33,7 +33,7 @@ export default function PricingPage() {
           <div className="cmpt card" data-reveal>
             <div className="cmpt__head">
               <span />
-              <b>Starter</b>
+              <b>Pace</b>
               <b>Enterprise</b>
             </div>
             {comparison.map((g) => (

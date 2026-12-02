@@ -1,6 +1,6 @@
 "use client";
 
-import { IconLink } from "@tabler/icons-react";
+import { IconLink } from "@/lib/icons";
 import { useToast } from "@/components/ui/toast";
 import { copyText } from "@/lib/clipboard";
 

@@ -24,6 +24,8 @@ export const projects = pgTable(
     clientLinkToken: text("client_link_token").notNull().unique(),
     clientHeadline: text("client_headline"),
     icon: text("icon"),
+    /** Tint for the job's icon, from the swatch palette or a hex. */
+    color: text("color"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -94,6 +96,9 @@ export const internalNotes = pgTable("internal_notes", {
     .notNull()
     .references(() => projects.id, { onDelete: "cascade" }),
   authorId: uuid("author_id").references(() => members.id, { onDelete: "set null" }),
+  title: text("title"),
+  /** Markdown. */
   body: text("body").notNull(),
   createdAt: createdAt(),
+  updatedAt: updatedAt(),
 });

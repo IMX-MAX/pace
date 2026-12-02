@@ -1,4 +1,4 @@
-import { IconCircleCheckFilled, IconCircleDashed, IconX } from "@tabler/icons-react";
+import { IconCircleCheckFilled, IconCircleDashed, IconX } from "@/lib/icons";
 import Link from "next/link";
 import { count, eq } from "drizzle-orm";
 import { dismissSetup } from "@/app/actions/onboarding";

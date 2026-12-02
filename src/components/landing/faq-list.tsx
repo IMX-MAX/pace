@@ -1,4 +1,4 @@
-import { IconPlus } from "@tabler/icons-react";
+import { IconPlus } from "@/lib/icons";
 import type { Faq } from "@/content/faq";
 
 export function FaqList({ items, openFirst = true }: { items: Faq[]; openFirst?: boolean }) {

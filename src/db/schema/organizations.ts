@@ -1,9 +1,9 @@
-import { boolean, customType, index, integer, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, customType, index, integer, jsonb, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { createdAt, id, updatedAt } from "./_shared";
 
 const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
 
-export const memberRole = pgEnum("member_role", ["owner", "lead", "office", "subcontractor"]);
+export const memberRole = pgEnum("member_role", ["owner", "admin", "member", "viewer"]);
 
 /** A contractor company. Everything private hangs off an organization. */
 export const organizations = pgTable("organizations", {
@@ -13,6 +13,9 @@ export const organizations = pgTable("organizations", {
   logoKey: text("logo_key"),
   logoData: bytea("logo_data"),
   logoType: text("logo_type"),
+  /** Optional logo for dark mode; the light logo is used when it's missing. */
+  logoDarkData: bytea("logo_dark_data"),
+  logoDarkType: text("logo_dark_type"),
   /** Hex color used for accents on the client link. */
   brandColor: text("brand_color"),
   email: text("email"),
@@ -28,6 +31,10 @@ export const organizations = pgTable("organizations", {
   phone: text("phone"),
   /** Default for new quotes; each quote keeps its own copy. */
   taxRateBps: integer("tax_rate_bps").notNull().default(1300),
+  /** Off when the contractor handles tax outside Pace: quotes and bills show no tax line. */
+  taxEnabled: boolean("tax_enabled").notNull().default(true),
+  /** Workspace feature switches and preferences. See src/content/preferences.ts. */
+  prefs: jsonb("prefs").$type<Record<string, boolean | string>>().notNull().default({}),
   setupDismissedAt: timestamp("setup_dismissed_at", { withTimezone: true }),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
@@ -44,7 +51,7 @@ export const members = pgTable(
     userId: text("user_id").notNull().unique(),
     name: text("name").notNull(),
     email: text("email").notNull(),
-    role: memberRole("role").notNull().default("lead"),
+    role: memberRole("role").notNull().default("member"),
     createdAt: createdAt(),
   },
   (t) => [uniqueIndex("members_org_email_idx").on(t.organizationId, t.email)],
@@ -64,4 +71,23 @@ export const clients = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index("clients_org_idx").on(t.organizationId)],
+);
+
+/** Pending invitations to join a workspace. The token in the emailed link is the credential. */
+export const invitations = pgTable(
+  "invitations",
+  {
+    id: id(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    email: text("email").notNull(),
+    role: memberRole("role").notNull().default("member"),
+    token: text("token").notNull().unique(),
+    invitedBy: uuid("invited_by").references(() => members.id, { onDelete: "set null" }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    acceptedAt: timestamp("accepted_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("invitations_org_email_idx").on(t.organizationId, t.email)],
 );

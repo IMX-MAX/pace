@@ -1,6 +1,6 @@
 "use client";
 
-import { IconFileDollar, IconLayoutDashboard, IconPlus, IconSettings, IconTimeline } from "@tabler/icons-react";
+import { IconFileDollar, IconLayoutDashboard, IconPlus, IconSettings, IconTimeline } from "@/lib/icons";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type BellItem, NotificationBell } from "./notification-bell";

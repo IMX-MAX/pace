@@ -40,16 +40,24 @@ export async function requireMember(): Promise<Membership> {
 }
 
 /** For actions: same checks, but as an error the form can show. */
-export async function memberForAction(): Promise<Membership> {
+export async function memberForAction({ read = false }: { read?: boolean } = {}): Promise<Membership> {
   const m = await getMembership();
   if (!m) throw new UserError("Your session ended. Sign in again to keep going.");
   if (!m.member || !m.org) throw new UserError("Set up your company first.");
+  if (!read && m.member.role === "viewer") throw new UserError("Viewers can look but not change anything. Ask an admin for edit access.");
   return m as Membership;
 }
 
-/** Loads a project only if it belongs to the signed-in contractor's company. */
-export async function projectForAction(projectId: string | null) {
+/** Company settings, branding and team: owners and admins only. */
+export async function adminForAction(): Promise<Membership> {
   const m = await memberForAction();
+  if (m.member.role !== "owner" && m.member.role !== "admin") throw new UserError("Only owners and admins can change workspace settings.");
+  return m;
+}
+
+/** Loads a project only if it belongs to the signed-in contractor's company. */
+export async function projectForAction(projectId: string | null, opts: { read?: boolean } = {}) {
+  const m = await memberForAction(opts);
   if (!projectId) throw new UserError("That job doesn't exist anymore.");
   const [project] = await getDb()
     .select()

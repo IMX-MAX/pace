@@ -7,7 +7,7 @@ import {
   IconPaintFilled,
   IconRuler,
   IconTool,
-} from "@tabler/icons-react";
+} from "@/lib/icons";
 
 const icons = {
   home: IconHomeFilled,

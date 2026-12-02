@@ -1,0 +1,68 @@
+import { eq, inArray } from "drizzle-orm";
+import { strToU8, zipSync } from "fflate";
+import { getDb, schema } from "@/db";
+import { getMembership } from "@/server/session";
+
+type Row = Record<string, unknown>;
+const BINARY = new Set(["data", "logoData", "logoDarkData", "imageData"]);
+
+function csv(rows: Row[]): string {
+  if (!rows.length) return "";
+  const cols = Object.keys(rows[0]).filter((c) => !BINARY.has(c));
+  const cell = (v: unknown) => {
+    const s = v == null ? "" : v instanceof Date ? v.toISOString() : typeof v === "object" ? JSON.stringify(v) : String(v);
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  return [cols.join(","), ...rows.map((r) => cols.map((c) => cell(r[c])).join(","))].join("\n");
+}
+const strip = (rows: Row[]) => rows.map((r) => Object.fromEntries(Object.entries(r).filter(([k]) => !BINARY.has(k))));
+const ext = (type: string | null) => (type?.split("/")[1] ?? "bin").replace("svg+xml", "svg").replace("jpeg", "jpg");
+
+/** Everything in the workspace as one ZIP: JSON, a CSV per table, and every photo, receipt and logo file. */
+export async function GET() {
+  const m = await getMembership().catch(() => null);
+  if (!m?.member || !m.org) return new Response("Sign in first.", { status: 401 });
+  const db = getDb();
+  const org = m.org;
+  const projects = await db.select().from(schema.projects).where(eq(schema.projects.organizationId, org.id));
+  const ids = projects.map((p) => p.id);
+  const byProject = async <T extends typeof schema.phases | typeof schema.photos | typeof schema.decisions | typeof schema.internalNotes | typeof schema.changeOrders | typeof schema.jobCosts | typeof schema.receipts | typeof schema.invoices | typeof schema.payments | typeof schema.messages | typeof schema.quotes>(t: T) =>
+    ids.length ? ((await db.select().from(t as typeof schema.phases).where(inArray((t as typeof schema.phases).projectId, ids))) as Row[]) : [];
+  const [clients, members, phases, photos, decisions, notes, changes, costs, receipts, invoices, payments, messages, quotes] = await Promise.all([
+    db.select().from(schema.clients).where(eq(schema.clients.organizationId, org.id)) as Promise<Row[]>,
+    db.select({ name: schema.members.name, email: schema.members.email, role: schema.members.role, createdAt: schema.members.createdAt }).from(schema.members).where(eq(schema.members.organizationId, org.id)) as Promise<Row[]>,
+    byProject(schema.phases), byProject(schema.photos), byProject(schema.decisions), byProject(schema.internalNotes), byProject(schema.changeOrders),
+    byProject(schema.jobCosts), byProject(schema.receipts), byProject(schema.invoices), byProject(schema.payments), byProject(schema.messages), byProject(schema.quotes),
+  ]);
+  const quoteIds = quotes.map((q) => q.id as string);
+  const sections = quoteIds.length ? ((await db.select().from(schema.quoteSections).where(inArray(schema.quoteSections.quoteId, quoteIds))) as Row[]) : [];
+  const sectionIds = sections.map((s) => s.id as string);
+  const invoiceIds = invoices.map((i) => i.id as string);
+  const receiptIds = receipts.map((r) => r.id as string);
+  const [lineItems, invoiceLines, receiptItems] = await Promise.all([
+    sectionIds.length ? (db.select().from(schema.quoteLineItems).where(inArray(schema.quoteLineItems.sectionId, sectionIds)) as Promise<Row[]>) : [],
+    invoiceIds.length ? (db.select().from(schema.invoiceLines).where(inArray(schema.invoiceLines.invoiceId, invoiceIds)) as Promise<Row[]>) : [],
+    receiptIds.length ? (db.select().from(schema.receiptItems).where(inArray(schema.receiptItems.receiptId, receiptIds)) as Promise<Row[]>) : [],
+  ]);
+
+  const tables: Record<string, Row[]> = {
+    projects: projects as Row[], clients, members, quotes, quote_sections: sections, quote_line_items: lineItems, phases, photos, decisions, change_orders: changes,
+    job_costs: costs, receipts, receipt_items: receiptItems, internal_notes: notes, invoices, invoice_lines: invoiceLines, payments, messages,
+  };
+  const { logoData, logoDarkData, ...company } = org;
+  const files: Record<string, Uint8Array> = {
+    "workspace.json": strToU8(JSON.stringify({ exportedAt: new Date().toISOString(), company, ...Object.fromEntries(Object.entries(tables).map(([k, v]) => [k, strip(v)])) }, null, 2)),
+    "README.txt": strToU8(`Pace export for ${org.name}\nworkspace.json has everything. csv/ has one file per table. Money is in cents.\n`),
+  };
+  for (const [name, rows] of Object.entries(tables)) files[`csv/${name}.csv`] = strToU8(csv(rows));
+  for (const p of photos) if (p.data) files[`photos/${p.id}.${ext(p.contentType as string)}`] = new Uint8Array(p.data as Buffer);
+  for (const r of receipts) if (r.imageData) files[`receipts/${r.id}.${ext(r.imageType as string)}`] = new Uint8Array(r.imageData as Buffer);
+  if (logoData) files[`logo.${ext(org.logoType)}`] = new Uint8Array(logoData);
+  if (logoDarkData) files[`logo-dark.${ext(org.logoDarkType)}`] = new Uint8Array(logoDarkData);
+
+  const zip = zipSync(files, { level: 6 });
+  const slug = org.slug || "workspace";
+  return new Response(new Uint8Array(zip), {
+    headers: { "Content-Type": "application/zip", "Content-Disposition": `attachment; filename="pace-${slug}-${new Date().toISOString().slice(0, 10)}.zip"`, "Cache-Control": "no-store" },
+  });
+}

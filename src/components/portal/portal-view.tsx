@@ -1,4 +1,4 @@
-import { IconEyeFilled, IconLockFilled, IconMail, IconMessageCircleFilled, IconPhone, IconWorld } from "@tabler/icons-react";
+import { IconEyeFilled, IconLockFilled, IconMail, IconPhone, IconWorld } from "@/lib/icons";
 import type { CSSProperties } from "react";
 import { PaceLogo } from "@/components/brand/pace-logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
@@ -6,7 +6,9 @@ import { loadPortal } from "@/server/queries/portal";
 import { getMembership } from "@/server/session";
 import { PortalBody } from "./portal-body";
 import { ViewedPing } from "./portal-actions";
-import { PortalThread } from "./portal-thread";
+import { readPrefs } from "@/content/preferences";
+import { LiveRefresh } from "@/components/shared/live-refresh";
+import { PortalChat } from "./portal-chat";
 
 export async function PortalView({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
@@ -16,6 +18,7 @@ export async function PortalView({ params }: { params: Promise<{ token: string }
   const preview = Boolean(viewer?.member) && viewer?.org?.id === p.project.organizationId;
   const initials = p.org.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
   const brand = p.org.brandColor ? ({ "--client-brand": p.org.brandColor } as CSSProperties) : undefined;
+  const prefs = readPrefs(p.org.prefs);
   const contractorFirst = p.contractor?.name.split(" ")[0] ?? p.org.name;
   const contacts = [
     p.org.phone && { href: `tel:${p.org.phone.replace(/[^\d+]/g, "")}`, label: p.org.phone, Icon: IconPhone },
@@ -25,11 +28,16 @@ export async function PortalView({ params }: { params: Promise<{ token: string }
 
   return (
     <div className="client" style={brand} data-branded={brand ? "" : undefined}>
+      {prefs.liveUpdates && <LiveRefresh token={token} />}
       {!preview && p.quote && ["sent", "viewed"].includes(p.quote.status) && <ViewedPing token={token} />}
       <div className="client__bar">
         {p.org.logoType ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img className="client__logo" src={`/api/logo/${p.org.id}?v=${p.org.updatedAt.getTime()}`} alt="" />
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="client__logo logo--light" src={`/api/logo/${p.org.id}?v=${p.org.updatedAt.getTime()}`} alt="" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="client__logo logo--dark" src={`/api/logo/${p.org.id}?v=${p.org.updatedAt.getTime()}&mode=dark`} alt="" />
+          </>
         ) : (
           <span className="client__mark">{initials}</span>
         )}
@@ -39,9 +47,7 @@ export async function PortalView({ params }: { params: Promise<{ token: string }
         </div>
         <span className="spacer" />
         <ThemeToggle className="tpill" />
-        <a className="tpill" href="#messages" style={{ textDecoration: "none" }}>
-          <IconMessageCircleFilled className="ti" size={16} aria-hidden />Message {contractorFirst}
-        </a>
+        {prefs.messages && <PortalChat token={token} items={p.thread} live={p.live} contractorFirst={contractorFirst} preview={preview} />}
       </div>
       <div className="client__page">
         {preview && (
@@ -54,10 +60,6 @@ export async function PortalView({ params }: { params: Promise<{ token: string }
           </div>
         )}
         <PortalBody p={p} token={token} preview={preview} />
-        <section id="messages" className="card card--stack rise">
-          <div className="panel__head" style={{ paddingBottom: 8 }}><h3>Messages with {contractorFirst}</h3></div>
-          <PortalThread token={token} items={p.thread} contractorFirst={contractorFirst} preview={preview} />
-        </section>
         {p.org.portalShowContact && contacts.length > 0 && (
           <div className="card client__contact">
             <span className="t-ui">{p.org.name}</span>

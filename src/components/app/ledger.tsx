@@ -1,4 +1,4 @@
-import { IconHourglassFilled } from "@tabler/icons-react";
+import { IconHourglassFilled } from "@/lib/icons";
 import { fmtStampDay } from "@/lib/dates";
 import { cents } from "@/lib/money";
 import type { agreedTotals } from "@/server/totals";

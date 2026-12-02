@@ -14,7 +14,7 @@ export function SiteFooter() {
             <span className="lfoot__blueprint" />
             <div>
               <Words as="h2" text="Your next client deserves one link." />
-              <p>Set up your first job in about ten minutes. Plans start at $40 a month for a crew of three.</p>
+              <p>Set up your first job in about ten minutes. Plans start at $50 a month for a crew of three.</p>
             </div>
             <EmailCapture source="footer" />
           </div>

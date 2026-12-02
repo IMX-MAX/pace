@@ -1,7 +1,9 @@
 "use client";
 
+import { ColorSwatches } from "@/components/ui/color-swatches";
 import { DatePicker } from "@/components/ui/date-picker";
-import { IconAlertCircleFilled, IconArrowLeft, IconArrowRight, IconBath, IconHomeFilled, IconSofa, IconSquare, IconToolsKitchen2, IconUserPlus } from "@tabler/icons-react";
+import { IconPicker } from "@/components/ui/icon-picker";
+import { IconAlertCircleFilled, IconArrowLeft, IconArrowRight, IconBath, IconHomeFilled, IconSofa, IconSquare, IconToolsKitchen2, IconUserPlus } from "@/lib/icons";
 import Link from "next/link";
 import { useActionState, useRef, useState } from "react";
 import { createProject } from "@/app/actions/projects";
@@ -22,7 +24,7 @@ export function JobWizard({ orgName, clients, skipHref, initialClientId }: JobWi
   const [state, action, pending] = useActionState(createProject, null);
   const [step, setStep] = useState(0);
   const [clientId, setClientId] = useState(initialClientId ?? (clients.length ? "" : NEW));
-  const [v, setV] = useState({ clientName: "", clientEmail: "", clientPhone: "", name: "", address: "", startsOn: "", finishesOn: "", template: "kitchen" });
+  const [v, setV] = useState({ clientName: "", clientEmail: "", clientPhone: "", name: "", address: "", startsOn: "", finishesOn: "", template: "kitchen", icon: "", color: "" });
   const [hint, setHint] = useState<string | null>(null);
   const form = useRef<HTMLFormElement>(null);
 
@@ -80,6 +82,14 @@ export function JobWizard({ orgName, clients, skipHref, initialClientId }: JobWi
           <div className="panel__head"><h3>The job</h3></div>
           <div className="panel__body stack" style={{ gap: 12 }}>
             <Field label="Job name" hint="Clients see this at the top of their link."><input className="input" name="name" value={v.name} onChange={set("name")} required maxLength={80} placeholder="Kitchen + basement refresh" /></Field>
+            <Field label="Icon and color" hint="Shows next to the job in your sidebar.">
+              <div className="row" style={{ gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+                <span className="project__icon" style={{ width: 40, height: 40, borderRadius: 11 }} data-color={v.color || undefined}>
+                  <IconPicker name="icon" value={v.icon} onChange={(k) => setV((x) => ({ ...x, icon: k }))} label="Job icon" />
+                </span>
+                <ColorSwatches name="color" value={v.color} onChange={(k) => setV((x) => ({ ...x, color: k }))} label="Job color" />
+              </div>
+            </Field>
             <Field label="Address"><input className="input" name="address" value={v.address} onChange={set("address")} maxLength={160} placeholder="41 Linden Ave, Toronto" /></Field>
             <div className="field-row">
               <Field label="Start date"><DatePicker name="startsOn" value={v.startsOn} onChange={(d) => setV((x) => ({ ...x, startsOn: d }))} aria-label="Start date" /></Field>

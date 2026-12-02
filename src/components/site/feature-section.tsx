@@ -1,4 +1,4 @@
-import { IconCheck } from "@tabler/icons-react";
+import { IconCheck } from "@/lib/icons";
 import type { Feature } from "@/content/product";
 import { Words } from "./words";
 

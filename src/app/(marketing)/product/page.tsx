@@ -1,4 +1,4 @@
-import { IconArrowRight, IconCalendar } from "@tabler/icons-react";
+import { IconArrowRight, IconCalendar } from "@/lib/icons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BillCompare } from "@/components/landing/bill-compare";

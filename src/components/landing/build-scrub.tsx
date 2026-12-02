@@ -1,6 +1,6 @@
 "use client";
 
-import { IconCircleCheckFilled, IconCircleDashed, IconCircleDot } from "@tabler/icons-react";
+import { IconCircleCheckFilled, IconCircleDashed, IconCircleDot } from "@/lib/icons";
 import { useEffect, useRef, useState } from "react";
 import { buildPhases, buildShots } from "@/content/landing";
 import { clamp } from "@/lib/format";

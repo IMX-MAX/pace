@@ -1,6 +1,6 @@
 "use client";
 
-import { IconEye, IconEyeOff } from "@tabler/icons-react";
+import { IconEye, IconEyeOff } from "@/lib/icons";
 import { useState } from "react";
 
 export function PasswordField({ autoComplete }: { autoComplete: "current-password" | "new-password" }) {

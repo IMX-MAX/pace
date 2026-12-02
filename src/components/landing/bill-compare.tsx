@@ -1,6 +1,6 @@
 "use client";
 
-import { IconArrowsHorizontal, IconCheck } from "@tabler/icons-react";
+import { IconArrowsHorizontal, IconCheck } from "@/lib/icons";
 import { useEffect, useRef, useState } from "react";
 import { approvedChanges, quoteSectionsDemo } from "@/content/landing";
 import { useInView } from "@/hooks/use-in-view";

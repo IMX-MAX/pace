@@ -1,4 +1,5 @@
-import { IconEdit, IconEye, IconHomeFilled, IconLockFilled, IconReceipt } from "@tabler/icons-react";
+import { liveThread } from "@/server/realtime";
+import { IconEdit, IconEye, IconHomeFilled, IconLockFilled, IconReceipt } from "@/lib/icons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -8,19 +9,24 @@ import { History } from "@/components/app/history";
 import { Ledger } from "@/components/app/ledger";
 import { PhotoForm } from "@/components/app/photo-form";
 import { PhotoGrid } from "@/components/app/photo-grid";
+import { EditJobButton, ProjectStatusButton } from "@/components/app/project-status";
 import { ProjectThread } from "@/components/app/project-thread";
 import { RecordIconPicker } from "@/components/ui/icon-picker";
 import { loadThread } from "@/server/queries/messages";
-import { AddCostDialog, AddNoteDialog, AddPhaseDialog, AskDecisionDialog, SendChangeDialog } from "@/components/app/project-dialogs";
+import { AddPhaseDialog, AskDecisionDialog, SendChangeDialog } from "@/components/app/project-dialogs";
 import { type ProjectTab, ProjectTabs } from "@/components/app/project-tabs";
-import { DeleteCost, DeleteNote, DeletePhoto, NudgeButton, PhaseActions, WithdrawChange, WithdrawDecision } from "@/components/app/record-actions";
+import { DeleteCost, DeleteNote, DeletePhoto, NudgeButton, WithdrawChange, WithdrawDecision } from "@/components/app/record-actions";
 import { QuoteBadge } from "@/components/app/status-badge";
-import { Timeline } from "@/components/app/timeline";
+import { ScheduleBoard } from "@/components/schedule/schedule-board";
 import { Page, Topbar } from "@/components/app/topbar";
 import { fmtDay, fmtStamp, fmtStampDay, todayString } from "@/lib/dates";
+import { notePreview, noteTitle } from "@/lib/markdown";
 import { cents } from "@/lib/money";
 import { loadPrivateRecord, loadSharedRecord, projectInOrg } from "@/server/queries/project";
 import { requireMember } from "@/server/session";
+import { readPrefs } from "@/content/preferences";
+import { NewNoteButton } from "@/components/notes/new-note-button";
+import { AddReceiptButton, OpenReceipt } from "@/components/app/receipts/receipt-controls";
 
 export const metadata: Metadata = { title: "Job", robots: { index: false } };
 
@@ -30,10 +36,11 @@ const COST_LABEL = { materials: "Materials", labour: "Labour", subcontractor: "S
 export default async function ProjectPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> }) {
   const [{ id }, { tab }, { org }] = await Promise.all([params, searchParams, requireMember()]);
   if (!(await projectInOrg(org.id, id))) notFound();
-  const [r, priv, thread] = await Promise.all([loadSharedRecord(id), loadPrivateRecord(id), loadThread(id)]);
+  const [r, priv, thread, live] = await Promise.all([loadSharedRecord(id), loadPrivateRecord(id), loadThread(id), liveThread(id, { projectId: id })]);
   if (!r) notFound();
 
   const { project, client, quote, totals } = r;
+  const prefs = readPrefs(org.prefs);
   const first = client?.name.split(" ")[0] ?? "the client";
   const approved = quote?.status === "approved";
   const blocked = new Map(r.openDecisions.filter((d) => d.blocksPhaseId).map((d) => [d.blocksPhaseId!, `Waiting: ${d.title}`]));
@@ -63,17 +70,20 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
       </Topbar>
       <Page>
         <header className="dash-head rise" style={{ alignItems: "center" }}>
-          <span className="project__icon project__icon--mono" style={{ width: 44, height: 44, borderRadius: 12 }}><RecordIconPicker kind="project" id={project.id} value={project.icon} label="Job icon" /></span>
+          <span className="project__icon project__icon--mono" style={{ width: 44, height: 44, borderRadius: 12 }} data-color={project.color ?? undefined}><RecordIconPicker kind="project" id={project.id} value={project.icon} label="Job icon" /></span>
           <div style={{ flex: 1, minWidth: 0 }}>
             <h1 className="t-title" style={{ margin: 0 }}>{project.name}</h1>
             <p>{[client?.name, project.address, project.startsOn && `${fmtDay(project.startsOn)} – ${fmtDay(project.finishesOn)}`].filter(Boolean).join(" · ")}</p>
           </div>
+          <EditJobButton id={project.id} />
+          <ProjectStatusButton job={{ id: project.id, name: project.name, status: project.status, token: project.clientLinkToken }} />
           {r.current && <span className="badge">{r.current.name} · {r.progress}%</span>}
           {r.openDecisions.length + pending.length > 0 && <span className="badge badge--wait">{r.openDecisions.length + pending.length} waiting on {first}</span>}
         </header>
 
         <div className="client__grid project-grid">
           <ProjectTabs
+            hide={[...(prefs.photos ? [] : (["photos"] as const)), ...(prefs.messages ? [] : (["messages"] as const))]}
             initial={TABS.includes(tab as ProjectTab) ? (tab as ProjectTab) : "quote"}
             panels={{
               quote: (
@@ -114,7 +124,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
                     <h3>Schedule</h3><span className="spacer" />
                     <AddPhaseDialog projectId={id} defaultStart={r.phases.at(-1)?.endsOn ?? project.startsOn ?? todayString()} />
                   </div>
-                  <Timeline phases={r.phases} blocked={blocked} actions={(p) => <PhaseActions id={p.id} status={p.status} />} empty="Add phases so you and the client can see what's done and what's next." />
+                  <ScheduleBoard editable projects={[{ id, name: project.name, phases: r.phases.map((p) => ({ id: p.id, name: p.name, startsOn: p.startsOn, endsOn: p.endsOn, status: p.status, waiting: blocked.get(p.id)?.replace(/^Waiting: /, "") })) }]} />
                 </section>
               ),
               photos: (
@@ -165,7 +175,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
               messages: (
                 <section className="card card--stack">
                   <div className="panel__head" style={{ paddingBottom: 8 }}><h3>Messages with {first}</h3><span className="spacer" /><span className="t-caption muted">{first} sees this thread on their link</span></div>
-                  <ProjectThread projectId={id} items={thread} clientFirst={first} />
+                  <ProjectThread projectId={id} items={thread} clientFirst={first} live={live} />
                 </section>
               ),
             }}
@@ -189,26 +199,40 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
                 )}
               </div>
               <div className="panel__body">
-                <div className="row"><div className="insp-label">Receipts</div><span className="spacer" /><AddCostDialog projectId={id} /></div>
+                <div className="row"><div className="insp-label">Receipts</div><span className="spacer" /><AddReceiptButton projectId={id} /></div>
                 <div className="stack" style={{ gap: 2, margin: "0 -8px" }}>
                   {priv.costs.length === 0 && <span className="t-caption muted" style={{ padding: "4px 8px" }}>Costs and receipts you add stay private.</span>}
                   {priv.costs.map((c) => (
                     <div key={c.id} className="srow">
-                      <IconReceipt className="ti" size={16} aria-hidden />
-                      <span className="srow__label">{c.vendor ?? COST_LABEL[c.kind]}</span>
-                      <span className="srow__meta">{fmtDay(c.incurredOn)} · {cents(c.amountCents, { exact: true })}</span>
+                      {c.receiptId ? (
+                        <OpenReceipt projectId={id} receiptId={c.receiptId}>
+                          <IconReceipt className="ti" size={16} aria-hidden />
+                          <span className="srow__label">{c.vendor ?? COST_LABEL[c.kind]}</span>
+                          <span className="srow__meta">{fmtDay(c.incurredOn)} · {cents(c.amountCents, { exact: true })}</span>
+                        </OpenReceipt>
+                      ) : (
+                        <>
+                          <IconReceipt className="ti" size={16} aria-hidden />
+                          <span className="srow__label">{c.vendor ?? COST_LABEL[c.kind]}</span>
+                          <span className="srow__meta">{fmtDay(c.incurredOn)} · {cents(c.amountCents, { exact: true })}</span>
+                        </>
+                      )}
                       <DeleteCost id={c.id} />
                     </div>
                   ))}
                 </div>
               </div>
               <div className="panel__body">
-                <div className="row"><div className="insp-label">Internal notes</div><span className="spacer" /><AddNoteDialog projectId={id} /></div>
+                <div className="row"><div className="insp-label">Internal notes</div><span className="spacer" /><NewNoteButton projectId={id} /></div>
                 <div className="stack" style={{ gap: 8 }}>
                   {priv.notes.length === 0 && <span className="t-caption muted">Notes for your crew. The client never sees them.</span>}
                   {priv.notes.map((n) => (
-                    <div key={n.id} className="row" style={{ alignItems: "flex-start", gap: 8 }}>
-                      <div className="t-label" style={{ flex: 1, whiteSpace: "pre-wrap" }}>{n.body}<div className="t-caption muted">{fmtStamp(n.createdAt)}</div></div>
+                    <div key={n.id} className="note-row">
+                      <Link href={`/app/projects/${id}/notes/${n.id}`} className="note-row__link">
+                        <span className="note-row__title">{n.title || noteTitle(n.body)}</span>
+                        <span className="t-caption muted note-row__preview">{notePreview(n.body, !n.title)}</span>
+                        <span className="t-caption muted">{fmtStamp(n.updatedAt)}</span>
+                      </Link>
                       <DeleteNote id={n.id} />
                     </div>
                   ))}

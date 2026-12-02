@@ -24,8 +24,9 @@ export const ChangeBadge = ({ status }: { status: string }) => <Badge map={CHANG
 export const QuoteBadge = ({ status }: { status: string }) => <Badge map={QUOTE} status={status} />;
 
 export function JobBadge({ waiting, status }: { waiting: number; status: string }): ReactNode {
-  if (status === "quoting") return <span className="badge badge--outline">Quoting</span>;
-  if (status === "complete") return <span className="badge badge--outline">Complete</span>;
+  if (status === "quoting") return <span className="badge badge--outline">Not started</span>;
+  if (status === "complete") return <span className="badge badge--good">Complete</span>;
+  if (status === "archived") return <span className="badge badge--outline">Archived</span>;
   if (waiting) return <span className="badge badge--wait">Waiting on client</span>;
   return <span className="badge badge--good">On schedule</span>;
 }

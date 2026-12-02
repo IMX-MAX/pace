@@ -1,0 +1,79 @@
+"use client";
+
+import { useCallback } from "react";
+import { deleteProjects, setProjectStatus } from "@/app/actions/projects";
+import type { MenuEntry } from "@/components/ui/context-menu";
+import { useToast } from "@/components/ui/toast";
+import { useRunAction } from "@/components/ui/use-run-action";
+import { useJobEditor } from "./job-editor";
+import { type ProjectStatus, STATUS_LABEL } from "@/content/project-status";
+import { copyText } from "@/lib/clipboard";
+import {
+  IconArrowRight, IconEdit, IconCircleCheckFilled, IconCircleDashed, IconCircleDot, IconEye, IconFileDollar, IconLink, IconTrash, IconArchive, IconRestart,
+} from "@/lib/icons";
+
+export type MenuJob = { id: string; name: string; status: ProjectStatus; token: string };
+
+const STATUS_ICON = { quoting: IconCircleDashed, active: IconCircleDot, complete: IconCircleCheckFilled, archived: IconArchive } as const;
+
+/** Right-click actions for one or many jobs. With several selected, actions apply to all of them. */
+export function useJobMenu() {
+  const run = useRunAction();
+  const toast = useToast();
+  const editJob = useJobEditor();
+
+  return useCallback(
+    (job: MenuJob, selection: MenuJob[] = []): MenuEntry[] => {
+      const many = selection.length > 1 && selection.some((s) => s.id === job.id) ? selection : [job];
+      const ids = many.map((j) => j.id);
+      const label = many.length > 1 ? `${many.length} jobs` : `“${job.name}”`;
+      const status = (s: ProjectStatus) => () => run(() => setProjectStatus(ids, s));
+      const del = () =>
+        run(() => deleteProjects(ids), {
+          confirm: {
+            title: `Delete ${label}?`,
+            body: "This removes the quote, schedule, photos, changes, costs, messages and bill for good. The client link stops working. Clients stay on file.",
+            confirmLabel: "Delete",
+            tone: "danger",
+          },
+        });
+      const statusItems: MenuEntry[] = (["quoting", "active", "complete"] as const).map((s) => ({
+        label: STATUS_LABEL[s],
+        icon: STATUS_ICON[s],
+        hint: many.every((j) => j.status === s) ? "Current" : undefined,
+        disabled: many.every((j) => j.status === s),
+        onSelect: status(s),
+      }));
+      if (many.length > 1)
+        return [
+          { group: `${many.length} jobs selected` },
+          ...statusItems,
+          "sep",
+          many.every((j) => j.status === "archived")
+            ? { label: "Restore", icon: IconRestart, onSelect: status("complete") }
+            : { label: "Archive", icon: IconArchive, onSelect: status("archived") },
+          { label: `Delete ${many.length} jobs`, icon: IconTrash, danger: true, onSelect: del },
+        ];
+      return [
+        { label: "Open", icon: IconArrowRight, href: `/app/projects/${job.id}` },
+        { label: "Edit details…", icon: IconEdit, onSelect: () => editJob(job.id) },
+        { label: "Open quote", icon: IconFileDollar, href: `/app/projects/${job.id}/quote` },
+        { label: "Preview client link", icon: IconEye, onSelect: () => void window.open(`/p/${job.token}`, "_blank", "noopener") },
+        {
+          label: "Copy client link",
+          icon: IconLink,
+          onSelect: async () => toast((await copyText(`${location.origin}/p/${job.token}`)) ? "Client link copied" : "Couldn't copy. Open the job to copy it from there."),
+        },
+        "sep",
+        { group: "Status" },
+        ...statusItems,
+        "sep",
+        job.status === "archived"
+          ? { label: "Restore", icon: IconRestart, onSelect: status("complete") }
+          : { label: "Archive", icon: IconArchive, onSelect: status("archived"), hint: job.status === "complete" ? undefined : "Hides it" },
+        { label: "Delete job", icon: IconTrash, danger: true, onSelect: del },
+      ];
+    },
+    [run, toast, editJob],
+  );
+}

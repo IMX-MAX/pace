@@ -1,6 +1,6 @@
 "use client";
 
-import { IconCheck, IconX } from "@tabler/icons-react";
+import { IconCheck, IconX } from "@/lib/icons";
 import { useEffect, useState, useTransition } from "react";
 import { answerDecision, approveQuote, decideChange, markQuoteViewed } from "@/app/actions/portal";
 import { ActionButton } from "@/components/app/action-button";

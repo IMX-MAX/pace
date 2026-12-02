@@ -1,6 +1,6 @@
 "use client";
 
-import { IconArrowRight, IconChevronDown, IconMenu2, IconX } from "@tabler/icons-react";
+import { IconArrowRight, IconChevronDown, IconMenu2, IconX } from "@/lib/icons";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";

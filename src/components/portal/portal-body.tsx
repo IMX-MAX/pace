@@ -1,8 +1,11 @@
+import { readPrefs } from "@/content/preferences";
 import { ChangeCard } from "@/components/app/change-card";
 import { History } from "@/components/app/history";
 import { Ledger } from "@/components/app/ledger";
 import { PhotoGrid } from "@/components/app/photo-grid";
 import { Timeline } from "@/components/app/timeline";
+import { PortalBill } from "./portal-bill";
+import { ScheduleBoard } from "@/components/schedule/schedule-board";
 import { fmtDay, fmtStampDay } from "@/lib/dates";
 import { cents } from "@/lib/money";
 import type { Portal } from "@/server/queries/portal";
@@ -96,12 +99,13 @@ export function PortalBody({ p, token, preview }: { p: Portal; token: string; pr
               ))}
             </div>
           )}
-          {p.org.portalShowPhotos && <div className="card">
+          {p.org.portalShowPhotos && readPrefs(p.org.prefs).photos && <div className="card">
             <div className="panel__head"><h3>Latest photos</h3></div>
             <div className="panel__body"><PhotoGrid photos={p.photos.slice(0, 6)} token={token} empty="Photos from site show up here." /></div>
           </div>}
         </div>
         <div className="stack" style={{ gap: 12 }}>
+          {p.invoice && p.invoice.status !== "draft" && <PortalBill invoice={p.invoice} payments={p.payments} />}
           {approved && (
             <div className="card">
               <div className="panel__head"><h3>Your total</h3><span className="spacer" /><span className="t-caption muted">Final bill traces to this</span></div>
@@ -111,7 +115,8 @@ export function PortalBody({ p, token, preview }: { p: Portal; token: string; pr
           {p.org.portalShowTimeline && (
             <div className="card">
               <div className="panel__head"><h3>Timeline</h3></div>
-              <Timeline phases={p.phases} empty="Your contractor will add the schedule here." />
+              {p.phases.some((x) => x.startsOn) && <ScheduleBoard editable={false} dayWidth={28} projects={[{ id: p.project.id, name: p.project.name, phases: p.phases.map((x) => ({ id: x.id, name: x.name, startsOn: x.startsOn, endsOn: x.endsOn, status: x.status })) }]} />}
+              {!p.phases.some((x) => x.startsOn) && <Timeline phases={p.phases} empty="Your contractor will add the schedule here." />}
             </div>
           )}
         </div>

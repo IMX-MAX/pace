@@ -1,6 +1,6 @@
 "use client";
 
-import { IconCheck, IconCircleCheckFilled } from "@tabler/icons-react";
+import { IconCheck, IconCircleCheckFilled } from "@/lib/icons";
 import { useRef, useState } from "react";
 import { useCountTo } from "@/hooks/use-count-to";
 import { useTimers } from "@/hooks/use-timers";

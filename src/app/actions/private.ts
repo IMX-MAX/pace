@@ -55,7 +55,10 @@ async function owned(kind: "cost" | "note", id: string) {
 export async function deleteCost(costId: string): Promise<ActionResult> {
   return attempt("deleteCost", async () => {
     await owned("cost", costId);
-    await getDb().delete(schema.jobCosts).where(eq(schema.jobCosts.id, costId));
+    const db = getDb();
+    const [cost] = await db.select({ receiptId: schema.jobCosts.receiptId }).from(schema.jobCosts).where(eq(schema.jobCosts.id, costId)).limit(1);
+    if (cost?.receiptId) await db.delete(schema.receipts).where(eq(schema.receipts.id, cost.receiptId));
+    else await db.delete(schema.jobCosts).where(eq(schema.jobCosts.id, costId));
     refreshRecord();
   });
 }

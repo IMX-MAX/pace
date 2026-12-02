@@ -18,7 +18,7 @@ a.job:hover { background: color-mix(in oklch, var(--surface), var(--foreground) 
   background: var(--well); box-shadow: var(--shadow-well); color: var(--foreground-soft); }
 .project__icon--mono { background: var(--well); box-shadow: var(--shadow-well); color: var(--foreground); }
 /* Status is the only color: green approved, amber waiting, red destructive. */
-.badge--wait { background: color-mix(in oklab, var(--series-4) 16%, transparent); color: color-mix(in oklab, var(--series-4) 70%, var(--foreground)); }
+.badge--wait { color: color-mix(in oklab, var(--series-4) 70%, var(--foreground)); }
 .blocker__icon svg { width: 15px; height: 15px; }
 
 /* Quote */

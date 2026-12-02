@@ -1,20 +1,21 @@
-import { IconAlertCircleFilled, IconArrowRight, IconCircleCheckFilled, IconFileDollarFilled, IconHammer, IconHomeFilled, IconHourglassFilled, IconPlus } from "@tabler/icons-react";
+import { IconAlertCircleFilled, IconCircleCheckFilled, IconFileDollarFilled, IconHammer, IconHomeFilled, IconHourglassFilled, IconPlus } from "@/lib/icons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CopyLink } from "@/components/app/copy-link";
 import { SetupChecklist } from "@/components/app/setup-checklist";
-import { JobBadge, QuoteBadge, ChangeBadge } from "@/components/app/status-badge";
+import { type JobRow, JobList } from "@/components/app/job-list";
+import { QuoteBadge, ChangeBadge } from "@/components/app/status-badge";
 import { Page, Topbar } from "@/components/app/topbar";
 import { fmtDay, fmtStamp, greeting, relativeDays, todayString } from "@/lib/dates";
 import { cents, dollars } from "@/lib/money";
-import { clientFirstName, jobLabel, loadOrg } from "@/server/queries/org";
+import { clientFirstName, jobLabel, loadArchived, loadOrg } from "@/server/queries/org";
 import { requireMember } from "@/server/session";
 
 export const metadata: Metadata = { title: "Dashboard", robots: { index: false } };
 
 export default async function DashboardPage() {
   const { org, member } = await requireMember();
-  const jobs = await loadOrg(org.id);
+  const [jobs, archived] = await Promise.all([loadOrg(org.id), loadArchived(org.id)]);
   const today = todayString();
   const month = today.slice(0, 7);
 
@@ -29,6 +30,22 @@ export default async function DashboardPage() {
     .flatMap((j) => j.changes.filter((c) => c.status !== "withdrawn").map((c) => ({ c, j })))
     .sort((a, b) => (b.c.decidedAt ?? b.c.sentAt).getTime() - (a.c.decidedAt ?? a.c.sentAt).getTime())
     .slice(0, 6);
+  const rows: JobRow[] = [
+    ...jobs.map((j) => ({
+      id: j.project.id,
+      name: j.project.name,
+      status: j.project.status,
+      token: j.project.clientLinkToken,
+      icon: j.project.icon,
+      color: j.project.color,
+      client: j.client?.name ?? "No client",
+      now: j.project.status === "complete" ? "Finished" : (j.current?.name ?? (j.project.status === "quoting" ? `Quote ${j.quote?.status ?? "draft"}` : "Between phases")),
+      next: j.next ? `${j.next.name} · ${fmtDay(j.next.startsOn)}` : j.project.finishesOn ? `Finish ${fmtDay(j.project.finishesOn)}` : "No dates yet",
+      progress: j.project.status === "complete" ? 100 : j.progress,
+      waiting: j.waitingOnClient,
+    })),
+    ...archived.map(({ project: p, client }) => ({ id: p.id, name: p.name, status: p.status, token: p.clientLinkToken, icon: p.icon, color: p.color, client: client?.name ?? "No client", now: "Archived", next: p.finishesOn ? `Finished ${fmtDay(p.finishesOn)}` : "", progress: 100, waiting: 0 })),
+  ];
   const finishing = active.filter((j) => j.project.finishesOn?.startsWith(month)).length;
 
   return (
@@ -57,7 +74,7 @@ export default async function DashboardPage() {
 
         <SetupChecklist org={org} jobs={jobs} />
 
-        {jobs.length === 0 ? (
+        {rows.length === 0 ? (
           <div className="card empty rise">
             <span className="project__icon project__icon--mono"><IconHomeFilled className="ti" size={18} aria-hidden /></span>
             <div className="t-heading">Start your first job</div>
@@ -77,32 +94,7 @@ export default async function DashboardPage() {
             </div>
 
             <div className="grid g-main" style={{ marginTop: 12 }}>
-              <div className="card card--stack rise" style={{ "--i": 4 } as React.CSSProperties}>
-                <div className="panel__head" style={{ paddingBottom: 12 }}>
-                  <h3>Jobs</h3>
-                </div>
-                <div>
-                  {jobs.map((j) => (
-                    <Link key={j.project.id} href={`/app/projects/${j.project.id}`} className="job">
-                      <span className="project__icon project__icon--mono"><IconHomeFilled className="ti" size={16} aria-hidden /></span>
-                      <div style={{ minWidth: 0 }}>
-                        <div className="job__title truncate">{j.project.name}</div>
-                        <div className="job__sub truncate">{j.client?.name ?? "No client"}</div>
-                      </div>
-                      <div className="hide-sm">
-                        <div className="t-caption">{j.current?.name ?? (j.project.status === "quoting" ? `Quote ${j.quote?.status ?? "draft"}` : "Not started")}</div>
-                        <div className="job__sub">{j.next ? `${j.next.name} · ${fmtDay(j.next.startsOn)}` : j.project.finishesOn ? `Finish ${fmtDay(j.project.finishesOn)}` : "No dates yet"}</div>
-                      </div>
-                      <div className="hide-sm stack" style={{ gap: 4 }}>
-                        <div className="meter meter--primary"><span style={{ width: `${j.progress}%` }} /></div>
-                        <span className="t-caption muted num">{j.progress}% complete</span>
-                      </div>
-                      <div className="hide-sm"><JobBadge waiting={j.waitingOnClient} status={j.project.status} /></div>
-                      <span className="muted"><IconArrowRight className="ti" size={16} aria-hidden /></span>
-                    </Link>
-                  ))}
-                </div>
-              </div>
+              <JobList jobs={rows} />
 
               <div className="card card--stack rise" style={{ "--i": 5 } as React.CSSProperties}>
                 <div className="panel__head" style={{ paddingBottom: 12 }}>

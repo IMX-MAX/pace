@@ -1,6 +1,6 @@
 "use client";
 
-import { IconAlertCircleFilled } from "@tabler/icons-react";
+import { IconAlertCircleFilled } from "@/lib/icons";
 import { type ReactNode, useTransition } from "react";
 import { type ConfirmOptions, useConfirm } from "@/components/ui/confirm-dialog";
 import { useToast } from "@/components/ui/toast";

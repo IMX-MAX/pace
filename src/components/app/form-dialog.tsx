@@ -1,6 +1,6 @@
 "use client";
 
-import { IconAlertCircleFilled } from "@tabler/icons-react";
+import { IconAlertCircleFilled } from "@/lib/icons";
 import { Fragment, type ReactNode, useActionState, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useToast } from "@/components/ui/toast";

@@ -1,4 +1,4 @@
-import { IconBolt, IconCheck, IconCircleCheckFilled, IconLink, IconPhoto } from "@tabler/icons-react";
+import { IconBolt, IconCheck, IconCircleCheckFilled, IconLink, IconPhoto } from "@/lib/icons";
 
 const PHASES = [
   { name: "Demolition", state: "done" },

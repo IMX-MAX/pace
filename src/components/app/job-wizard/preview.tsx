@@ -1,4 +1,4 @@
-import { IconHomeFilled, IconLockFilled } from "@tabler/icons-react";
+import { IconHomeFilled, IconLockFilled } from "@/lib/icons";
 import type { QuoteTemplate } from "@/content/quote-templates";
 import { fmtDay } from "@/lib/dates";
 

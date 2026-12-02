@@ -1,6 +1,8 @@
 import { loadNotifications } from "@/server/queries/messages";
-import { jobLabel, loadOrg } from "@/server/queries/org";
+import { type Job, jobLabel, loadOrg } from "@/server/queries/org";
+import { STATUS_LABEL } from "@/content/project-status";
 import { requireMember } from "@/server/session";
+import { CommandPalette, type SearchItem } from "./command-palette";
 import { MobileNav } from "./mobile-nav";
 import { Sidebar } from "./sidebar";
 
@@ -14,12 +16,32 @@ export async function ContractorShell({ children }: { children: React.ReactNode 
         logo={org.logoType ? `/api/logo/${org.id}?v=${org.updatedAt.getTime()}` : null}
         bell={bell}
         icons={Object.fromEntries(jobs.map((j) => [j.project.id, j.project.icon]))}
+        colors={Object.fromEntries(jobs.map((j) => [j.project.id, j.project.color]))}
         userName={member.name}
+        email={member.email}
         openQuotes={jobs.filter((j) => j.quote && ["sent", "viewed"].includes(j.quote.status)).length}
-        jobs={jobs.filter((j) => j.project.status !== "complete").map((j) => ({ id: j.project.id, label: jobLabel(j), waiting: j.waitingOnClient > 0 }))}
+        jobs={jobs.filter((j) => j.project.status !== "complete").map((j) => ({ id: j.project.id, label: jobLabel(j), name: j.project.name, status: j.project.status, token: j.project.clientLinkToken, waiting: j.waitingOnClient > 0 }))}
       />
       <main className="main">{children}</main>
       <MobileNav bell={bell} />
+      <CommandPalette items={searchIndex(jobs)} />
     </div>
   );
+}
+
+/** Everything Ctrl/⌘+K can jump to, built from the jobs the shell already loaded. */
+function searchIndex(jobs: Job[]): SearchItem[] {
+  const out: SearchItem[] = [];
+  const clients = new Set<string>();
+  for (const j of jobs) {
+    const href = `/app/projects/${j.project.id}`;
+    out.push({ id: j.project.id, kind: "job", label: j.project.name, hint: [j.client?.name, j.project.address, STATUS_LABEL[j.project.status]].filter(Boolean).join(" · "), href });
+    if (j.client && !clients.has(j.client.id)) {
+      clients.add(j.client.id);
+      out.push({ id: j.client.id, kind: "client", label: j.client.name, hint: [j.client.email, j.client.phone].filter(Boolean).join(" · ") || j.project.name, href: `/app/clients?c=${j.client.id}` });
+    }
+    if (j.quote) out.push({ id: j.quote.id, kind: "quote", label: `${j.quote.number} · ${j.project.name}`, hint: j.quote.status, href: `${href}/quote` });
+    for (const c of j.changes) out.push({ id: c.id, kind: "change", label: `CO-${c.number} · ${c.title}`, hint: `${j.project.name} · ${c.status}`, href: `${href}?tab=changes` });
+  }
+  return out;
 }
