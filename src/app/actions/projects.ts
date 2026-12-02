@@ -6,7 +6,7 @@ import type { BatchItem } from "drizzle-orm/batch";
 import { redirect } from "next/navigation";
 import { templateById } from "@/content/quote-templates";
 import { getDb, schema } from "@/db";
-import { day, requiredText, text } from "@/server/form";
+import { day, pickIcon, requiredText, text } from "@/server/form";
 import { type ActionResult, attempt, UserError } from "@/server/result";
 import { refreshRecord } from "@/server/revalidate";
 import { memberForAction, projectForAction } from "@/server/session";
@@ -66,6 +66,7 @@ export async function createProject(_prev: ActionResult | null, form: FormData):
         organizationId: org.id,
         clientId,
         name,
+        icon: pickIcon(form),
         address: text(form, "address", { label: "the address", max: 160 }),
         startsOn,
         finishesOn,

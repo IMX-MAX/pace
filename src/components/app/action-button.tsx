@@ -2,6 +2,7 @@
 
 import { IconAlertCircleFilled } from "@tabler/icons-react";
 import { type ReactNode, useTransition } from "react";
+import { type ConfirmOptions, useConfirm } from "@/components/ui/confirm-dialog";
 import { useToast } from "@/components/ui/toast";
 import type { ActionResult } from "@/server/result";
 
@@ -11,7 +12,7 @@ type ActionButtonProps = {
   className?: string;
   pendingLabel?: string;
   success?: string;
-  confirm?: string;
+  confirm?: string | ConfirmOptions;
   label?: string;
   disabled?: boolean;
 };
@@ -22,9 +23,10 @@ const errIcon = <IconAlertCircleFilled className="ti toast__err" size={16} aria-
 export function ActionButton({ run, children, className = "btn btn--outline btn--sm", pendingLabel, success, confirm, label, disabled }: ActionButtonProps) {
   const [pending, start] = useTransition();
   const toast = useToast();
+  const ask = useConfirm();
 
-  function onClick() {
-    if (confirm && !window.confirm(confirm)) return;
+  async function onClick() {
+    if (confirm && !(await ask(typeof confirm === "string" ? { title: confirm } : confirm))) return;
     start(async () => {
       try {
         const result = await run();

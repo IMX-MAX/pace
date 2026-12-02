@@ -3,7 +3,7 @@ import { parseCents } from "@/lib/money";
 import type { QuoteRecord } from "@/server/queries/project";
 
 export type LineState = { key: string; description: string; quantity: string; unit: string; price: string };
-export type SectionState = { key: string; title: string; items: LineState[] };
+export type SectionState = { key: string; title: string; icon: string; items: LineState[] };
 
 let seq = 0;
 export const key = () => `k${++seq}`;
@@ -13,6 +13,7 @@ export function fromRecord(q: QuoteRecord): SectionState[] {
   return q.sections.map((s) => ({
     key: key(),
     title: s.title,
+    icon: s.icon ?? "",
     items: s.items.map((i) => ({ key: key(), description: i.description, quantity: String(Number(i.quantity)), unit: i.unit ?? "", price: (i.unitPriceCents / 100).toFixed(2) })),
   }));
 }
@@ -28,6 +29,7 @@ export function toDraft(sections: SectionState[], opts: Omit<QuoteDraft, "sectio
     ...opts,
     sections: sections.map((s) => ({
       title: s.title,
+    icon: s.icon ?? "",
       items: s.items
         .filter((l) => l.description.trim() || l.price.trim())
         .map((l) => ({ description: l.description, quantity: qty(l), unit: l.unit, unitPriceCents: price(l) })),

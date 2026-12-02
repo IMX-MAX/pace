@@ -23,6 +23,7 @@ export const projects = pgTable(
     /** Unguessable token behind the client's no-account link. */
     clientLinkToken: text("client_link_token").notNull().unique(),
     clientHeadline: text("client_headline"),
+    icon: text("icon"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -38,6 +39,7 @@ export const phases = pgTable(
       .references(() => projects.id, { onDelete: "cascade" }),
     position: integer("position").notNull(),
     name: text("name").notNull(),
+    icon: text("icon"),
     startsOn: date("starts_on"),
     endsOn: date("ends_on"),
     status: phaseStatus("status").notNull().default("todo"),
@@ -75,6 +77,7 @@ export const decisions = pgTable(
       .references(() => projects.id, { onDelete: "cascade" }),
     blocksPhaseId: uuid("blocks_phase_id").references(() => phases.id, { onDelete: "set null" }),
     title: text("title").notNull(),
+    icon: text("icon"),
     options: text("options").array().notNull().default([]),
     choice: text("choice"),
     dueOn: date("due_on"),

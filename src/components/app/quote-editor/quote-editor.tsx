@@ -1,5 +1,6 @@
 "use client";
 
+import { IconPicker } from "@/components/ui/icon-picker";
 import { IconAlertCircleFilled, IconEye, IconPlus, IconSend, IconTrash } from "@tabler/icons-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
@@ -95,6 +96,7 @@ export function QuoteEditor({ quote, projectId, clientFirst, token }: Props) {
         {sections.map((s, si) => (
           <section key={s.key} className="card card--stack">
             <div className="qsec__head">
+              <IconPicker value={s.icon} label={`Icon for ${s.title || "section"}`} onChange={(icon) => editSection(si, (x) => ({ ...x, icon }))} />
               <input className="qsec__title" value={s.title} onChange={(e) => editSection(si, (x) => ({ ...x, title: e.target.value }))} aria-label="Section name" maxLength={80} />
               <span className="num t-ui">{cents(sectionCents(s))}</span>
               <button type="button" className="icon-btn" aria-label={`Remove ${s.title}`} disabled={sections.length === 1} onClick={() => edit((all) => all.filter((_, i) => i !== si))}>
@@ -121,7 +123,7 @@ export function QuoteEditor({ quote, projectId, clientFirst, token }: Props) {
             </div>
           </section>
         ))}
-        <button type="button" className="btn btn--outline self-start" onClick={() => edit((all) => [...all, { key: key(), title: `Section ${all.length + 1}`, items: [blankLine()] }])}>
+        <button type="button" className="btn btn--outline self-start" onClick={() => edit((all) => [...all, { key: key(), title: `Section ${all.length + 1}`, icon: "", items: [blankLine()] }])}>
           <IconPlus className="ti" size={16} aria-hidden />Add section
         </button>
       </div>

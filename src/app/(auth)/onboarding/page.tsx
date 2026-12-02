@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Select } from "@/components/ui/select";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { createCompany } from "@/app/actions/onboarding";
@@ -37,9 +38,7 @@ async function Onboarding() {
           <Field label="Company name"><input className="input" name="company" required maxLength={80} placeholder="Northline Renovations" autoComplete="organization" /></Field>
           <Field label="Your name"><input className="input" name="name" required maxLength={80} defaultValue={m.user.name ?? ""} autoComplete="name" /></Field>
           <Field label="What do you mostly build?">
-            <select className="input" name="trade" defaultValue={TRADES[0]}>
-              {TRADES.map((t) => <option key={t}>{t}</option>)}
-            </select>
+            <Select name="trade" defaultValue={TRADES[0]} aria-label="Trade" options={TRADES.map((t) => ({ value: t, label: t }))} />
           </Field>
           <div className="field-row">
             <Field label="City"><input className="input" name="city" maxLength={80} placeholder="Toronto" autoComplete="address-level2" /></Field>

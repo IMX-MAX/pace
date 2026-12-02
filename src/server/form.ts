@@ -1,3 +1,4 @@
+import { isIconKey } from "@/content/icons";
 import { parseCents } from "@/lib/money";
 import { UserError } from "./result";
 
@@ -56,3 +57,9 @@ export function uuid(form: FormData, name: string): string | null {
 }
 
 const capital = (s: string) => s.replace(/^(a |an |the )/, "").replace(/^\w/, (c) => c.toUpperCase());
+
+/** An icon key from the picker, or null if it's empty or not one we offer. */
+export function pickIcon(form: FormData): string | null {
+  const v = form.get("icon");
+  return isIconKey(v) ? v : null;
+}

@@ -1,4 +1,4 @@
-import { IconEdit, IconHomeFilled, IconLockFilled, IconReceipt } from "@tabler/icons-react";
+import { IconEdit, IconEye, IconHomeFilled, IconLockFilled, IconReceipt } from "@tabler/icons-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -8,6 +8,9 @@ import { History } from "@/components/app/history";
 import { Ledger } from "@/components/app/ledger";
 import { PhotoForm } from "@/components/app/photo-form";
 import { PhotoGrid } from "@/components/app/photo-grid";
+import { ProjectThread } from "@/components/app/project-thread";
+import { RecordIconPicker } from "@/components/ui/icon-picker";
+import { loadThread } from "@/server/queries/messages";
 import { AddCostDialog, AddNoteDialog, AddPhaseDialog, AskDecisionDialog, SendChangeDialog } from "@/components/app/project-dialogs";
 import { type ProjectTab, ProjectTabs } from "@/components/app/project-tabs";
 import { DeleteCost, DeleteNote, DeletePhoto, NudgeButton, PhaseActions, WithdrawChange, WithdrawDecision } from "@/components/app/record-actions";
@@ -21,13 +24,13 @@ import { requireMember } from "@/server/session";
 
 export const metadata: Metadata = { title: "Job", robots: { index: false } };
 
-const TABS: ProjectTab[] = ["quote", "schedule", "photos", "changes"];
+const TABS: ProjectTab[] = ["quote", "schedule", "photos", "changes", "messages"];
 const COST_LABEL = { materials: "Materials", labour: "Labour", subcontractor: "Subcontractors", permit: "Permits", other: "Other" } as const;
 
 export default async function ProjectPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> }) {
   const [{ id }, { tab }, { org }] = await Promise.all([params, searchParams, requireMember()]);
   if (!(await projectInOrg(org.id, id))) notFound();
-  const [r, priv] = await Promise.all([loadSharedRecord(id), loadPrivateRecord(id)]);
+  const [r, priv, thread] = await Promise.all([loadSharedRecord(id), loadPrivateRecord(id), loadThread(id)]);
   if (!r) notFound();
 
   const { project, client, quote, totals } = r;
@@ -48,6 +51,9 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
                 <IconReceipt className="ti" size={16} aria-hidden />Final bill
               </Link>
             )}
+            <Link className="tpill" href={`/p/${project.clientLinkToken}`} target="_blank" style={{ textDecoration: "none" }}>
+              <IconEye className="ti" size={16} aria-hidden />Preview
+            </Link>
             <CopyLink token={project.clientLinkToken} />
             {approved && <SendChangeDialog projectId={id} clientFirst={first} />}
           </>
@@ -57,7 +63,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
       </Topbar>
       <Page>
         <header className="dash-head rise" style={{ alignItems: "center" }}>
-          <span className="project__icon project__icon--mono" style={{ width: 44, height: 44, borderRadius: 12 }}><IconHomeFilled className="ti" size={20} aria-hidden /></span>
+          <span className="project__icon project__icon--mono" style={{ width: 44, height: 44, borderRadius: 12 }}><RecordIconPicker kind="project" id={project.id} value={project.icon} label="Job icon" /></span>
           <div style={{ flex: 1, minWidth: 0 }}>
             <h1 className="t-title" style={{ margin: 0 }}>{project.name}</h1>
             <p>{[client?.name, project.address, project.startsOn && `${fmtDay(project.startsOn)} – ${fmtDay(project.finishesOn)}`].filter(Boolean).join(" · ")}</p>
@@ -66,7 +72,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
           {r.openDecisions.length + pending.length > 0 && <span className="badge badge--wait">{r.openDecisions.length + pending.length} waiting on {first}</span>}
         </header>
 
-        <div className="client__grid" style={{ gridTemplateColumns: "minmax(0,1.7fr) minmax(0,1fr)" }}>
+        <div className="client__grid project-grid">
           <ProjectTabs
             initial={TABS.includes(tab as ProjectTab) ? (tab as ProjectTab) : "quote"}
             panels={{
@@ -155,6 +161,12 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
                     <History changes={r.changes} />
                   </div>
                 </div>
+              ),
+              messages: (
+                <section className="card card--stack">
+                  <div className="panel__head" style={{ paddingBottom: 8 }}><h3>Messages with {first}</h3><span className="spacer" /><span className="t-caption muted">{first} sees this thread on their link</span></div>
+                  <ProjectThread projectId={id} items={thread} clientFirst={first} />
+                </section>
               ),
             }}
           />

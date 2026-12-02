@@ -1,0 +1,92 @@
+/* In-app controls that replace the browser's own: select, date, stepper, color, validation, tooltips, scrollbars. */
+
+/* -- Select ------------------------------------------------------------- */
+.select { position: relative; min-width: 0; }
+.select__btn { display: flex; align-items: center; gap: 8px; text-align: left; cursor: pointer; background: var(--card); }
+.select__btn:disabled { opacity: 0.5; cursor: default; }
+.select__btn > span { flex: 1; min-width: 0; }
+.select__chev { color: var(--muted-foreground); flex: none; }
+.select__menu, .datepick__menu, .colorpick { z-index: 90; }
+.select__menu { max-height: min(320px, 60vh); overflow-y: auto; min-width: 0; }
+.select__menu .menu__item[aria-selected="true"] { font-weight: 500; }
+.select__check { margin-left: auto; flex: none; color: var(--foreground) !important; }
+
+/* -- Date picker -------------------------------------------------------- */
+.datepick { position: relative; min-width: 0; }
+.datepick__btn { display: flex; align-items: center; gap: 8px; text-align: left; cursor: pointer; background: var(--card); }
+.datepick__btn > .ti { color: var(--muted-foreground); flex: none; }
+.datepick:has(.proxy-input[aria-invalid]) .datepick__btn { box-shadow: 0 0 0 1px var(--destructive), 0 0 0 4px color-mix(in oklch, var(--destructive) 20%, transparent); }
+.proxy-input { position: absolute; left: 50%; bottom: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+.datepick__menu { width: 288px; padding: 10px; }
+.datepick__head { display: flex; align-items: center; gap: 2px; padding: 0 2px 8px 6px; }
+.datepick__head b { flex: 1; font-size: 13px; font-weight: 600; }
+.datepick__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.datepick__dow { height: 24px; display: grid; place-items: center; font-size: 11px; font-weight: 500; color: var(--muted-foreground); }
+.datepick__day {
+  position: relative; height: 34px; border: 0; border-radius: 9px; background: transparent; font-size: 13px; font-variant-numeric: tabular-nums;
+  cursor: pointer; outline: none; transition: background var(--dur-hover), scale 160ms var(--spring-swap);
+}
+.datepick__day:hover { background: var(--accent); }
+.datepick__day:active { scale: 0.92; }
+.datepick__day:focus-visible { box-shadow: 0 0 0 2px var(--ring); }
+.datepick__day[data-outside] { color: var(--muted-foreground); opacity: 0.6; }
+.datepick__day[data-today]::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--pace, #909cc2); }
+.datepick__day[aria-selected="true"] { background: var(--foreground); color: var(--background); font-weight: 600; }
+.datepick__day[aria-selected="true"]::after { background: var(--background); }
+.datepick__day:disabled { opacity: 0.3; cursor: default; background: transparent; }
+.datepick__foot { display: flex; justify-content: space-between; gap: 6px; padding-top: 8px; margin-top: 6px; border-top: 1px solid var(--border); }
+
+/* -- Stepper ------------------------------------------------------------ */
+.stepper { display: flex; align-items: center; gap: 4px; padding: 3px; border-radius: var(--radius); box-shadow: 0 0 0 1px var(--border); background: var(--card); }
+.stepper:focus-within { box-shadow: 0 0 0 2px var(--ring); }
+.stepper__input { height: 30px; flex: 1; text-align: center; box-shadow: none !important; background: transparent; }
+.stepper__unit { font-size: 12px; color: var(--muted-foreground); padding-right: 4px; }
+.stepper__btn { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border: 0; border-radius: 9px; background: var(--well); color: var(--foreground-soft); cursor: pointer; transition: background var(--dur-hover), scale 160ms var(--spring-swap); }
+.stepper__btn:hover { background: var(--accent); color: var(--foreground); }
+.stepper__btn:active { scale: 0.9; }
+.stepper__btn:disabled { opacity: 0.35; cursor: default; }
+
+/* -- Color picker ------------------------------------------------------- */
+.colorpick { width: 232px; padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+.colorpick__field { position: relative; height: 140px; border-radius: 10px; touch-action: none; cursor: crosshair; outline: none; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08); }
+.colorpick__field::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent); }
+.colorpick__rail { position: relative; height: 12px; border-radius: 999px; touch-action: none; cursor: pointer; outline: none; background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
+.colorpick__knob { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; box-shadow: 0 0 0 2px #fff, 0 1px 4px rgb(0 0 0 / 0.35); pointer-events: none; }
+.colorpick__field:focus-visible, .colorpick__rail:focus-visible { box-shadow: 0 0 0 2px var(--ring); }
+.colorpick__row { display: flex; align-items: center; gap: 8px; }
+.colorpick__row .input { height: 30px; flex: 1; text-transform: uppercase; }
+.colorpick__chip { width: 24px; height: 24px; flex: none; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12); }
+
+/* -- Inline validation (FormGuard) ---------------------------------------- */
+.field[data-error]::after, [data-error-host][data-error]::after {
+  content: attr(data-error); font-size: 12px; font-weight: 500; color: var(--destructive);
+  animation: w-rise-fade var(--dur-rise) var(--ease-out) both, w-rise-y var(--dur-spring-rise) var(--spring-rise) both;
+}
+[data-error-host][data-error] { flex-wrap: wrap; }
+[data-error-host][data-error]::after { flex-basis: 100%; order: 9; }
+[aria-invalid="true"]:not(.input):not(.proxy-input) { box-shadow: 0 0 0 1px var(--destructive); }
+
+/* -- Tooltips (data-tip), in place of native title bubbles ---------------- */
+.icon-btn[data-tip], .icon-pick__opt[data-tip] { position: relative; }
+[data-tip]::after {
+  content: attr(data-tip); position: absolute; z-index: 70; bottom: calc(100% + 6px); left: 50%; translate: -50% 2px; scale: 0.96;
+  padding: 3px 8px; border-radius: 7px; white-space: nowrap; pointer-events: none;
+  background: var(--foreground); color: var(--background); font-size: 11.5px; font-weight: 500; line-height: 18px;
+  opacity: 0; transition: opacity var(--dur-menu) var(--ease-out), translate var(--dur-spring-flip) var(--spring-flip), scale var(--dur-spring-flip) var(--spring-flip);
+}
+[data-tip]:hover::after, [data-tip]:focus-visible::after { opacity: 1; translate: -50% 0; scale: 1; transition-delay: 350ms; }
+
+/* -- Browser chrome: scrollbars, autofill -------------------------------- */
+html, .menu, .main__scroll, .thread__list, textarea { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--foreground) 22%, transparent) transparent; }
+input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus, textarea:-webkit-autofill {
+  -webkit-text-fill-color: var(--foreground); caret-color: var(--foreground);
+  -webkit-box-shadow: 0 0 0 1000px var(--card) inset, 0 0 0 1px var(--border); transition: background-color 9999s;
+}
+input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
+input::-ms-reveal, input::-ms-clear { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .datepick__day, .stepper__btn, [data-tip]::after { transition: none; }
+  .field[data-error]::after, [data-error-host][data-error]::after { animation: none; }
+}

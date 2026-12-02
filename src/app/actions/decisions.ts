@@ -2,7 +2,7 @@
 
 import { and, eq } from "drizzle-orm";
 import { getDb, schema } from "@/db";
-import { day, requiredText, text, uuid } from "@/server/form";
+import { day, pickIcon, requiredText, text, uuid } from "@/server/form";
 import { type ActionResult, attempt, UserError } from "@/server/result";
 import { refreshRecord } from "@/server/revalidate";
 import { memberForAction, projectForAction } from "@/server/session";
@@ -24,7 +24,7 @@ export async function askDecision(_prev: ActionResult | null, form: FormData): P
         const [phase] = await db.select({ id: schema.phases.id }).from(schema.phases).where(and(eq(schema.phases.id, blocksPhaseId), eq(schema.phases.projectId, project.id))).limit(1);
         if (!phase) throw new UserError("That phase isn't on this job anymore.");
       }
-      await db.insert(schema.decisions).values({ projectId: project.id, title, options, blocksPhaseId, dueOn: day(form, "dueOn", { label: "a due date" }) });
+      await db.insert(schema.decisions).values({ projectId: project.id, title, icon: pickIcon(form), options, blocksPhaseId, dueOn: day(form, "dueOn", { label: "a due date" }) });
       refreshRecord(project.clientLinkToken);
     },
     "Question sent to the client link",

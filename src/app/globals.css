@@ -9,6 +9,7 @@
 @import "../styles/pace/landing2.css" layer(components);
 @import "../styles/site.css" layer(components);
 @import "../styles/app.css" layer(components);
+@import "../styles/controls.css" layer(components);
 
 @custom-variant dark (&:where(.dark, .dark *));
 

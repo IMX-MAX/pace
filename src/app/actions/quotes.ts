@@ -3,6 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import { getDb, schema } from "@/db";
+import { isIconKey } from "@/content/icons";
 import { lineTotal } from "@/lib/money";
 import { type ActionResult, attempt, UserError } from "@/server/result";
 import { refreshRecord } from "@/server/revalidate";
@@ -13,7 +14,7 @@ export type QuoteDraft = {
   taxRateBps: number;
   showUnitPrices: boolean;
   allowLinkApproval: boolean;
-  sections: { title: string; items: { description: string; quantity: number; unit: string; unitPriceCents: number }[] }[];
+  sections: { title: string; icon?: string; items: { description: string; quantity: number; unit: string; unitPriceCents: number }[] }[];
 };
 
 async function quoteForAction(quoteId: string) {
@@ -55,7 +56,7 @@ export async function saveQuote(quoteId: string, draft: QuoteDraft): Promise<Act
     const { quote, project } = await quoteForAction(quoteId);
     validate(draft);
     const db = getDb();
-    const sections = draft.sections.map((s, position) => ({ id: randomUUID(), quoteId, position, title: s.title.trim() }));
+    const sections = draft.sections.map((s, position) => ({ id: randomUUID(), quoteId, position, title: s.title.trim(), icon: isIconKey(s.icon) ? s.icon : null }));
     const items = draft.sections.flatMap((s, si) =>
       s.items.map((i, position) => ({
         sectionId: sections[si].id,

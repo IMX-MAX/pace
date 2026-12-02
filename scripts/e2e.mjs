@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 // End-to-end flow against a running `next start` and the real Neon database:
 // sign up → onboarding → new job → quote → client approval → change → decision → photo → bill.
 // Usage: SITE_URL=http://localhost:3100 bun scripts/e2e.mjs
@@ -14,6 +15,26 @@ const errors = [];
 for (const p of [page]) {
   p.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
   p.on("console", (m) => m.type() === "error" && errors.push(`console: ${m.text().slice(0, 200)}`));
+}
+const cont = () => page.locator("button:has-text('Continue'):visible").click();
+
+/** Picks an option in the in-app Select. */
+async function pickOption(scope, label, text) {
+  await page.click(`${scope} [role=combobox][aria-label="${label}"]`);
+  await page.locator(".select__menu[data-open] [role=option]", { hasText: text }).first().click();
+}
+
+/** Picks a day in the in-app DatePicker, paging months until it is shown. */
+async function pickDate(scope, label, iso) {
+  await page.click(`${scope} .datepick__btn[aria-label="${label}"]`);
+  const menu = page.locator(".datepick__menu[data-open]");
+  for (let i = 0; i < 36; i++) {
+    const day = menu.locator(`[data-iso="${iso}"]:not([data-outside])`);
+    if (await day.count()) return day.click();
+    const shown = await menu.locator("[data-iso]:not([data-outside])").first().getAttribute("data-iso");
+    await menu.locator(`button[aria-label="${shown < iso ? "Next" : "Previous"} month"]`).click();
+  }
+  throw new Error(`date ${iso} not reachable`);
 }
 const step = (s) => console.log(`✓ ${s}`);
 const expectText = async (p, text) => {
@@ -37,23 +58,21 @@ try {
   step("sign up → onboarding");
 
   await page.fill('input[name="company"]', "Northline QA Renovations");
-  await page.selectOption('select[name="trade"]', "Kitchen & bath");
+  await pickOption("form", "Trade", "Kitchen & bath");
   await page.fill('input[name="city"]', "Toronto");
   await page.click('button[type="submit"]');
   await page.waitForURL(/onboarding\/job/, { timeout: 20000 });
   step("company created → first job step");
 
-  await page.click("text=Continue");
-  await expectText(page, "Name");
   await page.fill('input[name="clientName"]', "Maria Alvarez");
   await page.fill('input[name="clientEmail"]', "maria@example.com");
-  await page.click("text=Continue");
+  await cont();
   await page.fill('input[name="name"]', "Kitchen refresh");
   await page.fill('input[name="address"]', "41 Linden Ave, Toronto");
-  await page.fill('input[name="startsOn"]', "2026-12-07");
-  await page.fill('input[name="finishesOn"]', "2026-12-20");
+  await pickDate("form", "Start date", "2026-12-07");
+  await pickDate("form", "Target finish", "2026-12-20");
   await expectText(page, "Kitchen refresh");
-  await page.click("text=Continue");
+  await cont();
   await page.click('button[role="radio"]:has-text("Kitchen")');
   await page.click("text=Create job and build the quote");
   await page.waitForURL(/projects\/.+\/quote/, { timeout: 20000 });
@@ -61,6 +80,7 @@ try {
   step(`job created from Kitchen scope (${projectId})`);
 
   const prices = page.locator('input[aria-label="Unit price"]');
+  await prices.first().waitFor();
   const n = await prices.count();
   for (let i = 0; i < n; i++) await prices.nth(i).fill(String(100 + i * 50));
   await page.waitForSelector("text=Draft saved", { timeout: 15000 });
@@ -84,8 +104,8 @@ try {
   cp.on("pageerror", (e) => errors.push(`client pageerror: ${e.message}`));
   await cp.goto(`${base}/p/${token}`);
   await expectText(cp, "Your quote");
-  cp.once("dialog", (d) => d.accept());
   await cp.click("button:has-text('Approve quote')");
+  await cp.click(".dialog--confirm[data-open] button:has-text('Approve quote')");
   await expectText(cp, "Your total");
   step("client approved quote on phone");
 
@@ -93,10 +113,10 @@ try {
   for (const [name, s, e] of [["Demolition", "2026-12-07", "2026-12-08"], ["Electrical rough-in", "2026-12-09", "2026-12-11"]]) {
     await page.click("button:has-text('Add phase')");
     await page.fill('.dialog[data-open] input[name="name"]', name);
-    await page.fill('.dialog[data-open] input[name="startsOn"]', s);
-    await page.fill('.dialog[data-open] input[name="endsOn"]', e);
+    await pickDate(".dialog[data-open]", "Starts", s);
+    await pickDate(".dialog[data-open]", "Ends", e);
     await page.click(".dialog[data-open] button[type=submit]");
-    await expectText(page, name);
+    await page.locator(".tabs-panel:not([hidden]) .tl__name", { hasText: name }).first().waitFor();
   }
   step("added 2 phases");
 
@@ -127,7 +147,7 @@ try {
   step("added private cost and note");
 
   await page.goto(`${base}/app/projects/${projectId}?tab=photos`);
-  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGNgYGD4z8DAwMDAwMDAAAANBAEAbwV7AAAAAElFTkSuQmCC", "base64");
+  const png = readFileSync(new URL("./fixtures/site.png", import.meta.url));
   await page.fill('input[aria-label="Caption"]', "Demo done");
   await page.setInputFiles('input[type="file"]', { name: "site.png", mimeType: "image/png", buffer: png });
   await expectText(page, "Demo done");
@@ -146,6 +166,33 @@ try {
   if (!photoOk) throw new Error("photo failed to load on client link");
   step("client picked grout, approved CO-1, sees photo");
 
+  await cp.fill(".thread__input", "Can we start at 9 on Monday?");
+  await cp.click("button[aria-label='Send message']");
+  await cp.locator(".bubble:not([data-pending])", { hasText: "Can we start at 9 on Monday?" }).waitFor();
+  await page.goto(`${base}/app`);
+  const unread = await page.locator(".bell__count:visible").textContent();
+  if (!unread || Number(unread.replace("+", "")) < 3) throw new Error(`expected bell notifications, got ${unread}`);
+  await page.locator(".bell__btn:visible").click();
+  await expectText(page, "New message on");
+  await page.goto(`${base}/app/projects/${projectId}?tab=messages`);
+  await expectText(page, "Can we start at 9 on Monday?");
+  await page.fill(".tabs-panel:not([hidden]) .thread__input", "Yes, 9 works. See you then.");
+  await page.click(".tabs-panel:not([hidden]) button[aria-label='Send message']");
+  await page.locator(".bubble:not([data-pending])", { hasText: "Yes, 9 works" }).waitFor();
+  await cp.reload();
+  await expectText(cp, "Yes, 9 works. See you then.");
+  step(`messages both ways, bell showed ${unread} unread`);
+
+  await page.goto(`${base}/app/settings`);
+  await page.fill('textarea[name="portalWelcome"]', "WelcomeQA thanks for choosing us");
+  await page.locator('label.toggle-row:has-text("Photos") input').uncheck();
+  await page.click("form:has(textarea[name=portalWelcome]) button[type=submit]");
+  await expectText(page, "Branding saved");
+  await cp.reload();
+  await expectText(cp, "WelcomeQA thanks for choosing us");
+  if (await cp.locator("h3:has-text('Latest photos')").count()) throw new Error("photos should be hidden on client link");
+  step("settings: welcome message and hidden photos reach the client link");
+
   const otherToken = await fetch(`${base}/api/photos/00000000-0000-0000-0000-000000000000?t=${token}`);
   if (otherToken.status !== 404) throw new Error("photo route should 404 for unknown id");
 
@@ -153,8 +200,8 @@ try {
   await page.click("button:has-text('Draw up final bill')");
   await expectText(page, "Matches the agreed total");
   await expectText(page, "CO-1");
-  page.once("dialog", (d) => d.accept());
   await page.click("button:has-text('Send to Maria')");
+  await page.click(".dialog--confirm[data-open] button:has-text('Send bill')");
   await expectText(page, "Sent");
   step("final bill drawn, reconciled and sent");
 
@@ -165,7 +212,7 @@ try {
   await expectText(page, "Deposit");
   step("payment recorded");
 
-  for (const r of ["/app", "/app/quotes", "/app/schedule", "/app/clients", `/app/projects/${projectId}`]) {
+  for (const r of ["/app", "/app/quotes", "/app/schedule", "/app/clients", "/app/settings", `/app/projects/${projectId}`]) {
     await page.goto(`${base}${r}`);
     await page.waitForLoadState("networkidle");
   }

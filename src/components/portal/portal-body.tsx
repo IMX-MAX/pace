@@ -96,10 +96,10 @@ export function PortalBody({ p, token, preview }: { p: Portal; token: string; pr
               ))}
             </div>
           )}
-          <div className="card">
+          {p.org.portalShowPhotos && <div className="card">
             <div className="panel__head"><h3>Latest photos</h3></div>
             <div className="panel__body"><PhotoGrid photos={p.photos.slice(0, 6)} token={token} empty="Photos from site show up here." /></div>
-          </div>
+          </div>}
         </div>
         <div className="stack" style={{ gap: 12 }}>
           {approved && (
@@ -108,14 +108,16 @@ export function PortalBody({ p, token, preview }: { p: Portal; token: string; pr
               <Ledger totals={totals} approvedAt={quote.approvedAt} />
             </div>
           )}
-          <div className="card">
-            <div className="panel__head"><h3>Timeline</h3></div>
-            <Timeline phases={p.phases} empty="Your contractor will add the schedule here." />
-          </div>
+          {p.org.portalShowTimeline && (
+            <div className="card">
+              <div className="panel__head"><h3>Timeline</h3></div>
+              <Timeline phases={p.phases} empty="Your contractor will add the schedule here." />
+            </div>
+          )}
         </div>
       </div>
 
-      {approved && (
+      {approved && p.org.portalShowHistory && (
         <div className="card">
           <div className="panel__head" style={{ paddingBottom: 4 }}><h3>Every change, and when</h3></div>
           <History changes={p.changes.filter((c) => c.status !== "withdrawn")} empty="No changes so far. If anything changes, it shows up here with the price and when you decided." />

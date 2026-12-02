@@ -13,7 +13,7 @@ export function EmailCapture({ source, className = "lfoot__form" }: { source: st
   }, [state, toast]);
 
   return (
-    <form className={className} action={action}>
+    <form className={className} action={action} data-error-host="">
       <input type="hidden" name="source" value={source} />
       <input type="email" name="email" placeholder="you@yourcrew.ca" aria-label="Email" required disabled={pending} />
       <button disabled={pending}>{pending ? "Sending…" : "Get started"}</button>

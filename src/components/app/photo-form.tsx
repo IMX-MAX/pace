@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/ui/select";
 import { IconAlertCircleFilled, IconCamera } from "@tabler/icons-react";
 import { useRef, useState, useTransition } from "react";
 import { postPhoto } from "@/app/actions/photos";
@@ -64,10 +65,7 @@ export function PhotoForm({ projectId, phases }: { projectId: string; phases: { 
       <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
         <input className="input" style={{ flex: "1 1 200px" }} value={caption} onChange={(e) => setCaption(e.target.value)} maxLength={120} placeholder="Caption, e.g. Drywall up in the kitchen" aria-label="Caption" />
         {phases.length > 0 && (
-          <select className="input" style={{ flex: "0 1 180px" }} value={phaseId} onChange={(e) => setPhaseId(e.target.value)} aria-label="Phase">
-            <option value="">No phase</option>
-            {phases.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-          </select>
+          <Select style={{ flex: "0 1 180px" }} value={phaseId} onChange={setPhaseId} aria-label="Phase" options={[{ value: "", label: "No phase" }, ...phases.map((p) => ({ value: p.id, label: p.name }))]} />
         )}
         <button type="button" className="btn btn--outline" onClick={() => input.current?.click()} disabled={pending}>
           <IconCamera className="ti" size={16} aria-hidden />
