@@ -41,20 +41,19 @@ export async function addNote(_prev: ActionResult | null, form: FormData): Promi
   );
 }
 
-async function owned<T extends typeof schema.jobCosts | typeof schema.internalNotes>(table: T, id: string) {
+async function owned(kind: "cost" | "note", id: string) {
   const { org } = await memberForAction();
-  const [row] = await getDb()
-    .select({ id: table.id })
-    .from(table)
-    .innerJoin(schema.projects, eq(schema.projects.id, table.projectId))
-    .where(and(eq(table.id, id), eq(schema.projects.organizationId, org.id)))
-    .limit(1);
-  if (!row) throw new UserError("That entry doesn't exist anymore.");
+  const db = getDb();
+  const rows =
+    kind === "cost"
+      ? await db.select({ id: schema.jobCosts.id }).from(schema.jobCosts).innerJoin(schema.projects, eq(schema.projects.id, schema.jobCosts.projectId)).where(and(eq(schema.jobCosts.id, id), eq(schema.projects.organizationId, org.id))).limit(1)
+      : await db.select({ id: schema.internalNotes.id }).from(schema.internalNotes).innerJoin(schema.projects, eq(schema.projects.id, schema.internalNotes.projectId)).where(and(eq(schema.internalNotes.id, id), eq(schema.projects.organizationId, org.id))).limit(1);
+  if (!rows.length) throw new UserError("That entry doesn't exist anymore.");
 }
 
 export async function deleteCost(costId: string): Promise<ActionResult> {
   return attempt("deleteCost", async () => {
-    await owned(schema.jobCosts, costId);
+    await owned("cost", costId);
     await getDb().delete(schema.jobCosts).where(eq(schema.jobCosts.id, costId));
     refreshRecord();
   });
@@ -62,7 +61,7 @@ export async function deleteCost(costId: string): Promise<ActionResult> {
 
 export async function deleteNote(noteId: string): Promise<ActionResult> {
   return attempt("deleteNote", async () => {
-    await owned(schema.internalNotes, noteId);
+    await owned("note", noteId);
     await getDb().delete(schema.internalNotes).where(eq(schema.internalNotes.id, noteId));
     refreshRecord();
   });
