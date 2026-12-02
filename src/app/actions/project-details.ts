@@ -27,7 +27,7 @@ export type JobDetails = {
 /** Everything the Edit details panel needs for one job. */
 export async function getJobDetails(projectId: string): Promise<JobDetails | null> {
   try {
-    const { org, project } = await projectForAction(projectId);
+    const { org, project } = await projectForAction(projectId, { read: true });
     const db = getDb();
     const [clients, [client]] = await Promise.all([
       db.select({ id: schema.clients.id, name: schema.clients.name, email: schema.clients.email }).from(schema.clients).where(eq(schema.clients.organizationId, org.id)).orderBy(asc(schema.clients.name)),

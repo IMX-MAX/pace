@@ -9,7 +9,7 @@ import { comparison } from "@/content/pricing";
 
 export const metadata: Metadata = {
   title: "Pricing",
-  description: "Starter is $49.99 a month, or $40 a month billed annually, for a crew of three. Clients are always free.",
+  description: "Starter is $60 a month, or $50 a month billed annually, for a crew of three. Clients are always free.",
 };
 
 function Cell({ v }: { v: string | boolean }) {

@@ -3,8 +3,8 @@ export type Billing = "monthly" | "annual";
 export const starterPlan = {
   name: "Starter",
   audience: "For crews of up to 3",
-  price: { monthly: "$49.99", annual: "$40" },
-  note: { monthly: "Billed monthly. Cancel anytime.", annual: "Billed annually at $480. Cancel anytime." },
+  price: { monthly: "$60", annual: "$50" },
+  note: { monthly: "Billed monthly. Cancel anytime.", annual: "Billed annually at $600. Cancel anytime." },
   features: [
     "Unlimited jobs and client links",
     "Itemized quotes with payment schedules",

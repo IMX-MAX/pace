@@ -8,18 +8,14 @@ import { getDb, schema } from "@/db";
 import { appOrigin, emailLayout, sendEmail } from "@/server/email";
 import { type ActionResult, attempt, UserError } from "@/server/result";
 import { refreshRecord } from "@/server/revalidate";
-import { getMembership, memberForAction } from "@/server/session";
+import { adminForAction, getMembership } from "@/server/session";
 
 export type Role = (typeof schema.memberRole.enumValues)[number];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const INVITE_COOKIE = "pace-invite";
 const DAYS = 14;
 
-async function owner() {
-  const m = await memberForAction();
-  if (m.member.role !== "owner") throw new UserError("Only an owner can manage the team.");
-  return m;
-}
+const owner = adminForAction;
 
 export type InviteResult = ActionResult & { link?: string; emailed?: boolean };
 
@@ -28,8 +24,7 @@ export async function inviteMember(email: string, role: Role): Promise<InviteRes
   let link = "";
   let emailed = false;
   const result = await attempt("inviteMember", async () => {
-    const m = await memberForAction();
-    if (m.member.role !== "owner" && m.member.role !== "lead") throw new UserError("Ask an owner or lead to invite people.");
+    const m = await adminForAction();
     if (!schema.memberRole.enumValues.includes(role)) throw new UserError("Pick a role.");
     if (role === "owner" && m.member.role !== "owner") throw new UserError("Only an owner can invite another owner.");
     const to = email.trim().toLowerCase();
@@ -66,11 +61,12 @@ async function ownersLeft(orgId: string, except: string) {
 
 export async function setMemberRole(memberId: string, role: Role): Promise<ActionResult> {
   return attempt("setMemberRole", async () => {
-    const { org } = await owner();
+    const { org, member } = await owner();
     if (!schema.memberRole.enumValues.includes(role)) throw new UserError("Pick a role.");
     const db = getDb();
     const [target] = await db.select().from(schema.members).where(and(eq(schema.members.id, memberId), eq(schema.members.organizationId, org.id))).limit(1);
     if (!target) throw new UserError("They're not on the team anymore.");
+    if (member.role !== "owner" && (target.role === "owner" || role === "owner")) throw new UserError("Only an owner can change who's an owner.");
     if (target.role === "owner" && role !== "owner" && !(await ownersLeft(org.id, target.id))) throw new UserError("A workspace needs at least one owner. Make someone else an owner first.");
     await db.update(schema.members).set({ role }).where(eq(schema.members.id, target.id));
     refreshRecord();
@@ -84,6 +80,7 @@ export async function removeMember(memberId: string): Promise<ActionResult> {
     const db = getDb();
     const [target] = await db.select().from(schema.members).where(and(eq(schema.members.id, memberId), eq(schema.members.organizationId, org.id))).limit(1);
     if (!target) throw new UserError("They're not on the team anymore.");
+    if (target.role === "owner" && member.role !== "owner") throw new UserError("Only an owner can remove another owner.");
     await db.delete(schema.members).where(eq(schema.members.id, target.id));
     refreshRecord();
   }, "Removed from the team");

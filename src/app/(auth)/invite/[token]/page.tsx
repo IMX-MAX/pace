@@ -42,7 +42,7 @@ async function Invite({ params }: { params: Promise<{ token: string }> }) {
         <>
           <span className="t-caption muted">Invitation</span>
           <h1 className="t-title" style={{ margin: 0 }}>Join {row.org.name} on Pace</h1>
-          <p className="muted">You&apos;ll share the same jobs, quotes, schedule and client messages as the rest of the team, as {row.invite.role === "owner" ? "an owner" : `a ${row.invite.role}`}. The invite is for {row.invite.email}.</p>
+          <p className="muted">You&apos;ll share the same jobs, quotes, schedule and client messages as the rest of the team, as {row.invite.role === "owner" || row.invite.role === "admin" ? `an ${row.invite.role}` : `a ${row.invite.role}`}. The invite is for {row.invite.email}.</p>
           <InviteActions token={token} state={!m ? "signed-out" : m.member ? "member" : "ready"} orgName={m?.org?.name ?? null} email={m?.user.email ?? null} />
         </>
       )}

@@ -10,10 +10,10 @@ import { copyText } from "@/lib/clipboard";
 import { IconAlertCircleFilled, IconTrash, IconUserPlus } from "@/lib/icons";
 
 const ROLES: { value: Role; label: string; hint: string }[] = [
-  { value: "owner", label: "Owner", hint: "Everything, including team and account" },
-  { value: "lead", label: "Lead", hint: "All jobs; can invite people" },
-  { value: "office", label: "Office", hint: "All jobs, quotes and bills" },
-  { value: "subcontractor", label: "Sub", hint: "All jobs, no team changes" },
+  { value: "owner", label: "Owner", hint: "Everything, including billing, owners and deleting the workspace" },
+  { value: "admin", label: "Admin", hint: "Every job plus settings, branding and the team" },
+  { value: "member", label: "Member", hint: "Works on every job: quotes, schedule, changes, costs and messages" },
+  { value: "viewer", label: "Viewer", hint: "Read-only access to every job" },
 ];
 const LABEL = Object.fromEntries(ROLES.map((r) => [r.value, r.label])) as Record<Role, string>;
 
@@ -24,10 +24,11 @@ export function TeamPanel({ me, members, invites }: { me: { id: string; role: Ro
   const run = useRunAction();
   const toast = useToast();
   const [email, setEmail] = useState("");
-  const [role, setRole] = useState<Role>("lead");
+  const [role, setRole] = useState<Role>("member");
   const [busy, setBusy] = useState(false);
   const owner = me.role === "owner";
-  const canInvite = owner || me.role === "lead";
+  const canInvite = owner || me.role === "admin";
+  const canEdit = (m: Member) => canInvite && (owner || m.role !== "owner");
 
   async function invite(e: React.FormEvent) {
     e.preventDefault();
@@ -45,10 +46,10 @@ export function TeamPanel({ me, members, invites }: { me: { id: string; role: Ro
 
   const memberMenu = (m: Member): MenuEntry[] => [
     { group: m.name },
-    ...ROLES.map((r) => ({ label: `Make ${r.label.toLowerCase()}`, disabled: !owner || m.role === r.value, hint: m.role === r.value ? "Current" : undefined, onSelect: () => run(() => setMemberRole(m.id, r.value)) })),
+    ...ROLES.map((r) => ({ label: `Make ${r.label.toLowerCase()}`, disabled: !canEdit(m) || m.role === r.value || (!owner && r.value === "owner"), hint: m.role === r.value ? "Current" : undefined, onSelect: () => run(() => setMemberRole(m.id, r.value)) })),
     "sep",
     { label: "Copy email", onSelect: async () => toast((await copyText(m.email)) ? "Copied" : "Couldn't copy") },
-    { label: "Remove from team", icon: IconTrash, danger: true, disabled: !owner || m.id === me.id, onSelect: () => run(() => removeMember(m.id), { confirm: { title: `Remove ${m.name}?`, body: "They lose access to every job right away. Their messages and notes stay.", confirmLabel: "Remove", tone: "danger" } }) },
+    { label: "Remove from team", icon: IconTrash, danger: true, disabled: !canEdit(m) || m.id === me.id, onSelect: () => run(() => removeMember(m.id), { confirm: { title: `Remove ${m.name}?`, body: "They lose access to every job right away. Their messages and notes stay.", confirmLabel: "Remove", tone: "danger" } }) },
   ];
 
   return (
@@ -70,8 +71,8 @@ export function TeamPanel({ me, members, invites }: { me: { id: string; role: Ro
                 <div className="truncate" style={{ fontWeight: 500 }}>{m.name}{m.id === me.id && <span className="muted"> (you)</span>}</div>
                 <div className="t-caption muted truncate">{m.email}</div>
               </div>
-              {owner ? (
-                <Select value={m.role} onChange={(v) => v !== m.role && run(() => setMemberRole(m.id, v as Role))} aria-label={`${m.name}'s role`} options={ROLES.map((r) => ({ value: r.value, label: r.label }))} />
+              {canEdit(m) && m.id !== me.id ? (
+                <Select value={m.role} onChange={(v) => v !== m.role && run(() => setMemberRole(m.id, v as Role))} aria-label={`${m.name}'s role`} options={ROLES.filter((r) => owner || r.value !== "owner").map((r) => ({ value: r.value, label: r.label }))} />
               ) : (
                 <span className="badge badge--outline">{LABEL[m.role]}</span>
               )}
@@ -87,7 +88,7 @@ export function TeamPanel({ me, members, invites }: { me: { id: string; role: Ro
               <span className="truncate">{i.email}</span>
               <span className={`badge ${i.expired ? "badge--danger" : "badge--outline"}`}>{i.expired ? "Expired" : LABEL[i.role]}</span>
               {canInvite && <button type="button" className="btn btn--ghost btn--sm" onClick={() => run(async () => { const r = await inviteMember(i.email, i.role); if (r.ok && !r.emailed && r.link) await copyText(r.link); return r; })}>Resend</button>}
-              {owner && <button type="button" className="btn btn--ghost btn--sm" onClick={() => run(() => revokeInvite(i.id))}>Cancel</button>}
+              {canInvite && <button type="button" className="btn btn--ghost btn--sm" onClick={() => run(() => revokeInvite(i.id))}>Cancel</button>}
             </div>
           ))}
         </section>

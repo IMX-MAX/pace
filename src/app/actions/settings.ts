@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { getDb, schema } from "@/db";
 import { requiredText, text } from "@/server/form";
 import { type ActionResult, attempt, UserError } from "@/server/result";
-import { memberForAction } from "@/server/session";
+import { adminForAction } from "@/server/session";
 
 const LOGO_TYPES = ["image/png", "image/jpeg", "image/webp", "image/svg+xml"];
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -18,7 +18,7 @@ function refresh() {
 
 export async function saveCompany(_: unknown, form: FormData): Promise<ActionResult> {
   return attempt("saveCompany", async () => {
-    const { org } = await memberForAction();
+    const { org } = await adminForAction();
     const rate = Number(String(form.get("taxRate") ?? "").trim() || "0");
     if (!Number.isFinite(rate) || rate < 0 || rate > 30) throw new UserError("Tax rate needs to be between 0 and 30%.");
     const email = text(form, "email", { label: "an email", max: 120 });
@@ -48,7 +48,7 @@ async function readLogo(form: FormData, field: string) {
 
 export async function saveBranding(_: unknown, form: FormData): Promise<ActionResult> {
   return attempt("saveBranding", async () => {
-    const { org } = await memberForAction();
+    const { org } = await adminForAction();
     const color = String(form.get("brandColor") ?? "").trim();
     if (color && !HEX.test(color)) throw new UserError("Pick a brand color.");
     const patch: Partial<typeof schema.organizations.$inferInsert> = { brandColor: color || null, updatedAt: new Date() };
@@ -65,7 +65,7 @@ export async function saveBranding(_: unknown, form: FormData): Promise<ActionRe
 
 export async function saveClientLink(_: unknown, form: FormData): Promise<ActionResult> {
   return attempt("saveClientLink", async () => {
-    const { org } = await memberForAction();
+    const { org } = await adminForAction();
     const flag = (k: string) => form.get(k) === "on";
     await getDb()
       .update(schema.organizations)
@@ -84,7 +84,7 @@ export async function saveClientLink(_: unknown, form: FormData): Promise<Action
 /** Feature switches and tax. Turning tax off zeroes it on quotes that aren't approved yet; approved quotes and bills keep theirs. */
 export async function savePreferences(_: unknown, form: FormData): Promise<ActionResult> {
   return attempt("savePreferences", async () => {
-    const { org } = await memberForAction();
+    const { org } = await adminForAction();
     const prefs = Object.fromEntries(PREFS.map((p) => [p.key, form.get(p.key) === "on"]));
     const taxEnabled = form.get("taxEnabled") === "on";
     const db = getDb();

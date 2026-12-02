@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IconBuildingWarehouse, IconLink, IconPalette, IconSettings, IconUserCircle, IconUsers } from "@/lib/icons";
+import { IconBuildingWarehouse, IconReceipt, IconLink, IconPalette, IconSettings, IconUserCircle, IconUsers } from "@/lib/icons";
 
 const SECTIONS = [
   { href: "company", label: "Company", icon: IconBuildingWarehouse },
@@ -10,6 +10,7 @@ const SECTIONS = [
   { href: "client-link", label: "Client link", icon: IconLink },
   { href: "preferences", label: "Preferences", icon: IconSettings },
   { href: "team", label: "Team", icon: IconUsers },
+  { href: "billing", label: "Billing", icon: IconReceipt },
   { href: "account", label: "Account", icon: IconUserCircle },
 ] as const;
 

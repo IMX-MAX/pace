@@ -3,7 +3,7 @@ import { createdAt, id, updatedAt } from "./_shared";
 
 const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
 
-export const memberRole = pgEnum("member_role", ["owner", "lead", "office", "subcontractor"]);
+export const memberRole = pgEnum("member_role", ["owner", "admin", "member", "viewer"]);
 
 /** A contractor company. Everything private hangs off an organization. */
 export const organizations = pgTable("organizations", {
@@ -51,7 +51,7 @@ export const members = pgTable(
     userId: text("user_id").notNull().unique(),
     name: text("name").notNull(),
     email: text("email").notNull(),
-    role: memberRole("role").notNull().default("lead"),
+    role: memberRole("role").notNull().default("member"),
     createdAt: createdAt(),
   },
   (t) => [uniqueIndex("members_org_email_idx").on(t.organizationId, t.email)],
@@ -82,7 +82,7 @@ export const invitations = pgTable(
       .notNull()
       .references(() => organizations.id, { onDelete: "cascade" }),
     email: text("email").notNull(),
-    role: memberRole("role").notNull().default("lead"),
+    role: memberRole("role").notNull().default("member"),
     token: text("token").notNull().unique(),
     invitedBy: uuid("invited_by").references(() => members.id, { onDelete: "set null" }),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),

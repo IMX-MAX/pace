@@ -131,7 +131,7 @@ export async function saveReceipt(form: FormData): Promise<ActionResult<{ id: st
 
 export async function getReceipt(id: string): Promise<ActionResult<ReceiptDraft & { projectId: string }>> {
   return attempt("getReceipt", async () => {
-    const { org } = await memberForAction();
+    const { org } = await memberForAction({ read: true });
     const db = getDb();
     const [r] = await db
       .select({ r: schema.receipts, orgId: schema.projects.organizationId })
