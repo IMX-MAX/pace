@@ -15,7 +15,7 @@ import { usePathname } from "next/navigation";
 import { signOut } from "@/app/actions/auth";
 import { PaceLogo } from "@/components/brand/pace-logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
-import { StoredIcon } from "@/content/icons";
+import { StoredIcon } from "@/components/ui/stored-icon";
 import { type BellItem, NotificationBell } from "./notification-bell";
 
 export type SidebarJob = { id: string; label: string; waiting: boolean };

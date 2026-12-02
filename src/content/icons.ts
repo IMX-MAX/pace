@@ -1,7 +1,6 @@
-import { createElement } from "react";
 import {
   IconBath, IconBolt, IconBrush, IconBuildingWarehouse, IconCalendarEvent, IconDoor, IconDroplet, IconFence, IconFlame,
-  IconHammer, IconHome, IconHomeFilled, IconLamp, IconLayoutGrid, IconPaint, IconPlant2, IconQuestionMark, IconRuler2,
+  IconHammer, IconHome, IconLamp, IconLayoutGrid, IconPaint, IconPlant2, IconQuestionMark, IconRuler2,
   IconSofa, IconStairs, IconTools, IconToolsKitchen2, IconTrees, IconTruck, IconWall, IconWindow, type Icon,
 } from "@/lib/icons";
 
@@ -34,15 +33,12 @@ export const PICKABLE_ICONS: Record<string, Icon> = {
   question: IconQuestionMark,
 };
 
-export type IconKey = keyof typeof PICKABLE_ICONS;
+/** Any Solar Linear icon can be stored as `solar:<Name>`, e.g. `solar:HomeAngle`. */
+const SOLAR_KEY = /^solar:[A-Z][A-Za-z0-9]{1,60}$/;
 
-export const isIconKey = (v: unknown): v is IconKey => typeof v === "string" && v in PICKABLE_ICONS;
+export const isIconKey = (v: unknown): v is string => typeof v === "string" && (v in PICKABLE_ICONS || SOLAR_KEY.test(v));
 
-export function iconFor(key: string | null | undefined, fallback: Icon = IconHomeFilled): Icon {
-  return (key && PICKABLE_ICONS[key]) || fallback;
-}
+export const solarName = (key: string) => (SOLAR_KEY.test(key) ? `${key.slice(6)}Icon` : null);
 
-/** Renders a stored icon key, falling back when it's empty or unknown. */
-export function StoredIcon({ name, fallback, size = 16, className = "ti" }: { name: string | null | undefined; fallback?: Icon; size?: number; className?: string }) {
-  return createElement(iconFor(name, fallback), { className, size, "aria-hidden": true });
-}
+/** Splits "HomeAngle2" into "home angle 2" for search and labels. */
+export const iconLabel = (key: string) => (key.startsWith("solar:") ? key.slice(6) : key).replace(/([a-z])([A-Z0-9])/g, "$1 $2").toLowerCase();

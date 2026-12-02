@@ -1,4 +1,4 @@
-import { StoredIcon } from "@/content/icons";
+import { StoredIcon } from "@/components/ui/stored-icon";
 import { IconCircleCheckFilled, IconCircleDashed, IconCircleDot } from "@/lib/icons";
 import type { ReactNode } from "react";
 import { fmtDay } from "@/lib/dates";

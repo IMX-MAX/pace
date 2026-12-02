@@ -1,10 +1,12 @@
 "use client";
 
-import { createElement, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { createElement, useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { type IconTarget, setRecordIcon } from "@/app/actions/icons";
-import { iconFor, PICKABLE_ICONS } from "@/content/icons";
-import { useAnchor } from "@/lib/use-anchor";
+import { iconLabel, PICKABLE_ICONS } from "@/content/icons";
+import { IconSearch, type Icon } from "@/lib/icons";
+import { usePopover } from "@/lib/use-popover";
+import { loadSolar, useIcon } from "./stored-icon";
 
 type IconPickerProps = {
   name?: string;
@@ -14,83 +16,74 @@ type IconPickerProps = {
   label?: string;
 };
 
-const subscribe = () => () => {};
+const MAX_SHOWN = 240;
 
-/** A button showing the chosen icon that opens a grid of icons. Posts `name` with the form when given. */
+/** A button showing the chosen icon that opens a searchable grid: the kit's picks, then every Solar icon. */
 export function IconPicker({ name, defaultValue, value, onChange, label = "Icon" }: IconPickerProps) {
   const [inner, setInner] = useState(defaultValue ?? "");
   const current = value ?? inner;
-  const [open, setOpen] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
+  const { open, setOpen, trigger, menu, pos, mounted } = usePopover(300);
+  const [query, setQuery] = useState("");
+  const [all, setAll] = useState<[string, Icon][] | null>(null);
+  const search = useRef<HTMLInputElement>(null);
   const id = useId();
-  const btn = useRef<HTMLButtonElement>(null);
-  const pos = useAnchor(btn, open, 196);
-  const menu = useRef<HTMLDivElement>(null);
-  const mounted = useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false,
-  );
+  const Shown = useIcon(current);
 
   useEffect(() => {
     if (!open) return;
-    const onDown = (e: PointerEvent) =>
-      !root.current?.contains(e.target as Node) && !menu.current?.contains(e.target as Node) && setOpen(false);
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && (e.stopPropagation(), setOpen(false));
-    document.addEventListener("pointerdown", onDown);
-    document.addEventListener("keydown", onKey, true);
+    let alive = true;
+    loadSolar().then((m) => {
+      if (!alive) return;
+      setAll(Object.entries(m).filter(([k]) => k.endsWith("Icon")).map(([k, I]) => [`solar:${k.slice(0, -4)}`, I]));
+    });
+    const raf = requestAnimationFrame(() => search.current?.focus());
     return () => {
-      document.removeEventListener("pointerdown", onDown);
-      document.removeEventListener("keydown", onKey, true);
+      alive = false;
+      cancelAnimationFrame(raf);
     };
   }, [open]);
+
+  const results = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const kit = Object.entries(PICKABLE_ICONS).filter(([k]) => !q || iconLabel(k).includes(q));
+    const rest = (all ?? []).filter(([k]) => !q || iconLabel(k).includes(q));
+    return { kit, rest: rest.slice(0, MAX_SHOWN), more: Math.max(0, rest.length - MAX_SHOWN) };
+  }, [all, query]);
 
   function pick(key: string) {
     setInner(key);
     onChange?.(key);
     setOpen(false);
+    trigger.current?.focus();
   }
 
+  const opt = ([key, I]: [string, Icon]) => (
+    <button key={key} type="button" role="option" aria-selected={key === current} className="icon-pick__opt" aria-label={iconLabel(key)} onClick={() => pick(key)}>
+      {createElement(I, { className: "ti", size: 18, "aria-hidden": true })}
+    </button>
+  );
+
   return (
-    <div className="icon-pick" ref={root}>
+    <div className="icon-pick">
       {name && <input type="hidden" name={name} value={current} />}
-      <button
-        ref={btn}
-        type="button"
-        className="icon-pick__btn"
-        aria-label={label}
-        aria-haspopup="true"
-        aria-expanded={open}
-        aria-controls={id}
-        onClick={() => setOpen((o) => !o)}
-      >
-        {createElement(iconFor(current), { className: "ti", size: 18, "aria-hidden": true })}
+      <button ref={trigger} type="button" className="icon-pick__btn" aria-label={label} aria-haspopup="listbox" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+        {createElement(Shown, { className: "ti", size: 18, "aria-hidden": true })}
       </button>
       {mounted &&
         createPortal(
-          <div
-            ref={menu}
-            id={id}
-            className="menu icon-pick__menu"
-            style={pos}
-            role="listbox"
-            aria-label={label}
-            data-open={open ? "" : undefined}
-          >
-            {Object.entries(PICKABLE_ICONS).map(([key, I]) => (
-              <button
-                key={key}
-                type="button"
-                role="option"
-                aria-selected={key === current}
-                className="icon-pick__opt"
-                aria-label={key}
-                data-tip={key}
-                onClick={() => pick(key)}
-              >
-                <I className="ti" size={18} aria-hidden />
-              </button>
-            ))}
+          <div ref={menu} id={id} className="menu icon-pick__menu" style={pos} data-open={open ? "" : undefined}>
+            <label className="icon-pick__search">
+              <IconSearch className="ti" size={14} aria-hidden />
+              <input ref={search} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search 1,700 icons" aria-label="Search icons" />
+            </label>
+            <div className="icon-pick__scroll" role="listbox" aria-label={label}>
+              {results.kit.length > 0 && <div className="icon-pick__group">Suggested</div>}
+              <div className="icon-pick__grid">{results.kit.map(opt)}</div>
+              <div className="icon-pick__group">{all ? "All icons" : "Loading icons…"}</div>
+              <div className="icon-pick__grid">{results.rest.map(opt)}</div>
+              {results.more > 0 && <div className="icon-pick__more">{results.more} more. Keep typing to narrow it down.</div>}
+              {all && !results.kit.length && !results.rest.length && <div className="icon-pick__more">No icons match “{query}”.</div>}
+            </div>
           </div>,
           document.body,
         )}
@@ -99,17 +92,7 @@ export function IconPicker({ name, defaultValue, value, onChange, label = "Icon"
 }
 
 /** An icon picker that saves straight to a record. */
-export function RecordIconPicker({
-  kind,
-  id,
-  value,
-  label,
-}: {
-  kind: IconTarget;
-  id: string;
-  value: string | null;
-  label?: string;
-}) {
+export function RecordIconPicker({ kind, id, value, label }: { kind: IconTarget; id: string; value: string | null; label?: string }) {
   const [current, setCurrent] = useState(value ?? "");
   return (
     <IconPicker
