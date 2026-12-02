@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { ContractorShell } from "@/components/app/contractor-shell";
 import { ConfirmProvider } from "@/components/ui/confirm-dialog";
+import { ContextMenuProvider } from "@/components/ui/context-menu";
 import { ToastProvider } from "@/components/ui/toast";
 
 /* Contractor back office. Every page below checks the session itself; proxy.ts redirects signed-out visitors first. */
@@ -8,9 +9,11 @@ export default function ContractorLayout({ children }: { children: React.ReactNo
   return (
     <ToastProvider>
       <ConfirmProvider>
-      <Suspense fallback={<ShellSkeleton />}>
-        <ContractorShell>{children}</ContractorShell>
-      </Suspense>
+        <ContextMenuProvider>
+          <Suspense fallback={<ShellSkeleton />}>
+            <ContractorShell>{children}</ContractorShell>
+          </Suspense>
+        </ContextMenuProvider>
       </ConfirmProvider>
     </ToastProvider>
   );

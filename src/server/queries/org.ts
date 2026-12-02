@@ -67,3 +67,13 @@ export type Job = Awaited<ReturnType<typeof loadOrg>>[number];
 export const clientFirstName = (job: Pick<Job, "client">) => job.client?.name.split(" ")[0] ?? "your client";
 export const jobLabel = (job: Pick<Job, "project" | "client">) =>
   job.client ? `${job.client.name.split(" ").at(-1)} · ${job.project.name}` : job.project.name;
+
+/** Archived jobs, kept off every other list. */
+export const loadArchived = cache(async (orgId: string) =>
+  getDb()
+    .select({ project: projects, client: clients })
+    .from(projects)
+    .leftJoin(clients, eq(clients.id, projects.clientId))
+    .where(and(eq(projects.organizationId, orgId), eq(projects.status, "archived")))
+    .orderBy(desc(projects.updatedAt)),
+);
