@@ -76,7 +76,7 @@ export function Thread({ items, me, send, otherName, disabled, placeholder, onOp
           className="thread__input"
           value={body}
           onChange={(e) => setBody(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && (e.preventDefault(), submit())}
+          onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && (e.preventDefault(), submit())}
           placeholder={disabled ? "Messaging is off in preview" : (placeholder ?? `Message ${otherName}…`)}
           rows={1}
           maxLength={2000}
