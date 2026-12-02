@@ -1,18 +1,19 @@
 import "server-only";
-import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 
 const m = schema.messages;
 
 /** The shared thread for one job. Safe for the client link: messages hold nothing private. */
 export async function loadThread(projectId: string) {
-  return getDb()
+  const latest = await getDb()
     .select({ id: m.id, author: m.author, body: m.body, createdAt: m.createdAt, readAt: m.readAt, memberName: schema.members.name })
     .from(m)
     .leftJoin(schema.members, eq(schema.members.id, m.memberId))
     .where(eq(m.projectId, projectId))
-    .orderBy(asc(m.createdAt))
+    .orderBy(desc(m.createdAt))
     .limit(300);
+  return latest.reverse();
 }
 
 export type ThreadMessage = Awaited<ReturnType<typeof loadThread>>[number];
