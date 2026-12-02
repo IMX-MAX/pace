@@ -1,0 +1,48 @@
+"use server";
+
+import { and, eq, isNull } from "drizzle-orm";
+import { getDb, schema } from "@/db";
+import { notify } from "@/server/notify";
+import { type ActionResult, attempt, UserError } from "@/server/result";
+import { refreshRecord } from "@/server/revalidate";
+import { projectForAction } from "@/server/session";
+
+const clean = (body: string) => {
+  const text = String(body ?? "").trim();
+  if (!text) throw new UserError("Write a message first.");
+  if (text.length > 2000) throw new UserError("Messages can be up to 2,000 characters.");
+  return text;
+};
+
+export async function sendContractorMessage(projectId: string, body: string): Promise<ActionResult> {
+  return attempt("sendContractorMessage", async () => {
+    const { project, member } = await projectForAction(projectId);
+    const db = getDb();
+    await db.insert(schema.messages).values({ projectId: project.id, author: "contractor", memberId: member.id, body: clean(body) });
+    await db.update(schema.messages).set({ readAt: new Date() }).where(and(eq(schema.messages.projectId, project.id), eq(schema.messages.author, "client"), isNull(schema.messages.readAt)));
+    refreshRecord(project.clientLinkToken);
+  });
+}
+
+export async function sendClientMessage(token: string, body: string): Promise<ActionResult> {
+  return attempt("sendClientMessage", async () => {
+    if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) throw new UserError("This link isn't valid anymore.");
+    const db = getDb();
+    const [project] = await db.select().from(schema.projects).where(eq(schema.projects.clientLinkToken, token)).limit(1);
+    if (!project) throw new UserError("This link isn't valid anymore.");
+    const text = clean(body);
+    await db.insert(schema.messages).values({ projectId: project.id, author: "client", body: text });
+    await notify(project, "message", `New message on ${project.name}: ${text.slice(0, 80)}`, "messages");
+    refreshRecord(token);
+  });
+}
+
+/** Marks the client's messages on a job as read once the contractor opens the thread. */
+export async function markThreadRead(projectId: string): Promise<void> {
+  try {
+    const { project } = await projectForAction(projectId);
+    await getDb().update(schema.messages).set({ readAt: new Date() }).where(and(eq(schema.messages.projectId, project.id), eq(schema.messages.author, "client"), isNull(schema.messages.readAt)));
+  } catch {
+    /* Read receipts are best-effort. */
+  }
+}

@@ -2,7 +2,7 @@
 
 import { and, eq, max, ne } from "drizzle-orm";
 import { getDb, schema } from "@/db";
-import { day, requiredText } from "@/server/form";
+import { day, pickIcon, requiredText } from "@/server/form";
 import { type ActionResult, attempt, UserError } from "@/server/result";
 import { refreshRecord } from "@/server/revalidate";
 import { memberForAction, projectForAction } from "@/server/session";
@@ -20,7 +20,7 @@ export async function addPhase(_prev: ActionResult | null, form: FormData): Prom
       if (endsOn! < startsOn!) throw new UserError("The phase ends before it starts.");
       const db = getDb();
       const [{ last }] = await db.select({ last: max(schema.phases.position) }).from(schema.phases).where(eq(schema.phases.projectId, project.id));
-      await db.insert(schema.phases).values({ projectId: project.id, position: (last ?? -1) + 1, name, startsOn, endsOn });
+      await db.insert(schema.phases).values({ projectId: project.id, position: (last ?? -1) + 1, name, icon: pickIcon(form), startsOn, endsOn });
       if (!project.finishesOn || endsOn! > project.finishesOn) {
         await db.update(schema.projects).set({ finishesOn: endsOn }).where(eq(schema.projects.id, project.id));
       }

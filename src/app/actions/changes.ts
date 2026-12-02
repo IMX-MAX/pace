@@ -2,7 +2,7 @@
 
 import { and, eq, sql } from "drizzle-orm";
 import { getDb, schema } from "@/db";
-import { int, money, requiredText, text } from "@/server/form";
+import { int, money, pickIcon, requiredText, text } from "@/server/form";
 import { type ActionResult, attempt, UserError } from "@/server/result";
 import { refreshRecord } from "@/server/revalidate";
 import { memberForAction, projectForAction } from "@/server/session";
@@ -21,6 +21,7 @@ export async function sendChange(_prev: ActionResult | null, form: FormData): Pr
     const values = {
       projectId: project.id,
       title: requiredText(form, "title", { label: "what's changing", max: 120 }),
+      icon: pickIcon(form),
       description: text(form, "description", { label: "the details", max: 600 }),
       amountCents: money(form, "amount", { label: "the price difference", allowNegative: true }),
       scheduleDays: int(form, "days", { label: "the schedule effect", min: -60, max: 120 }),

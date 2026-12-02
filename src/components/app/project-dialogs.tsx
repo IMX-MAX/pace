@@ -7,6 +7,7 @@ import { sendChange } from "@/app/actions/changes";
 import { addCost, addNote } from "@/app/actions/private";
 import { recordPayment } from "@/app/actions/bill";
 import { useToast } from "@/components/ui/toast";
+import { IconPicker } from "@/components/ui/icon-picker";
 import { Field, FormDialog } from "./form-dialog";
 
 type Base = { projectId: string };
@@ -25,7 +26,7 @@ export function SendChangeDialog({ projectId, clientFirst, className = "tpill" }
       hidden={{ projectId }}
       onDone={(r) => r.ok && toast(`CO-${(r.data as { number: number }).number} sent to ${clientFirst}`)}
     >
-      <Field label="What's changing"><input className="input" name="title" required maxLength={120} placeholder="Two extra island outlets" /></Field>
+      <Field label="What's changing"><div className="input-with-icon"><IconPicker name="icon" defaultValue="electrical" label="Icon" /><input className="input" name="title" required maxLength={120} placeholder="Two extra island outlets" /></div></Field>
       <Field label="Details" hint="Optional. What's included, materials, anything they should know."><textarea className="input" name="description" maxLength={600} /></Field>
       <div className="field-row">
         <Field label="Price difference ($)" hint="Use a minus for a credit."><input className="input num" name="amount" inputMode="decimal" required placeholder="420" /></Field>
@@ -38,7 +39,7 @@ export function SendChangeDialog({ projectId, clientFirst, className = "tpill" }
 export function AddPhaseDialog({ projectId, defaultStart }: Base & { defaultStart?: string }) {
   return (
     <FormDialog trigger={<><IconCalendarPlus className="ti" size={14} aria-hidden />Add phase</>} triggerClassName="btn btn--outline btn--sm" title="Add a phase" description="Phases show on the client's timeline and the schedule across jobs." submitLabel="Add phase" action={addPhase} hidden={{ projectId }}>
-      <Field label="Phase"><input className="input" name="name" required maxLength={80} placeholder="Drywall + mudding" /></Field>
+      <Field label="Phase"><div className="input-with-icon"><IconPicker name="icon" defaultValue="wall" label="Icon" /><input className="input" name="name" required maxLength={80} placeholder="Drywall + mudding" /></div></Field>
       <div className="field-row">
         <Field label="Starts"><input className="input" name="startsOn" type="date" required defaultValue={defaultStart} /></Field>
         <Field label="Ends"><input className="input" name="endsOn" type="date" required defaultValue={defaultStart} /></Field>
@@ -50,7 +51,7 @@ export function AddPhaseDialog({ projectId, defaultStart }: Base & { defaultStar
 export function AskDecisionDialog({ projectId, phases, clientFirst }: Base & { phases: Phase[]; clientFirst: string }) {
   return (
     <FormDialog trigger={<><IconMessageQuestion className="ti" size={14} aria-hidden />Ask the client</>} triggerClassName="btn btn--outline btn--sm" title="Ask the client to decide" description={`For choices with no price difference. ${clientFirst} picks one on their link.`} submitLabel="Ask" action={askDecision} hidden={{ projectId }}>
-      <Field label="Question"><input className="input" name="title" required maxLength={120} placeholder="Pick a grout color for the kitchen tile" /></Field>
+      <Field label="Question"><div className="input-with-icon"><IconPicker name="icon" defaultValue="question" label="Icon" /><input className="input" name="title" required maxLength={120} placeholder="Pick a grout color for the kitchen tile" /></div></Field>
       <Field label="Options" hint="Separate with commas."><input className="input" name="options" required placeholder="Bright white, Warm grey, Charcoal" /></Field>
       <div className="field-row">
         <Field label="Blocks phase">

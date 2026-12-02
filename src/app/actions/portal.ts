@@ -4,6 +4,7 @@ import { and, eq, inArray, isNull } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { addDays } from "@/lib/dates";
 import { type ActionResult, attempt, UserError } from "@/server/result";
+import { notify } from "@/server/notify";
 import { refreshRecord } from "@/server/revalidate";
 
 /* The client link has no account: the unguessable token is the credential, checked on every call. */
@@ -28,6 +29,7 @@ export async function approveQuote(token: string, quoteId: string): Promise<Acti
         .returning({ id: schema.quotes.id });
       if (!quote) throw new UserError("This quote can't be approved from here. It may have changed; refresh to see the latest.");
       await db.update(schema.projects).set({ status: "active" }).where(eq(schema.projects.id, project.id));
+      await notify(project, "quote_approved", `Quote approved for ${project.name}`, "quote");
       refreshRecord(token);
     },
     "Quote approved",
@@ -50,6 +52,7 @@ export async function decideChange(token: string, changeId: string, decision: "a
       if (decision === "approved" && change.scheduleDays && project.finishesOn) {
         await db.update(schema.projects).set({ finishesOn: addDays(project.finishesOn, change.scheduleDays) }).where(eq(schema.projects.id, project.id));
       }
+      await notify(project, decision === "approved" ? "change_approved" : "change_declined", `CO-${change.number} ${decision}: ${change.title}`, "changes");
       refreshRecord(token);
     },
     decision === "approved" ? "Change approved. Your total is updated" : "Change declined",
@@ -71,6 +74,7 @@ export async function answerDecision(token: string, decisionId: string, choice: 
         .where(and(eq(schema.decisions.id, decisionId), isNull(schema.decisions.decidedAt)))
         .returning({ id: schema.decisions.id });
       if (!saved) throw new UserError("You already answered this one.");
+      await notify(project, "decision_answered", `${decision.title}: ${choice.split("|")[0]}`, "schedule");
       refreshRecord(token);
     },
     `Saved: ${choice}`,
@@ -86,7 +90,10 @@ export async function markQuoteViewed(token: string): Promise<void> {
       .set({ status: "viewed", viewedAt: new Date() })
       .where(and(eq(schema.quotes.projectId, project.id), eq(schema.quotes.status, "sent")))
       .returning({ id: schema.quotes.id });
-    if (updated.length) refreshRecord(token);
+    if (updated.length) {
+      await notify(project, "quote_viewed", `Quote opened for ${project.name}`, "quote");
+      refreshRecord(token);
+    }
   } catch (error) {
     if (!(error instanceof UserError)) console.error("[action] markQuoteViewed failed", error);
   }

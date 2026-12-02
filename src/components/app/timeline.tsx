@@ -1,3 +1,4 @@
+import { StoredIcon } from "@/content/icons";
 import { IconCircleCheckFilled, IconCircleDashed, IconCircleDot } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 import { fmtDay } from "@/lib/dates";
@@ -20,6 +21,7 @@ export function Timeline({ phases, blocked, actions, empty = "No phases on the s
               <Dot className="ti" size={16} aria-hidden />
             </span>
             <span className="tl__name">
+              {p.icon && <StoredIcon name={p.icon} size={14} className="ti tl__icon" />}
               {p.name}
               {p.status === "active" && <span className="badge" style={{ marginLeft: 6 }}>In progress</span>}
               {p.status === "next" && <span className="badge badge--outline" style={{ marginLeft: 6 }}>Next</span>}

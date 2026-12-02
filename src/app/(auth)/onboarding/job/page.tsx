@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { JobWizard } from "@/components/app/job-wizard/job-wizard";
 import { Steps } from "@/components/app/job-wizard/steps";
+import { ConfirmProvider } from "@/components/ui/confirm-dialog";
 import { ToastProvider } from "@/components/ui/toast";
 import { requireMember } from "@/server/session";
 
@@ -19,6 +20,7 @@ async function FirstJob() {
   const { org } = await requireMember();
   return (
     <ToastProvider>
+      <ConfirmProvider>
       <div className="stack" style={{ gap: 16, width: "100%", maxWidth: 920, alignItems: "center" }}>
         <Steps steps={["Account", "Company", "First job"]} current={2} />
         <div style={{ textAlign: "center" }}>
@@ -29,6 +31,7 @@ async function FirstJob() {
           <JobWizard orgName={org.name} clients={[]} skipHref="/app" />
         </div>
       </div>
+      </ConfirmProvider>
     </ToastProvider>
   );
 }

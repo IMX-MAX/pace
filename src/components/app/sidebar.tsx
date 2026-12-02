@@ -7,6 +7,7 @@ import {
   IconLayoutDashboardFilled,
   IconLogout,
   IconPlus,
+  IconSettings,
   IconUsers,
 } from "@tabler/icons-react";
 import Link from "next/link";
@@ -14,16 +15,19 @@ import { usePathname } from "next/navigation";
 import { signOut } from "@/app/actions/auth";
 import { PaceLogo } from "@/components/brand/pace-logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { StoredIcon } from "@/content/icons";
+import { type BellItem, NotificationBell } from "./notification-bell";
 
 export type SidebarJob = { id: string; label: string; waiting: boolean };
 
-type SidebarProps = { orgName: string; userName: string; jobs: SidebarJob[]; openQuotes: number };
+type SidebarProps = { orgName: string; userName: string; jobs: SidebarJob[]; openQuotes: number; logo: string | null; bell: { items: BellItem[]; unread: number }; icons: Record<string, string | null> };
 
 const NAV = [
   { href: "/app", label: "Dashboard", icon: IconLayoutDashboardFilled, exact: true },
   { href: "/app/quotes", label: "Quotes", icon: IconFileDollarFilled },
   { href: "/app/schedule", label: "Schedule", icon: IconCalendarFilled },
   { href: "/app/clients", label: "Clients", icon: IconUsers },
+  { href: "/app/settings", label: "Settings", icon: IconSettings },
 ];
 
 const initials = (name: string) =>
@@ -34,16 +38,23 @@ const initials = (name: string) =>
     .slice(0, 2)
     .toUpperCase();
 
-export function Sidebar({ orgName, userName, jobs, openQuotes }: SidebarProps) {
+export function Sidebar({ orgName, userName, jobs, openQuotes, logo, bell, icons }: SidebarProps) {
   const path = usePathname();
   const on = (href: string, exact = false) => (exact ? path === href : path === href || path.startsWith(`${href}/`));
 
   return (
     <aside className="sidebar">
       <div className="sidebar__head">
-        <Link href="/app" className="pace-lockup" aria-label="Pace dashboard">
-          <PaceLogo />
+        <Link href="/app" className="pace-lockup" aria-label={`${orgName} dashboard`}>
+          {logo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={logo} alt={orgName} className="org-logo" />
+          ) : (
+            <PaceLogo />
+          )}
         </Link>
+        <span className="spacer" />
+        <NotificationBell items={bell.items} unread={bell.unread} />
       </div>
       <Link className="squish hide-collapsed" href="/app/projects/new" style={{ textDecoration: "none" }}>
         <IconPlus className="ti" size={16} aria-hidden />
@@ -60,7 +71,7 @@ export function Sidebar({ orgName, userName, jobs, openQuotes }: SidebarProps) {
         {jobs.length > 0 && <div className="sgroup-label">Jobs</div>}
         {jobs.map((j) => (
           <Link key={j.id} className="srow" href={`/app/projects/${j.id}`} aria-current={on(`/app/projects/${j.id}`) ? "page" : undefined}>
-            <IconHomeFilled className="ti" size={16} aria-hidden />
+            <StoredIcon name={icons[j.id]} fallback={IconHomeFilled} />
             <span className="srow__label">{j.label}</span>
             {j.waiting && <span className="srow__dot srow__dot--wait" title="Waiting on client" />}
           </Link>
