@@ -1,7 +1,7 @@
 "use client";
 
 import { IconAlertCircleFilled, IconCheck } from "@tabler/icons-react";
-import { type ReactNode, useActionState, useEffect, useRef } from "react";
+import { type ReactNode, startTransition, useActionState, useEffect, useRef } from "react";
 import { useToast } from "@/components/ui/toast";
 import type { ActionResult } from "@/server/result";
 
@@ -30,7 +30,14 @@ export function SettingsForm({ action, title, description, children, submitLabel
   }, [state, toast]);
 
   return (
-    <form ref={card} action={formAction} className="card settings-card rise">
+    <form
+      ref={card}
+      onSubmit={(e) => {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        startTransition(() => formAction(data));
+      }}
+      className="card settings-card rise">
       <div className="settings-card__head">
         <h3>{title}</h3>
         <p className="t-label muted">{description}</p>
