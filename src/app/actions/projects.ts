@@ -75,7 +75,7 @@ export async function createProject(_prev: ActionResult | null, form: FormData):
         finishesOn,
         clientLinkToken: randomBytes(24).toString("base64url"),
       }),
-      db.insert(schema.quotes).values({ id: quoteId, projectId, number: `Q-${1001 + existing}`, taxRateBps: org.taxRateBps }),
+      db.insert(schema.quotes).values({ id: quoteId, projectId, number: `Q-${1001 + existing}`, taxRateBps: org.taxEnabled ? org.taxRateBps : 0 }),
       db.insert(schema.quoteSections).values(sections),
       ...(items.length ? [db.insert(schema.quoteLineItems).values(items)] : []),
     ];

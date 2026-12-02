@@ -40,8 +40,12 @@ export function Sidebar({ orgName, userName, email, jobs, openQuotes, logo, bell
       <div className="sidebar__head">
         <Link href="/app" className="pace-lockup" aria-label={`${orgName} dashboard`}>
           {logo ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={logo} alt={orgName} className="org-logo" />
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={logo} alt={orgName} className="org-logo logo--light" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`${logo}&mode=dark`} alt="" className="org-logo logo--dark" />
+            </>
           ) : (
             <PaceLogo />
           )}

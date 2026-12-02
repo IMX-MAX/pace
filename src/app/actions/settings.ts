@@ -1,6 +1,7 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
+import { PREFS } from "@/content/preferences";
 import { revalidatePath } from "next/cache";
 import { getDb, schema } from "@/db";
 import { requiredText, text } from "@/server/form";
@@ -35,34 +36,63 @@ export async function saveCompany(_: unknown, form: FormData): Promise<ActionRes
   }, "Company details saved");
 }
 
+async function readLogo(form: FormData, field: string) {
+  const logo = form.get(field);
+  if (!(logo instanceof File) || logo.size === 0) return null;
+  if (!LOGO_TYPES.includes(logo.type)) throw new UserError("Logos can be PNG, JPG, WebP or SVG.");
+  if (logo.size > 512 * 1024) throw new UserError("Keep each logo under 512 KB.");
+  const buf = Buffer.from(await logo.arrayBuffer());
+  if (logo.type === "image/svg+xml" && /<script|on\w+=|javascript:/i.test(buf.toString("utf8"))) throw new UserError("That SVG has scripts in it. Export it again without them.");
+  return { buf, type: logo.type };
+}
+
 export async function saveBranding(_: unknown, form: FormData): Promise<ActionResult> {
   return attempt("saveBranding", async () => {
     const { org } = await memberForAction();
     const color = String(form.get("brandColor") ?? "").trim();
     if (color && !HEX.test(color)) throw new UserError("Pick a brand color.");
-    const flag = (k: string) => form.get(k) === "on";
-    const patch: Partial<typeof schema.organizations.$inferInsert> = {
-      brandColor: color || null,
-      portalWelcome: text(form, "portalWelcome", { label: "a welcome message", max: 400 }),
-      portalShowPhotos: flag("portalShowPhotos"),
-      portalShowTimeline: flag("portalShowTimeline"),
-      portalShowHistory: flag("portalShowHistory"),
-      portalShowContact: flag("portalShowContact"),
-    };
-    const logo = form.get("logo");
-    if (logo instanceof File && logo.size > 0) {
-      if (!LOGO_TYPES.includes(logo.type)) throw new UserError("Logos can be PNG, JPG, WebP or SVG.");
-      if (logo.size > 512 * 1024) throw new UserError("Keep the logo under 512 KB.");
-      const buf = Buffer.from(await logo.arrayBuffer());
-      if (logo.type === "image/svg+xml" && /<script|on\w+=|javascript:/i.test(buf.toString("utf8"))) throw new UserError("That SVG has scripts in it. Export it again without them.");
-      patch.logoData = buf;
-      patch.logoType = logo.type;
-    }
-    if (form.get("removeLogo") === "on") {
-      patch.logoData = null;
-      patch.logoType = null;
-    }
+    const patch: Partial<typeof schema.organizations.$inferInsert> = { brandColor: color || null, updatedAt: new Date() };
+    const light = await readLogo(form, "logo");
+    const dark = await readLogo(form, "logoDark");
+    if (light) (patch.logoData = light.buf), (patch.logoType = light.type);
+    if (dark) (patch.logoDarkData = dark.buf), (patch.logoDarkType = dark.type);
+    if (form.get("removeLogo") === "on") (patch.logoData = null), (patch.logoType = null);
+    if (form.get("removeLogoDark") === "on") (patch.logoDarkData = null), (patch.logoDarkType = null);
     await getDb().update(schema.organizations).set(patch).where(eq(schema.organizations.id, org.id));
     refresh();
   }, "Branding saved");
+}
+
+export async function saveClientLink(_: unknown, form: FormData): Promise<ActionResult> {
+  return attempt("saveClientLink", async () => {
+    const { org } = await memberForAction();
+    const flag = (k: string) => form.get(k) === "on";
+    await getDb()
+      .update(schema.organizations)
+      .set({
+        portalWelcome: text(form, "portalWelcome", { label: "a welcome message", max: 400 }),
+        portalShowPhotos: flag("portalShowPhotos"),
+        portalShowTimeline: flag("portalShowTimeline"),
+        portalShowHistory: flag("portalShowHistory"),
+        portalShowContact: flag("portalShowContact"),
+      })
+      .where(eq(schema.organizations.id, org.id));
+    refresh();
+  }, "Client link saved");
+}
+
+/** Feature switches and tax. Turning tax off zeroes it on quotes that aren't approved yet; approved quotes and bills keep theirs. */
+export async function savePreferences(_: unknown, form: FormData): Promise<ActionResult> {
+  return attempt("savePreferences", async () => {
+    const { org } = await memberForAction();
+    const prefs = Object.fromEntries(PREFS.map((p) => [p.key, form.get(p.key) === "on"]));
+    const taxEnabled = form.get("taxEnabled") === "on";
+    const db = getDb();
+    await db.update(schema.organizations).set({ prefs, taxEnabled }).where(eq(schema.organizations.id, org.id));
+    if (!taxEnabled && org.taxEnabled) {
+      const open = db.select({ id: schema.projects.id }).from(schema.projects).where(eq(schema.projects.organizationId, org.id));
+      await db.update(schema.quotes).set({ taxRateBps: 0 }).where(and(inArray(schema.quotes.projectId, open), inArray(schema.quotes.status, ["draft", "sent", "viewed"])));
+    }
+    refresh();
+  }, "Preferences saved");
 }

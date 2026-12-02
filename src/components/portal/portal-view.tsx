@@ -30,8 +30,12 @@ export async function PortalView({ params }: { params: Promise<{ token: string }
       {!preview && p.quote && ["sent", "viewed"].includes(p.quote.status) && <ViewedPing token={token} />}
       <div className="client__bar">
         {p.org.logoType ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img className="client__logo" src={`/api/logo/${p.org.id}?v=${p.org.updatedAt.getTime()}`} alt="" />
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="client__logo logo--light" src={`/api/logo/${p.org.id}?v=${p.org.updatedAt.getTime()}`} alt="" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="client__logo logo--dark" src={`/api/logo/${p.org.id}?v=${p.org.updatedAt.getTime()}&mode=dark`} alt="" />
+          </>
         ) : (
           <span className="client__mark">{initials}</span>
         )}
