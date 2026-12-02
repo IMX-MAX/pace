@@ -131,6 +131,7 @@ export function ScheduleBoard({ projects, editable, linkJobs = false, dayWidth =
 
   /* Drag across a lane to sketch a new phase. */
   const sketch = useRef<{ project: string; from: string } | null>(null);
+  const [sketching, setSketching] = useState(false);
   function dayAt(e: React.PointerEvent, el: HTMLElement) {
     const x = e.clientX - el.getBoundingClientRect().left;
     return days[Math.max(0, Math.min(days.length - 1, Math.floor(x / dayWidth)))];
@@ -141,6 +142,7 @@ export function ScheduleBoard({ projects, editable, linkJobs = false, dayWidth =
     el.setPointerCapture(e.pointerId);
     const d = dayAt(e, el);
     sketch.current = { project, from: d };
+    setSketching(true);
     setDraft({ project, from: d, to: d });
   }
   function onLaneMove(e: React.PointerEvent) {
@@ -151,6 +153,7 @@ export function ScheduleBoard({ projects, editable, linkJobs = false, dayWidth =
   }
   function onLaneUp() {
     sketch.current = null;
+    setSketching(false);
   }
 
   const [renaming, setRenaming] = useState<BoardPhase | null>(null);
@@ -261,7 +264,7 @@ export function ScheduleBoard({ projects, editable, linkJobs = false, dayWidth =
           </div>
         </div>
       </div>
-      {draft && !sketch.current && (
+      {draft && !sketching && (
         <PhaseSheet
           title="New phase"
           sub={`${fmtDay(draft.from)} – ${fmtDay(draft.to)} · ${daysBetween(draft.from, draft.to) + 1} days`}

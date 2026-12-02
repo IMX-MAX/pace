@@ -10,21 +10,26 @@ type SidePanelProps = { open: boolean; onClose: () => void; title: string; sub?:
 export function SidePanel({ open, onClose, title, sub, children, footer, width = 480 }: SidePanelProps) {
   const [shown, setShown] = useState(open);
   const [leaving, setLeaving] = useState(false);
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setShown(true);
+      setLeaving(false);
+    } else if (shown) setLeaving(true);
+  }
   const panel = useRef<HTMLDivElement>(null);
   const back = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (open) {
       back.current = document.activeElement as HTMLElement | null;
-      setShown(true);
-      setLeaving(false);
       return;
     }
-    if (!shown) return;
-    setLeaving(true);
+    if (!leaving) return;
     const t = window.setTimeout(() => (setShown(false), setLeaving(false), back.current?.focus?.()), 220);
     return () => window.clearTimeout(t);
-  }, [open, shown]);
+  }, [open, leaving]);
 
   useEffect(() => {
     if (!open) return;

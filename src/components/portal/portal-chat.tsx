@@ -14,12 +14,14 @@ export function PortalChat({ token, items, contractorFirst, preview }: { token: 
   const button = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
+    // localStorage and the URL hash only exist after hydration.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setSeen(Number(window.localStorage.getItem(key) ?? 0));
     if (window.location.hash === "#messages") setOpen(true);
   }, [key]);
 
   const latest = items.reduce((m, i) => Math.max(m, new Date(i.createdAt).getTime()), 0);
-  const unread = seen === null ? 0 : items.filter((i) => i.author === "contractor" && new Date(i.createdAt).getTime() > seen).length;
+  const unread = seen === null || open ? 0 : items.filter((i) => i.author === "contractor" && new Date(i.createdAt).getTime() > seen).length;
 
   const markSeen = useCallback(() => {
     const now = Math.max(latest, Date.now());
@@ -28,19 +30,24 @@ export function PortalChat({ token, items, contractorFirst, preview }: { token: 
   }, [key, latest]);
 
   useEffect(() => {
-    if (open) markSeen();
-  }, [open, latest, markSeen]);
+    if (open) window.localStorage.setItem(key, String(Math.max(latest, Date.now())));
+  }, [open, latest, key]);
+
+  const close = useCallback(() => {
+    markSeen();
+    setOpen(false);
+  }, [markSeen]);
 
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      setOpen(false);
+      close();
       button.current?.focus();
     };
     const onDown = (e: PointerEvent) => {
       const t = e.target as Node;
-      if (!panel.current?.contains(t) && !button.current?.contains(t)) setOpen(false);
+      if (!panel.current?.contains(t) && !button.current?.contains(t)) close();
     };
     window.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onDown);
@@ -48,11 +55,11 @@ export function PortalChat({ token, items, contractorFirst, preview }: { token: 
       window.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onDown);
     };
-  }, [open]);
+  }, [open, close]);
 
   return (
     <>
-      <button ref={button} type="button" className="tpill chat-btn" aria-expanded={open} aria-controls="client-chat" onClick={() => setOpen((o) => !o)}>
+      <button ref={button} type="button" className="tpill chat-btn" aria-expanded={open} aria-controls="client-chat" onClick={() => (open ? close() : setOpen(true))}>
         <IconMessageCircleFilled className="ti" size={16} aria-hidden />
         <span className="chat-btn__label">Message {contractorFirst}</span>
         {unread > 0 && <span className="chat-btn__badge" aria-label={`${unread} unread`}>{unread}</span>}
@@ -65,7 +72,7 @@ export function PortalChat({ token, items, contractorFirst, preview }: { token: 
               <div className="t-ui truncate">{contractorFirst}</div>
               <div className="t-caption muted">Usually replies the same day</div>
             </div>
-            <button type="button" className="icon-btn" aria-label="Close chat" onClick={() => setOpen(false)}>
+            <button type="button" className="icon-btn" aria-label="Close chat" onClick={close}>
               <IconX className="ti" size={16} aria-hidden />
             </button>
           </div>
