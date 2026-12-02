@@ -20,7 +20,7 @@ export async function PortalView({ params }: { params: Promise<{ token: string }
   const contacts = [
     p.org.phone && { href: `tel:${p.org.phone.replace(/[^\d+]/g, "")}`, label: p.org.phone, Icon: IconPhone },
     (p.org.email ?? p.contractor?.email) && { href: `mailto:${p.org.email ?? p.contractor?.email}`, label: p.org.email ?? p.contractor?.email ?? "", Icon: IconMail },
-    p.org.website && { href: p.org.website.startsWith("http") ? p.org.website : `https://${p.org.website}`, label: p.org.website.replace(/^https?:\/\//, ""), Icon: IconWorld },
+    p.org.website && { href: /^https?:\/\//i.test(p.org.website) ? p.org.website : `https://${p.org.website}`, label: p.org.website.replace(/^https?:\/\//i, ""), Icon: IconWorld },
   ].filter(Boolean) as { href: string; label: string; Icon: typeof IconPhone }[];
 
   return (
