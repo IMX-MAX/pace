@@ -1,0 +1,101 @@
+/* ==========================================================================
+   Base + type scale. Sizes are the ones apps/v2 actually ships (counted
+   across components/): 13.5 for rows, 13 for descriptions, 15 for reading.
+   Tracking is size-specific — tight on display, neutral on body.
+   ========================================================================== */
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+html {
+  font-family: var(--font-sans);
+  font-feature-settings: "liga" 1, "calt" 1, "cv11" 1;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 14px;
+  line-height: 1.5;
+}
+/* Theme swaps ease rather than flash (apple-design §14: no abrupt
+   brightness jumps). Only on while a swap is in flight. */
+html.theme-easing, html.theme-easing * {
+  transition: background-color 280ms var(--ease-out), color 280ms var(--ease-out),
+    border-color 280ms var(--ease-out), box-shadow 280ms var(--ease-out), fill 280ms var(--ease-out) !important;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+::selection { background: color-mix(in oklch, var(--primary) 22%, transparent); }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: var(--radius); }
+svg.ti { flex-shrink: 0; display: block; }
+.num { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--font-mono); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* -- Type scale -------------------------------------------------------- */
+.t-display  { font-size: 44px;   line-height: 48px; font-weight: 600; letter-spacing: -0.035em; }
+.t-greeting { font-size: 28px;   line-height: 36px; font-weight: 500; letter-spacing: -0.025em; }
+.t-title    { font-size: 20px;   line-height: 28px; font-weight: 600; letter-spacing: -0.025em; }
+.t-metric   { font-size: 26px;   line-height: 32px; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.t-heading  { font-size: 15px;   line-height: 24px; font-weight: 600; letter-spacing: -0.015em; }
+.t-reading  { font-size: 15px;   line-height: 24px; font-weight: 400; }
+.t-prose    { font-size: 14.5px; line-height: 1.7;  font-weight: 400; }
+.t-ui       { font-size: 13.5px; line-height: 16px; font-weight: 500; }
+.t-label    { font-size: 13px;   line-height: 18px; font-weight: 400; }
+.t-small    { font-size: 12.5px; line-height: 18px; font-weight: 400; }
+.t-caption  { font-size: 12px;   line-height: 16px; font-weight: 500; }
+.t-micro    { font-size: 11px;   line-height: 16px; font-weight: 500; letter-spacing: 0.01em; }
+.t-muted { color: var(--muted-foreground); }
+.t-soft  { color: var(--foreground-soft); }
+.t-strong { font-weight: 600; }
+
+/* -- Layout helpers (4px grid) ----------------------------------------- */
+.row { display: flex; align-items: center; }
+.col { display: flex; flex-direction: column; }
+.gap-1 { gap: 4px; } .gap-1-5 { gap: 6px; } .gap-2 { gap: 8px; } .gap-2-5 { gap: 10px; }
+.gap-3 { gap: 12px; } .gap-4 { gap: 16px; } .gap-6 { gap: 24px; } .gap-8 { gap: 32px; }
+.grow { flex: 1 1 0; min-width: 0; }
+.ml-auto { margin-left: auto; }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wrap { flex-wrap: wrap; }
+.between { justify-content: space-between; }
+
+/* -- Motion: the app's one entrance (motion.ts `rise`) -------------------
+   Blur is borrowed, never kept: it is dropped the moment the rise lands,
+   because a resting filter pins the element into its own render surface. */
+@keyframes w-rise-fade { from { opacity: 0; filter: blur(4px); } }
+@keyframes w-rise-y { from { translate: 0 10px; } }
+.rise {
+  animation:
+    w-rise-fade var(--dur-rise) var(--ease-out) both,
+    w-rise-y var(--dur-spring-rise) var(--spring-rise) both;
+  animation-delay: calc(var(--i, 0) * var(--stagger));
+}
+@keyframes w-pane-rise { from { opacity: 0; translate: 0 10px; } }
+.pane-rise { animation: w-pane-rise var(--dur-spring-rise) var(--spring-rise) both; animation-delay: calc(var(--i, 0) * var(--stagger)); }
+@keyframes w-body-fade { from { opacity: 0; } }
+.body-fade-in { animation: w-body-fade 200ms var(--ease-out); }
+
+/* Shimmering text — the "thinking" label (globals.css .text-shimmer). */
+.text-shimmer {
+  --shimmer-base: color-mix(in oklab, var(--foreground) 50%, transparent);
+  background-image: linear-gradient(90deg, var(--shimmer-base) 0%, var(--shimmer-base) 40%,
+    var(--foreground) 50%, var(--shimmer-base) 60%, var(--shimmer-base) 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: w-shimmer var(--shimmer-dur, 720ms) linear infinite;
+}
+@keyframes w-shimmer { from { background-position: 100% 0; } to { background-position: 0% 0; } }
+
+@keyframes w-edit-flash {
+  0%, 100% { background-color: transparent; box-shadow: 0 0 0 0 transparent; }
+  14%, 55% { background-color: var(--highlight); box-shadow: 0 0 0 2px var(--highlight); }
+}
+.edit-flash { border-radius: 3px; animation: w-edit-flash 1.6s cubic-bezier(0.22, 0.61, 0.36, 1) forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rise, .pane-rise { animation: w-body-fade 200ms ease both; animation-delay: 0ms; }
+  .text-shimmer { animation: none; color: var(--muted-foreground); background-image: none; }
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}

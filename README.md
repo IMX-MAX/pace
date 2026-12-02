@@ -1,40 +1,40 @@
 # Pace
 
-The shared project record for renovation contractors and their clients: one link from the first quote to the final walkthrough.
+The shared project record for renovation contractors and their clients, from the first quote to the final walkthrough.
 
-This repo holds the Pace front-end prototype: contractor screens, the no-account client link, and the marketing landing page. Every page builds to a single self-contained HTML file (font, icons, CSS and JS inlined).
+One Next.js app holds everything:
 
-| Page | What it is |
+| Route | What |
 | --- | --- |
-| `dist/landing.html` | Landing page: interactive client link, quote builder, scroll-run build timeline, change-order demo, quote-vs-bill comparison, pricing |
-| `dist/pace.html` | Contractor dashboard: active jobs, quotes awaiting approval, decisions holding up work |
-| `dist/pace-project.html` | Project: itemized quote, schedule, photos, change orders (`?tab=changes`), private job costs |
-| `dist/pace-quote.html` | Quote builder with live totals, HST and payment schedule |
-| `dist/pace-bill.html` | Final bill traced to the quote and every approved change |
-| `dist/pace-schedule.html` | Schedule across all jobs |
-| `dist/pace-client.html` | Client link (no account): what's included, progress, decisions, traceable total |
+| `src/app/(marketing)` | Marketing site: `/`, `/product`, `/pricing`, `/resources`, `/resources/[slug]`, `/faq`, `/demo`, `/sign-in` |
+| `src/app/(contractor)` | Contractor back office, starting at `/app` (placeholder) |
+| `src/app/(portal)` | No-account client link at `/p/[token]` (placeholder) |
+| `src/db` | Drizzle schema for Neon Postgres; migrations in `drizzle/` |
+| `prototype/` | The original HTML design kit and screens the app is being built from |
 
-Approving a change on the client link updates the agreed total, finish date and history on every page (demo state lives in `localStorage`; add `?reset=1` to restore it). `?theme=light|dark` forces a theme.
+## Stack
 
-## Build
+Next.js (App Router) · React · TypeScript · Tailwind CSS · Neon Postgres · Drizzle · Bun · Tabler icons
+
+## Setup
 
 ```sh
-bun run build          # src/ -> dist/
-node scripts/sweep.mjs # load every page (light/dark, desktop/mobile), report errors + overflow
-node scripts/capture-landing.mjs light   # landing screenshots into shots/
+bun install
+cp .env.example .env.local   # pooled DATABASE_URL + direct DATABASE_URL_UNPOOLED from Neon
+bun run db:migrate
+bun run build && bun run start
 ```
 
-The sweep and capture scripts drive Chrome over CDP on `localhost:29229`.
+## Scripts
+
+| Script | Does |
+| --- | --- |
+| `bun run lint` / `bun run typecheck` | ESLint / `tsc --noEmit` |
+| `bun run db:generate` | New migration from schema changes |
+| `bun run db:migrate` | Apply migrations (uses the direct connection) |
+| `node scripts/sweep-site.mjs [--shots]` | Load every route in light/dark, desktop/phone against a running server; report runtime errors and overflow |
+| `bun run prototype:build` | Rebuild the HTML prototype |
 
 ## Design
 
-- Built on a design kit extracted from Whirl's `apps/v2` (tokens, components, motion springs) with Apple-style motion and reduced-motion fallbacks.
-- Monotone UI with one brand color, `#909CC2`, for small accents. Green, amber and red only mean status.
-- Logo: `assets/pace-logo.svg` (wordmark + chevrons), `assets/pace-mark.svg` (chevrons), source sheet `assets/pace-logo-source.svg`.
-- Icons: Tabler (`tabler/icons`), only the ones in use.
-
-## Layout
-
-- `src/css`: `tokens`, `base`, `components`, `shell`, `pages` (kit), `reno` (Pace app), `landing` + `landing2` (landing page).
-- `src/js`: `spring.js` (interruptible springs), `kit.js`, `shell.js`, `charts.js`; `reno/` shared Pace data + renderers; `pages/pace-*.js`; `landing/` + `landing2/` landing behaviour. Every module tears down its listeners, observers and timers.
-- `src/partials`: shared head, sidebar, footer and pricing.
+Tokens, components and motion come from Whirl's design system (`src/styles/pace/`), with `#909CC2` as the brand accent. UI stays monotone; green, amber and red are only used for status.

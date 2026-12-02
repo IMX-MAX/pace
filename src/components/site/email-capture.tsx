@@ -1,0 +1,22 @@
+"use client";
+
+import { useActionState, useEffect } from "react";
+import { type FormState, joinWithEmail } from "@/app/actions/leads";
+import { useToast } from "@/components/ui/toast";
+
+export function EmailCapture({ source, className = "lfoot__form" }: { source: string; className?: string }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(joinWithEmail, null);
+  const toast = useToast();
+
+  useEffect(() => {
+    if (state) toast(state.message);
+  }, [state, toast]);
+
+  return (
+    <form className={className} action={action}>
+      <input type="hidden" name="source" value={source} />
+      <input type="email" name="email" placeholder="you@yourcrew.ca" aria-label="Email" required disabled={pending} />
+      <button disabled={pending}>{pending ? "Sending…" : "Get started"}</button>
+    </form>
+  );
+}
