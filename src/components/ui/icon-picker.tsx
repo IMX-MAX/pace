@@ -84,7 +84,8 @@ export function IconPicker({ name, defaultValue, value, onChange, label = "Icon"
                 role="option"
                 aria-selected={key === current}
                 className="icon-pick__opt"
-                title={key}
+                aria-label={key}
+                data-tip={key}
                 onClick={() => pick(key)}
               >
                 <I className="ti" size={18} aria-hidden />

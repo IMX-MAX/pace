@@ -1,5 +1,6 @@
 "use client";
 
+import { DatePicker } from "@/components/ui/date-picker";
 import { IconAlertCircleFilled, IconArrowLeft, IconArrowRight, IconBath, IconHomeFilled, IconSofa, IconSquare, IconToolsKitchen2, IconUserPlus } from "@tabler/icons-react";
 import Link from "next/link";
 import { useActionState, useRef, useState } from "react";
@@ -81,8 +82,8 @@ export function JobWizard({ orgName, clients, skipHref, initialClientId }: JobWi
             <Field label="Job name" hint="Clients see this at the top of their link."><input className="input" name="name" value={v.name} onChange={set("name")} required maxLength={80} placeholder="Kitchen + basement refresh" /></Field>
             <Field label="Address"><input className="input" name="address" value={v.address} onChange={set("address")} maxLength={160} placeholder="41 Linden Ave, Toronto" /></Field>
             <div className="field-row">
-              <Field label="Start date"><input className="input" name="startsOn" type="date" value={v.startsOn} onChange={set("startsOn")} /></Field>
-              <Field label="Target finish" hint="Approved changes move this."><input className="input" name="finishesOn" type="date" value={v.finishesOn} min={v.startsOn || undefined} onChange={set("finishesOn")} /></Field>
+              <Field label="Start date"><DatePicker name="startsOn" value={v.startsOn} onChange={(d) => setV((x) => ({ ...x, startsOn: d }))} aria-label="Start date" /></Field>
+              <Field label="Target finish" hint="Approved changes move this."><DatePicker name="finishesOn" value={v.finishesOn} min={v.startsOn || undefined} onChange={(d) => setV((x) => ({ ...x, finishesOn: d }))} aria-label="Target finish" /></Field>
             </div>
           </div>
         </section>

@@ -2,6 +2,7 @@
 
 import { IconLink } from "@tabler/icons-react";
 import { useToast } from "@/components/ui/toast";
+import { copyText } from "@/lib/clipboard";
 
 type CopyLinkProps = { token: string; className?: string; label?: string; toastText?: string; showIcon?: boolean };
 
@@ -13,12 +14,7 @@ export function CopyLink({ token, className = "tpill", label = "Copy client link
   const toast = useToast();
 
   async function copy() {
-    try {
-      await navigator.clipboard.writeText(clientLinkUrl(token));
-      toast(toastText);
-    } catch {
-      window.prompt("Copy the client link:", clientLinkUrl(token));
-    }
+    toast((await copyText(clientLinkUrl(token))) ? toastText : "Couldn't copy. Open Preview and copy the address bar.");
   }
 
   return (

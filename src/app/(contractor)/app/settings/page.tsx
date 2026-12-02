@@ -1,4 +1,5 @@
 import { IconSettings } from "@tabler/icons-react";
+import { Select } from "@/components/ui/select";
 import type { Metadata } from "next";
 import { saveBranding, saveCompany } from "@/app/actions/settings";
 import { Field } from "@/components/app/form-dialog";
@@ -33,10 +34,7 @@ export default async function SettingsPage() {
             <Field label="Company name"><input className="input" name="name" defaultValue={org.name} required maxLength={80} /></Field>
             <div className="field-row">
               <Field label="Trade">
-                <select className="input" name="trade" defaultValue={org.trade ?? ""}>
-                  <option value="">Not set</option>
-                  {TRADES.map((t) => <option key={t}>{t}</option>)}
-                </select>
+                <Select name="trade" defaultValue={org.trade ?? ""} aria-label="Trade" options={[{ value: "", label: "Not set" }, ...TRADES.map((t) => ({ value: t, label: t }))]} />
               </Field>
               <Field label="City"><input className="input" name="city" defaultValue={org.city ?? ""} maxLength={80} /></Field>
             </div>

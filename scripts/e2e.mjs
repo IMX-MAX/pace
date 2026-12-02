@@ -17,6 +17,25 @@ for (const p of [page]) {
   p.on("console", (m) => m.type() === "error" && errors.push(`console: ${m.text().slice(0, 200)}`));
 }
 const cont = () => page.locator("button:has-text('Continue'):visible").click();
+
+/** Picks an option in the in-app Select. */
+async function pickOption(scope, label, text) {
+  await page.click(`${scope} [role=combobox][aria-label="${label}"]`);
+  await page.locator(".select__menu[data-open] [role=option]", { hasText: text }).first().click();
+}
+
+/** Picks a day in the in-app DatePicker, paging months until it is shown. */
+async function pickDate(scope, label, iso) {
+  await page.click(`${scope} .datepick__btn[aria-label="${label}"]`);
+  const menu = page.locator(".datepick__menu[data-open]");
+  for (let i = 0; i < 36; i++) {
+    const day = menu.locator(`[data-iso="${iso}"]:not([data-outside])`);
+    if (await day.count()) return day.click();
+    const shown = await menu.locator("[data-iso]:not([data-outside])").first().getAttribute("data-iso");
+    await menu.locator(`button[aria-label="${shown < iso ? "Next" : "Previous"} month"]`).click();
+  }
+  throw new Error(`date ${iso} not reachable`);
+}
 const step = (s) => console.log(`✓ ${s}`);
 const expectText = async (p, text) => {
   await p.getByText(text, { exact: false }).first().waitFor({ timeout: 15000 });
@@ -39,7 +58,7 @@ try {
   step("sign up → onboarding");
 
   await page.fill('input[name="company"]', "Northline QA Renovations");
-  await page.selectOption('select[name="trade"]', "Kitchen & bath");
+  await pickOption("form", "Trade", "Kitchen & bath");
   await page.fill('input[name="city"]', "Toronto");
   await page.click('button[type="submit"]');
   await page.waitForURL(/onboarding\/job/, { timeout: 20000 });
@@ -50,8 +69,8 @@ try {
   await cont();
   await page.fill('input[name="name"]', "Kitchen refresh");
   await page.fill('input[name="address"]', "41 Linden Ave, Toronto");
-  await page.fill('input[name="startsOn"]', "2026-12-07");
-  await page.fill('input[name="finishesOn"]', "2026-12-20");
+  await pickDate("form", "Start date", "2026-12-07");
+  await pickDate("form", "Target finish", "2026-12-20");
   await expectText(page, "Kitchen refresh");
   await cont();
   await page.click('button[role="radio"]:has-text("Kitchen")');
@@ -94,8 +113,8 @@ try {
   for (const [name, s, e] of [["Demolition", "2026-12-07", "2026-12-08"], ["Electrical rough-in", "2026-12-09", "2026-12-11"]]) {
     await page.click("button:has-text('Add phase')");
     await page.fill('.dialog[data-open] input[name="name"]', name);
-    await page.fill('.dialog[data-open] input[name="startsOn"]', s);
-    await page.fill('.dialog[data-open] input[name="endsOn"]', e);
+    await pickDate(".dialog[data-open]", "Starts", s);
+    await pickDate(".dialog[data-open]", "Ends", e);
     await page.click(".dialog[data-open] button[type=submit]");
     await page.locator(".tabs-panel:not([hidden]) .tl__name", { hasText: name }).first().waitFor();
   }

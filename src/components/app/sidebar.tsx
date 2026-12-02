@@ -73,7 +73,7 @@ export function Sidebar({ orgName, userName, jobs, openQuotes, logo, bell, icons
           <Link key={j.id} className="srow" href={`/app/projects/${j.id}`} aria-current={on(`/app/projects/${j.id}`) ? "page" : undefined}>
             <StoredIcon name={icons[j.id]} fallback={IconHomeFilled} />
             <span className="srow__label">{j.label}</span>
-            {j.waiting && <span className="srow__dot srow__dot--wait" title="Waiting on client" />}
+            {j.waiting && <span className="srow__dot srow__dot--wait" role="img" aria-label="Waiting on client" />}
           </Link>
         ))}
       </nav>
@@ -86,7 +86,7 @@ export function Sidebar({ orgName, userName, jobs, openQuotes, logo, bell, icons
           </div>
           <ThemeToggle className="icon-btn hide-collapsed" />
           <form action={signOut}>
-            <button type="submit" className="icon-btn hide-collapsed" aria-label="Sign out" title="Sign out">
+            <button type="submit" className="icon-btn hide-collapsed" aria-label="Sign out" data-tip="Sign out">
               <IconLogout className="ti" size={16} aria-hidden />
             </button>
           </form>

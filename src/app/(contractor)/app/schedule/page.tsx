@@ -66,7 +66,7 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
                         <div className="gantt__track" style={{ backgroundSize: `${100 / weeks}% 100%` }}>
                           <span className="gantt__today" style={{ left: `${pct(today)}%` }} />
                           {visible && (
-                            <span className="gantt__bar truncate" data-s={s} style={{ left: `${left}%`, width: `${Math.min(width, 100 - left)}%` }} title={`${ph.name} · ${fmtDay(from)} – ${fmtDay(to)}`}>
+                            <span className="gantt__bar truncate" data-s={s} style={{ left: `${left}%`, width: `${Math.min(width, 100 - left)}%` }} aria-label={`${ph.name} · ${fmtDay(from)} – ${fmtDay(to)}`}>
                               {why ? `Waiting: ${why}` : ph.name}
                             </span>
                           )}

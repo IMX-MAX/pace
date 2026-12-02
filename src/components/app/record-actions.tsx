@@ -1,5 +1,6 @@
 "use client";
 
+import { copyText } from "@/lib/clipboard";
 import { IconTrash } from "@tabler/icons-react";
 import { deletePhase, setPhaseStatus, type PhaseStatus } from "@/app/actions/schedule";
 import { withdrawChange } from "@/app/actions/changes";
@@ -54,12 +55,7 @@ export function NudgeButton({ token, first }: { token: string; first: string }) 
       className="btn btn--ghost btn--sm"
       onClick={async () => {
         const url = `${window.location.origin}/p/${token}`;
-        try {
-          await navigator.clipboard.writeText(url);
-          toast(`Link copied. Send it to ${first} as a reminder`);
-        } catch {
-          window.prompt("Copy the client link:", url);
-        }
+        toast((await copyText(url)) ? `Link copied. Send it to ${first} as a reminder` : "Couldn't copy. Open Preview and copy the address bar.");
       }}
     >
       Nudge {first}

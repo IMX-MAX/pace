@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ColorPicker } from "@/components/ui/color-picker";
 
 const SWATCHES = ["#909CC2", "#5B7DB1", "#3F8F7A", "#B7794A", "#B05B6E", "#7A6BB5", "#4A4A4A"];
 
@@ -13,9 +14,7 @@ export function ColorField({ defaultValue }: { defaultValue: string | null }) {
       {SWATCHES.map((c) => (
         <button key={c} type="button" role="radio" aria-checked={color.toLowerCase() === c.toLowerCase()} aria-label={c} className="swatch" style={{ background: c }} onClick={() => setColor(c)} />
       ))}
-      <label className="swatch swatch--custom" aria-label="Custom color" style={color && !SWATCHES.includes(color) ? { background: color } : undefined}>
-        <input type="color" value={color || "#909cc2"} onChange={(e) => setColor(e.target.value)} />
-      </label>
+      <ColorPicker value={color} onChange={setColor} active={Boolean(color) && !SWATCHES.some((c) => c.toLowerCase() === color.toLowerCase())} />
       {color && <button type="button" className="btn btn--ghost btn--xs" onClick={() => setColor("")}>Use default</button>}
     </div>
   );

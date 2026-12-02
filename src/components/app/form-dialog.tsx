@@ -44,7 +44,7 @@ export function FormDialog({ trigger, triggerClassName = "tpill", title, descrip
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.addEventListener("keydown", onKey);
-    const t = window.setTimeout(() => dialog.current?.querySelector<HTMLElement>("input:not([type=hidden]),textarea,select")?.focus(), 60);
+    const t = window.setTimeout(() => dialog.current?.querySelector<HTMLElement>("input:not([type=hidden]):not(.proxy-input),textarea,select")?.focus(), 60);
     return () => {
       document.removeEventListener("keydown", onKey);
       window.clearTimeout(t);

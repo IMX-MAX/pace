@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { FormGuard } from "@/components/ui/form-guard";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -25,7 +26,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="pace antialiased">{children}</body>
+      <body className="pace antialiased">
+        <FormGuard />
+        {children}
+      </body>
     </html>
   );
 }

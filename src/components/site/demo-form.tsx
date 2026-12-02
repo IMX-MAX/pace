@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/ui/select";
 import { IconCalendar } from "@tabler/icons-react";
 import { useActionState } from "react";
 import { type FormState, requestDemo } from "@/app/actions/leads";
@@ -25,12 +26,7 @@ export function DemoForm() {
         <label className="field"><span>Company</span><input className="input" name="company" autoComplete="organization" /></label>
         <label className="field">
           <span>Crew size</span>
-          <select className="input" name="crewSize" defaultValue="1-3">
-            <option value="1-3">1–3</option>
-            <option value="4-10">4–10</option>
-            <option value="11-25">11–25</option>
-            <option value="26+">26+</option>
-          </select>
+          <Select name="crewSize" defaultValue="1-3" aria-label="Crew size" options={["1-3", "4-10", "11-25", "26+"].map((v) => ({ value: v, label: v.replace("-", "–") }))} />
         </label>
       </div>
       <label className="field"><span>Anything we should know?</span><textarea className="input" name="message" rows={3} /></label>
