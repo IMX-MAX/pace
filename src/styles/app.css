@@ -594,3 +594,49 @@ body.is-marquee, body.is-marquee * { user-select: none !important; cursor: cross
   .receipt-items__amt { grid-column: 1 / 3; text-align: left; }
 }
 @media (prefers-reduced-motion: reduce) { .receipt-shot.is-scanning::after { animation: none; opacity: 0.4; top: 30%; } }
+
+/* ---------- Notes ---------- */
+.note-row { display: flex; align-items: flex-start; gap: 6px; margin: 0 -8px; border-radius: 10px; transition: background-color var(--dur-hover) var(--ease-out); }
+.note-row:hover { background: var(--accent); }
+.note-row__link { flex: 1; min-width: 0; display: grid; gap: 2px; padding: 8px; color: inherit; text-decoration: none; }
+.note-row__title { font-weight: 500; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.note-row__preview { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.note-row > :last-child { margin-top: 6px; }
+.note-status { color: var(--muted-foreground); transition: color var(--dur-hover); }
+.note-status--error { color: var(--destructive); }
+.note-doc { max-width: 760px; margin: 0 auto; padding: 8px 0 120px; display: grid; gap: 8px; }
+.note-doc__meta { display: flex; align-items: center; gap: 6px; }
+.note-doc__title { all: unset; font-size: 30px; line-height: 1.2; font-weight: 650; letter-spacing: -0.02em; color: var(--foreground); padding: 4px 0; }
+.note-doc__title::placeholder { color: var(--muted-foreground); opacity: 0.6; }
+.note-doc__body { min-height: 60vh; border-radius: 12px; }
+.note-doc__body.skel { min-height: 240px; }
+.note-doc .milkdown {
+  --crepe-color-background: transparent;
+  --crepe-color-on-background: var(--foreground);
+  --crepe-color-surface: var(--card);
+  --crepe-color-surface-low: var(--well);
+  --crepe-color-on-surface: var(--foreground);
+  --crepe-color-on-surface-variant: var(--muted-foreground);
+  --crepe-color-outline: var(--border-strong, var(--border));
+  --crepe-color-primary: #909cc2;
+  --crepe-color-secondary: color-mix(in oklab, #909cc2 30%, transparent);
+  --crepe-color-on-secondary: var(--foreground);
+  --crepe-color-inverse: var(--foreground);
+  --crepe-color-on-inverse: var(--background);
+  --crepe-color-inline-code: var(--foreground-soft);
+  --crepe-color-error: var(--destructive);
+  --crepe-color-hover: var(--accent);
+  --crepe-color-selected: color-mix(in oklab, #909cc2 22%, transparent);
+  --crepe-color-inline-area: var(--well);
+  --crepe-font-title: inherit;
+  --crepe-font-default: inherit;
+  --crepe-font-code: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  --crepe-shadow-1: var(--shadow-raised);
+  --crepe-shadow-2: var(--shadow-float, var(--shadow-raised));
+  --crepe-base-font-size: 15px;
+  background: transparent;
+  color: var(--foreground);
+}
+.note-doc .milkdown .ProseMirror { padding: 12px 0 40px 0; outline: none; line-height: 1.65; }
+.note-doc .milkdown .milkdown-slash-menu, .note-doc .milkdown .milkdown-toolbar, .note-doc .milkdown .milkdown-link-edit { border-radius: 12px; backdrop-filter: blur(14px); }
+@media (max-width: 860px) { .note-doc__title { font-size: 24px; } .note-doc .milkdown .ProseMirror { padding-left: 0; } }

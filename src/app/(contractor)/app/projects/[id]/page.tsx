@@ -12,17 +12,19 @@ import { EditJobButton, ProjectStatusButton } from "@/components/app/project-sta
 import { ProjectThread } from "@/components/app/project-thread";
 import { RecordIconPicker } from "@/components/ui/icon-picker";
 import { loadThread } from "@/server/queries/messages";
-import { AddNoteDialog, AddPhaseDialog, AskDecisionDialog, SendChangeDialog } from "@/components/app/project-dialogs";
+import { AddPhaseDialog, AskDecisionDialog, SendChangeDialog } from "@/components/app/project-dialogs";
 import { type ProjectTab, ProjectTabs } from "@/components/app/project-tabs";
 import { DeleteCost, DeleteNote, DeletePhoto, NudgeButton, WithdrawChange, WithdrawDecision } from "@/components/app/record-actions";
 import { QuoteBadge } from "@/components/app/status-badge";
 import { ScheduleBoard } from "@/components/schedule/schedule-board";
 import { Page, Topbar } from "@/components/app/topbar";
 import { fmtDay, fmtStamp, fmtStampDay, todayString } from "@/lib/dates";
+import { notePreview, noteTitle } from "@/lib/markdown";
 import { cents } from "@/lib/money";
 import { loadPrivateRecord, loadSharedRecord, projectInOrg } from "@/server/queries/project";
 import { requireMember } from "@/server/session";
 import { readPrefs } from "@/content/preferences";
+import { NewNoteButton } from "@/components/notes/new-note-button";
 import { AddReceiptButton, OpenReceipt } from "@/components/app/receipts/receipt-controls";
 
 export const metadata: Metadata = { title: "Job", robots: { index: false } };
@@ -220,12 +222,16 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
                 </div>
               </div>
               <div className="panel__body">
-                <div className="row"><div className="insp-label">Internal notes</div><span className="spacer" /><AddNoteDialog projectId={id} /></div>
+                <div className="row"><div className="insp-label">Internal notes</div><span className="spacer" /><NewNoteButton projectId={id} /></div>
                 <div className="stack" style={{ gap: 8 }}>
                   {priv.notes.length === 0 && <span className="t-caption muted">Notes for your crew. The client never sees them.</span>}
                   {priv.notes.map((n) => (
-                    <div key={n.id} className="row" style={{ alignItems: "flex-start", gap: 8 }}>
-                      <div className="t-label" style={{ flex: 1, whiteSpace: "pre-wrap" }}>{n.body}<div className="t-caption muted">{fmtStamp(n.createdAt)}</div></div>
+                    <div key={n.id} className="note-row">
+                      <Link href={`/app/projects/${id}/notes/${n.id}`} className="note-row__link">
+                        <span className="note-row__title">{n.title || noteTitle(n.body)}</span>
+                        <span className="t-caption muted note-row__preview">{notePreview(n.body, !n.title)}</span>
+                        <span className="t-caption muted">{fmtStamp(n.updatedAt)}</span>
+                      </Link>
                       <DeleteNote id={n.id} />
                     </div>
                   ))}
