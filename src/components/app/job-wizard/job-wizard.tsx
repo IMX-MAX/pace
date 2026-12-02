@@ -113,9 +113,9 @@ export function JobWizard({ orgName, clients, skipHref, initialClientId }: JobWi
           )}
           <span className="spacer" />
           {step < 2 ? (
-            <button type="button" className="squish" onClick={next}>Continue<IconArrowRight className="ti" size={16} aria-hidden /></button>
+            <button key="next" type="button" className="squish" onClick={next}>Continue<IconArrowRight className="ti" size={16} aria-hidden /></button>
           ) : (
-            <button type="submit" className="squish" disabled={pending}>{pending ? "Creating…" : "Create job and build the quote"}</button>
+            <button key="submit" type="submit" className="squish" disabled={pending}>{pending ? "Creating…" : "Create job and build the quote"}</button>
           )}
         </div>
       </div>

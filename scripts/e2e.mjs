@@ -60,6 +60,7 @@ try {
   step(`job created from Kitchen scope (${projectId})`);
 
   const prices = page.locator('input[aria-label="Unit price"]');
+  await prices.first().waitFor();
   const n = await prices.count();
   for (let i = 0; i < n; i++) await prices.nth(i).fill(String(100 + i * 50));
   await page.waitForSelector("text=Draft saved", { timeout: 15000 });
