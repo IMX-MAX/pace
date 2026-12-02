@@ -1,4 +1,4 @@
-import { IconEyeFilled, IconLockFilled, IconMail, IconMessageCircleFilled, IconPhone, IconWorld } from "@/lib/icons";
+import { IconEyeFilled, IconLockFilled, IconMail, IconPhone, IconWorld } from "@/lib/icons";
 import type { CSSProperties } from "react";
 import { PaceLogo } from "@/components/brand/pace-logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
@@ -6,7 +6,8 @@ import { loadPortal } from "@/server/queries/portal";
 import { getMembership } from "@/server/session";
 import { PortalBody } from "./portal-body";
 import { ViewedPing } from "./portal-actions";
-import { PortalThread } from "./portal-thread";
+import { LiveRefresh } from "@/components/shared/live-refresh";
+import { PortalChat } from "./portal-chat";
 
 export async function PortalView({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
@@ -25,6 +26,7 @@ export async function PortalView({ params }: { params: Promise<{ token: string }
 
   return (
     <div className="client" style={brand} data-branded={brand ? "" : undefined}>
+      <LiveRefresh token={token} />
       {!preview && p.quote && ["sent", "viewed"].includes(p.quote.status) && <ViewedPing token={token} />}
       <div className="client__bar">
         {p.org.logoType ? (
@@ -39,10 +41,7 @@ export async function PortalView({ params }: { params: Promise<{ token: string }
         </div>
         <span className="spacer" />
         <ThemeToggle className="tpill" />
-        <a className="tpill" href="#messages" style={{ textDecoration: "none" }}>
-          <IconMessageCircleFilled className="ti" size={16} aria-hidden />Message {contractorFirst}
-        </a>
-      </div>
+        <PortalChat token={token} items={p.thread} contractorFirst={contractorFirst} preview={preview} />      </div>
       <div className="client__page">
         {preview && (
           <div className="notice notice--brand"><IconEyeFilled className="ti" size={16} aria-hidden /><span>You&apos;re previewing what your client sees. Approvals here are disabled.</span></div>
@@ -54,10 +53,6 @@ export async function PortalView({ params }: { params: Promise<{ token: string }
           </div>
         )}
         <PortalBody p={p} token={token} preview={preview} />
-        <section id="messages" className="card card--stack rise">
-          <div className="panel__head" style={{ paddingBottom: 8 }}><h3>Messages with {contractorFirst}</h3></div>
-          <PortalThread token={token} items={p.thread} contractorFirst={contractorFirst} preview={preview} />
-        </section>
         {p.org.portalShowContact && contacts.length > 0 && (
           <div className="card client__contact">
             <span className="t-ui">{p.org.name}</span>

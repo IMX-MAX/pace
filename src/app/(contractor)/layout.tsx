@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { ContractorShell } from "@/components/app/contractor-shell";
+import { LiveRefresh } from "@/components/shared/live-refresh";
 import { ConfirmProvider } from "@/components/ui/confirm-dialog";
 import { ContextMenuProvider } from "@/components/ui/context-menu";
 import { ToastProvider } from "@/components/ui/toast";
@@ -12,6 +13,7 @@ export default function ContractorLayout({ children }: { children: React.ReactNo
         <ContextMenuProvider>
           <Suspense fallback={<ShellSkeleton />}>
             <ContractorShell>{children}</ContractorShell>
+            <LiveRefresh />
           </Suspense>
         </ContextMenuProvider>
       </ConfirmProvider>

@@ -3,6 +3,7 @@ import { History } from "@/components/app/history";
 import { Ledger } from "@/components/app/ledger";
 import { PhotoGrid } from "@/components/app/photo-grid";
 import { Timeline } from "@/components/app/timeline";
+import { PortalBill } from "./portal-bill";
 import { ScheduleBoard } from "@/components/schedule/schedule-board";
 import { fmtDay, fmtStampDay } from "@/lib/dates";
 import { cents } from "@/lib/money";
@@ -103,6 +104,7 @@ export function PortalBody({ p, token, preview }: { p: Portal; token: string; pr
           </div>}
         </div>
         <div className="stack" style={{ gap: 12 }}>
+          {p.invoice && p.invoice.status !== "draft" && <PortalBill invoice={p.invoice} payments={p.payments} />}
           {approved && (
             <div className="card">
               <div className="panel__head"><h3>Your total</h3><span className="spacer" /><span className="t-caption muted">Final bill traces to this</span></div>
