@@ -1,0 +1,10 @@
+{
+  "name": "pace",
+  "private": true,
+  "description": "Pace: the shared project record for renovation contractors and their clients.",
+  "scripts": {
+    "build": "python3 build.py",
+    "sweep": "bun run build && node scripts/sweep.mjs",
+    "shots": "bun run build && node scripts/capture-landing.mjs light"
+  }
+}

@@ -1,0 +1,346 @@
+/* ==========================================================================
+   Components. Each mirrors a component in apps/v2/components — the source
+   file is named above every block so the kit stays traceable.
+   ========================================================================== */
+
+/* -- Button (ui/button.tsx) -------------------------------------------------
+   Named transitions, never `all`. Press nudges 1px down — feedback on the
+   press itself, not the release. */
+.btn {
+  --h: 32px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: var(--h); padding: 0 10px; flex-shrink: 0;
+  border: 1px solid transparent; border-radius: var(--radius);
+  background: transparent; color: var(--foreground);
+  font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer; user-select: none;
+  transition: color var(--dur-hover) var(--ease-out), background-color var(--dur-hover) var(--ease-out),
+    border-color var(--dur-hover) var(--ease-out), box-shadow var(--dur-hover) var(--ease-out),
+    translate 100ms var(--ease-out), scale 100ms var(--ease-out);
+}
+.btn:active:not(:disabled) { translate: 0 1px; }
+.btn:disabled { opacity: 0.5; pointer-events: none; }
+.btn:focus-visible { outline: none; border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent); }
+.btn svg { width: 16px; height: 16px; }
+.btn--primary { background: var(--primary); color: var(--primary-foreground); }
+.btn--primary:hover { background: var(--primary-hover); }
+.btn--outline { border-color: var(--border); background: var(--surface); }
+.btn--outline:hover { background: var(--muted); }
+.dark .btn--outline { border-color: var(--input); background: rgb(255 255 255 / 0.045); }
+.dark .btn--outline:hover { background: rgb(255 255 255 / 0.075); }
+.btn--secondary { background: var(--secondary); color: var(--secondary-foreground); }
+.btn--secondary:hover { background: color-mix(in oklch, var(--secondary), var(--foreground) 5%); }
+.btn--ghost:hover, .btn--ghost[aria-expanded="true"] { background: var(--muted); }
+.dark .btn--ghost:hover, .dark .btn--ghost[aria-expanded="true"] { background: rgb(48 48 48 / 0.5); }
+.btn--destructive { background: color-mix(in oklch, var(--destructive) 10%, transparent); color: var(--destructive); }
+.btn--destructive:hover { background: color-mix(in oklch, var(--destructive) 20%, transparent); }
+.btn--link { color: var(--primary); padding: 0; height: auto; }
+.btn--link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.btn--xs { --h: 24px; padding: 0 8px; font-size: 12px; gap: 4px; border-radius: 10px; }
+.btn--xs svg { width: 12px; height: 12px; }
+.btn--sm { --h: 28px; padding: 0 10px; font-size: 12.8px; gap: 4px; }
+.btn--sm svg { width: 14px; height: 14px; }
+.btn--lg { --h: 36px; }
+.btn--icon { width: var(--h); padding: 0; }
+
+/* -- SquishButton (squish-button.tsx): liquid-glass pill. The glaze only
+   ever LIGHTENS the base, so accent primaries stay shades of their hue. -- */
+.squish {
+  display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px;
+  border: 0; border-radius: var(--radius); cursor: pointer;
+  background-color: var(--primary); color: var(--primary-foreground);
+  background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.25), rgb(255 255 255 / 0));
+  font-size: 14px; font-weight: 500;
+  transition: background-color var(--dur-hover) var(--ease-out), scale var(--dur-hover) var(--ease-out);
+}
+.squish:hover { background-color: var(--primary-hover); }
+.squish:active { scale: 0.96; }
+.squish svg { width: 16px; height: 16px; }
+
+/* -- Send button (send-button.tsx): 36px round, icon pops on state swap -- */
+.send {
+  position: relative; display: grid; place-items: center;
+  width: 36px; height: 36px; border-radius: 50%; border: 0; cursor: pointer;
+  background: var(--primary); color: var(--primary-foreground);
+  background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.25), rgb(255 255 255 / 0));
+  transition: background-color var(--dur-hover) var(--ease-out), scale var(--dur-hover) var(--ease-out), opacity var(--dur-hover);
+}
+.send:hover { background-color: var(--primary-hover); }
+.send:active { scale: 0.92; }
+.send:disabled { opacity: 0.4; pointer-events: none; }
+.send svg { width: 18px; height: 18px; }
+
+/* -- Icon button (message actions, composer +). Round, soft ink, a 6%
+   foreground wash on hover, scale .9 on press. ------------------------- */
+.icon-btn {
+  display: grid; place-items: center; width: 28px; height: 28px; flex-shrink: 0;
+  border: 0; border-radius: 50%; background: transparent; cursor: pointer;
+  color: var(--muted-foreground);
+  transition: color var(--dur-hover), background-color var(--dur-hover), scale var(--dur-hover) var(--ease-out);
+}
+.icon-btn:hover { color: var(--foreground); background: color-mix(in oklab, var(--foreground) 6%, transparent); }
+.dark .icon-btn:hover { background: color-mix(in oklab, var(--foreground) 10%, transparent); }
+.icon-btn:active { scale: 0.9; }
+.icon-btn svg { width: 16px; height: 16px; }
+.icon-btn--square { border-radius: var(--radius); }
+
+/* -- Input (ui/input.tsx): ring, not border; ring thickens on focus ------- */
+.input {
+  height: 36px; width: 100%; min-width: 0; padding: 0 12px;
+  border: 0; border-radius: var(--radius); background: transparent; font-size: 14px;
+  box-shadow: 0 0 0 1px var(--border); outline: none; transition: box-shadow var(--dur-hover);
+}
+.input::placeholder { color: var(--muted-foreground); }
+.input:focus-visible { box-shadow: 0 0 0 2px var(--ring); }
+.input[aria-invalid="true"] { box-shadow: 0 0 0 1px var(--destructive), 0 0 0 4px color-mix(in oklch, var(--destructive) 20%, transparent); }
+
+/* -- Well: the recess for things sunk INTO the surface ------------------- */
+.well { background: var(--well); box-shadow: var(--shadow-well); }
+.well-field {
+  display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px;
+  border-radius: var(--radius); background: var(--well); box-shadow: var(--shadow-well);
+  color: var(--muted-foreground); font-size: 13px;
+}
+.well-field input { all: unset; flex: 1; min-width: 0; color: var(--foreground); font-size: 13px; }
+.well-field input::placeholder { color: var(--muted-foreground); }
+.well-field svg { width: 15px; height: 15px; }
+.kbd {
+  display: inline-flex; align-items: center; gap: 2px; height: 18px; padding: 0 5px;
+  border-radius: 6px; font-size: 11px; font-weight: 500; color: var(--muted-foreground);
+  background: var(--surface); box-shadow: inset 0 0 0 1px var(--border);
+}
+.dark .kbd { background: rgb(255 255 255 / 0.06); }
+
+/* -- Composer (composer.tsx): 26px capsule, translucent when floating ---- */
+.composer {
+  position: relative; border-radius: var(--radius-composer);
+  border: 1px solid var(--well-outline); background: var(--well);
+  padding: 8px; transition: box-shadow var(--dur-hover);
+}
+.composer--floating { background: var(--well-translucent); backdrop-filter: blur(var(--blur-well)) saturate(160%); -webkit-backdrop-filter: blur(var(--blur-well)) saturate(160%); }
+.composer:focus-within { box-shadow: 0 0 0 1px var(--border); }
+.composer textarea {
+  display: block; width: 100%; min-height: 48px; resize: none; border: 0; outline: none; background: transparent;
+  padding: 6px; font-size: 15px; line-height: 24px; caret-color: var(--foreground);
+}
+.composer textarea::placeholder { color: var(--muted-foreground); }
+.composer__bar { display: flex; align-items: center; gap: 6px; }
+.composer__chip {
+  display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border: 0;
+  border-radius: var(--radius-pill); background: transparent; color: var(--muted-foreground);
+  font-size: 13px; font-weight: 500; cursor: pointer; transition: background-color var(--dur-hover), color var(--dur-hover);
+}
+.composer__chip:hover { background: color-mix(in oklab, var(--foreground) 6%, transparent); color: var(--foreground); }
+.composer__chip svg { width: 15px; height: 15px; }
+
+/* -- Suggestion capsule (suggestion-card.tsx) ----------------------------- */
+.capsule {
+  display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 8px 0 14px; width: 100%;
+  border: 0; border-radius: var(--radius-pill); background: var(--well); box-shadow: var(--shadow-well), 0 0 0 1px transparent;
+  color: var(--muted-foreground); font-size: 13px; line-height: 18px; text-align: left; cursor: pointer;
+  transition: background-color var(--dur-hover), box-shadow var(--dur-hover), color var(--dur-hover);
+}
+.capsule:hover { background: color-mix(in oklch, var(--well), var(--foreground) 5%); color: var(--foreground); box-shadow: var(--shadow-well), 0 0 0 1px var(--border); }
+.capsule svg { width: 14px; height: 14px; }
+.capsule__x { margin-left: auto; width: 24px; height: 24px; opacity: 0; }
+.capsule:hover .capsule__x { opacity: 1; }
+
+/* -- Sidebar row + RowPill (sidebar-row.tsx, row-pill.tsx). The pill is its
+   own layer so pressing shades it without moving the content. ---------- */
+.srow {
+  position: relative; display: flex; align-items: center; gap: 10px; width: 100%; height: 32px; padding: 0 10px;
+  border: 0; background: transparent; cursor: pointer; text-align: left;
+  color: var(--foreground-soft); font-size: 13.5px; line-height: 16px; font-weight: 500;
+  text-decoration: none;
+}
+.srow::before { content: ""; position: absolute; inset: 0; border-radius: var(--radius); transition: background-color var(--dur-hover) var(--ease-out); }
+.srow:hover::before, .srow[aria-current="true"]::before { background: var(--accent); }
+.srow:active::before { background: var(--accent-pressed); }
+.srow > * { position: relative; }
+.srow svg { width: 16px; height: 16px; }
+.srow__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  transition: opacity var(--dur-hover), visibility var(--dur-hover); }
+.srow__meta { color: var(--muted-foreground); font-size: 11.5px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.srow__dot { position: absolute; top: -2px; right: -2px; width: 6px; height: 6px; border-radius: 50%; background: var(--destructive); box-shadow: 0 0 0 2px var(--background); }
+.srow__more { opacity: 0; margin-right: -4px; width: 22px; height: 22px; }
+.srow:hover .srow__more { opacity: 1; }
+.sgroup-label { padding: 12px 10px 4px; color: var(--muted-foreground); font-size: 12px; line-height: 16px; font-weight: 500; }
+
+/* -- Card + settings rows (settings/settings-rows.tsx) -------------------- */
+.card { position: relative; border-radius: var(--radius); border: 1px solid var(--border); background: var(--card); box-shadow: var(--shadow-raised); }
+.card--stack > * + * { border-top: 1px solid var(--border); }
+.card__pad { padding: 16px; }
+.srow-set { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
+.srow-set__icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--well); box-shadow: var(--shadow-well); color: var(--foreground-soft); flex-shrink: 0; }
+.srow-set__icon svg { width: 16px; height: 16px; }
+.srow-set__title { font-size: 14px; font-weight: 500; }
+.srow-set__desc { margin-top: 2px; font-size: 13px; line-height: 18px; color: var(--muted-foreground); }
+.group-header { margin-bottom: 12px; padding: 0 4px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.group-header p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted-foreground); }
+
+/* -- Toggle switch (toggle-switch.tsx): knob glides on `translate` ------- */
+.switch { position: relative; width: 32px; height: 18px; flex-shrink: 0; border: 0; padding: 0; border-radius: 99px; cursor: pointer;
+  background: rgb(0 0 0 / 0.15); transition: background-color var(--dur-hover); }
+.dark .switch { background: rgb(255 255 255 / 0.2); }
+.switch:hover { background: rgb(0 0 0 / 0.2); }
+.dark .switch:hover { background: rgb(255 255 255 / 0.25); }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--surface); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06); transition: translate var(--dur-spring-swap) var(--spring-swap); }
+.switch[aria-checked="true"] { background: var(--primary); }
+.switch[aria-checked="true"]::after { translate: 14px 0; }
+
+/* -- Choice capsules / segmented (settings/choice-capsules.tsx) ---------- */
+.segmented { position: relative; display: inline-flex; padding: 3px; gap: 2px; border-radius: var(--radius-pill); background: var(--well); box-shadow: var(--shadow-well); }
+.segmented__thumb { position: absolute; top: 3px; bottom: 3px; left: 0; border-radius: var(--radius-pill); background: var(--surface);
+  box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgb(0 0 0 / 0.06); will-change: transform; }
+.dark .segmented__thumb { background: var(--accent); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06); }
+.segmented button { position: relative; z-index: 1; height: 26px; padding: 0 12px; border: 0; background: transparent; border-radius: var(--radius-pill);
+  font-size: 12.5px; font-weight: 500; color: var(--muted-foreground); cursor: pointer; transition: color var(--dur-hover); }
+.segmented button[aria-pressed="true"] { color: var(--foreground); }
+
+/* -- Toolbar pill (thread/toolbar-pill.ts): floats over content ---------- */
+.tpill {
+  display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 0; cursor: pointer;
+  border-radius: var(--radius-pill); background: var(--well-translucent); box-shadow: var(--shadow-well);
+  backdrop-filter: blur(var(--blur-well)); -webkit-backdrop-filter: blur(var(--blur-well));
+  color: var(--muted-foreground); font-size: 13px; line-height: 16px; font-weight: 500; transition: color var(--dur-hover);
+}
+.tpill:hover, .tpill[aria-expanded="true"] { color: var(--foreground); }
+.tpill svg { width: 15px; height: 15px; }
+
+/* -- Badge / status ---------------------------------------------------------- */
+.badge { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px; border-radius: var(--radius-pill);
+  font-size: 11.5px; font-weight: 500; line-height: 1; background: var(--secondary); color: var(--secondary-foreground); white-space: nowrap; }
+.badge svg { width: 12px; height: 12px; }
+.badge--primary { background: var(--primary); color: var(--primary-foreground); }
+.badge--outline { background: transparent; box-shadow: inset 0 0 0 1px var(--border); color: var(--muted-foreground); }
+.badge--danger { background: var(--destructive-soft); color: var(--destructive); box-shadow: inset 0 0 0 1px var(--destructive-outline); }
+.badge--good { background: color-mix(in oklab, var(--success) 12%, transparent); color: color-mix(in oklab, var(--success) 75%, var(--foreground)); }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+.delta { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.delta svg { width: 13px; height: 13px; }
+.delta--up { color: color-mix(in oklab, var(--success) 80%, var(--foreground)); }
+.delta--down { color: var(--destructive); }
+
+/* -- Usage meter (usage-meter.tsx) ----------------------------------------- */
+.meter { height: 6px; width: 100%; overflow: hidden; border-radius: 99px; background: rgb(0 0 0 / 0.08); }
+.dark .meter { background: rgb(255 255 255 / 0.08); }
+.meter > span { display: block; height: 100%; border-radius: inherit; background: var(--success); transition: width 300ms var(--ease-out); }
+.meter--primary > span { background: var(--primary); }
+
+/* -- Skeleton -------------------------------------------------------------- */
+.skel { border-radius: 8px; background: var(--muted); animation: w-pulse 1s ease-in-out infinite alternate; }
+@keyframes w-pulse { to { opacity: 0.5; } }
+
+/* -- Notice (destructive-soft panel) ------------------------------------- */
+.notice { display: flex; gap: 10px; padding: 12px 14px; border-radius: var(--radius); background: var(--destructive-soft);
+  box-shadow: inset 0 0 0 1px var(--destructive-outline); color: var(--foreground); font-size: 13px; line-height: 18px; }
+.notice svg { width: 16px; height: 16px; color: var(--destructive); margin-top: 1px; }
+
+/* -- Popover / dropdown menu (ui/dropdown-menu.tsx). Frosted, 100ms
+   zoom-in-95 from the trigger (transform-origin = anchor). ------------- */
+.menu {
+  position: fixed; z-index: 60; min-width: 200px; padding: 4px; border-radius: var(--radius);
+  background: var(--popover-translucent); color: var(--foreground);
+  backdrop-filter: blur(var(--blur-popover)); -webkit-backdrop-filter: blur(var(--blur-popover));
+  box-shadow: 0 0 0 1px var(--border), var(--shadow-float);
+  opacity: 0; scale: 0.95; visibility: hidden; pointer-events: none;
+  transition: opacity var(--dur-menu) var(--ease-out), scale var(--dur-menu) var(--ease-out), visibility 0s var(--dur-menu);
+}
+.dark .menu { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), var(--shadow-float); }
+.menu[data-open] { opacity: 1; scale: 1; visibility: visible; pointer-events: auto; transition-delay: 0s; }
+.menu--static { position: relative; opacity: 1; scale: 1; visibility: visible; pointer-events: auto; }
+.menu__label { padding: 4px 6px; font-size: 12px; font-weight: 500; color: var(--muted-foreground); }
+.menu__item {
+  display: flex; align-items: center; gap: 6px; width: 100%; padding: 4px 6px; min-height: 28px; border: 0; border-radius: 9px;
+  background: transparent; font-size: 14px; text-align: left; cursor: pointer; outline: none;
+}
+.menu__item:hover, .menu__item:focus-visible { background: var(--accent); }
+.menu__item svg { width: 16px; height: 16px; color: var(--muted-foreground); }
+.menu__item:hover svg { color: var(--accent-foreground); }
+.menu__item--danger, .menu__item--danger svg { color: var(--destructive) !important; }
+.menu__item--danger:hover { background: color-mix(in oklch, var(--destructive) 10%, transparent); }
+.menu__item .kbd { margin-left: auto; }
+.menu__sep { height: 1px; margin: 4px -4px; background: var(--border); }
+
+/* -- Tooltip (ui/tooltip.tsx) ------------------------------------------- */
+.tooltip {
+  position: fixed; z-index: 70; padding: 6px 10px; border-radius: var(--radius); pointer-events: none;
+  background: var(--popover); color: var(--foreground); font-size: 12px; line-height: 16px; white-space: nowrap;
+  box-shadow: 0 0 0 1px var(--border), var(--shadow-raised), var(--shadow-float);
+  opacity: 0; scale: 0.95; transition: opacity var(--dur-menu) var(--ease-out), scale var(--dur-menu) var(--ease-out);
+}
+.dark .tooltip { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), var(--shadow-float); }
+.tooltip[data-open] { opacity: 1; scale: 1; }
+.tooltip--static { position: relative; opacity: 1; scale: 1; display: inline-block; }
+
+/* -- Dialog (ui/dialog.tsx): dim to focus. Sits at 22vh, not centered. -- */
+.scrim { position: fixed; inset: 0; z-index: 80; background: rgb(0 0 0 / 0.4); opacity: 0; visibility: hidden;
+  transition: opacity var(--dur-dialog) var(--ease-out), visibility 0s var(--dur-dialog); }
+.scrim[data-open] { opacity: 1; visibility: visible; transition-delay: 0s; }
+.dialog {
+  position: fixed; z-index: 81; top: 22vh; left: 50%; width: calc(100vw - 32px); max-width: 384px;
+  translate: -50% 0; padding: 16px; border-radius: var(--radius); background: var(--popover);
+  box-shadow: 0 0 0 1px var(--border), var(--shadow-raised), var(--shadow-float);
+  opacity: 0; scale: 0.95; visibility: hidden;
+  transition: opacity var(--dur-dialog) var(--ease-out), scale var(--dur-dialog) var(--ease-out), visibility 0s var(--dur-dialog);
+}
+.dialog[data-open] { opacity: 1; scale: 1; visibility: visible; transition-delay: 0s; }
+.dialog h3 { margin: 0; font-size: 14px; line-height: 1; font-weight: 600; }
+.dialog p { margin: 8px 0 0; font-size: 14px; color: var(--muted-foreground); }
+.dialog__footer { display: flex; justify-content: flex-end; gap: 8px; padding-top: 16px; }
+
+/* -- Toast (toaster.tsx) ---------------------------------------------------- */
+.toast-stack { position: fixed; bottom: 20px; left: 50%; translate: -50% 0; z-index: 90; display: flex; flex-direction: column-reverse; gap: 8px; align-items: center; pointer-events: none; }
+.toast {
+  display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 8px 14px 8px 12px; border-radius: var(--radius-pill);
+  background: var(--popover); box-shadow: 0 0 0 1px var(--border), var(--shadow-raised), var(--shadow-float);
+  font-size: 13px; font-weight: 500; pointer-events: auto; will-change: transform, opacity;
+}
+.toast svg { width: 16px; height: 16px; }
+
+/* -- Avatar ----------------------------------------------------------------- */
+.avatar { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; overflow: hidden;
+  background: var(--muted); color: var(--foreground-soft); font-size: 11.5px; font-weight: 600; }
+.avatar--sm { width: 22px; height: 22px; font-size: 10px; }
+.avatar-stack { display: flex; }
+.avatar-stack .avatar { box-shadow: 0 0 0 2px var(--surface); }
+.avatar-stack .avatar + .avatar { margin-left: -4px; }
+
+/* -- Table (markdown-table.tsx, dense) -------------------------------------- */
+.table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.table th { text-align: left; font-weight: 500; font-size: 12px; color: var(--muted-foreground); padding: 8px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.table td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.table tr:last-child td { border-bottom: 0; }
+.table tbody tr { transition: background-color var(--dur-hover); }
+.table tbody tr:hover { background: color-mix(in oklch, var(--surface), var(--foreground) 2.5%); }
+.table .num, .table td.r, .table th.r { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* -- Chart primitives ------------------------------------------------------- */
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted-foreground); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 8px; height: 8px; border-radius: 3px; display: inline-block; }
+.chart { position: relative; width: 100%; }
+.chart svg { display: block; width: 100%; overflow: visible; }
+.chart .grid line { stroke: var(--border); }
+.chart .axis text { fill: var(--muted-foreground); font-size: 11px; font-variant-numeric: tabular-nums; }
+.chart-tip {
+  position: absolute; z-index: 5; pointer-events: none; min-width: 140px; padding: 8px 10px; border-radius: var(--radius);
+  background: var(--popover-translucent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 0 0 1px var(--border), var(--shadow-float); font-size: 12px; line-height: 18px;
+  opacity: 0; transition: opacity 120ms var(--ease-out);
+}
+.chart-tip[data-open] { opacity: 1; }
+.chart-tip__row { display: flex; align-items: center; gap: 6px; }
+.chart-tip__row b { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; padding-left: 12px; }
+.chart-tip__row i { width: 8px; height: 8px; border-radius: 3px; }
+
+/* -- Scroll edge (apple-design §12): fade where floating chrome meets
+   content instead of drawing a hard divider. ---------------------------- */
+.scroll-fade-top { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 24px); mask-image: linear-gradient(to bottom, transparent 0, #000 24px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .switch::after, .segmented__thumb { transition-duration: 0ms !important; }
+  .menu, .tooltip, .dialog { scale: 1 !important; }
+}
+.card > .table th:first-child, .card > .table td:first-child { padding-left: 16px; }
+.card > .table th:last-child, .card > .table td:last-child { padding-right: 16px; }

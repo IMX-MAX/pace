@@ -1,0 +1,43 @@
+@import "tailwindcss";
+@import "../styles/pace/tokens.css" layer(base);
+@import "../styles/pace/base.css" layer(base);
+@import "../styles/pace/components.css" layer(components);
+@import "../styles/pace/shell.css" layer(components);
+@import "../styles/pace/pages.css" layer(components);
+@import "../styles/pace/reno.css" layer(components);
+@import "../styles/pace/landing.css" layer(components);
+@import "../styles/pace/landing2.css" layer(components);
+@import "../styles/site.css" layer(components);
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: InterVariable, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-glide: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-well: var(--well);
+  --color-card: var(--card);
+  --color-popover: var(--popover);
+  --color-border: var(--border);
+  --color-foreground: var(--foreground);
+  --color-foreground-soft: var(--foreground-soft);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-success: var(--success);
+  --color-destructive: var(--destructive);
+  --color-pace: var(--pace);
+  --color-pace-ink: var(--pace-ink);
+  --color-pace-soft: var(--pace-soft);
+  --color-pace-line: var(--pace-line);
+  --shadow-float: var(--shadow-float);
+  --shadow-raised: var(--shadow-raised);
+}
