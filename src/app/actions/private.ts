@@ -1,5 +1,6 @@
 "use server";
 
+import { todayString } from "@/lib/dates";
 import { and, eq } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { day, money, oneOf, requiredText, text } from "@/server/form";
@@ -19,7 +20,7 @@ export async function addCost(_prev: ActionResult | null, form: FormData): Promi
         kind: oneOf(form, "kind", schema.costKind.enumValues, "a cost type"),
         vendor: text(form, "vendor", { label: "the vendor", max: 80 }),
         amountCents: money(form, "amount", { label: "the amount" }),
-        incurredOn: day(form, "incurredOn", { label: "the date" }),
+        incurredOn: day(form, "incurredOn", { label: "the date" }) ?? todayString(),
         note: text(form, "note", { label: "the note", max: 200 }),
       });
       refreshRecord();
