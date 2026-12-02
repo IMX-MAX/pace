@@ -105,3 +105,10 @@ a.list-row:hover { background: color-mix(in oklch, var(--surface), var(--foregro
 .setup__item[data-next] > a { color: var(--foreground); font-weight: 500; }
 .setup__item[data-next] svg { color: var(--pace-ink); }
 @media (max-width: 720px) { .setup__list { grid-template-columns: minmax(0, 1fr); } }
+.notice--good { background: color-mix(in oklab, var(--success) 12%, transparent); }
+.notice--good svg { color: color-mix(in oklab, var(--success) 75%, var(--foreground)); }
+@media print {
+  .sidebar, .topbar, .client__grid > .stack, .toast-region { display: none !important; }
+  .app, .main, .main__scroll { display: block !important; height: auto !important; overflow: visible !important; }
+  .client__grid { display: block !important; }
+}
