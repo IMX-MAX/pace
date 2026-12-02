@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head><title>Your renovation · Northline Renovations</title><!-- @partial:pace-head --><!-- @css --></head>
+<body class="pace">
+<div class="client">
+  <div class="client__bar"><span class="client__mark">NR</span><div><div class="t-ui">Northline Renovations</div><div class="t-caption muted">41 Linden Ave · for Maria Alvarez</div></div><span class="spacer"></span>
+    <button class="tpill" data-theme-toggle data-tip="Light / dark"><span data-theme-icon="light"><i data-i="moon" data-f></i></span><span data-theme-icon="dark" hidden><i data-i="sun" data-f></i></span></button>
+    <button class="tpill" data-toast="Message sent to Sam"><i data-i="message-circle" data-f></i>Message Sam</button></div>
+  <div class="client__page">
+    <section class="card client__hero rise">
+      <div class="row"><span class="t-caption muted">Kitchen + basement refresh</span><span class="spacer"></span><span class="badge badge--outline"><i data-i="lock" data-f></i>Private link · no account needed</span></div>
+      <h1 class="t-greeting" style="margin:0">Hi Maria — drywall is going up this week.</h1>
+      <div class="stack" style="gap:6px"><div class="meter meter--primary big-meter"><span style="width:46%"></span></div><div class="row"><span class="t-caption">46% complete</span><span class="spacer"></span><span class="t-caption muted" id="finish"></span></div></div>
+      <div class="change__facts" style="grid-template-columns:repeat(3,1fr)">
+        <div class="stat"><b>Drywall + mudding</b><span>happening now</span></div><div class="stat"><b>Cabinets · Dec 8</b><span>what happens next</span></div><div class="stat"><b id="decide-count"></b><span>need your decision</span></div>
+      </div>
+    </section>
+    <div class="section__head" style="margin:20px 0 0"><h2 class="t-heading" style="margin:0">Needs your decision</h2></div>
+    <div id="decisions" class="stack" style="gap:12px"></div>
+    <div class="client__grid">
+      <div class="stack" style="gap:12px">
+        <div class="card card--stack"><div class="panel__head" style="padding-bottom:12px"><h3>What's included</h3><span class="spacer"></span><span class="t-caption muted">Quote approved Oct 16</span></div><div id="included"></div></div>
+        <div class="card"><div class="panel__head"><h3>Latest photos</h3></div><div class="panel__body" id="photos"></div></div>
+      </div>
+      <div class="stack" style="gap:12px">
+        <div class="card"><div class="panel__head"><h3>Your total</h3><span class="spacer"></span><span class="t-caption muted">Final bill traces to this</span></div><div id="ledger"></div></div>
+        <div class="card"><div class="panel__head"><h3>Timeline</h3></div><div id="timeline"></div></div>
+      </div>
+    </div>
+    <div class="card"><div class="panel__head" style="padding-bottom:4px"><h3>Every change, and when</h3></div><div id="history"></div></div>
+    <div class="row" style="justify-content:center;gap:6px;margin-top:12px;color:var(--muted-foreground)"><span class="t-caption">Shared record by</span><span class="pace-lockup" style="color:var(--foreground-soft)">{{pace-logo}}</span></div>
+  </div>
+</div>
+<!-- @js --><!-- @script:reno/data --><!-- @script:reno/views --><!-- @script:pages/pace-client -->
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head><title>New quote · Pace</title><!-- @partial:pace-head --><!-- @css --></head>
+<body class="pace">
+<div class="app">
+  <!-- @partial:pace-sidebar:quotes -->
+  <main class="main">
+    <div class="topbar"><span class="tpill"><i data-i="file-dollar" data-f></i>Quotes</span><span class="t-caption muted">/ Draft</span><span class="spacer"></span>
+      <span class="t-caption muted">Saved just now</span><button class="tpill" data-toast="Preview opened as Amara will see it"><i data-i="eye"></i>Preview as client</button></div>
+    <div class="main__scroll"><div class="page">
+      <header class="dash-head rise" style="align-items:center"><span class="project__icon project__icon--mono" style="width:44px;height:44px;border-radius:12px"><i data-i="file-dollar" data-f data-s="20"></i></span>
+        <div style="flex:1"><h1 class="t-title" style="margin:0">Laundry room + mudroom</h1><p>Amara Osei · 18 Garnet Ave, Toronto · Draft quote Q-2041</p></div><span class="badge badge--outline">Draft</span></header>
+      <div class="client__grid" style="grid-template-columns:minmax(0,1.8fr) minmax(0,1fr)">
+        <div class="stack" style="gap:12px" id="sections"></div>
+        <div class="stack" style="gap:12px;position:sticky;top:12px">
+          <div class="card"><div class="panel__head"><h3>Summary</h3></div><div class="ledger" id="summary"></div></div>
+          <div class="card card--stack"><div class="panel__head" style="padding-bottom:12px"><h3>Payment schedule</h3></div>
+            <div class="ledger" id="payments"></div></div>
+          <div class="card card--stack">
+            <div class="srow-set"><div class="srow-set__text"><b>Show unit prices to client</b><span>Otherwise they see section totals only.</span></div><button class="switch" role="switch" aria-checked="true"></button></div>
+            <div class="srow-set"><div class="srow-set__text"><b>Allow approval from the link</b><span>Amara can approve without an account.</span></div><button class="switch" role="switch" aria-checked="true"></button></div>
+          </div>
+          <button class="squish squish--block" data-toast="Quote sent to Amara — you'll see when she opens it"><i data-i="send" data-f></i>Send quote</button>
+        </div>
+      </div>
+    </div></div>
+  </main>
+</div>
+<!-- @js --><!-- @script:reno/data --><!-- @script:pages/pace-quote -->
+</body>
+</html>

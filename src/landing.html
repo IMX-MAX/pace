@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- @partial:pace-head -->
+<title>Pace — every renovation, on the record</title>
+<meta name="description" content="Quotes, progress, changes and the final bill in one link your client can open without an account.">
+<!-- @css -->
+</head>
+<body class="landing pace">
+
+<header class="lnav"><div class="lnav__bar">
+  <a class="pace-lockup lnav__brand" href="#top">{{pace-logo}}</a>
+  <nav class="lnav__links" aria-label="Sections"><span class="lnav__pill" aria-hidden="true"></span><a href="#quote">Quotes</a><a href="#build">Progress</a><a href="#change">Changes</a><a href="#bill">Final bill</a><a href="#pricing">Pricing</a></nav>
+  <div class="lnav__actions">
+    <button class="icon-btn" data-theme-toggle data-tip="Light / dark" aria-label="Toggle theme"><span data-theme-icon="light"><i data-i="moon" data-f></i></span><span data-theme-icon="dark" hidden><i data-i="sun" data-f></i></span></button>
+    <span class="lnav__sep" aria-hidden="true"></span>
+    <a class="lnav__link-btn" href="#pricing">Book a demo</a>
+    <a class="squish lnav__cta" href="pace.html" data-magnetic>Get started<i data-i="arrow-right"></i></a>
+  </div>
+</div></header>
+
+<main class="layer">
+  <section class="hero2" id="top">
+    <div class="hero2__bg" aria-hidden="true">
+      <svg class="blueprint" viewBox="0 0 760 540">
+        <path pathLength="1" style="--i:0" d="M20 470H740"/>
+        <path pathLength="1" style="--i:1" d="M160 470V250H580V470"/>
+        <path pathLength="1" style="--i:2" d="M126 264L370 88L614 264"/>
+        <path pathLength="1" style="--i:3" d="M470 160V108H510V189"/>
+        <path pathLength="1" style="--i:4" d="M370 190m-22 0a22 22 0 1 0 44 0a22 22 0 1 0-44 0"/>
+        <path pathLength="1" style="--i:5" d="M240 470V362H306V470"/>
+        <path pathLength="1" style="--i:6" d="M380 300H460V372H380ZM420 300V372M380 336H460"/>
+        <path pathLength="1" style="--i:7" d="M492 300H560V372H492ZM526 300V372M492 336H560"/>
+        <path pathLength="1" style="--i:8" d="M200 340H346M212 340V470M334 340V470"/>
+        <path class="dim" pathLength="1" d="M580 470V316H700V470M580 316L640 280L700 316"/>
+        <path class="dim" pathLength="1" d="M160 500H580M160 492V508M580 492V508"/>
+        <path class="dim" pathLength="1" d="M630 250H650M640 250V470M630 470H650"/>
+        <text x="340" y="524">8.4 m</text><text x="658" y="364">4.2 m</text>
+        <text x="596" y="300">PROPOSED · CO-4</text><text x="160" y="232">ELEVATION A — 41 LINDEN AVE</text>
+      </svg>
+    </div>
+    <div class="hero__inner"><div class="wrap hero2__grid">
+      <div>
+        <h1 class="rise">The shared project record for <em>renovation contractors.</em></h1>
+        <p class="lead rise" style="--i:1">Quote, track progress, approve changes and bill, all in one link your client opens without an account.</p>
+        <div class="hero__cta rise" style="--i:2">
+          <a class="squish btn-lg" href="pace.html" data-magnetic>Get started<i data-i="arrow-right"></i></a>
+          <a class="btn btn--outline btn-lg" href="#pricing"><i data-i="calendar"></i>Book a demo</a>
+        </div>
+      </div>
+      <div class="stage rise" style="--i:2" id="stage">
+        <div class="chip glass" style="--z:-22;--t:6s;left:-10%;top:30%"><div><span class="chip__ico"><i data-i="circle-check" data-f></i></span><div><b>Quote approved</b><span class="t-caption muted">Oct 16 · $37,359</span></div></div></div>
+        <div class="chip glass" style="--z:26;--t:7s;right:-4%;top:24%"><div><span class="chip__ico"><i data-i="camera" data-f></i></span><div><b>3 photos posted</b><span class="t-caption muted">Drywall, basement</span></div></div></div>
+        <div class="phone" id="phone">
+          <div class="phone__screen">
+            <span class="phone__notch"></span>
+            <div class="phone__bar"><span class="client__mark" style="width:24px;height:24px;border-radius:8px;font-size:10px">NR</span><div><div class="t-ui" style="font-size:12.5px">Northline Renovations</div><div class="t-caption muted" style="font-size:11px">for Maria Alvarez</div></div></div>
+            <div class="phone__body">
+              <div class="card" style="padding:12px"><div class="t-caption muted">Kitchen + basement</div><div class="t-ui" style="margin:4px 0 8px">Drywall is going up this week.</div><div class="meter meter--primary"><span style="width:46%"></span></div><div class="row" style="margin-top:6px"><span class="t-caption">46% complete</span><span class="spacer"></span><span class="t-caption muted">Next: cabinets</span></div></div>
+              <div class="card change" style="padding:12px;gap:10px" id="ph-change">
+                <div class="row"><span class="mono t-caption muted">CO-3</span><span class="badge badge--wait" id="ph-status">Needs your OK</span></div>
+                <div class="t-ui">Two extra outlets on the island</div>
+                <div class="change__facts" style="grid-template-columns:1fr 1fr"><div class="stat"><b class="num">+$420</b><span>price</span></div><div class="stat"><b>+1 day</b><span>schedule</span></div></div>
+                <button class="squish" id="ph-approve" style="justify-content:center"><i data-i="check"></i>Approve +$420</button>
+              </div>
+              <div class="card ledger" style="padding:12px;gap:7px">
+                <div class="ledger__row"><span>Original quote</span><b>$37,359</b></div>
+                <div class="ledger__row ledger__row--sub" style="padding-left:0"><span class="mono">CO-1</span><span>Quartz counters</span><b>+$2,850</b></div>
+                <div class="ledger__row ledger__row--sub" style="padding-left:0"><span class="mono">CO-2</span><span>Keep pantry door</span><b>−$180</b></div>
+                <div class="ledger__row ledger__row--sub" style="padding-left:0" id="ph-co3" hidden><span class="mono">CO-3</span><span>Island outlets</span><b>+$420</b></div>
+                <div class="ledger__total" style="padding-top:8px"><span class="t-ui">Agreed total</span><span class="t-heading num" style="margin-left:auto" id="ph-total">$40,029</span></div>
+              </div>
+            </div>
+            <div class="phone__toast" id="ph-toast"><i data-i="circle-check" data-f></i><span>Approved. Sam has been notified.</span></div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <div class="marquee" aria-hidden="true"><div class="marquee__track" id="marquee">
+    <span><i data-i="home" data-f></i>Kitchens</span><span><i data-i="droplet" data-f></i>Bathrooms</span><span><i data-i="hammer" data-f></i>Basements</span><span><i data-i="ruler" data-f></i>Additions</span>
+    <span><i data-i="layout-grid" data-f></i>Flooring</span><span><i data-i="paint" data-f></i>Painting</span><span><i data-i="bolt" data-f></i>Electrical</span><span><i data-i="tool" data-f></i>Decks + fences</span>
+  </div></div>
+
+  <section class="lsec" id="quote"><div class="wrap">
+    <div class="lsec__head"><span class="chapter__step"><i>1</i>The quote</span><h2>Build the quote. Watch it add up.</h2><p>Toggle the add-ons a client is weighing. The total, finish date and payment schedule update as you go, exactly as your client will see them.</p></div>
+    <div class="qb">
+      <div class="card card--stack" data-reveal><div class="addons" id="addons"></div></div>
+      <div class="card qb__sum" data-reveal style="--d:1">
+        <div class="row"><span class="t-ui">Quote total</span><span class="spacer"></span><span class="t-caption muted">incl. all selected items</span></div>
+        <div class="qb__total" id="qb-total">$0</div>
+        <div class="stack" style="gap:8px"><span class="t-caption muted">Schedule</span><div class="daybar"><span class="daybar__fill" id="qb-dayfill"></span><span class="daybar__label"><span>Oct 27</span><span id="qb-finish">—</span></span></div></div>
+        <div class="stack" style="gap:8px"><span class="t-caption muted">Payment schedule</span><div class="paybar" id="qb-pay"><span></span><span></span><span></span></div><div id="qb-paylist" class="ledger" style="padding:0;gap:6px"></div></div>
+        <a class="squish squish--block" href="pace-quote.html" style="text-decoration:none" data-magnetic><i data-i="send" data-f></i>Send a quote like this</a>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="scrub" id="build"><div class="scrub__pin"><div class="wrap scrub__grid">
+    <div>
+      <span class="chapter__step"><i>2</i>The build</span>
+      <h2 class="t-display" style="margin:12px 0 0;font-size:clamp(34px,4.2vw,54px);line-height:1.02;letter-spacing:-0.045em;font-weight:650">Progress your client can actually see.</h2>
+      <p style="margin:16px 0 0;font-size:17px;line-height:27px;color:var(--foreground-soft);max-width:44ch">Keep scrolling to run the job. Phases tick off, photos land on the client link, and nobody has to call to ask what's next.</p>
+      <div class="scrub__pct" id="scrub-pct">0%</div>
+      <div class="scrub__bar"><span id="scrub-bar"></span></div>
+      <div class="shots" id="shots"></div>
+    </div>
+    <div class="card" style="padding:8px 0"><div class="panel__head"><h3>Kitchen + basement refresh</h3><span class="spacer"></span><span class="badge" id="scrub-now">Demolition</span></div><div class="tl" id="scrub-tl"></div></div>
+  </div></div></section>
+
+  <section class="lsec" id="change"><div class="wrap">
+    <div class="lsec__head"><span class="chapter__step"><i>3</i>The change</span><h2>Two extra outlets? Send it, don't text it.</h2><p>Every change shows the work, the price difference and the schedule effect. Your client approves in one tap and the agreed total updates on both sides.</p></div>
+    <div class="co-demo" id="co-demo">
+      <div class="card" data-reveal>
+        <div class="co-who"><span class="avatar">SO</span><div><div class="t-ui">Sam sends a change</div><div class="t-caption muted">Northline Renovations</div></div></div>
+        <div class="stack" style="gap:8px"><span class="typed" data-type="Two extra outlets on the island"></span><div class="row" style="gap:8px;flex-wrap:nowrap"><span class="typed" style="flex:1" data-type="+$420"></span><span class="typed" style="flex:1" data-type="+1 day"></span></div></div>
+        <div class="row"><span class="t-caption muted" id="co-left-note">Agreed total $40,029</span><span class="spacer"></span><button class="btn btn--primary btn--sm" id="co-send" disabled><i data-i="send" data-f></i>Send to Maria</button></div>
+      </div>
+      <div class="wire" id="co-wire"><i></i></div>
+      <div class="card" data-reveal style="--d:1">
+        <div class="co-who"><span class="avatar">MA</span><div><div class="t-ui">Maria decides</div><div class="t-caption muted">On her phone, no account</div></div><span class="spacer"></span><span class="badge badge--outline" id="co-status">Waiting</span></div>
+        <div id="co-body" class="stack" style="gap:12px;opacity:.35;transition:opacity 400ms var(--ease-out)">
+          <div class="t-heading">Two extra outlets on the island</div>
+          <div class="change__facts"><div class="stat"><b class="num">+$420</b><span>price difference</span></div><div class="stat"><b class="num" id="co-total">$40,449</b><span>new agreed total</span></div><div class="stat"><b>+1 day</b><span>finish date</span></div></div>
+          <div class="change__actions"><button class="btn btn--outline" id="co-decline" disabled>Decline</button><button class="squish" id="co-approve" disabled><i data-i="check"></i>Approve +$420</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:16px"><div class="co-hist card card--stack" id="co-hist" style="flex:1"></div></div>
+    <button class="btn btn--ghost btn--sm" id="co-replay" style="margin-top:10px"><i data-i="refresh"></i>Replay</button>
+  </div></section>
+
+  <section class="lsec" id="bill" style="padding-top:40px"><div class="wrap">
+    <div class="lsec__head"><span class="chapter__step"><i>4</i>The bill</span><h2>Drag from the quote to the final bill.</h2><p>Every line on the invoice traces back to the original quote or an approved change, with the date it was agreed.</p></div>
+    <div class="cmp" id="cmp" data-reveal>
+      <div class="cmp__layer" id="cmp-bill"></div>
+      <div class="cmp__layer cmp__layer--top" id="cmp-quote"></div>
+      <div class="cmp__handle" id="cmp-handle" role="slider" tabindex="0" aria-label="Compare original quote and final bill" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span class="cmp__knob"><i data-i="arrows-horizontal"></i></span></div>
+    </div>
+  </div></section>
+
+  <section class="lsec" id="sides" style="padding-top:40px"><div class="wrap">
+    <div class="lsec__head"><span class="chapter__step">Built for both sides</span><h2>What you keep private stays private.</h2><p>Contractors get a real back office. Clients get one calm page they can open from any phone.</p></div>
+    <div class="split">
+      <div class="card side" data-reveal><span class="badge badge--outline" style="align-self:flex-start"><i data-i="hammer" data-f></i>For contractors</span>
+        <ul class="side__list">
+          <li><span class="side__ico"><i data-i="layout-dashboard" data-f></i></span><div><b>Every job at a glance</b>Active jobs, quotes waiting for approval and the client decisions that could hold up work.</div></li>
+          <li><span class="side__ico"><i data-i="file-dollar" data-f></i></span><div><b>Itemized quotes in minutes</b>Sections, line items and a payment schedule your client can approve from their phone.</div></li>
+          <li><span class="side__ico"><i data-i="lock" data-f></i></span><div><b>Private job costs</b>Receipts, internal notes and margins never show up on the client link.</div></li>
+        </ul></div>
+      <div class="card side" data-reveal style="--d:1"><span class="badge badge--outline" style="align-self:flex-start"><i data-i="home" data-f></i>For clients</span>
+        <ul class="side__list">
+          <li><span class="side__ico"><i data-i="link"></i></span><div><b>One link, no account</b>The same page from first quote to final walkthrough.</div></li>
+          <li><span class="side__ico"><i data-i="circle-check" data-f></i></span><div><b>Decide with the full picture</b>Work, price difference and schedule effect before you approve anything.</div></li>
+          <li><span class="side__ico"><i data-i="receipt" data-f></i></span><div><b>A bill you can trace</b>Every dollar maps to the original quote or an extra you approved.</div></li>
+        </ul></div>
+    </div>
+    <div class="stats" data-reveal style="margin-top:60px"><div><b data-count="9" data-suffix=" days">9 days</b><span>faster change approvals on average</span></div><div><b data-count="72" data-prefix="−" data-suffix="%">−72%</b><span>fewer "what's next?" calls and texts</span></div><div><b>$0</b><span>in disputed invoice lines last quarter</span></div></div>
+  </div></section>
+
+  <section class="lsec" style="padding-top:20px"><div class="wrap">
+    <figure class="quote-block" data-reveal style="margin:0"><blockquote>“My clients used to screenshot texts to argue about extras. Now they open one link, tap approve, and the bill writes itself.”</blockquote>
+      <figcaption><span class="avatar">SO</span><span><b style="color:var(--foreground);font-weight:600">Sam Okafor</b> · Northline Renovations, Toronto</span></figcaption></figure>
+  </div></section>
+
+  <!-- @partial:pace-pricing -->
+
+  <section class="lsec" id="faq" style="padding-top:20px"><div class="wrap">
+    <div class="lsec__head"><span class="chapter__step">FAQ</span><h2>Questions, answered.</h2></div>
+    <div class="faq" data-reveal>
+      <details open><summary>Does my client need an account?<i data-i="plus"></i></summary><p>No. They get one private link that works on any phone or computer for the whole renovation. Approvals are tied to that link and timestamped.</p></details>
+      <details><summary>Can clients see my costs or margins?<i data-i="plus"></i></summary><p>Never. Receipts, internal notes and job costs live in a private section that only your team can open.</p></details>
+      <details><summary>What happens when a change is approved?<i data-i="plus"></i></summary><p>The agreed total and the finish date update for both of you, and the change is added to the history with the exact date and time.</p></details>
+      <details><summary>Can I bring an existing job in halfway through?<i data-i="plus"></i></summary><p>Yes. Import the original quote, mark finished phases as done and send the link. Anything new from that point is tracked.</p></details>
+    </div>
+  </div></section>
+</main>
+
+<!-- @partial:pace-footer -->
+
+<!-- @js --><!-- @script:landing2/util --><!-- @script:landing2/hero --><!-- @script:landing2/quote --><!-- @script:landing2/scrub --><!-- @script:landing2/change --><!-- @script:landing2/compare --><!-- @script:landing2/extras --><!-- @script:landing/reveal --><!-- @script:landing/nav --><!-- @script:landing/pricing -->
+</body>
+</html>

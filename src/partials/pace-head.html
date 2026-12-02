@@ -1,0 +1,8 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+  const q = new URLSearchParams(location.search);
+  for (const k of ["theme", "accent", "sidebar"]) if (q.get(k)) localStorage.setItem(`whirl-kit-${k}`, q.get(k));
+  if (q.get("full")) document.documentElement.classList.add("full");
+  if (q.get("reset")) localStorage.removeItem("pace-state-v1");
+</script>

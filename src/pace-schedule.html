@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head><title>Schedule · Pace</title><!-- @partial:pace-head --><!-- @css --></head>
+<body class="pace">
+<div class="app">
+  <!-- @partial:pace-sidebar:schedule -->
+  <main class="main">
+    <div class="topbar"><span class="tpill"><i data-i="calendar" data-f></i>Schedule</span><span class="spacer"></span>
+      <div class="segmented"><button data-value="4w" aria-pressed="true">4 weeks</button><button data-value="q" aria-pressed="false">Quarter</button></div></div>
+    <div class="main__scroll"><div class="page">
+      <header class="dash-head rise"><div><h1 class="t-title" style="margin:0">Nov 23 – Dec 20</h1><p>4 jobs · 2 phases blocked on client decisions · crew of 6</p></div><span class="spacer"></span>
+        <div class="legend"><span><i style="background:var(--primary)"></i>In progress</span><span><i style="background:var(--accent);box-shadow:inset 0 0 0 1px var(--border)"></i>Planned</span><span><i style="background:color-mix(in oklab,var(--series-4) 40%,transparent)"></i>Blocked</span></div></header>
+      <div class="card card--stack gantt" id="gantt"></div>
+    </div></div>
+  </main>
+</div>
+<!-- @js --><!-- @script:reno/data --><!-- @script:pages/pace-schedule -->
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head><title>Alvarez · Kitchen + basement · Pace</title><!-- @partial:pace-head --><!-- @css --></head>
+<body class="pace">
+<div class="app">
+  <!-- @partial:pace-sidebar:project -->
+  <main class="main">
+    <div class="topbar"><span class="tpill"><i data-i="home" data-f></i>Alvarez</span><span class="spacer"></span>
+      <a class="tpill" href="pace-bill.html" style="text-decoration:none"><i data-i="receipt"></i>Final bill</a><button class="tpill" data-toast="Client link copied — no account needed"><i data-i="link"></i>Copy client link</button>
+      <button class="tpill" data-dialog="send-change"><i data-i="send"></i>Send a change</button></div>
+    <div class="main__scroll"><div class="page">
+      <header class="dash-head rise" style="align-items:center">
+        <span class="project__icon project__icon--mono" style="width:44px;height:44px;border-radius:12px"><i data-i="home" data-f data-s="20"></i></span>
+        <div style="flex:1"><h1 class="t-title" style="margin:0" id="p-name"></h1><p id="p-sub"></p></div>
+        <span class="badge">Drywall · 46%</span><span class="badge badge--wait">1 decision pending</span>
+      </header>
+      <div class="client__grid" style="grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)">
+        <div class="stack" style="gap:12px">
+          <div class="segmented" id="tabs" style="align-self:flex-start"><button data-value="quote" aria-pressed="true">Quote</button><button data-value="schedule" aria-pressed="false">Schedule</button><button data-value="photos" aria-pressed="false">Photos</button><button data-value="changes" aria-pressed="false">Changes</button></div>
+          <section class="tabs-panel card card--stack" data-tab="quote" id="quote"></section>
+          <section class="tabs-panel card" data-tab="schedule" hidden><div class="panel__head"><h3>Schedule</h3><span class="spacer"></span><button class="btn btn--outline btn--sm" data-toast="Client notified of schedule update"><i data-i="calendar"></i>Update schedule</button></div><div id="schedule"></div></section>
+          <section class="tabs-panel card" data-tab="photos" hidden><div class="panel__head"><h3>Progress photos</h3><span class="spacer"></span><button class="btn btn--outline btn--sm" data-toast="Photos posted to client link"><i data-i="camera"></i>Post photos</button></div><div class="panel__body" id="photos"></div></section>
+          <section class="tabs-panel stack" data-tab="changes" hidden style="gap:12px"><div id="changes" class="stack" style="gap:12px"></div><div class="card"><div class="panel__head" style="padding-bottom:4px"><h3>Change history</h3></div><div id="history"></div></div></section>
+        </div>
+        <div class="stack" style="gap:12px">
+          <div class="card"><div class="panel__head"><h3>Agreed total</h3><span class="spacer"></span><span class="t-caption muted">Client sees this</span></div><div id="ledger"></div></div>
+          <div class="card card--stack" style="background:color-mix(in oklch,var(--surface),var(--foreground) 1.5%)">
+            <div class="panel__head" style="padding-bottom:12px"><h3>Job costs</h3><span class="spacer"></span><span class="private-tag"><i data-i="lock" data-f></i>Only you</span></div>
+            <div class="ledger" id="costs"></div>
+            <div class="panel__body"><div class="insp-label">Receipts</div><div id="receipts" class="stack" style="gap:2px;margin:0 -8px"></div></div>
+            <div class="panel__body"><div class="insp-label">Internal notes</div><div class="t-label" id="notes"></div></div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </main>
+</div>
+<div class="scrim"></div>
+<div class="dialog" id="send-change" style="max-width:420px"><h3>Send a change for approval</h3><p>Maria sees the work, the price difference and the schedule effect before approving.</p>
+  <div class="stack" style="margin-top:14px;gap:10px">
+    <input class="input" id="co-title" value="Add dimmer to dining pendant">
+    <input class="input" id="co-detail" value="Swap the standard switch for a Lutron dimmer, supply + install.">
+    <div class="row" style="gap:8px;flex-wrap:nowrap"><input class="input" id="co-amount" type="number" value="185" aria-label="Price difference"><input class="input" id="co-days" type="number" value="0" aria-label="Schedule days"></div>
+    <span class="t-caption muted">Price difference ($) · schedule effect (days)</span>
+  </div>
+  <div class="dialog__footer"><button class="btn btn--outline" data-dialog-close>Cancel</button><button class="btn btn--primary" id="co-send" data-dialog-close>Send to Maria</button></div></div>
+<!-- @js --><!-- @script:reno/data --><!-- @script:reno/views --><!-- @script:pages/pace-project -->
+</body>
+</html>

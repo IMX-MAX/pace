@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head><title>Dashboard · Pace</title><!-- @partial:pace-head --><!-- @css --></head>
+<body class="pace">
+<div class="app">
+  <!-- @partial:pace-sidebar:dash -->
+  <main class="main">
+    <div class="topbar"><span class="tpill">Northline Renovations<i data-i="chevron-down" data-s="14"></i></span><span class="spacer"></span><button class="tpill" data-tip="Notifications"><i data-i="bell" data-f></i></button></div>
+    <div class="main__scroll"><div class="page">
+      <header class="dash-head rise"><div><h1 class="t-greeting" style="margin:0">Good morning, Sam</h1><p>Tuesday, December 1 · 4 active jobs · 3 decisions holding up work</p></div></header>
+      <div class="grid g4" id="kpis"></div>
+      <div class="grid g-main" style="margin-top:12px">
+        <div class="card card--stack rise" style="--i:4"><div class="panel__head" style="padding-bottom:12px"><h3>Active jobs</h3><span class="spacer"></span><button class="btn btn--ghost btn--sm">All jobs<i data-i="arrow-up-right"></i></button></div><div id="jobs"></div></div>
+        <div class="card card--stack rise" style="--i:5"><div class="panel__head" style="padding-bottom:12px"><h3>Holding up work</h3><span class="spacer"></span><span class="badge">3</span></div><div id="waiting"></div></div>
+      </div>
+      <div class="grid g2" style="margin-top:12px">
+        <div class="card card--stack rise" style="--i:6"><div class="panel__head" style="padding-bottom:12px"><h3>Quotes awaiting approval</h3></div><div id="quotes"></div></div>
+        <div class="card rise" style="--i:7"><div class="panel__head" style="padding-bottom:4px"><h3>Recent changes · Alvarez</h3><span class="spacer"></span><a class="btn btn--link btn--sm" href="pace-project.html?tab=changes">Open</a></div><div id="recent"></div></div>
+      </div>
+    </div></div>
+  </main>
+</div>
+<!-- @js --><!-- @script:reno/data --><!-- @script:reno/views --><!-- @script:pages/pace-dash -->
+</body>
+</html>
