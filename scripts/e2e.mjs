@@ -1,0 +1,183 @@
+// End-to-end flow against a running `next start` and the real Neon database:
+// sign up → onboarding → new job → quote → client approval → change → decision → photo → bill.
+// Usage: SITE_URL=http://localhost:3100 bun scripts/e2e.mjs
+import { chromium } from "playwright-core";
+
+const base = process.env.SITE_URL ?? "http://localhost:3100";
+const stamp = Date.now();
+const email = `qa+${stamp}@pace-test.dev`;
+const browser = await chromium.connectOverCDP("http://localhost:29229");
+const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+const client = await browser.newContext({ viewport: { width: 390, height: 844 } });
+const page = await ctx.newPage();
+const errors = [];
+for (const p of [page]) {
+  p.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
+  p.on("console", (m) => m.type() === "error" && errors.push(`console: ${m.text().slice(0, 200)}`));
+}
+const step = (s) => console.log(`✓ ${s}`);
+const expectText = async (p, text) => {
+  await p.getByText(text, { exact: false }).first().waitFor({ timeout: 15000 });
+};
+
+try {
+  await page.goto(`${base}/app`);
+  await page.waitForURL(/sign-in/);
+  step("signed-out /app redirects to sign-in");
+
+  await page.goto(`${base}/sign-up`);
+  await page.fill('input[name="name"]', "Sam Ortiz");
+  await page.fill('input[name="email"]', email);
+  await page.fill('input[name="password"]', "short");
+  await page.click('button[type="submit"]');
+  await page.waitForTimeout(400);
+  await page.fill('input[name="password"]', "pace-qa-password-1");
+  await page.click('button[type="submit"]');
+  await page.waitForURL(/onboarding$/, { timeout: 20000 });
+  step("sign up → onboarding");
+
+  await page.fill('input[name="company"]', "Northline QA Renovations");
+  await page.selectOption('select[name="trade"]', "Kitchen & bath");
+  await page.fill('input[name="city"]', "Toronto");
+  await page.click('button[type="submit"]');
+  await page.waitForURL(/onboarding\/job/, { timeout: 20000 });
+  step("company created → first job step");
+
+  await page.click("text=Continue");
+  await expectText(page, "Name");
+  await page.fill('input[name="clientName"]', "Maria Alvarez");
+  await page.fill('input[name="clientEmail"]', "maria@example.com");
+  await page.click("text=Continue");
+  await page.fill('input[name="name"]', "Kitchen refresh");
+  await page.fill('input[name="address"]', "41 Linden Ave, Toronto");
+  await page.fill('input[name="startsOn"]', "2026-12-07");
+  await page.fill('input[name="finishesOn"]', "2026-12-20");
+  await expectText(page, "Kitchen refresh");
+  await page.click("text=Continue");
+  await page.click('button[role="radio"]:has-text("Kitchen")');
+  await page.click("text=Create job and build the quote");
+  await page.waitForURL(/projects\/.+\/quote/, { timeout: 20000 });
+  const projectId = page.url().split("/projects/")[1].split("/")[0];
+  step(`job created from Kitchen scope (${projectId})`);
+
+  const prices = page.locator('input[aria-label="Unit price"]');
+  const n = await prices.count();
+  for (let i = 0; i < n; i++) await prices.nth(i).fill(String(100 + i * 50));
+  await page.waitForSelector("text=Draft saved", { timeout: 15000 });
+  step(`quote autosaved with ${n} priced lines`);
+
+  await page.click("button:has-text('Send to Maria')");
+  await page.waitForURL(new RegExp(`projects/${projectId}$`), { timeout: 20000 });
+  const quoteTotal = await page.locator(".qline .t-ui").last().innerText();
+  step(`quote sent, total ${quoteTotal}`);
+
+  await page.goto(`${base}/app`);
+  await expectText(page, "Quotes awaiting approval");
+  await expectText(page, "Not opened");
+  step("dashboard shows quote awaiting approval");
+
+  const href = await page.evaluate(async (id) => (await fetch(`/app/projects/${id}`)).text(), projectId);
+  const token = href.match(/\/p\/([A-Za-z0-9_-]{20,})/)?.[1];
+  if (!token) throw new Error("no client token in project page");
+
+  const cp = await client.newPage();
+  cp.on("pageerror", (e) => errors.push(`client pageerror: ${e.message}`));
+  await cp.goto(`${base}/p/${token}`);
+  await expectText(cp, "Your quote");
+  cp.once("dialog", (d) => d.accept());
+  await cp.click("button:has-text('Approve quote')");
+  await expectText(cp, "Your total");
+  step("client approved quote on phone");
+
+  await page.goto(`${base}/app/projects/${projectId}?tab=schedule`);
+  for (const [name, s, e] of [["Demolition", "2026-12-07", "2026-12-08"], ["Electrical rough-in", "2026-12-09", "2026-12-11"]]) {
+    await page.click("button:has-text('Add phase')");
+    await page.fill('.dialog[data-open] input[name="name"]', name);
+    await page.fill('.dialog[data-open] input[name="startsOn"]', s);
+    await page.fill('.dialog[data-open] input[name="endsOn"]', e);
+    await page.click(".dialog[data-open] button[type=submit]");
+    await expectText(page, name);
+  }
+  step("added 2 phases");
+
+  await page.goto(`${base}/app/projects/${projectId}?tab=changes`);
+  await page.click("button:has-text('Send a change')");
+  await page.fill('.dialog[data-open] input[name="title"]', "Two extra island outlets");
+  await page.fill('.dialog[data-open] input[name="amount"]', "420");
+  await page.fill('.dialog[data-open] input[name="days"]', "1");
+  await page.click(".dialog[data-open] button[type=submit]");
+  await expectText(page, "CO-1");
+  await page.click("button:has-text('Ask the client')");
+  await page.fill('.dialog[data-open] input[name="title"]', "Pick a grout color");
+  await page.fill('.dialog[data-open] input[name="options"]', "Bright white, Warm grey, Charcoal");
+  await page.click(".dialog[data-open] button[type=submit]");
+  await expectText(page, "Pick a grout color");
+  step("sent CO-1 (+$420, +1 day) and asked a decision");
+
+  await page.goto(`${base}/app/projects/${projectId}`);
+  await page.click("button:has-text('Add cost')");
+  await page.fill('.dialog[data-open] input[name="amount"]', "1284.50");
+  await page.fill('.dialog[data-open] input[name="vendor"]', "SecretVendorQA");
+  await page.click(".dialog[data-open] button[type=submit]");
+  await expectText(page, "SecretVendorQA");
+  await page.click("button:has-text('Add note')");
+  await page.fill('.dialog[data-open] textarea[name="body"]', "PrivateNoteQA keep saw work to mornings");
+  await page.click(".dialog[data-open] button[type=submit]");
+  await expectText(page, "PrivateNoteQA");
+  step("added private cost and note");
+
+  await page.goto(`${base}/app/projects/${projectId}?tab=photos`);
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGNgYGD4z8DAwMDAwMDAAAANBAEAbwV7AAAAAElFTkSuQmCC", "base64");
+  await page.fill('input[aria-label="Caption"]', "Demo done");
+  await page.setInputFiles('input[type="file"]', { name: "site.png", mimeType: "image/png", buffer: png });
+  await expectText(page, "Demo done");
+  step("posted photo");
+
+  await cp.reload();
+  const html = await cp.content();
+  if (html.includes("SecretVendorQA") || html.includes("PrivateNoteQA")) throw new Error("PRIVATE DATA LEAKED to client link");
+  step("client link has no private costs or notes");
+  await expectText(cp, "Two extra island outlets");
+  await cp.click("button:has-text('Warm grey')");
+  await expectText(cp, "Saved: Warm grey");
+  await cp.click("button:has-text('Approve'):not(:has-text('quote'))");
+  await expectText(cp, "Approved. Your total is now");
+  const photoOk = await cp.evaluate(() => [...document.querySelectorAll(".photo img")].every((i) => i.complete && i.naturalWidth > 0));
+  if (!photoOk) throw new Error("photo failed to load on client link");
+  step("client picked grout, approved CO-1, sees photo");
+
+  const otherToken = await fetch(`${base}/api/photos/00000000-0000-0000-0000-000000000000?t=${token}`);
+  if (otherToken.status !== 404) throw new Error("photo route should 404 for unknown id");
+
+  await page.goto(`${base}/app/projects/${projectId}/bill`);
+  await page.click("button:has-text('Draw up final bill')");
+  await expectText(page, "Matches the agreed total");
+  await expectText(page, "CO-1");
+  page.once("dialog", (d) => d.accept());
+  await page.click("button:has-text('Send to Maria')");
+  await expectText(page, "Sent");
+  step("final bill drawn, reconciled and sent");
+
+  await page.click("button:has-text('Record payment')");
+  await page.fill('.dialog[data-open] input[name="label"]', "Deposit");
+  await page.fill('.dialog[data-open] input[name="amount"]', "500");
+  await page.click(".dialog[data-open] button[type=submit]");
+  await expectText(page, "Deposit");
+  step("payment recorded");
+
+  for (const r of ["/app", "/app/quotes", "/app/schedule", "/app/clients", `/app/projects/${projectId}`]) {
+    await page.goto(`${base}${r}`);
+    await page.waitForLoadState("networkidle");
+  }
+  await expectText(page, "Kitchen refresh");
+  step("all contractor pages load");
+  console.log(JSON.stringify({ projectId, token, email }));
+} catch (e) {
+  console.error("✗", e.message);
+  await page.screenshot({ path: "shots/e2e-fail.png" }).catch(() => {});
+  process.exitCode = 1;
+} finally {
+  console.log(errors.length ? `errors:\n${errors.join("\n")}` : "no runtime errors");
+  await ctx.close();
+  await client.close();
+}
