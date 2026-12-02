@@ -8,7 +8,7 @@ import {
   IconLockFilled,
   IconReceiptFilled,
   type Icon,
-} from "@tabler/icons-react";
+} from "@/lib/icons";
 
 type Point = { icon: Icon; title: string; body: string };
 

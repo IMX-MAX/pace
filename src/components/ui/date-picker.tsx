@@ -1,6 +1,6 @@
 "use client";
 
-import { IconCalendar, IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
+import { IconCalendar, IconChevronLeft, IconChevronRight } from "@/lib/icons";
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePopover } from "@/lib/use-popover";

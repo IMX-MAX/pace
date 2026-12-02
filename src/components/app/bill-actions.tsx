@@ -1,6 +1,6 @@
 "use client";
 
-import { IconPrinter, IconRefresh, IconSend } from "@tabler/icons-react";
+import { IconPrinter, IconRefresh, IconSend } from "@/lib/icons";
 import { draftBill, sendBill } from "@/app/actions/bill";
 import { ActionButton } from "./action-button";
 

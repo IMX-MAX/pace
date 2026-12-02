@@ -1,4 +1,4 @@
-import { IconCalendarFilled } from "@tabler/icons-react";
+import { IconCalendarFilled } from "@/lib/icons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Page, Topbar } from "@/components/app/topbar";

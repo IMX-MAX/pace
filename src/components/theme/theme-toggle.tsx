@@ -1,6 +1,6 @@
 "use client";
 
-import { IconMoonFilled, IconSunFilled } from "@tabler/icons-react";
+import { IconMoonFilled, IconSunFilled } from "@/lib/icons";
 
 export function ThemeToggle({ className = "icon-btn" }: { className?: string }) {
   function toggle() {

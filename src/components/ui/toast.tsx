@@ -1,6 +1,6 @@
 "use client";
 
-import { IconCircleCheckFilled } from "@tabler/icons-react";
+import { IconCircleCheckFilled } from "@/lib/icons";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Spring } from "@/lib/motion/spring";
 

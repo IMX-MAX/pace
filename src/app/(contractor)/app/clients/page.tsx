@@ -1,4 +1,4 @@
-import { IconPlus, IconUsers } from "@tabler/icons-react";
+import { IconPlus, IconUsers } from "@/lib/icons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Page, Topbar } from "@/components/app/topbar";

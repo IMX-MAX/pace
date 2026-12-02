@@ -1,7 +1,7 @@
 "use client";
 
 import { IconPicker } from "@/components/ui/icon-picker";
-import { IconAlertCircleFilled, IconEye, IconPlus, IconSend, IconTrash } from "@tabler/icons-react";
+import { IconAlertCircleFilled, IconEye, IconPlus, IconSend, IconTrash } from "@/lib/icons";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { saveQuote, sendQuote } from "@/app/actions/quotes";

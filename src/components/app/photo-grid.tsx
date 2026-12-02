@@ -1,4 +1,4 @@
-import { IconPhoto } from "@tabler/icons-react";
+import { IconPhoto } from "@/lib/icons";
 import type { ReactNode } from "react";
 import { fmtStampDay } from "@/lib/dates";
 

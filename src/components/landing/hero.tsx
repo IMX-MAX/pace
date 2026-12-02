@@ -1,6 +1,6 @@
 "use client";
 
-import { IconArrowRight, IconCalendar, IconCameraFilled, IconCircleCheckFilled } from "@tabler/icons-react";
+import { IconArrowRight, IconCalendar, IconCameraFilled, IconCircleCheckFilled } from "@/lib/icons";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { clamp } from "@/lib/format";

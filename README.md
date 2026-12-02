@@ -14,7 +14,7 @@ One Next.js app holds everything:
 
 ## Stack
 
-Next.js (App Router) · React · TypeScript · Tailwind CSS · Neon Postgres · Drizzle · Bun · Tabler icons
+Next.js (App Router) · React · TypeScript · Tailwind CSS · Neon Postgres · Drizzle · Bun · Solar icons
 
 ## Setup
 

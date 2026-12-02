@@ -1,5 +1,5 @@
 import { StoredIcon } from "@/content/icons";
-import { IconCircleCheckFilled, IconCircleDashed, IconCircleDot } from "@tabler/icons-react";
+import { IconCircleCheckFilled, IconCircleDashed, IconCircleDot } from "@/lib/icons";
 import type { ReactNode } from "react";
 import { fmtDay } from "@/lib/dates";
 import type { Phase } from "@/server/queries/org";

@@ -1,7 +1,7 @@
 "use client";
 
 import { copyText } from "@/lib/clipboard";
-import { IconTrash } from "@tabler/icons-react";
+import { IconTrash } from "@/lib/icons";
 import { deletePhase, setPhaseStatus, type PhaseStatus } from "@/app/actions/schedule";
 import { withdrawChange } from "@/app/actions/changes";
 import { withdrawDecision } from "@/app/actions/decisions";

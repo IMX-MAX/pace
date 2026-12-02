@@ -1,6 +1,6 @@
 "use client";
 
-import { IconCalendarPlus, IconMessageQuestion, IconNote, IconReceipt, IconSend } from "@tabler/icons-react";
+import { IconCalendarPlus, IconMessageQuestion, IconNote, IconReceipt, IconSend } from "@/lib/icons";
 import { addPhase } from "@/app/actions/schedule";
 import { askDecision } from "@/app/actions/decisions";
 import { sendChange } from "@/app/actions/changes";

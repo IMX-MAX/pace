@@ -1,4 +1,4 @@
-import { IconHomeFilled } from "@tabler/icons-react";
+import { IconHomeFilled } from "@/lib/icons";
 import type { Metadata } from "next";
 import { JobWizard } from "@/components/app/job-wizard/job-wizard";
 import { Page, Topbar } from "@/components/app/topbar";

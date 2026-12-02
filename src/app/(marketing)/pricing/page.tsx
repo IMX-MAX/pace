@@ -1,4 +1,4 @@
-import { IconCheck, IconMinus } from "@tabler/icons-react";
+import { IconCheck, IconMinus } from "@/lib/icons";
 import type { Metadata } from "next";
 import { FaqList } from "@/components/landing/faq-list";
 import { PricingTiers } from "@/components/landing/pricing-tiers";

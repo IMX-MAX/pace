@@ -1,6 +1,6 @@
 "use client";
 
-import { IconAlertCircleFilled, IconCheck } from "@tabler/icons-react";
+import { IconAlertCircleFilled, IconCheck } from "@/lib/icons";
 import { type ReactNode, startTransition, useActionState, useEffect, useRef } from "react";
 import { useToast } from "@/components/ui/toast";
 import type { ActionResult } from "@/server/result";

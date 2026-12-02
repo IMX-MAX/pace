@@ -1,4 +1,4 @@
-import { IconFileDollarFilled, IconPlus } from "@tabler/icons-react";
+import { IconFileDollarFilled, IconPlus } from "@/lib/icons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { QuoteBadge } from "@/components/app/status-badge";

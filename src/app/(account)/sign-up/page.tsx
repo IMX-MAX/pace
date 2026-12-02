@@ -1,4 +1,4 @@
-import { IconCheck } from "@tabler/icons-react";
+import { IconCheck } from "@/lib/icons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { signUp } from "@/app/actions/auth";

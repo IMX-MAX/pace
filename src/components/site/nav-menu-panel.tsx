@@ -1,4 +1,4 @@
-import { IconArrowRight } from "@tabler/icons-react";
+import { IconArrowRight } from "@/lib/icons";
 import Link from "next/link";
 import type { NavLink } from "@/content/site";
 

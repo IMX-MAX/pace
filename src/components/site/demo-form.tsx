@@ -1,7 +1,7 @@
 "use client";
 
 import { Select } from "@/components/ui/select";
-import { IconCalendar } from "@tabler/icons-react";
+import { IconCalendar } from "@/lib/icons";
 import { useActionState } from "react";
 import { type FormState, requestDemo } from "@/app/actions/leads";
 

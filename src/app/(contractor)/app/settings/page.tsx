@@ -1,4 +1,4 @@
-import { IconSettings } from "@tabler/icons-react";
+import { IconSettings } from "@/lib/icons";
 import { Select } from "@/components/ui/select";
 import type { Metadata } from "next";
 import { saveBranding, saveCompany } from "@/app/actions/settings";

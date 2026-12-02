@@ -1,4 +1,4 @@
-import { IconEyeFilled, IconLockFilled, IconMail, IconMessageCircleFilled, IconPhone, IconWorld } from "@tabler/icons-react";
+import { IconEyeFilled, IconLockFilled, IconMail, IconMessageCircleFilled, IconPhone, IconWorld } from "@/lib/icons";
 import type { CSSProperties } from "react";
 import { PaceLogo } from "@/components/brand/pace-logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";

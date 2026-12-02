@@ -1,6 +1,6 @@
 "use client";
 
-import { IconPhotoUp, IconTrash } from "@tabler/icons-react";
+import { IconPhotoUp, IconTrash } from "@/lib/icons";
 import { useEffect, useRef, useState } from "react";
 import { SAVED_EVENT } from "./settings-form";
 

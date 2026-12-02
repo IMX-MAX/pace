@@ -1,6 +1,6 @@
 "use client";
 
-import { IconArrowRight, IconCalendar, IconCheck, IconUsers } from "@tabler/icons-react";
+import { IconArrowRight, IconCalendar, IconCheck, IconUsers } from "@/lib/icons";
 import Link from "next/link";
 import { useState } from "react";
 import { Segmented } from "@/components/ui/segmented";

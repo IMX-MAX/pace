@@ -1,6 +1,6 @@
 "use client";
 
-import { IconCheck, IconSelector } from "@tabler/icons-react";
+import { IconCheck, IconSelector } from "@/lib/icons";
 import { type CSSProperties, type KeyboardEvent, useId, useState } from "react";
 import { createPortal } from "react-dom";
 import { useFocusInside, usePopover } from "@/lib/use-popover";

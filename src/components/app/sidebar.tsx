@@ -9,7 +9,7 @@ import {
   IconPlus,
   IconSettings,
   IconUsers,
-} from "@tabler/icons-react";
+} from "@/lib/icons";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "@/app/actions/auth";

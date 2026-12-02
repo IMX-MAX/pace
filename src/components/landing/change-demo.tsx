@@ -1,6 +1,6 @@
 "use client";
 
-import { IconCheck, IconRefresh, IconSendFilled } from "@tabler/icons-react";
+import { IconCheck, IconRefresh, IconSendFilled } from "@/lib/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useCountTo } from "@/hooks/use-count-to";
 import { useInView } from "@/hooks/use-in-view";

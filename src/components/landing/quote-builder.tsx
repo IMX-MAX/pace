@@ -1,6 +1,6 @@
 "use client";
 
-import { IconCheck, IconSendFilled } from "@tabler/icons-react";
+import { IconCheck, IconSendFilled } from "@/lib/icons";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { quoteItems, quoteStart } from "@/content/landing";

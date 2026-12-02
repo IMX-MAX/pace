@@ -3,7 +3,7 @@ import {
   IconBath, IconBolt, IconBrush, IconBuildingWarehouse, IconCalendarEvent, IconDoor, IconDroplet, IconFence, IconFlame,
   IconHammer, IconHome, IconHomeFilled, IconLamp, IconLayoutGrid, IconPaint, IconPlant2, IconQuestionMark, IconRuler2,
   IconSofa, IconStairs, IconTools, IconToolsKitchen2, IconTrees, IconTruck, IconWall, IconWindow, type Icon,
-} from "@tabler/icons-react";
+} from "@/lib/icons";
 
 /** Icons a contractor can assign to jobs, sections, phases, changes and decisions. Keys are stored in the database. */
 export const PICKABLE_ICONS: Record<string, Icon> = {

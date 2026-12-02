@@ -11,7 +11,7 @@ import {
   IconPhotoFilled,
   IconTemplate,
   type Icon,
-} from "@tabler/icons-react";
+} from "@/lib/icons";
 
 export type NavLink = { href: string; title: string; description: string; icon: Icon };
 

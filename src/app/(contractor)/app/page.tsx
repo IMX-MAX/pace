@@ -1,4 +1,4 @@
-import { IconAlertCircleFilled, IconArrowRight, IconCircleCheckFilled, IconFileDollarFilled, IconHammer, IconHomeFilled, IconHourglassFilled, IconPlus } from "@tabler/icons-react";
+import { IconAlertCircleFilled, IconArrowRight, IconCircleCheckFilled, IconFileDollarFilled, IconHammer, IconHomeFilled, IconHourglassFilled, IconPlus } from "@/lib/icons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CopyLink } from "@/components/app/copy-link";

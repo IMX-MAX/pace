@@ -8,7 +8,7 @@ import {
   IconEye,
   IconMessageCircleFilled,
   IconMessageQuestion,
-} from "@tabler/icons-react";
+} from "@/lib/icons";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { createPortal } from "react-dom";

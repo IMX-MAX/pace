@@ -1,4 +1,4 @@
-import { IconCircleCheckFilled } from "@tabler/icons-react";
+import { IconCircleCheckFilled } from "@/lib/icons";
 import type { Metadata } from "next";
 import { DemoForm } from "@/components/site/demo-form";
 import { PageHero } from "@/components/site/page-hero";

@@ -1,7 +1,7 @@
 "use client";
 
 import { DatePicker } from "@/components/ui/date-picker";
-import { IconAlertCircleFilled, IconArrowLeft, IconArrowRight, IconBath, IconHomeFilled, IconSofa, IconSquare, IconToolsKitchen2, IconUserPlus } from "@tabler/icons-react";
+import { IconAlertCircleFilled, IconArrowLeft, IconArrowRight, IconBath, IconHomeFilled, IconSofa, IconSquare, IconToolsKitchen2, IconUserPlus } from "@/lib/icons";
 import Link from "next/link";
 import { useActionState, useRef, useState } from "react";
 import { createProject } from "@/app/actions/projects";

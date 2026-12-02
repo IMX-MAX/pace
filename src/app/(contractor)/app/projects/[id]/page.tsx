@@ -1,4 +1,4 @@
-import { IconEdit, IconEye, IconHomeFilled, IconLockFilled, IconReceipt } from "@tabler/icons-react";
+import { IconEdit, IconEye, IconHomeFilled, IconLockFilled, IconReceipt } from "@/lib/icons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";

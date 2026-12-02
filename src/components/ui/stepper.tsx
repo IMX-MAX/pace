@@ -1,6 +1,6 @@
 "use client";
 
-import { IconMinus, IconPlus } from "@tabler/icons-react";
+import { IconMinus, IconPlus } from "@/lib/icons";
 import { useState } from "react";
 
 type StepperProps = { name: string; defaultValue?: number; min: number; max: number; "aria-label"?: string; unit?: string };

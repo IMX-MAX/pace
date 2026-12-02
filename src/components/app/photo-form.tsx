@@ -1,7 +1,7 @@
 "use client";
 
 import { Select } from "@/components/ui/select";
-import { IconAlertCircleFilled, IconCamera } from "@tabler/icons-react";
+import { IconAlertCircleFilled, IconCamera } from "@/lib/icons";
 import { useRef, useState, useTransition } from "react";
 import { postPhoto } from "@/app/actions/photos";
 import { useToast } from "@/components/ui/toast";

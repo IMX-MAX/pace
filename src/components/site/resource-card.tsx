@@ -1,4 +1,4 @@
-import { IconArrowRight, IconBookFilled, IconChecklist, IconClockFilled, IconTemplate } from "@tabler/icons-react";
+import { IconArrowRight, IconBookFilled, IconChecklist, IconClockFilled, IconTemplate } from "@/lib/icons";
 import Link from "next/link";
 import { kindLabel, type Resource } from "@/content/resources";
 
