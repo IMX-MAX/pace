@@ -72,7 +72,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
           {r.openDecisions.length + pending.length > 0 && <span className="badge badge--wait">{r.openDecisions.length + pending.length} waiting on {first}</span>}
         </header>
 
-        <div className="client__grid" style={{ gridTemplateColumns: "minmax(0,1.7fr) minmax(0,1fr)" }}>
+        <div className="client__grid project-grid">
           <ProjectTabs
             initial={TABS.includes(tab as ProjectTab) ? (tab as ProjectTab) : "quote"}
             panels={{

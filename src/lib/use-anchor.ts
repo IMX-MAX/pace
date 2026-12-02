@@ -11,7 +11,8 @@ export function useAnchor(trigger: RefObject<HTMLElement | null>, open: boolean,
       const r = trigger.current?.getBoundingClientRect();
       if (!r) return;
       const left = Math.max(12, Math.min(r.left, window.innerWidth - width - 12));
-      setStyle({ position: "fixed", top: r.bottom + 6, left });
+      const below = window.innerHeight - r.bottom;
+      setStyle(below < 320 && r.top > below ? { position: "fixed", bottom: window.innerHeight - r.top + 6, left, transformOrigin: "bottom left" } : { position: "fixed", top: r.bottom + 6, left });
     };
     place();
     window.addEventListener("resize", place);

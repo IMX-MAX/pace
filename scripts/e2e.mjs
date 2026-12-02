@@ -151,9 +151,9 @@ try {
   await cp.click("button[aria-label='Send message']");
   await cp.locator(".bubble:not([data-pending])", { hasText: "Can we start at 9 on Monday?" }).waitFor();
   await page.goto(`${base}/app`);
-  const unread = await page.locator(".bell__count").textContent();
+  const unread = await page.locator(".bell__count:visible").textContent();
   if (!unread || Number(unread.replace("+", "")) < 3) throw new Error(`expected bell notifications, got ${unread}`);
-  await page.click(".bell__btn");
+  await page.locator(".bell__btn:visible").click();
   await expectText(page, "New message on");
   await page.goto(`${base}/app/projects/${projectId}?tab=messages`);
   await expectText(page, "Can we start at 9 on Monday?");

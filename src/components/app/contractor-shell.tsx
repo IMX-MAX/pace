@@ -1,6 +1,7 @@
 import { loadNotifications } from "@/server/queries/messages";
 import { jobLabel, loadOrg } from "@/server/queries/org";
 import { requireMember } from "@/server/session";
+import { MobileNav } from "./mobile-nav";
 import { Sidebar } from "./sidebar";
 
 export async function ContractorShell({ children }: { children: React.ReactNode }) {
@@ -18,6 +19,7 @@ export async function ContractorShell({ children }: { children: React.ReactNode 
         jobs={jobs.filter((j) => j.project.status !== "complete").map((j) => ({ id: j.project.id, label: jobLabel(j), waiting: j.waitingOnClient > 0 }))}
       />
       <main className="main">{children}</main>
+      <MobileNav bell={bell} />
     </div>
   );
 }
