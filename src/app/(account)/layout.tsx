@@ -13,7 +13,7 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
         </header>
         <main className="auth-split__form">{children}</main>
         <footer className="auth-split__foot">
-          <span>© {new Date().getFullYear()} Pace</span>
+          <span>© Pace</span>
           <Link href="/pricing">Pricing</Link>
           <Link href="/faq">FAQ</Link>
           <Link href="/demo">Book a demo</Link>
