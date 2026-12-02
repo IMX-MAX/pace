@@ -74,24 +74,6 @@ export function AskDecisionDialog({ projectId, phases, clientFirst }: Base & { p
   );
 }
 
-export function AddCostDialog({ projectId }: Base) {
-  return (
-    <FormDialog trigger={<><IconReceipt className="ti" size={14} aria-hidden />Add cost</>} triggerClassName="btn btn--ghost btn--sm" title="Add a job cost" description="Only you see costs and receipts. They never appear on the client link." submitLabel="Add cost" action={addCost} hidden={{ projectId }}>
-      <div className="field-row">
-        <Field label="Type">
-          <Select name="kind" defaultValue="materials" aria-label="Type" options={COST_KINDS} />
-        </Field>
-        <Field label="Amount ($)"><input className="input num" name="amount" inputMode="decimal" required placeholder="1,284.50" /></Field>
-      </div>
-      <div className="field-row">
-        <Field label="Vendor"><input className="input" name="vendor" maxLength={80} placeholder="Home Depot" /></Field>
-        <Field label="Date"><DatePicker name="incurredOn" placeholder="Today" aria-label="Date" /></Field>
-      </div>
-      <Field label="Note"><input className="input" name="note" maxLength={200} /></Field>
-    </FormDialog>
-  );
-}
-
 export function AddNoteDialog({ projectId }: Base) {
   return (
     <FormDialog trigger={<><IconNote className="ti" size={14} aria-hidden />Add note</>} triggerClassName="btn btn--ghost btn--sm" title="Internal note" description="Only your team sees notes." submitLabel="Save note" action={addNote} hidden={{ projectId }}>

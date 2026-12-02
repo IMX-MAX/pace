@@ -12,7 +12,7 @@ import { EditJobButton, ProjectStatusButton } from "@/components/app/project-sta
 import { ProjectThread } from "@/components/app/project-thread";
 import { RecordIconPicker } from "@/components/ui/icon-picker";
 import { loadThread } from "@/server/queries/messages";
-import { AddCostDialog, AddNoteDialog, AddPhaseDialog, AskDecisionDialog, SendChangeDialog } from "@/components/app/project-dialogs";
+import { AddNoteDialog, AddPhaseDialog, AskDecisionDialog, SendChangeDialog } from "@/components/app/project-dialogs";
 import { type ProjectTab, ProjectTabs } from "@/components/app/project-tabs";
 import { DeleteCost, DeleteNote, DeletePhoto, NudgeButton, WithdrawChange, WithdrawDecision } from "@/components/app/record-actions";
 import { QuoteBadge } from "@/components/app/status-badge";
@@ -22,6 +22,8 @@ import { fmtDay, fmtStamp, fmtStampDay, todayString } from "@/lib/dates";
 import { cents } from "@/lib/money";
 import { loadPrivateRecord, loadSharedRecord, projectInOrg } from "@/server/queries/project";
 import { requireMember } from "@/server/session";
+import { readPrefs } from "@/content/preferences";
+import { AddReceiptButton, OpenReceipt } from "@/components/app/receipts/receipt-controls";
 
 export const metadata: Metadata = { title: "Job", robots: { index: false } };
 
@@ -35,6 +37,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
   if (!r) notFound();
 
   const { project, client, quote, totals } = r;
+  const prefs = readPrefs(org.prefs);
   const first = client?.name.split(" ")[0] ?? "the client";
   const approved = quote?.status === "approved";
   const blocked = new Map(r.openDecisions.filter((d) => d.blocksPhaseId).map((d) => [d.blocksPhaseId!, `Waiting: ${d.title}`]));
@@ -77,6 +80,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
 
         <div className="client__grid project-grid">
           <ProjectTabs
+            hide={[...(prefs.photos ? [] : (["photos"] as const)), ...(prefs.messages ? [] : (["messages"] as const))]}
             initial={TABS.includes(tab as ProjectTab) ? (tab as ProjectTab) : "quote"}
             panels={{
               quote: (
@@ -192,14 +196,24 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
                 )}
               </div>
               <div className="panel__body">
-                <div className="row"><div className="insp-label">Receipts</div><span className="spacer" /><AddCostDialog projectId={id} /></div>
+                <div className="row"><div className="insp-label">Receipts</div><span className="spacer" /><AddReceiptButton projectId={id} /></div>
                 <div className="stack" style={{ gap: 2, margin: "0 -8px" }}>
                   {priv.costs.length === 0 && <span className="t-caption muted" style={{ padding: "4px 8px" }}>Costs and receipts you add stay private.</span>}
                   {priv.costs.map((c) => (
                     <div key={c.id} className="srow">
-                      <IconReceipt className="ti" size={16} aria-hidden />
-                      <span className="srow__label">{c.vendor ?? COST_LABEL[c.kind]}</span>
-                      <span className="srow__meta">{fmtDay(c.incurredOn)} · {cents(c.amountCents, { exact: true })}</span>
+                      {c.receiptId ? (
+                        <OpenReceipt projectId={id} receiptId={c.receiptId}>
+                          <IconReceipt className="ti" size={16} aria-hidden />
+                          <span className="srow__label">{c.vendor ?? COST_LABEL[c.kind]}</span>
+                          <span className="srow__meta">{fmtDay(c.incurredOn)} · {cents(c.amountCents, { exact: true })}</span>
+                        </OpenReceipt>
+                      ) : (
+                        <>
+                          <IconReceipt className="ti" size={16} aria-hidden />
+                          <span className="srow__label">{c.vendor ?? COST_LABEL[c.kind]}</span>
+                          <span className="srow__meta">{fmtDay(c.incurredOn)} · {cents(c.amountCents, { exact: true })}</span>
+                        </>
+                      )}
                       <DeleteCost id={c.id} />
                     </div>
                   ))}

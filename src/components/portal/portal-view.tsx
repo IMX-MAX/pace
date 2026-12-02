@@ -6,6 +6,7 @@ import { loadPortal } from "@/server/queries/portal";
 import { getMembership } from "@/server/session";
 import { PortalBody } from "./portal-body";
 import { ViewedPing } from "./portal-actions";
+import { readPrefs } from "@/content/preferences";
 import { LiveRefresh } from "@/components/shared/live-refresh";
 import { PortalChat } from "./portal-chat";
 
@@ -17,6 +18,7 @@ export async function PortalView({ params }: { params: Promise<{ token: string }
   const preview = Boolean(viewer?.member) && viewer?.org?.id === p.project.organizationId;
   const initials = p.org.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
   const brand = p.org.brandColor ? ({ "--client-brand": p.org.brandColor } as CSSProperties) : undefined;
+  const prefs = readPrefs(p.org.prefs);
   const contractorFirst = p.contractor?.name.split(" ")[0] ?? p.org.name;
   const contacts = [
     p.org.phone && { href: `tel:${p.org.phone.replace(/[^\d+]/g, "")}`, label: p.org.phone, Icon: IconPhone },
@@ -26,7 +28,7 @@ export async function PortalView({ params }: { params: Promise<{ token: string }
 
   return (
     <div className="client" style={brand} data-branded={brand ? "" : undefined}>
-      <LiveRefresh token={token} />
+      {prefs.liveUpdates && <LiveRefresh token={token} />}
       {!preview && p.quote && ["sent", "viewed"].includes(p.quote.status) && <ViewedPing token={token} />}
       <div className="client__bar">
         {p.org.logoType ? (
@@ -45,7 +47,8 @@ export async function PortalView({ params }: { params: Promise<{ token: string }
         </div>
         <span className="spacer" />
         <ThemeToggle className="tpill" />
-        <PortalChat token={token} items={p.thread} contractorFirst={contractorFirst} preview={preview} />      </div>
+        {prefs.messages && <PortalChat token={token} items={p.thread} contractorFirst={contractorFirst} preview={preview} />}
+      </div>
       <div className="client__page">
         {preview && (
           <div className="notice notice--brand"><IconEyeFilled className="ti" size={16} aria-hidden /><span>You&apos;re previewing what your client sees. Approvals here are disabled.</span></div>
