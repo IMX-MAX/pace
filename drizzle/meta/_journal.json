@@ -15,6 +15,13 @@
       "when": 1796239385267,
       "tag": "0001_auth_members_photos",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796239606602,
+      "tag": "0002_invoices_per_project",
+      "breakpoints": true
     }
   ]
 }
