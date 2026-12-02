@@ -1,12 +1,14 @@
 import "server-only";
 import { and, eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { cache } from "react";
 import { getDb, schema } from "@/db";
 import { auth } from "@/lib/auth/server";
 import { UserError } from "./result";
 
 export const getUser = cache(async () => {
+  await connection();
   const { data } = await auth.getSession();
   return data?.user ?? null;
 });

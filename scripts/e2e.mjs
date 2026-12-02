@@ -15,6 +15,7 @@ for (const p of [page]) {
   p.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
   p.on("console", (m) => m.type() === "error" && errors.push(`console: ${m.text().slice(0, 200)}`));
 }
+const cont = () => page.locator("button:has-text('Continue'):visible").click();
 const step = (s) => console.log(`✓ ${s}`);
 const expectText = async (p, text) => {
   await p.getByText(text, { exact: false }).first().waitFor({ timeout: 15000 });
@@ -43,17 +44,15 @@ try {
   await page.waitForURL(/onboarding\/job/, { timeout: 20000 });
   step("company created → first job step");
 
-  await page.click("text=Continue");
-  await expectText(page, "Name");
   await page.fill('input[name="clientName"]', "Maria Alvarez");
   await page.fill('input[name="clientEmail"]', "maria@example.com");
-  await page.click("text=Continue");
+  await cont();
   await page.fill('input[name="name"]', "Kitchen refresh");
   await page.fill('input[name="address"]', "41 Linden Ave, Toronto");
   await page.fill('input[name="startsOn"]', "2026-12-07");
   await page.fill('input[name="finishesOn"]', "2026-12-20");
   await expectText(page, "Kitchen refresh");
-  await page.click("text=Continue");
+  await cont();
   await page.click('button[role="radio"]:has-text("Kitchen")');
   await page.click("text=Create job and build the quote");
   await page.waitForURL(/projects\/.+\/quote/, { timeout: 20000 });
