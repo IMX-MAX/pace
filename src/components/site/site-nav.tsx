@@ -36,8 +36,10 @@ export function SiteNav() {
     const pill = pillRef.current;
     if (!pill) return;
     if (!el) return pill.classList.remove("on");
-    pill.style.setProperty("--pl", `${el.offsetLeft}px`);
-    pill.style.setProperty("--pw", `${el.offsetWidth}px`);
+    const host = pill.offsetParent?.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    pill.style.setProperty("--pl", `${r.left - (host?.left ?? 0)}px`);
+    pill.style.setProperty("--pw", `${r.width}px`);
     pill.classList.add("on");
   }, []);
 

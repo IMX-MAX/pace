@@ -161,7 +161,6 @@
 .cmpt__group:last-child .cmpt__row:last-child { border-bottom: 0; }
 .cmpt__yes { color: var(--success); }
 .cmpt__no { color: var(--muted-foreground); opacity: 0.5; }
-@media (max-width: 600px) { .cmpt__head, .cmpt__row { grid-template-columns: minmax(150px, 1fr) 84px 84px; padding: 0 14px; } }
 
 /* -- Product page ------------------------------------------------------------- */
 .ptoc { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 auto 24px; }
@@ -186,8 +185,7 @@
 }
 
 /* -- Resources ---------------------------------------------------------------- */
-.rgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-@media (max-width: 900px) { .rgrid { grid-template-columns: 1fr 1fr; } }
+.rgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
 @media (max-width: 600px) { .rgrid { grid-template-columns: 1fr; } }
 .article { max-width: 720px; padding: 128px 0 24px; }
 .article__back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 28px; font-size: 13.5px; font-weight: 500; color: var(--muted-foreground); text-decoration: none; }
@@ -226,3 +224,14 @@
 .placeholder-page .pace-logo { height: 24px; }
 .placeholder-page h1 { margin: 12px 0 0; font-size: 28px; letter-spacing: -0.03em; }
 .placeholder-page p { margin: 0; max-width: 46ch; color: var(--muted-foreground); }
+
+/* -- Small-screen fixes ------------------------------------------------------- */
+.lfoot__cta > * { min-width: 0; }
+@media (max-width: 600px) {
+  .lfoot__cta { padding: 32px 20px; }
+  .lfoot__cta h2 { font-size: 32px; }
+  .lfoot__form { flex-wrap: wrap; }
+  .lfoot__form input { height: 42px; flex-basis: 100%; }
+  .lfoot__form button { flex: 1; }
+  .cmpt__head, .cmpt__row { grid-template-columns: minmax(0, 1fr) 72px 72px; gap: 8px; padding: 0 12px; font-size: 13px; }
+}
