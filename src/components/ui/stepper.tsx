@@ -23,7 +23,7 @@ export function Stepper({ name, defaultValue = 0, min, max, unit, ...rest }: Ste
         inputMode="numeric"
         value={text}
         aria-label={rest["aria-label"]}
-        onChange={(e) => setText(e.target.value.replace(/[^\d-]/g, ""))}
+        onChange={(e) => setText(e.target.value.replace(/[^\d.-]/g, ""))}
         onBlur={() => setText(String(value))}
         onKeyDown={(e) => {
           if (e.key === "ArrowUp" || e.key === "ArrowDown") {
