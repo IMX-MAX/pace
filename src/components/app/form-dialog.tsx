@@ -1,7 +1,7 @@
 "use client";
 
 import { IconAlertCircleFilled } from "@tabler/icons-react";
-import { type ReactNode, useActionState, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { Fragment, type ReactNode, useActionState, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useToast } from "@/components/ui/toast";
 import type { ActionResult } from "@/server/result";
@@ -26,11 +26,13 @@ type FormDialogProps = {
 /** A form in the kit's dialog. Closes and toasts on success; keeps the input and shows the error otherwise. */
 export function FormDialog({ trigger, triggerClassName = "tpill", title, description, submitLabel, action, hidden, children, width = 420, onDone }: FormDialogProps) {
   const [open, setOpen] = useState(false);
+  const [round, setRound] = useState(0);
   const toast = useToast();
   const [state, formAction, pending] = useActionState(async (prev: ActionResult<unknown> | null, form: FormData) => {
     const result = await (action as (p: ActionResult<unknown> | null, f: FormData) => Promise<ActionResult<unknown>>)(prev, form);
     if (result.ok) {
       setOpen(false);
+      setRound((r) => r + 1);
       if (result.message) toast(result.message);
       onDone?.(result);
     }
@@ -65,7 +67,7 @@ export function FormDialog({ trigger, triggerClassName = "tpill", title, descrip
               {description && <p>{description}</p>}
               <form action={formAction} className="stack form-stack">
                 {hidden && Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
-                {children}
+                <Fragment key={round}>{children}</Fragment>
                 {state && !state.ok && (
                   <div className="notice notice--danger" role="alert">
                     <IconAlertCircleFilled className="ti" size={16} aria-hidden />
