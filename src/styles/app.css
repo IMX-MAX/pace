@@ -112,3 +112,7 @@ a.list-row:hover { background: color-mix(in oklch, var(--surface), var(--foregro
   .app, .main, .main__scroll { display: block !important; height: auto !important; overflow: visible !important; }
   .client__grid { display: block !important; }
 }
+.btn--good { background: color-mix(in oklab, var(--success) 85%, var(--foreground)); color: #fff; box-shadow: var(--shadow-raised); }
+.btn--good:hover { background: color-mix(in oklab, var(--success) 75%, var(--foreground)); }
+.qsec > summary { cursor: pointer; list-style: none; }
+.qsec > summary::-webkit-details-marker { display: none; }
