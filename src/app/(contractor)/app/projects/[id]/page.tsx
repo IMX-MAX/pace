@@ -8,14 +8,15 @@ import { History } from "@/components/app/history";
 import { Ledger } from "@/components/app/ledger";
 import { PhotoForm } from "@/components/app/photo-form";
 import { PhotoGrid } from "@/components/app/photo-grid";
+import { ProjectStatusButton } from "@/components/app/project-status";
 import { ProjectThread } from "@/components/app/project-thread";
 import { RecordIconPicker } from "@/components/ui/icon-picker";
 import { loadThread } from "@/server/queries/messages";
 import { AddCostDialog, AddNoteDialog, AddPhaseDialog, AskDecisionDialog, SendChangeDialog } from "@/components/app/project-dialogs";
 import { type ProjectTab, ProjectTabs } from "@/components/app/project-tabs";
-import { DeleteCost, DeleteNote, DeletePhoto, NudgeButton, PhaseActions, WithdrawChange, WithdrawDecision } from "@/components/app/record-actions";
+import { DeleteCost, DeleteNote, DeletePhoto, NudgeButton, WithdrawChange, WithdrawDecision } from "@/components/app/record-actions";
 import { QuoteBadge } from "@/components/app/status-badge";
-import { Timeline } from "@/components/app/timeline";
+import { ScheduleBoard } from "@/components/schedule/schedule-board";
 import { Page, Topbar } from "@/components/app/topbar";
 import { fmtDay, fmtStamp, fmtStampDay, todayString } from "@/lib/dates";
 import { cents } from "@/lib/money";
@@ -68,6 +69,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
             <h1 className="t-title" style={{ margin: 0 }}>{project.name}</h1>
             <p>{[client?.name, project.address, project.startsOn && `${fmtDay(project.startsOn)} – ${fmtDay(project.finishesOn)}`].filter(Boolean).join(" · ")}</p>
           </div>
+          <ProjectStatusButton job={{ id: project.id, name: project.name, status: project.status, token: project.clientLinkToken }} />
           {r.current && <span className="badge">{r.current.name} · {r.progress}%</span>}
           {r.openDecisions.length + pending.length > 0 && <span className="badge badge--wait">{r.openDecisions.length + pending.length} waiting on {first}</span>}
         </header>
@@ -114,7 +116,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
                     <h3>Schedule</h3><span className="spacer" />
                     <AddPhaseDialog projectId={id} defaultStart={r.phases.at(-1)?.endsOn ?? project.startsOn ?? todayString()} />
                   </div>
-                  <Timeline phases={r.phases} blocked={blocked} actions={(p) => <PhaseActions id={p.id} status={p.status} />} empty="Add phases so you and the client can see what's done and what's next." />
+                  <ScheduleBoard editable projects={[{ id, name: project.name, phases: r.phases.map((p) => ({ id: p.id, name: p.name, startsOn: p.startsOn, endsOn: p.endsOn, status: p.status, waiting: blocked.get(p.id)?.replace(/^Waiting: /, "") })) }]} />
                 </section>
               ),
               photos: (

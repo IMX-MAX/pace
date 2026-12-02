@@ -68,3 +68,60 @@ export async function deletePhase(phaseId: string): Promise<ActionResult> {
     refreshRecord(project.clientLinkToken);
   });
 }
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+function checkRange(startsOn: string, endsOn: string) {
+  if (!DAY.test(startsOn) || !DAY.test(endsOn) || Number.isNaN(Date.parse(startsOn)) || Number.isNaN(Date.parse(endsOn))) throw new UserError("Those dates don't look right.");
+  if (endsOn < startsOn) throw new UserError("The phase ends before it starts.");
+}
+
+async function stretchProject(project: typeof schema.projects.$inferSelect, startsOn: string, endsOn: string) {
+  const set: Partial<typeof schema.projects.$inferInsert> = {};
+  if (!project.finishesOn || endsOn > project.finishesOn) set.finishesOn = endsOn;
+  if (!project.startsOn || startsOn < project.startsOn) set.startsOn = startsOn;
+  if (Object.keys(set).length) await getDb().update(schema.projects).set(set).where(eq(schema.projects.id, project.id));
+}
+
+/** Drag-to-create on the schedule board. */
+export async function createPhase(projectId: string, input: { name: string; startsOn: string; endsOn: string }): Promise<ActionResult> {
+  return attempt(
+    "createPhase",
+    async () => {
+      const { project } = await projectForAction(projectId);
+      const name = input.name.trim().slice(0, 80);
+      if (!name) throw new UserError("Give the phase a name.");
+      checkRange(input.startsOn, input.endsOn);
+      const db = getDb();
+      const [{ last }] = await db.select({ last: max(schema.phases.position) }).from(schema.phases).where(eq(schema.phases.projectId, project.id));
+      await db.insert(schema.phases).values({ projectId: project.id, position: (last ?? -1) + 1, name, startsOn: input.startsOn, endsOn: input.endsOn });
+      await stretchProject(project, input.startsOn, input.endsOn);
+      refreshRecord(project.clientLinkToken);
+    },
+    "Phase added",
+  );
+}
+
+/** Drag-to-move and drag-to-resize on the schedule board. */
+export async function updatePhaseDates(phaseId: string, startsOn: string, endsOn: string): Promise<ActionResult> {
+  return attempt("updatePhaseDates", async () => {
+    checkRange(startsOn, endsOn);
+    const { phase, project } = await phaseForAction(phaseId);
+    await getDb().update(schema.phases).set({ startsOn, endsOn }).where(eq(schema.phases.id, phase.id));
+    await stretchProject(project, startsOn, endsOn);
+    refreshRecord(project.clientLinkToken);
+  });
+}
+
+export async function renamePhase(phaseId: string, name: string): Promise<ActionResult> {
+  return attempt(
+    "renamePhase",
+    async () => {
+      const clean = name.trim().slice(0, 80);
+      if (!clean) throw new UserError("Give the phase a name.");
+      const { phase, project } = await phaseForAction(phaseId);
+      await getDb().update(schema.phases).set({ name: clean }).where(eq(schema.phases.id, phase.id));
+      refreshRecord(project.clientLinkToken);
+    },
+    "Phase renamed",
+  );
+}

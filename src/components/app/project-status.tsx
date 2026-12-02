@@ -1,0 +1,38 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useContextMenu } from "@/components/ui/context-menu";
+import { STATUS_LABEL } from "@/content/project-status";
+import { IconChevronDown, IconCircleCheckFilled, IconCircleDashed, IconCircleDot, IconArchive } from "@/lib/icons";
+import { type MenuJob, useJobMenu } from "./job-menu";
+
+const ICON = { quoting: IconCircleDashed, active: IconCircleDot, complete: IconCircleCheckFilled, archived: IconArchive } as const;
+
+/** Status pill on the job page; opens the same actions as right-clicking the job. */
+export function ProjectStatusButton({ job }: { job: MenuJob }) {
+  const open = useContextMenu();
+  const menu = useJobMenu();
+  const router = useRouter();
+  const Icon = ICON[job.status];
+  return (
+    <button
+      type="button"
+      className="status-pill"
+      data-status={job.status}
+      aria-haspopup="menu"
+      onClick={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        open(
+          { clientX: r.left, clientY: r.bottom + 6 },
+          menu(job).filter((x) => !(typeof x === "object" && "href" in x && x.href === `/app/projects/${job.id}`)).map((x) =>
+            typeof x === "object" && "label" in x && x.danger ? { ...x, onSelect: async () => (await x.onSelect?.()) && router.push("/app") } : x,
+          ),
+        );
+      }}
+    >
+      <Icon className="ti" size={14} aria-hidden />
+      {STATUS_LABEL[job.status]}
+      <IconChevronDown className="ti" size={12} aria-hidden />
+    </button>
+  );
+}
