@@ -74,7 +74,7 @@ export async function answerDecision(token: string, decisionId: string, choice: 
         .where(and(eq(schema.decisions.id, decisionId), isNull(schema.decisions.decidedAt)))
         .returning({ id: schema.decisions.id });
       if (!saved) throw new UserError("You already answered this one.");
-      await notify(project, "decision_answered", `${decision.title}: ${choice.split("|")[0]}`, "schedule");
+      await notify(project, "decision_answered", `${decision.title}: ${choice.split("|")[0]}`, "changes");
       refreshRecord(token);
     },
     `Saved: ${choice}`,
