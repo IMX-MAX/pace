@@ -52,3 +52,4 @@ a.list-row:hover { background: color-mix(in oklch, var(--surface), var(--foregro
 
 .srow[aria-current="page"]::before { background: var(--accent); }
 .srow__dot--wait { position: static; box-shadow: none; background: color-mix(in oklab, var(--series-4) 80%, var(--foreground)); }
+.private-card { background: color-mix(in oklch, var(--surface), var(--foreground) 1.5%); }
