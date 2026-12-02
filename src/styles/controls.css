@@ -68,6 +68,9 @@
 
 /* -- Tooltips (data-tip), in place of native title bubbles ---------------- */
 .icon-btn[data-tip], .icon-pick__opt[data-tip] { position: relative; }
+.gantt__bar[data-tip] { overflow: visible; outline: none; }
+.gantt__bar[data-tip]:focus-visible { box-shadow: 0 0 0 2px var(--ring); }
+.gantt__text { display: block; overflow: hidden; text-overflow: ellipsis; }
 [data-tip]::after {
   content: attr(data-tip); position: absolute; z-index: 70; bottom: calc(100% + 6px); left: 50%; translate: -50% 2px; scale: 0.96;
   padding: 3px 8px; border-radius: 7px; white-space: nowrap; pointer-events: none;

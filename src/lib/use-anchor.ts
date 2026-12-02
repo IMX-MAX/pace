@@ -12,7 +12,13 @@ export function useAnchor(trigger: RefObject<HTMLElement | null>, open: boolean,
       if (!r) return;
       const left = Math.max(12, Math.min(r.left, window.innerWidth - width - 12));
       const below = window.innerHeight - r.bottom;
-      setStyle(below < 320 && r.top > below ? { position: "fixed", bottom: window.innerHeight - r.top + 6, left, transformOrigin: "bottom left" } : { position: "fixed", top: r.bottom + 6, left });
+      const above = below < 320 && r.top > below;
+      const maxHeight = Math.max(160, (above ? r.top : below) - 18);
+      setStyle(
+        above
+          ? { position: "fixed", bottom: window.innerHeight - r.top + 6, left, maxHeight, overflowY: "auto", transformOrigin: "bottom left" }
+          : { position: "fixed", top: r.bottom + 6, left, maxHeight, overflowY: "auto" },
+      );
     };
     place();
     window.addEventListener("resize", place);

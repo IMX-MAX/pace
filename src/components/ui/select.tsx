@@ -52,8 +52,10 @@ export function Select({ options, name, value, defaultValue, onChange, className
     else if (e.key === "Tab") setOpen(false);
     else if (e.key.length === 1 && /\S/.test(e.key)) {
       const k = e.key.toLowerCase();
-      const next = items.findIndex((b, i) => i > at && b.textContent?.trim().toLowerCase().startsWith(k));
-      go(next >= 0 ? next : items.findIndex((b) => b.textContent?.trim().toLowerCase().startsWith(k)));
+      const starts = (b: HTMLButtonElement) => b.textContent?.trim().toLowerCase().startsWith(k);
+      const after = items.findIndex((b, i) => i > at && starts(b));
+      const match = after >= 0 ? after : items.findIndex(starts);
+      if (match >= 0) go(match);
     }
   }
 
