@@ -3,6 +3,7 @@ import { Select } from "@/components/ui/select";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { createCompany } from "@/app/actions/onboarding";
+import { pendingInviteToken } from "@/app/actions/team";
 import { TRADES } from "@/content/trades";
 import { Field } from "@/components/app/form-dialog";
 import { Steps } from "@/components/app/job-wizard/steps";
@@ -23,6 +24,8 @@ export default function OnboardingPage() {
 
 async function Onboarding() {
   const m = await getMembership();
+  const invite = m && !m.member ? await pendingInviteToken() : null;
+  if (invite) redirect(`/invite/${invite}`);
   if (!m) redirect("/sign-in");
   if (m.member) redirect("/app");
   const first = m.user.name?.split(" ")[0];
