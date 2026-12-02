@@ -5,6 +5,7 @@ import { and, count, eq, inArray } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import { redirect } from "next/navigation";
 import { PROJECT_STATUSES, type ProjectStatus } from "@/content/project-status";
+import { isJobColor } from "@/content/job-colors";
 import { templateById } from "@/content/quote-templates";
 import { getDb, schema } from "@/db";
 import { day, pickIcon, requiredText, text } from "@/server/form";
@@ -68,6 +69,7 @@ export async function createProject(_prev: ActionResult | null, form: FormData):
         clientId,
         name,
         icon: pickIcon(form),
+        color: isJobColor(form.get("color")) ? (form.get("color") as string) : null,
         address: text(form, "address", { label: "the address", max: 160 }),
         startsOn,
         finishesOn,

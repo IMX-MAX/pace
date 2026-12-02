@@ -21,7 +21,7 @@ import { type BellItem, NotificationBell } from "./notification-bell";
 
 export type SidebarJob = { id: string; label: string; name: string; waiting: boolean; status: ProjectStatus; token: string };
 
-type SidebarProps = { orgName: string; userName: string; email: string; jobs: SidebarJob[]; openQuotes: number; logo: string | null; bell: { items: BellItem[]; unread: number }; icons: Record<string, string | null> };
+type SidebarProps = { orgName: string; userName: string; email: string; jobs: SidebarJob[]; openQuotes: number; logo: string | null; bell: { items: BellItem[]; unread: number }; icons: Record<string, string | null>; colors: Record<string, string | null> };
 
 const NAV = [
   { href: "/app", label: "Dashboard", icon: IconLayoutDashboardFilled, exact: true },
@@ -30,7 +30,7 @@ const NAV = [
   { href: "/app/clients", label: "Clients", icon: IconUsers },
 ];
 
-export function Sidebar({ orgName, userName, email, jobs, openQuotes, logo, bell, icons }: SidebarProps) {
+export function Sidebar({ orgName, userName, email, jobs, openQuotes, logo, bell, icons, colors }: SidebarProps) {
   const path = usePathname();
   const jobMenu = useJobMenu();
   const on = (href: string, exact = false) => (exact ? path === href : path === href || path.startsWith(`${href}/`));
@@ -66,7 +66,7 @@ export function Sidebar({ orgName, userName, email, jobs, openQuotes, logo, bell
         {jobs.map((j) => (
           <ContextTarget key={j.id} as="span" className="srow-wrap" items={() => jobMenu(j)}>
             <Link className="srow" href={`/app/projects/${j.id}`} aria-current={on(`/app/projects/${j.id}`) ? "page" : undefined}>
-              <StoredIcon name={icons[j.id]} fallback={IconHomeFilled} />
+              <span className="srow__icon" data-color={colors[j.id] ?? undefined}><StoredIcon name={icons[j.id]} fallback={IconHomeFilled} /></span>
               <span className="srow__label">{j.label}</span>
               {j.waiting && <span className="srow__dot srow__dot--wait" role="img" aria-label="Waiting on client" />}
             </Link>

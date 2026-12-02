@@ -16,6 +16,7 @@ export async function ContractorShell({ children }: { children: React.ReactNode 
         logo={org.logoType ? `/api/logo/${org.id}?v=${org.updatedAt.getTime()}` : null}
         bell={bell}
         icons={Object.fromEntries(jobs.map((j) => [j.project.id, j.project.icon]))}
+        colors={Object.fromEntries(jobs.map((j) => [j.project.id, j.project.color]))}
         userName={member.name}
         email={member.email}
         openQuotes={jobs.filter((j) => j.quote && ["sent", "viewed"].includes(j.quote.status)).length}

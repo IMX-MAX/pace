@@ -5,10 +5,11 @@ import { deleteProjects, setProjectStatus } from "@/app/actions/projects";
 import type { MenuEntry } from "@/components/ui/context-menu";
 import { useToast } from "@/components/ui/toast";
 import { useRunAction } from "@/components/ui/use-run-action";
+import { useJobEditor } from "./job-editor";
 import { type ProjectStatus, STATUS_LABEL } from "@/content/project-status";
 import { copyText } from "@/lib/clipboard";
 import {
-  IconArrowRight, IconCircleCheckFilled, IconCircleDashed, IconCircleDot, IconEye, IconFileDollar, IconLink, IconTrash, IconArchive, IconRestart,
+  IconArrowRight, IconEdit, IconCircleCheckFilled, IconCircleDashed, IconCircleDot, IconEye, IconFileDollar, IconLink, IconTrash, IconArchive, IconRestart,
 } from "@/lib/icons";
 
 export type MenuJob = { id: string; name: string; status: ProjectStatus; token: string };
@@ -19,6 +20,7 @@ const STATUS_ICON = { quoting: IconCircleDashed, active: IconCircleDot, complete
 export function useJobMenu() {
   const run = useRunAction();
   const toast = useToast();
+  const editJob = useJobEditor();
 
   return useCallback(
     (job: MenuJob, selection: MenuJob[] = []): MenuEntry[] => {
@@ -54,6 +56,7 @@ export function useJobMenu() {
         ];
       return [
         { label: "Open", icon: IconArrowRight, href: `/app/projects/${job.id}` },
+        { label: "Edit details…", icon: IconEdit, onSelect: () => editJob(job.id) },
         { label: "Open quote", icon: IconFileDollar, href: `/app/projects/${job.id}/quote` },
         { label: "Preview client link", icon: IconEye, onSelect: () => void window.open(`/p/${job.token}`, "_blank", "noopener") },
         {
@@ -71,6 +74,6 @@ export function useJobMenu() {
         { label: "Delete job", icon: IconTrash, danger: true, onSelect: del },
       ];
     },
-    [run, toast],
+    [run, toast, editJob],
   );
 }

@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useContextMenu } from "@/components/ui/context-menu";
 import { STATUS_LABEL } from "@/content/project-status";
-import { IconChevronDown, IconCircleCheckFilled, IconCircleDashed, IconCircleDot, IconArchive } from "@/lib/icons";
+import { IconChevronDown, IconCircleCheckFilled, IconCircleDashed, IconCircleDot, IconArchive, IconEdit } from "@/lib/icons";
+import { useJobEditor } from "./job-editor";
 import { type MenuJob, useJobMenu } from "./job-menu";
 
 const ICON = { quoting: IconCircleDashed, active: IconCircleDot, complete: IconCircleCheckFilled, archived: IconArchive } as const;
@@ -33,6 +34,16 @@ export function ProjectStatusButton({ job }: { job: MenuJob }) {
       <Icon className="ti" size={14} aria-hidden />
       {STATUS_LABEL[job.status]}
       <IconChevronDown className="ti" size={12} aria-hidden />
+    </button>
+  );
+}
+
+export function EditJobButton({ id }: { id: string }) {
+  const edit = useJobEditor();
+  return (
+    <button type="button" className="btn btn--outline btn--sm" onClick={() => edit(id)}>
+      <IconEdit className="ti" size={14} aria-hidden />
+      Edit details
     </button>
   );
 }

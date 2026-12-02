@@ -37,13 +37,14 @@ export default async function DashboardPage() {
       status: j.project.status,
       token: j.project.clientLinkToken,
       icon: j.project.icon,
+      color: j.project.color,
       client: j.client?.name ?? "No client",
       now: j.project.status === "complete" ? "Finished" : (j.current?.name ?? (j.project.status === "quoting" ? `Quote ${j.quote?.status ?? "draft"}` : "Between phases")),
       next: j.next ? `${j.next.name} · ${fmtDay(j.next.startsOn)}` : j.project.finishesOn ? `Finish ${fmtDay(j.project.finishesOn)}` : "No dates yet",
       progress: j.project.status === "complete" ? 100 : j.progress,
       waiting: j.waitingOnClient,
     })),
-    ...archived.map(({ project: p, client }) => ({ id: p.id, name: p.name, status: p.status, token: p.clientLinkToken, icon: p.icon, client: client?.name ?? "No client", now: "Archived", next: p.finishesOn ? `Finished ${fmtDay(p.finishesOn)}` : "", progress: 100, waiting: 0 })),
+    ...archived.map(({ project: p, client }) => ({ id: p.id, name: p.name, status: p.status, token: p.clientLinkToken, icon: p.icon, color: p.color, client: client?.name ?? "No client", now: "Archived", next: p.finishesOn ? `Finished ${fmtDay(p.finishesOn)}` : "", progress: 100, waiting: 0 })),
   ];
   const finishing = active.filter((j) => j.project.finishesOn?.startsWith(month)).length;
 

@@ -11,7 +11,7 @@ import { IconArrowRight, IconHomeFilled } from "@/lib/icons";
 import { type MenuJob, useJobMenu } from "./job-menu";
 import { JobBadge } from "./status-badge";
 
-export type JobRow = MenuJob & { client: string; icon: string | null; now: string; next: string; progress: number; waiting: number };
+export type JobRow = MenuJob & { client: string; icon: string | null; color?: string | null; now: string; next: string; progress: number; waiting: number };
 
 type View = "open" | "complete" | "archived";
 const VIEW: Record<View, (s: ProjectStatus) => boolean> = {
@@ -57,7 +57,7 @@ function Rows({ jobs, all, empty }: { jobs: JobRow[]; all: JobRow[]; empty: stri
       {jobs.map((j, i) => (
         <ContextTarget key={j.id} items={() => menu(j, all.filter((x) => selected.includes(x.id)))}>
           <Link href={`/app/projects/${j.id}`} className="job" data-select-id={j.id} data-selected={has(j.id) ? "" : undefined} draggable={false} style={{ "--i": i } as React.CSSProperties}>
-            <span className="project__icon project__icon--mono"><StoredIcon name={j.icon} fallback={IconHomeFilled} /></span>
+            <span className="project__icon project__icon--mono" data-color={j.color ?? undefined}><StoredIcon name={j.icon} fallback={IconHomeFilled} /></span>
             <div style={{ minWidth: 0 }}>
               <div className="job__title truncate">{j.name}</div>
               <div className="job__sub truncate">{j.client}</div>

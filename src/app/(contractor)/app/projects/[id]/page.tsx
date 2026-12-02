@@ -8,7 +8,7 @@ import { History } from "@/components/app/history";
 import { Ledger } from "@/components/app/ledger";
 import { PhotoForm } from "@/components/app/photo-form";
 import { PhotoGrid } from "@/components/app/photo-grid";
-import { ProjectStatusButton } from "@/components/app/project-status";
+import { EditJobButton, ProjectStatusButton } from "@/components/app/project-status";
 import { ProjectThread } from "@/components/app/project-thread";
 import { RecordIconPicker } from "@/components/ui/icon-picker";
 import { loadThread } from "@/server/queries/messages";
@@ -64,11 +64,12 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
       </Topbar>
       <Page>
         <header className="dash-head rise" style={{ alignItems: "center" }}>
-          <span className="project__icon project__icon--mono" style={{ width: 44, height: 44, borderRadius: 12 }}><RecordIconPicker kind="project" id={project.id} value={project.icon} label="Job icon" /></span>
+          <span className="project__icon project__icon--mono" style={{ width: 44, height: 44, borderRadius: 12 }} data-color={project.color ?? undefined}><RecordIconPicker kind="project" id={project.id} value={project.icon} label="Job icon" /></span>
           <div style={{ flex: 1, minWidth: 0 }}>
             <h1 className="t-title" style={{ margin: 0 }}>{project.name}</h1>
             <p>{[client?.name, project.address, project.startsOn && `${fmtDay(project.startsOn)} – ${fmtDay(project.finishesOn)}`].filter(Boolean).join(" · ")}</p>
           </div>
+          <EditJobButton id={project.id} />
           <ProjectStatusButton job={{ id: project.id, name: project.name, status: project.status, token: project.clientLinkToken }} />
           {r.current && <span className="badge">{r.current.name} · {r.progress}%</span>}
           {r.openDecisions.length + pending.length > 0 && <span className="badge badge--wait">{r.openDecisions.length + pending.length} waiting on {first}</span>}
