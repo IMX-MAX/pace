@@ -3,13 +3,12 @@
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
+import { TRADES } from "@/content/trades";
 import { getDb, schema } from "@/db";
 import { oneOf, requiredText, text } from "@/server/form";
 import { type ActionResult, attempt, UserError } from "@/server/result";
 import { refreshRecord } from "@/server/revalidate";
 import { getMembership, memberForAction } from "@/server/session";
-
-export const TRADES = ["General contractor", "Kitchen & bath", "Basements", "Additions", "Handyman", "Other"] as const;
 
 const slugify = (name: string) =>
   name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "company";

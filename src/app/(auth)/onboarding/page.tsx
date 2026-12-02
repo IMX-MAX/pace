@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { createCompany, TRADES } from "@/app/actions/onboarding";
+import { createCompany } from "@/app/actions/onboarding";
+import { TRADES } from "@/content/trades";
 import { Field } from "@/components/app/form-dialog";
 import { Steps } from "@/components/app/job-wizard/steps";
 import { AuthForm } from "@/components/auth/auth-form";
