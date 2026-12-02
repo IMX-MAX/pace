@@ -51,7 +51,7 @@ export default async function SettingsPage() {
           </SettingsForm>
 
           <SettingsForm action={saveBranding} title="Branding and client link" description="How your company looks to clients. Changes show on every job's link right away.">
-            <Field label="Logo"><LogoField current={logo} initials={initials} /></Field>
+            <Field label="Logo"><LogoField key={logo ?? "none"} current={logo} initials={initials} /></Field>
             <Field label="Brand color" hint="Used for accents on the client link"><ColorField defaultValue={org.brandColor} /></Field>
             <Field label="Welcome message" hint="Shown at the top of every client link">
               <textarea className="input" name="portalWelcome" rows={3} maxLength={400} defaultValue={org.portalWelcome ?? ""} placeholder="Thanks for choosing us. Everything about your job lives here: the quote, schedule, photos and any changes." />
