@@ -5,6 +5,9 @@ import { type ReactNode, startTransition, useActionState, useEffect, useRef } fr
 import { useToast } from "@/components/ui/toast";
 import type { ActionResult } from "@/server/result";
 
+/** Fired on the form after a successful save, so fields holding one-shot input (a file, a remove flag) can clear it. */
+export const SAVED_EVENT = "pace:saved";
+
 type SettingsFormProps = {
   action: (prev: unknown, form: FormData) => Promise<ActionResult>;
   title: string;
@@ -24,6 +27,7 @@ export function SettingsForm({ action, title, description, children, submitLabel
     toast(state.message ?? "Saved", <IconCheck className="ti" size={16} aria-hidden />);
     const el = card.current;
     if (!el) return;
+    el.dispatchEvent(new Event(SAVED_EVENT));
     el.classList.remove("edit-flash");
     const raf = requestAnimationFrame(() => el.classList.add("edit-flash"));
     return () => cancelAnimationFrame(raf);

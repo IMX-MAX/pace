@@ -2,6 +2,7 @@
 
 import { IconPhotoUp, IconTrash } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
+import { SAVED_EVENT } from "./settings-form";
 
 /** Logo upload with a live preview; the file posts with the surrounding form. */
 export function LogoField({ current, initials }: { current: string | null; initials: string }) {
@@ -12,6 +13,18 @@ export function LogoField({ current, initials }: { current: string | null; initi
   useEffect(() => () => {
     if (preview?.startsWith("blob:")) URL.revokeObjectURL(preview);
   }, [preview]);
+
+  useEffect(() => {
+    const form = input.current?.form;
+    if (!form) return;
+    const clear = () => {
+      if (form.elements.namedItem("removeLogo")) setPreview(null);
+      if (input.current) input.current.value = "";
+      setRemove(false);
+    };
+    form.addEventListener(SAVED_EVENT, clear);
+    return () => form.removeEventListener(SAVED_EVENT, clear);
+  }, []);
 
   function pick(file: File | undefined) {
     if (!file) return;
