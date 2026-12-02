@@ -20,6 +20,8 @@ export const members = pgTable(
     organizationId: uuid("organization_id")
       .notNull()
       .references(() => organizations.id, { onDelete: "cascade" }),
+    /** Neon Auth (Better Auth) user id. */
+    userId: text("user_id").notNull().unique(),
     name: text("name").notNull(),
     email: text("email").notNull(),
     role: memberRole("role").notNull().default("lead"),
