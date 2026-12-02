@@ -6,7 +6,7 @@ export async function ContractorShell({ children }: { children: React.ReactNode 
   const { org, member } = await requireMember();
   const jobs = await loadOrg(org.id);
   return (
-    <div className="app">
+    <div className="app pace">
       <Sidebar
         orgName={org.name}
         userName={member.name}
