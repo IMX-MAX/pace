@@ -9,7 +9,7 @@ import { useToast } from "@/components/ui/toast";
 export function ChangeButtons({ token, id, newTotal }: { token: string; id: string; newTotal: string }) {
   return (
     <>
-      <ActionButton run={() => decideChange(token, id, "declined")} className="btn btn--outline" confirm="Decline this change? Your contractor will see that you said no." success="Change declined. Your contractor has been told">
+      <ActionButton run={() => decideChange(token, id, "declined")} className="btn btn--outline" confirm={{ title: "Decline this change?", body: "Your contractor will see that you said no.", confirmLabel: "Decline", tone: "danger" }} success="Change declined. Your contractor has been told">
         <IconX className="ti" size={16} aria-hidden />Decline
       </ActionButton>
       <ActionButton run={() => decideChange(token, id, "approved")} className="btn btn--good" pendingLabel="Approving…" success={`Approved. Your total is now ${newTotal}`}>
@@ -21,7 +21,7 @@ export function ChangeButtons({ token, id, newTotal }: { token: string; id: stri
 
 export function ApproveQuoteButton({ token, quoteId, total }: { token: string; quoteId: string; total: string }) {
   return (
-    <ActionButton run={() => approveQuote(token, quoteId)} className="btn btn--good" pendingLabel="Approving…" confirm={`Approve this quote for ${total}?`} success="Quote approved. Your contractor will schedule the work">
+    <ActionButton run={() => approveQuote(token, quoteId)} className="btn btn--good" pendingLabel="Approving…" confirm={{ title: `Approve this quote for ${total}?`, body: "Your contractor will schedule the work. After this, the total only changes through changes you approve.", confirmLabel: "Approve quote", tone: "good" }} success="Quote approved. Your contractor will schedule the work">
       <IconCheck className="ti" size={16} aria-hidden />Approve quote
     </ActionButton>
   );

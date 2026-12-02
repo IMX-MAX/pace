@@ -11,7 +11,7 @@ export const DrawBill = ({ projectId, redraw }: { projectId: string; redraw: boo
 );
 
 export const SendBill = ({ projectId, clientFirst }: { projectId: string; clientFirst: string }) => (
-  <ActionButton run={() => sendBill(projectId)} className="squish" pendingLabel="Sending…" confirm={`Send the final bill to ${clientFirst}? It locks once sent.`}>
+  <ActionButton run={() => sendBill(projectId)} className="squish" pendingLabel="Sending…" confirm={{ title: `Send the final bill to ${clientFirst}?`, body: `It locks once sent.`, confirmLabel: "Send bill" }}>
     <IconSend className="ti" size={16} aria-hidden />Send to {clientFirst}
   </ActionButton>
 );

@@ -1,4 +1,5 @@
 import "server-only";
+import { revalidatePath } from "next/cache";
 import { getDb, schema } from "@/db";
 
 type Project = { id: string; organizationId: string };
@@ -13,6 +14,7 @@ export async function notify(project: Project, kind: string, title: string, tab?
       title,
       href: `/app/projects/${project.id}${tab ? `?tab=${tab}` : ""}`,
     });
+    revalidatePath("/app", "layout");
   } catch (error) {
     console.error("[notify] failed", error);
   }

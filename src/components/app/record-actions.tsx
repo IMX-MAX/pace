@@ -21,7 +21,7 @@ export function PhaseActions({ id, status }: { id: string; status: PhaseStatus }
   return (
     <span className="row-actions">
       {step && <ActionButton run={() => setPhaseStatus(id, step.to)} className="btn btn--ghost btn--xs" pendingLabel="…">{step.label}</ActionButton>}
-      <ActionButton run={() => deletePhase(id)} className="btn btn--ghost btn--xs" confirm="Remove this phase from the schedule?" label="Remove phase">
+      <ActionButton run={() => deletePhase(id)} className="btn btn--ghost btn--xs" confirm={{ title: "Remove this phase?", body: "It comes off the schedule for you and your client.", confirmLabel: "Remove", tone: "danger" }} label="Remove phase">
         <IconTrash className="ti" size={12} aria-hidden />
       </ActionButton>
     </span>
@@ -29,15 +29,15 @@ export function PhaseActions({ id, status }: { id: string; status: PhaseStatus }
 }
 
 export const WithdrawChange = ({ id }: { id: string }) => (
-  <ActionButton run={() => withdrawChange(id)} className="btn btn--ghost btn--sm" confirm="Withdraw this change? The client won't be able to approve it." success="Change withdrawn">Withdraw</ActionButton>
+  <ActionButton run={() => withdrawChange(id)} className="btn btn--ghost btn--sm" confirm={{ title: "Withdraw this change?", body: "The client won't be able to approve it.", confirmLabel: "Withdraw", tone: "danger" }} success="Change withdrawn">Withdraw</ActionButton>
 );
 
 export const WithdrawDecision = ({ id }: { id: string }) => (
-  <ActionButton run={() => withdrawDecision(id)} className="btn btn--ghost btn--sm" confirm="Withdraw this question?" success="Question withdrawn">Withdraw</ActionButton>
+  <ActionButton run={() => withdrawDecision(id)} className="btn btn--ghost btn--sm" confirm={{ title: "Withdraw this question?", body: "Your client won't see it anymore.", confirmLabel: "Withdraw", tone: "danger" }} success="Question withdrawn">Withdraw</ActionButton>
 );
 
 const Trash = ({ run, what }: { run: () => ReturnType<typeof deleteCost>; what: string }) => (
-  <ActionButton run={run} className="icon-btn" confirm={`Delete this ${what}?`} label={`Delete ${what}`} success={`${what[0].toUpperCase()}${what.slice(1)} deleted`}>
+  <ActionButton run={run} className="icon-btn" confirm={{ title: `Delete this ${what}?`, body: "This can't be undone.", confirmLabel: "Delete", tone: "danger" }} label={`Delete ${what}`} success={`${what[0].toUpperCase()}${what.slice(1)} deleted`}>
     <IconTrash className="ti" size={14} aria-hidden />
   </ActionButton>
 );
