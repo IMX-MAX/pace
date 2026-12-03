@@ -623,77 +623,12 @@ body.is-marquee, body.is-marquee * { user-select: none !important; cursor: cross
 .note-status--error { color: var(--destructive); }
 /* Notes: an AFFiNE-style page — wide centered column, big title, quiet chrome. */
 .note-doc { width: min(100%, 800px); margin: 0 auto; padding: 48px 0 160px; display: grid; gap: 4px; }
-.note-doc__title { all: unset; display: block; font-size: 40px; line-height: 1.2; font-weight: 700; letter-spacing: -0.025em; color: var(--foreground); padding: 4px 0; overflow-wrap: anywhere; }
+.note-doc__title { all: unset; display: block; box-sizing: border-box; width: 100%; min-width: 0; font-size: 40px; line-height: 1.2; font-weight: 700; letter-spacing: -0.025em; color: var(--foreground); padding: 4px 0; overflow-wrap: anywhere; }
 .note-doc__title::placeholder { color: var(--muted-foreground); opacity: 0.55; }
 .note-doc__meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding-bottom: 16px; margin-bottom: 8px; border-bottom: 1px solid var(--border); }
 .note-doc__body { min-height: 60vh; }
 .note-doc__body.skel { min-height: 240px; border-radius: 12px; }
-.note-doc .milkdown {
-  --crepe-color-background: transparent;
-  --crepe-color-on-background: var(--foreground);
-  --crepe-color-surface: var(--card);
-  --crepe-color-surface-low: var(--well);
-  --crepe-color-on-surface: var(--foreground);
-  --crepe-color-on-surface-variant: var(--muted-foreground);
-  --crepe-color-outline: var(--border-strong, var(--border));
-  --crepe-color-primary: #909cc2;
-  --crepe-color-secondary: color-mix(in oklab, #909cc2 30%, transparent);
-  --crepe-color-on-secondary: var(--foreground);
-  --crepe-color-inverse: var(--foreground);
-  --crepe-color-on-inverse: var(--background);
-  --crepe-color-inline-code: var(--foreground-soft);
-  --crepe-color-error: var(--destructive);
-  --crepe-color-hover: var(--accent);
-  --crepe-color-selected: color-mix(in oklab, #909cc2 22%, transparent);
-  --crepe-color-inline-area: var(--well);
-  --crepe-font-title: inherit;
-  --crepe-font-default: inherit;
-  --crepe-font-code: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  --crepe-shadow-1: var(--shadow-raised);
-  --crepe-shadow-2: var(--shadow-float, var(--shadow-raised));
-  --crepe-base-font-size: 15px;
-  --crepe-color-surface: var(--popover, var(--card));
-  background: transparent;
-  color: var(--foreground);
-}
-.note-doc .note-doc__body .milkdown .ProseMirror { padding: 8px 0 40px; outline: none; font-size: 15px; line-height: 1.6; color: var(--foreground); caret-color: var(--foreground); }
-.note-doc .milkdown .ProseMirror > * + * { margin-top: 6px; }
-.note-doc .milkdown .ProseMirror p { margin: 0; padding: 3px 0; }
-.note-doc .milkdown .ProseMirror :is(h1, h2, h3, h4) { color: var(--foreground); letter-spacing: -0.015em; margin: 20px 0 4px; padding: 0; }
-.note-doc .milkdown .ProseMirror h1 { font-size: 28px; line-height: 1.25; font-weight: 700; }
-.note-doc .milkdown .ProseMirror h2 { font-size: 22px; line-height: 1.3; font-weight: 650; }
-.note-doc .milkdown .ProseMirror h3 { font-size: 18px; line-height: 1.35; font-weight: 600; }
-.note-doc .milkdown .ProseMirror h4 { font-size: 15px; font-weight: 600; }
-.note-doc .milkdown .ProseMirror a { color: var(--pace, #909cc2); text-decoration: underline; text-underline-offset: 2px; }
-.note-doc .milkdown .ProseMirror blockquote { margin: 8px 0; padding: 2px 0 2px 16px; border-left: 3px solid var(--border-strong, var(--border)); color: var(--foreground-soft); }
-.note-doc .milkdown .ProseMirror code { padding: 1px 5px; border-radius: 4px; background: var(--well); color: var(--foreground); font-size: 0.9em; }
-.note-doc .milkdown .ProseMirror hr { border: 0; height: 1px; margin: 16px 0; background: var(--border); }
-.note-doc .milkdown .ProseMirror ::selection { background: color-mix(in oklab, var(--pace, #909cc2) 30%, transparent); }
-.note-doc .milkdown .milkdown-code-block { border-radius: 10px; background: var(--well); color: var(--foreground); }
-.note-doc .milkdown .milkdown-code-block .cm-editor { background: transparent; color: var(--foreground); }
-.note-doc .milkdown .milkdown-table-block :is(th, td) { border-color: var(--border); color: var(--foreground); }
-.note-doc .milkdown .milkdown-table-block th { background: var(--well); }
-.note-doc .milkdown .milkdown-block-handle { gap: 2px; }
-.note-doc .milkdown .milkdown-block-handle .operation-item { width: 22px; height: 24px; border-radius: 6px; color: var(--muted-foreground); }
-.note-doc .milkdown .milkdown-block-handle .operation-item:hover { background: var(--accent); color: var(--foreground); }
-.note-doc .milkdown :is(.milkdown-slash-menu, .milkdown-toolbar, .milkdown-link-edit, .milkdown-link-preview) {
-  border: 1px solid var(--border); border-radius: 12px; background: var(--popover, var(--card)); color: var(--foreground); box-shadow: var(--shadow-float, var(--shadow-raised));
-}
-.note-doc .milkdown .milkdown-slash-menu { padding: 6px; min-width: 260px; }
-.note-doc .milkdown .milkdown-slash-menu .tab-group { border-bottom: 1px solid var(--border); }
-.note-doc .milkdown .milkdown-slash-menu .tab-group li { border-radius: 6px; color: var(--muted-foreground); }
-.note-doc .milkdown .milkdown-slash-menu .tab-group li.selected { background: var(--accent); color: var(--foreground); }
-.note-doc .milkdown .milkdown-slash-menu .menu-group h6 { padding: 8px 8px 4px; font-size: 12px; font-weight: 500; text-transform: none; color: var(--muted-foreground); }
-.note-doc .milkdown .milkdown-slash-menu .menu-group li { height: 34px; padding: 0 8px; gap: 10px; border-radius: 8px; color: var(--foreground); font-size: 14px; }
-.note-doc .milkdown .milkdown-slash-menu .menu-group li :is(svg, .milkdown-icon) { color: var(--muted-foreground); }
-.note-doc .milkdown .milkdown-slash-menu .menu-group li.hover { background: var(--accent); }
-.note-doc .milkdown .milkdown-toolbar { padding: 4px; gap: 2px; border-radius: 10px; }
-.note-doc .milkdown .milkdown-toolbar .toolbar-item { width: 28px; height: 28px; border-radius: 6px; color: var(--foreground-soft); }
-.note-doc .milkdown .milkdown-toolbar .toolbar-item:hover { background: var(--accent); color: var(--foreground); }
-.note-doc .milkdown .milkdown-toolbar .toolbar-item.active { background: color-mix(in oklab, var(--pace, #909cc2) 20%, transparent); color: var(--foreground); }
-.note-doc .milkdown .milkdown-toolbar .divider { background: var(--border); }
-.note-doc .milkdown :is(.ProseMirror .crepe-placeholder, .ProseMirror [data-placeholder])::before { color: var(--muted-foreground); opacity: 0.7; }
-@media (max-width: 860px) { .note-doc { padding-top: 16px; } .note-doc__title { font-size: 28px; } .note-doc .note-doc__body .milkdown .ProseMirror { padding-left: 0; } }
+@media (max-width: 860px) { .note-doc { padding-top: 16px; } .note-doc__meta > * { min-width: 0; } .note-doc__title { font-size: 28px; } }
 .billing-plan { display: grid; gap: 14px; }
 .billing-seats { display: grid; gap: 6px; max-width: 360px; }
 .billing-seats .bar { height: 6px; border-radius: 99px; background: var(--well); overflow: hidden; }

@@ -1,6 +1,7 @@
 "use client";
 
 import "@milkdown/crepe/theme/common/style.css";
+import "@/styles/notes.css";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
