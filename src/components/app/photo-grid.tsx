@@ -23,6 +23,15 @@ type PhotoGridProps = {
   empty?: string;
 };
 
+function download(src: string) {
+  const a = document.createElement("a");
+  a.href = src;
+  a.download = "";
+  document.body.append(a);
+  a.click();
+  a.remove();
+}
+
 const CONFIRM = { title: "Delete this photo?", body: "It comes off the client link too. This can't be undone.", confirmLabel: "Delete", tone: "danger" as const };
 
 /** Progress photos grouped by the day they were posted, opening in an in-app viewer. */
@@ -63,7 +72,7 @@ export function PhotoGrid({ photos, token, phases, editable, limit, empty = "No 
   const remove = (id: string) => run(() => deletePhoto(id), { confirm: CONFIRM, success: "Photo deleted", after: () => setOpen(null) });
   const menu = (i: number): MenuEntry[] => [
     { label: "Open", icon: IconMaximize, onSelect: () => setOpen(i) },
-    { label: "Download", icon: IconDownload, href: `${items[i].src}` },
+    { label: "Download", icon: IconDownload, onSelect: () => download(items[i].src) },
     "sep",
     { label: "Delete photo", icon: IconTrash, danger: true, onSelect: () => remove(items[i].id) },
   ];
