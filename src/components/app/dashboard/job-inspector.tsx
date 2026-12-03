@@ -59,7 +59,7 @@ export function JobInspector({ job, onClose }: { job: JobCard | null; onClose: (
     spring.current.to(open ? 0 : el.offsetWidth + 16);
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !e.defaultPrevented && !document.querySelector(".ctx-menu[data-open], .dialog-root, .side-panel-root")) onClose();
+      if (e.key === "Escape" && !e.defaultPrevented && !document.querySelector(".ctx-menu[data-open], .dialog[data-open], .dialog-root, .side-panel-root")) onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
