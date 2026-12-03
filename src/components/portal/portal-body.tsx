@@ -32,8 +32,6 @@ export function PortalBody({ p, token, preview }: { p: Portal; token: string; pr
       <section className="card client__hero rise">
         <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>
           <span className="t-caption muted">{project.name}</span>
-          <span className="spacer" />
-          <span className="badge badge--outline">Private link · no account needed</span>
         </div>
         <h1 className="t-greeting" style={{ margin: 0 }}>Hi {first}, {headline.charAt(0).toLowerCase() + headline.slice(1)}</h1>
         {approved && (
@@ -106,8 +104,8 @@ export function PortalBody({ p, token, preview }: { p: Portal; token: string; pr
             </div>
           )}
           {p.org.portalShowPhotos && readPrefs(p.org.prefs).photos && <div className="card">
-            <div className="panel__head"><h3>Latest photos</h3></div>
-            <div className="panel__body"><PhotoGrid photos={p.photos.slice(0, 6)} token={token} empty="Photos from site show up here." /></div>
+            <div className="panel__head"><h3>Photos</h3><span className="spacer" /><span className="t-caption muted">{p.photos.length} from site</span></div>
+            <div className="panel__body"><PhotoGrid photos={p.photos} phases={new Map(p.phases.map((ph) => [ph.id, ph.name]))} token={token} limit={8} empty="Photos from site show up here." /></div>
           </div>}
         </div>
         <div className="stack" style={{ gap: 12 }}>

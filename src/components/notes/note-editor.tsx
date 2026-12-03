@@ -2,6 +2,7 @@
 
 import "@milkdown/crepe/theme/common/style.css";
 import "@/styles/notes.css";
+import { blockEditConfig } from "./slash-menu";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -57,7 +58,10 @@ export function NoteEditor({ id, project, title: initialTitle, body, author, upd
         root,
         defaultValue: body,
         features: { [Crepe.Feature.AI]: false, [Crepe.Feature.Latex]: false, [Crepe.Feature.ImageBlock]: false, [Crepe.Feature.TopBar]: false },
-        featureConfigs: { [Crepe.Feature.Placeholder]: { text: "Type / for headings, lists, checklists, tables and code…", mode: "doc" } },
+        featureConfigs: {
+          [Crepe.Feature.Placeholder]: { text: "Type / for headings, lists, checklists, tables and code…", mode: "doc" },
+          [Crepe.Feature.BlockEdit]: blockEditConfig(),
+        },
       });
       crepe.on((l) =>
         l.markdownUpdated((_, md, prev) => {

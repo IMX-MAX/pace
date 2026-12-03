@@ -20,15 +20,17 @@ export default async function ClientLinkSettings() {
       <Field label="Welcome message" hint="Shown at the top of every client link">
         <textarea className="input" name="portalWelcome" rows={3} maxLength={400} defaultValue={org.portalWelcome ?? ""} placeholder="Thanks for choosing us. Everything about your job lives here: the quote, schedule, photos and any changes." />
       </Field>
-      <fieldset className="toggle-list">
-        <legend className="field__label">Show on the client link</legend>
-        {SECTIONS.map((s) => (
-          <label key={s.name} className="toggle-row">
-            <span><span className="t-ui">{s.label}</span><span className="t-caption muted">{s.hint}</span></span>
-            <input type="checkbox" className="switch-input" name={s.name} defaultChecked={org[s.name]} />
-          </label>
-        ))}
-      </fieldset>
+      <div className="field">
+        <span className="field__label" id="tl-show">Show on the client link</span>
+        <fieldset className="toggle-list" aria-labelledby="tl-show">
+          {SECTIONS.map((s) => (
+            <label key={s.name} className="toggle-row">
+              <span><span className="t-ui">{s.label}</span><span className="t-caption muted">{s.hint}</span></span>
+              <input type="checkbox" className="switch-input" name={s.name} defaultChecked={org[s.name]} />
+            </label>
+          ))}
+        </fieldset>
+      </div>
     </SettingsForm>
   );
 }

@@ -47,17 +47,53 @@
 .note-doc .milkdown .milkdown-block-handle { gap: 2px; }
 .note-doc .milkdown .milkdown-block-handle .operation-item { width: 22px; height: 24px; border-radius: 6px; color: var(--muted-foreground); }
 .note-doc .milkdown .milkdown-block-handle .operation-item:hover { background: var(--accent); color: var(--foreground); }
-.note-doc .milkdown :is(.milkdown-slash-menu, .milkdown-toolbar, .milkdown-link-edit, .milkdown-link-preview) {
+.note-doc .milkdown :is(.milkdown-toolbar, .milkdown-link-edit, .milkdown-link-preview) {
   border: 1px solid var(--border); border-radius: 12px; background: var(--popover, var(--card)); color: var(--foreground); box-shadow: var(--shadow-float, var(--shadow-raised));
 }
-.note-doc .milkdown .milkdown-slash-menu { padding: 6px; min-width: 260px; }
-.note-doc .milkdown .milkdown-slash-menu .tab-group { border-bottom: 1px solid var(--border); }
-.note-doc .milkdown .milkdown-slash-menu .tab-group li { border-radius: 6px; color: var(--muted-foreground); }
-.note-doc .milkdown .milkdown-slash-menu .tab-group li.selected { background: var(--accent); color: var(--foreground); }
-.note-doc .milkdown .milkdown-slash-menu .menu-group h6 { padding: 8px 8px 4px; font-size: 12px; font-weight: 500; text-transform: none; color: var(--muted-foreground); }
-.note-doc .milkdown .milkdown-slash-menu .menu-group li { height: 34px; padding: 0 8px; gap: 10px; border-radius: 8px; color: var(--foreground); font-size: 14px; }
-.note-doc .milkdown .milkdown-slash-menu .menu-group li :is(svg, .milkdown-icon) { color: var(--muted-foreground); }
-.note-doc .milkdown .milkdown-slash-menu .menu-group li.hover { background: var(--accent); }
+
+/* Slash menu: the kit's menu (translucent popover, 4px inset, 28px rows) with a segmented tab bar. */
+.note-doc .milkdown .milkdown-slash-menu {
+  width: 248px; padding: 4px; border-radius: var(--radius); color: var(--foreground);
+  background: var(--popover-translucent); backdrop-filter: blur(var(--blur-popover)); -webkit-backdrop-filter: blur(var(--blur-popover));
+  box-shadow: 0 0 0 1px var(--border), var(--shadow-float); transform-origin: top left;
+}
+.dark .note-doc .milkdown .milkdown-slash-menu { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), var(--shadow-float); }
+.note-doc .milkdown .milkdown-slash-menu[data-show="true"] { animation: slash-in 140ms var(--ease-out); }
+@keyframes slash-in { from { opacity: 0; scale: 0.96; } }
+.note-doc .milkdown .milkdown-slash-menu .tab-group { padding: 0 0 4px; border: 0; }
+.note-doc .milkdown .milkdown-slash-menu .tab-group ul { position: relative; display: flex; gap: 2px; margin: 0; padding: 3px; border-radius: 9px; background: var(--well); box-shadow: var(--shadow-well); }
+/* Sliding thumb: Milkdown re-renders the tabs, so the thumb is a pseudo-element placed by which of the 3 tabs is selected. */
+.note-doc .milkdown .milkdown-slash-menu .tab-group ul::before {
+  content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 10px) / 3); border-radius: 7px;
+  background: var(--surface); box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgb(0 0 0 / 0.06);
+  transition: translate 260ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.note-doc .milkdown .milkdown-slash-menu .tab-group ul:has(li:nth-child(2).selected)::before { translate: calc(100% + 2px); }
+.note-doc .milkdown .milkdown-slash-menu .tab-group ul:has(li:nth-child(3).selected)::before { translate: calc(200% + 4px); }
+.note-doc .milkdown .milkdown-slash-menu .tab-group ul:not(:has(li.selected))::before { opacity: 0; }
+.note-doc .milkdown .milkdown-slash-menu .tab-group ul li {
+  position: relative; flex: 1; padding: 0; height: 24px; line-height: 24px; text-align: center; border-radius: 7px;
+  font-size: 12px; font-weight: 500; color: var(--muted-foreground); transition: background-color var(--dur-hover) var(--ease-out), color var(--dur-hover) var(--ease-out), box-shadow var(--dur-hover) var(--ease-out);
+}
+.note-doc .milkdown .milkdown-slash-menu .tab-group ul li:hover { background: transparent; color: var(--foreground); }
+.note-doc .milkdown .milkdown-slash-menu .tab-group ul li.selected { background: transparent; color: var(--foreground); }
+.note-doc .milkdown .milkdown-slash-menu .menu-groups { padding: 0; max-height: min(420px, 55vh); scroll-padding: 4px; scrollbar-width: none; }
+.note-doc .milkdown .milkdown-slash-menu .menu-groups .menu-group + .menu-group { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--border); }
+.note-doc .milkdown .milkdown-slash-menu .menu-groups .menu-group h6 { margin: 0; padding: 4px 6px; font-size: 12px; line-height: 16px; font-weight: 500; text-transform: none; color: var(--muted-foreground); }
+.note-doc .milkdown .milkdown-slash-menu .menu-groups .menu-group ul { margin: 0; padding: 0; }
+.note-doc .milkdown .milkdown-slash-menu .menu-groups .menu-group li { min-width: 0; min-height: 30px; padding: 3px 6px; gap: 8px; border-radius: 9px; color: var(--foreground); }
+.note-doc .milkdown .milkdown-slash-menu .menu-groups .menu-group li > span { font-size: 14px; font-weight: 450; line-height: 20px; }
+.note-doc .milkdown .milkdown-slash-menu .menu-groups .menu-group li svg {
+  box-sizing: content-box; flex: none; width: 14px; height: 14px; padding: 4px; border-radius: 6px;
+  color: var(--muted-foreground); fill: none; background: var(--surface); box-shadow: 0 0 0 1px var(--border);
+}
+.note-doc .milkdown .milkdown-slash-menu .menu-groups .menu-group li.hover { background: var(--accent); }
+.note-doc .milkdown .milkdown-slash-menu .menu-groups .menu-group li.hover svg { color: var(--foreground); }
+@media (prefers-reduced-motion: reduce) {
+  .note-doc .milkdown .milkdown-slash-menu[data-show="true"] { animation-name: fade-in-only; }
+  .note-doc .milkdown .milkdown-slash-menu .tab-group ul::before { transition: none; }
+}
+@keyframes fade-in-only { from { opacity: 0; } }
 .note-doc .milkdown .milkdown-toolbar { padding: 4px; gap: 2px; border-radius: 10px; }
 .note-doc .milkdown .milkdown-toolbar .toolbar-item { width: 28px; height: 28px; border-radius: 6px; color: var(--foreground-soft); }
 .note-doc .milkdown .milkdown-toolbar .toolbar-item:hover { background: var(--accent); color: var(--foreground); }
