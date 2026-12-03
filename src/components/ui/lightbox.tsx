@@ -19,6 +19,7 @@ export function Lightbox({ items, index, onIndex, actions }: LightboxProps) {
   const [leaving, setLeaving] = useState(false);
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   const back = useRef<HTMLElement | null>(null);
   const open = index !== null && index < items.length;
   const item = open ? items[index] : null;
@@ -45,7 +46,14 @@ export function Lightbox({ items, index, onIndex, actions }: LightboxProps) {
     closeBtn.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (document.querySelector(".dialog-root")) return;
-      if (e.key === "Escape") close();
+      if (e.key === "Tab") {
+        const els = [...(root.current?.querySelectorAll<HTMLElement>("a[href], button:not(:disabled)") ?? [])];
+        if (!els.length) return;
+        const [first, last] = [els[0], els[els.length - 1]];
+        const inside = root.current!.contains(document.activeElement);
+        if (e.shiftKey && (!inside || document.activeElement === first)) (e.preventDefault(), last.focus());
+        else if (!e.shiftKey && (!inside || document.activeElement === last)) (e.preventDefault(), first.focus());
+      } else if (e.key === "Escape") close();
       else if (e.key === "ArrowRight") go(1);
       else if (e.key === "ArrowLeft") go(-1);
     };
@@ -80,7 +88,7 @@ export function Lightbox({ items, index, onIndex, actions }: LightboxProps) {
   };
 
   return createPortal(
-    <div className="lightbox" role="dialog" aria-modal="true" aria-label={`Photo ${index! + 1} of ${items.length}`} data-leaving={leaving ? "" : undefined}>
+    <div ref={root} className="lightbox" role="dialog" aria-modal="true" aria-label={`Photo ${index! + 1} of ${items.length}`} data-leaving={leaving ? "" : undefined}>
       <div className="lightbox__scrim" onClick={close} />
       <header className="lightbox__bar">
         <div className="lightbox__info">
