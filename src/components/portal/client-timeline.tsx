@@ -22,19 +22,23 @@ function when(p: Phase, today: string): string | null {
 }
 
 /** The client's view of the schedule: every phase in order, its dates, how long it runs and what's holding it up. */
-export function ClientTimeline({ phases, waiting }: { phases: Phase[]; waiting: Map<string, string> }) {
+type Props = { phases: Phase[]; waiting: Map<string, string[]>; finishesOn: string | null };
+
+export function ClientTimeline({ phases, waiting, finishesOn }: Props) {
   if (!phases.length) return <div className="panel__body t-label muted">Your contractor will add the schedule here.</div>;
   const today = todayString();
   const done = phases.filter((p) => p.status === "done").length;
-  const current = phases.find((p) => p.status === "active") ?? phases.find((p) => p.status !== "done");
-  const finish = phases.map((p) => p.endsOn ?? p.startsOn).filter((d): d is string => !!d).sort().at(-1);
+  const current = phases.find((p) => p.status === "active");
+  const now = current ? current.name : done === phases.length ? "All done" : done === 0 ? "Not started" : "Between phases";
+  // The job's finish date already includes days added by approved changes; phase dates don't.
+  const finish = finishesOn ?? phases.map((p) => p.endsOn ?? p.startsOn).filter((d): d is string => !!d).sort().at(-1);
   const pct = Math.round((done / phases.length) * 100);
 
   return (
     <div className="ctl">
       <div className="ctl__summary">
         <div className="ctl__fact"><span className="t-caption muted">Progress</span><b className="num">{done} of {phases.length} phases done</b></div>
-        <div className="ctl__fact"><span className="t-caption muted">Now</span><b className="truncate">{current ? current.name : "All done"}</b></div>
+        <div className="ctl__fact"><span className="t-caption muted">Now</span><b className="truncate">{now}</b></div>
         <div className="ctl__fact"><span className="t-caption muted">Expected finish</span><b className="num">{finish ? fmtDay(finish) : "Not set yet"}</b></div>
         <div className="meter meter--primary ctl__meter" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Phases done">
           <span style={{ width: `${pct}%` }} />
@@ -59,7 +63,7 @@ export function ClientTimeline({ phases, waiting }: { phases: Phase[]; waiting: 
                   {days ? ` · ${plural(days, "day")}` : ""}
                   {soon ? ` · ${soon}` : ""}
                 </span>
-                {why && <span className="badge badge--wait ctl__wait">Waiting on your choice: {why}</span>}
+                {why && <span className="badge badge--wait ctl__wait">Waiting on your choice{why.length > 1 ? "s" : ""}: {why.join(", ")}</span>}
               </div>
               <span className={`badge ${p.status === "active" ? "" : "badge--outline"}`}>{LABEL[p.status]}</span>
             </li>

@@ -10,6 +10,13 @@ import { cents } from "@/lib/money";
 import type { Portal } from "@/server/queries/portal";
 import { ApproveQuoteButton, ChangeButtons, ChoiceButtons } from "./portal-actions";
 
+/** Titles of the open questions holding up each phase. */
+function blockers(decisions: { blocksPhaseId: string | null; title: string }[]) {
+  const map = new Map<string, string[]>();
+  for (const d of decisions) if (d.blocksPhaseId) map.set(d.blocksPhaseId, [...(map.get(d.blocksPhaseId) ?? []), d.title]);
+  return map;
+}
+
 export function PortalBody({ p, token, preview }: { p: Portal; token: string; preview: boolean }) {
   const { project, client, quote, totals } = p;
   const first = client?.name.split(" ")[0] ?? "there";
@@ -117,7 +124,7 @@ export function PortalBody({ p, token, preview }: { p: Portal; token: string; pr
       {p.org.portalShowTimeline && (
         <div className="card client__timeline">
           <div className="panel__head"><h3>Timeline</h3></div>
-          <ClientTimeline phases={p.phases} waiting={new Map(p.openDecisions.filter((d) => d.blocksPhaseId).map((d) => [d.blocksPhaseId as string, d.title]))} />
+          <ClientTimeline phases={p.phases} waiting={blockers(p.openDecisions)} finishesOn={project.finishesOn} />
         </div>
       )}
 
