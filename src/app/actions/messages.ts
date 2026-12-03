@@ -32,7 +32,7 @@ export async function sendClientMessage(token: string, body: string): Promise<Ac
     if (!project) throw new UserError("This link isn't valid anymore.");
     const text = clean(body);
     await db.insert(schema.messages).values({ projectId: project.id, author: "client", body: text });
-    await notify(project, "message", `New message on ${project.name}: ${text.slice(0, 80)}`, "messages");
+    await notify(project, "message", `New message on ${project.name}: ${text.slice(0, 80)}`, "messages", (count) => `${count} new messages on ${project.name}`);
     refreshRecord(token);
   });
 }

@@ -99,3 +99,42 @@ svg.ti { flex-shrink: 0; display: block; }
   .text-shimmer { animation: none; color: var(--muted-foreground); background-image: none; }
   *, *::before, *::after { scroll-behavior: auto !important; }
 }
+
+/* Squircle corners everywhere the browser supports them; plain rounded corners elsewhere. */
+@supports (corner-shape: squircle) {
+  *,
+  *::before,
+  *::after {
+    corner-shape: squircle;
+  }
+  .accent-pick i,
+  .auth-phases__dot,
+  .auth-showcase__glow,
+  .avatar,
+  .bell__ago::before,
+  .blocker__icon,
+  .burst,
+  .chat-pop__avatar,
+  .choice i,
+  .cmp__knob,
+  .colorpick__chip,
+  .colorpick__knob,
+  .curve__ball,
+  .datepick__day[data-today],
+  .dot,
+  .feed__icon,
+  .preview-card__tick,
+  .sb__num,
+  .sb__dot,
+  .srow__dot,
+  .status-dot,
+  .steps__dot,
+  .swatch,
+  .switch,
+  .switch *,
+  .switch-input,
+  .wire i,
+  .bell__count {
+    corner-shape: round;
+  }
+}

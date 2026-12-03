@@ -1,4 +1,5 @@
-import { index, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import {
+  integer, index, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { createdAt, id } from "./_shared";
 import { members, organizations } from "./organizations";
 import { projects } from "./projects";
@@ -34,6 +35,8 @@ export const notifications = pgTable(
     kind: text("kind").notNull(),
     title: text("title").notNull(),
     href: text("href"),
+    /** How many events this item stands for, e.g. a burst of messages. */
+    count: integer("count").notNull().default(1),
     readAt: timestamp("read_at", { withTimezone: true }),
     createdAt: createdAt(),
   },

@@ -26,7 +26,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="pace antialiased">
+      <body className="pace antialiased body-fade-in">
         <FormGuard />
         {children}
       </body>
