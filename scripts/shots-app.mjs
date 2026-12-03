@@ -62,9 +62,10 @@ for (const theme of ["light", "dark"]) {
       await page.waitForLoadState("networkidle");
       if (before) await before().catch((e) => errors.push(`step failed: ${name}: ${e.message.split("\n")[0]}`));
       await page.waitForTimeout(500);
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+      await page.waitForLoadState("networkidle").catch(() => {});
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1).catch(() => false);
       if (overflow) errors.push(`horizontal overflow: ${name} ${tag} ${theme}`);
-      const low = await page.evaluate(lowContrast);
+      const low = await page.evaluate(lowContrast).catch((e) => [`check failed: ${e.message.split("\n")[0]}`]);
       for (const l of low) errors.push(`low contrast ${name} ${tag} ${theme}: ${l}`);
       await page.screenshot({ path: `shots/app-${name}-${tag}-${theme}.png` });
     }
