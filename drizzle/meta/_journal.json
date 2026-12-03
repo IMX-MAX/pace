@@ -50,6 +50,13 @@
       "when": 1796254947133,
       "tag": "0006_org_roles",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796255903416,
+      "tag": "0007_notification_count",
+      "breakpoints": true
     }
   ]
 }

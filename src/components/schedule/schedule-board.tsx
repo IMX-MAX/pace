@@ -24,6 +24,7 @@ type Draft = { project: string; from: string; to: string };
 type Override = Record<string, { startsOn: string; endsOn: string }>;
 
 const monday = (d: string) => addDays(d, -((toDay(d).getUTCDay() + 6) % 7));
+const SPAN = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 const MONTH = new Intl.DateTimeFormat("en-CA", { month: "short", timeZone: "UTC" });
 
 /**
@@ -195,7 +196,15 @@ export function ScheduleBoard({ projects, editable, linkJobs = false, dayWidth =
               {p.phases.map((ph) => (
                 <div key={ph.id} className="sb__label" data-s={ph.status}>
                   <span className="sb__dot" />
-                  <span className="truncate">{ph.name}</span>
+                  <span className="sb__label-text">
+                    <span className="sb__name truncate">{ph.name}</span>
+                    {ph.startsOn && (
+                      <span className="sb__dates truncate">
+                        {SPAN.format(new Date(`${ph.startsOn}T00:00:00Z`))}
+                        {ph.endsOn && ph.endsOn !== ph.startsOn ? ` – ${SPAN.format(new Date(`${ph.endsOn}T00:00:00Z`))}` : ""}
+                      </span>
+                    )}
+                  </span>
                 </div>
               ))}
               {editable && <div className="sb__label sb__label--add">+ New phase</div>}

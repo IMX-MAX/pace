@@ -78,6 +78,7 @@ export function NoteEditor({ id, project, title: initialTitle, body, author, upd
   }, []);
 
   useEffect(() => {
+    const draft = latest;
     const warn = (e: BeforeUnloadEvent) => {
       if (timer.current !== undefined || inflight.current) e.preventDefault();
     };
@@ -86,7 +87,7 @@ export function NoteEditor({ id, project, title: initialTitle, body, author, upd
       window.removeEventListener("beforeunload", warn);
       if (timer.current !== undefined) {
         window.clearTimeout(timer.current);
-        void saveNote(id, latest.current);
+        void saveNote(id, draft.current);
       }
     };
   }, [id]);
@@ -98,7 +99,7 @@ export function NoteEditor({ id, project, title: initialTitle, body, author, upd
       <Topbar
         actions={
           <>
-            <span className={`t-caption note-status note-status--${status}`} role="status">{label}</span>
+            <span className={`t-caption note-status note-status--${status}${status === "saving" ? " text-shimmer" : ""}`} role="status">{label}</span>
             <button
               type="button"
               className="icon-btn"
@@ -119,11 +120,10 @@ export function NoteEditor({ id, project, title: initialTitle, body, author, upd
       </Topbar>
       <Page>
         <article className="note-doc rise">
-          <div className="note-doc__meta t-caption muted"><IconLockFilled className="ti" size={12} aria-hidden />Internal note · only your team sees it{author ? ` · ${author}` : ""} · edited {fmtStamp(new Date(updatedAt))}</div>
           <input
             className="note-doc__title"
             value={title}
-            placeholder="Untitled note"
+            placeholder="Untitled"
             maxLength={140}
             aria-label="Note title"
             onChange={(e) => {
@@ -138,6 +138,7 @@ export function NoteEditor({ id, project, title: initialTitle, body, author, upd
               }
             }}
           />
+          <div className="note-doc__meta t-caption muted"><IconLockFilled className="ti" size={12} aria-hidden />Internal note · only your team sees it{author ? ` · ${author}` : ""} · edited {fmtStamp(new Date(updatedAt))}</div>
           <div ref={host} className={`note-doc__body${ready ? "" : " skel"}`} />
         </article>
       </Page>

@@ -116,7 +116,7 @@ try {
     await pickDate(".dialog[data-open]", "Starts", s);
     await pickDate(".dialog[data-open]", "Ends", e);
     await page.click(".dialog[data-open] button[type=submit]");
-    await page.locator(".tabs-panel:not([hidden]) .tl__name", { hasText: name }).first().waitFor();
+    await page.locator(".tabs-panel:not([hidden]) .sb__name", { hasText: name }).first().waitFor();
   }
   step("added 2 phases");
 
@@ -136,13 +136,21 @@ try {
 
   await page.goto(`${base}/app/projects/${projectId}`);
   await page.click("button:has-text('Add cost')");
-  await page.fill('.dialog[data-open] input[name="amount"]', "1284.50");
-  await page.fill('.dialog[data-open] input[name="vendor"]', "SecretVendorQA");
-  await page.click(".dialog[data-open] button[type=submit]");
+  await page.click("text=Enter manually");
+  await page.fill('.side-panel label:has-text("Vendor") input', "SecretVendorQA");
+  await page.fill('.side-panel input[placeholder="2×4 stud, 8 ft"]', "Cabinet hardware");
+  await page.fill('.side-panel input[placeholder="0.00"]', "1284.50");
+  await page.click(".side-panel button:has-text('Save receipt')");
   await expectText(page, "SecretVendorQA");
-  await page.click("button:has-text('Add note')");
-  await page.fill('.dialog[data-open] textarea[name="body"]', "PrivateNoteQA keep saw work to mornings");
-  await page.click(".dialog[data-open] button[type=submit]");
+  await page.click("button:has-text('New note')");
+  await page.waitForURL(/\/notes\//);
+  await page.fill(".note-doc__title", "Site rules");
+  await page.locator(".note-doc .ProseMirror").click();
+  await page.keyboard.type("PrivateNoteQA keep saw work to mornings");
+  await page.locator(".note-status", { hasText: "Saved" }).waitFor({ timeout: 15000 });
+  await page.waitForTimeout(1200);
+  await page.locator(".note-status", { hasText: "Saved" }).waitFor({ timeout: 15000 });
+  await page.goto(`${base}/app/projects/${projectId}`);
   await expectText(page, "PrivateNoteQA");
   step("added private cost and note");
 
@@ -166,20 +174,30 @@ try {
   if (!photoOk) throw new Error("photo failed to load on client link");
   step("client picked grout, approved CO-1, sees photo");
 
-  await cp.fill(".thread__input", "Can we start at 9 on Monday?");
-  await cp.click("button[aria-label='Send message']");
-  await cp.locator(".bubble:not([data-pending])", { hasText: "Can we start at 9 on Monday?" }).waitFor();
+  await cp.click(".chat-btn");
+  for (const text of ["Can we start at 9 on Monday?", "Also, parking is on the street.", "Thanks!"]) {
+    await cp.fill(".chat-pop .thread__input", text);
+    await cp.click(".chat-pop button[aria-label='Send message']");
+    await cp.locator(".chat-pop .bubble:not([data-pending])", { hasText: text }).waitFor();
+  }
   await page.goto(`${base}/app`);
   const unread = await page.locator(".bell__count:visible").textContent();
   if (!unread || Number(unread.replace("+", "")) < 3) throw new Error(`expected bell notifications, got ${unread}`);
   await page.locator(".bell__btn:visible").click();
-  await expectText(page, "New message on");
+  await expectText(page, "3 new messages on");
+  const messagePings = await page.locator(".bell__item[data-kind='message']").count();
+  if (messagePings !== 1) throw new Error(`expected 1 grouped message notification, got ${messagePings}`);
+  await page.locator(".bell__row", { hasText: "3 new messages on" }).hover();
+  await page.locator(".bell__row", { hasText: "3 new messages on" }).locator(".bell__dismiss").click();
+  await page.locator(".bell__item[data-kind='message']").waitFor({ state: "detached" });
+  await page.keyboard.press("Escape");
   await page.goto(`${base}/app/projects/${projectId}?tab=messages`);
   await expectText(page, "Can we start at 9 on Monday?");
   await page.fill(".tabs-panel:not([hidden]) .thread__input", "Yes, 9 works. See you then.");
   await page.click(".tabs-panel:not([hidden]) button[aria-label='Send message']");
   await page.locator(".bubble:not([data-pending])", { hasText: "Yes, 9 works" }).waitFor();
   await cp.reload();
+  await cp.click(".chat-btn");
   await expectText(cp, "Yes, 9 works. See you then.");
   step(`messages both ways, bell showed ${unread} unread`);
 

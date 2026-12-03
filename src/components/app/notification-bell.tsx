@@ -8,11 +8,13 @@ import {
   IconEye,
   IconMessageCircleFilled,
   IconMessageQuestion,
+  IconTrash,
+  IconX,
 } from "@/lib/icons";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { createPortal } from "react-dom";
-import { markNotificationsRead } from "@/app/actions/notifications";
+import { dismissNotifications, markNotificationsRead } from "@/app/actions/notifications";
 import { useAnchor } from "@/lib/use-anchor";
 
 export type BellItem = {
@@ -70,7 +72,21 @@ export function NotificationBell({ items, unread }: { items: BellItem[]; unread:
     };
   }, [open]);
 
+  const [gone, setGone] = useState<Set<string> | "all">(() => new Set());
+  const visible = gone === "all" ? [] : items.filter((n) => !gone.has(n.id));
+  const shownUnread = gone === "all" ? 0 : visible.filter((n) => !n.readAt).length + Math.max(0, unread - items.filter((n) => !n.readAt).length);
   const readAll = () => start(async () => void (await markNotificationsRead()));
+  const dismiss = (id: string) => {
+    setGone((g) => (g === "all" ? g : new Set(g).add(id)));
+    start(async () => void (await dismissNotifications(id)));
+  };
+  const clearAll = () => {
+    setGone("all");
+    start(async () => {
+      await dismissNotifications();
+      setGone(new Set());
+    });
+  };
 
   return (
     <div className="bell" ref={root}>
@@ -78,14 +94,14 @@ export function NotificationBell({ items, unread }: { items: BellItem[]; unread:
         ref={btn}
         type="button"
         className="icon-btn bell__btn"
-        aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
+        aria-label={shownUnread ? `Notifications, ${shownUnread} unread` : "Notifications"}
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
       >
         <IconBell className="ti" size={16} aria-hidden />
-        {unread > 0 && (
-          <span key={unread} className="bell__count">
-            {unread > 9 ? "9+" : unread}
+        {shownUnread > 0 && (
+          <span key={shownUnread} className="bell__count">
+            {shownUnread > 9 ? "9+" : shownUnread}
           </span>
         )}
       </button>
@@ -102,25 +118,31 @@ export function NotificationBell({ items, unread }: { items: BellItem[]; unread:
             <div className="bell__head">
               <span className="t-ui">Notifications</span>
               <span className="spacer" />
-              {unread > 0 && (
+              {shownUnread > 0 && (
                 <button type="button" className="btn btn--ghost btn--xs" onClick={readAll}>
                   <IconCheck className="ti" size={12} aria-hidden />
                   Mark all read
                 </button>
               )}
+              {visible.length > 0 && (
+                <button type="button" className="btn btn--ghost btn--xs" onClick={clearAll}>
+                  <IconTrash className="ti" size={12} aria-hidden />
+                  Clear all
+                </button>
+              )}
             </div>
             <div className="bell__list">
-              {items.length === 0 && (
+              {visible.length === 0 && (
                 <p className="bell__empty">
                   When a client opens a quote, approves a change, answers a question or sends a message, it shows up
                   here.
                 </p>
               )}
-              {items.map((n) => {
+              {visible.map((n) => {
                 const Icon = KIND_ICON[n.kind] ?? IconBell;
                 return (
+                  <div key={n.id} className="bell__row">
                   <Link
-                    key={n.id}
                     href={n.href ?? "/app"}
                     className="bell__item"
                     data-unread={n.readAt ? undefined : ""}
@@ -134,6 +156,15 @@ export function NotificationBell({ items, unread }: { items: BellItem[]; unread:
                     <span className="bell__text">{n.title}</span>
                     <span className="bell__ago">{ago(n.createdAt)}</span>
                   </Link>
+                  <button
+                    type="button"
+                    className="icon-btn bell__dismiss"
+                    aria-label="Dismiss notification"
+                    onClick={() => dismiss(n.id)}
+                  >
+                    <IconX className="ti" size={14} aria-hidden />
+                  </button>
+                  </div>
                 );
               })}
             </div>

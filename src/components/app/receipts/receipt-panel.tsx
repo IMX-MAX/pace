@@ -163,7 +163,7 @@ export function ReceiptPanel({ projectId, mode, onClose }: { projectId: string; 
           <figure className={`receipt-shot${scanning ? " is-scanning" : ""}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {file?.type === "application/pdf" ? <div className="receipt-shot__pdf">{file.name}</div> : <img src={preview ?? `/api/receipts/${id}`} alt="Receipt" />}
-            {scanning && <figcaption>Reading the receipt…</figcaption>}
+            {scanning && <figcaption className="text-shimmer">Reading the receipt…</figcaption>}
           </figure>
         )}
         {error && <div className="notice notice--danger" role="alert"><IconAlertCircleFilled className="ti" size={16} aria-hidden /><span>{error}</span></div>}

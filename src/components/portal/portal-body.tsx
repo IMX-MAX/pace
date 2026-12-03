@@ -112,15 +112,16 @@ export function PortalBody({ p, token, preview }: { p: Portal; token: string; pr
               <Ledger totals={totals} approvedAt={quote.approvedAt} />
             </div>
           )}
-          {p.org.portalShowTimeline && (
-            <div className="card">
-              <div className="panel__head"><h3>Timeline</h3></div>
-              {p.phases.some((x) => x.startsOn) && <ScheduleBoard editable={false} dayWidth={28} projects={[{ id: p.project.id, name: p.project.name, phases: p.phases.map((x) => ({ id: x.id, name: x.name, startsOn: x.startsOn, endsOn: x.endsOn, status: x.status })) }]} />}
-              {!p.phases.some((x) => x.startsOn) && <Timeline phases={p.phases} empty="Your contractor will add the schedule here." />}
-            </div>
-          )}
         </div>
       </div>
+
+      {p.org.portalShowTimeline && (
+        <div className="card client__timeline">
+          <div className="panel__head"><h3>Timeline</h3></div>
+          {p.phases.some((x) => x.startsOn) && <ScheduleBoard editable={false} dayWidth={40} projects={[{ id: p.project.id, name: p.project.name, phases: p.phases.map((x) => ({ id: x.id, name: x.name, startsOn: x.startsOn, endsOn: x.endsOn, status: x.status })) }]} />}
+          {!p.phases.some((x) => x.startsOn) && <Timeline phases={p.phases} empty="Your contractor will add the schedule here." />}
+        </div>
+      )}
 
       {approved && p.org.portalShowHistory && (
         <div className="card">
