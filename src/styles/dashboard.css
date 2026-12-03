@@ -1,0 +1,95 @@
+/* Contractor dashboard: kit workspace home (hero, cards, feed) + job inspector. */
+
+.dash-hero { padding: 28px 0 4px; gap: 16px; }
+.dash-hero__sub { margin: 6px 0 0; font-size: 13px; color: var(--muted-foreground); }
+.dash-search {
+  display: flex; align-items: center; gap: 10px; width: 100%; max-width: 620px; height: 52px; padding: 0 12px 0 18px;
+  font: inherit; font-size: 14.5px; color: var(--muted-foreground); text-align: left; cursor: text;
+  transition: box-shadow var(--dur-hover) var(--ease-out), background-color var(--dur-hover) var(--ease-out), scale 120ms var(--ease-out);
+}
+.dash-search:hover { background: color-mix(in oklch, var(--well), var(--foreground) 3%); }
+.dash-search:active { scale: 0.99; }
+.dash-search:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in oklab, var(--pace, #909cc2) 45%, transparent); }
+.dash-search > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dash-search .kbd { font: 500 11px/1 var(--font-mono, ui-monospace, monospace); padding: 4px 6px; border-radius: 6px; background: var(--surface); box-shadow: 0 0 0 1px var(--border); color: var(--muted-foreground); }
+.dash-hero .capsule { text-decoration: none; padding: 0 14px; }
+.dash-hero .capsule:active { scale: 0.97; }
+
+.dash-section { display: grid; gap: 10px; margin-top: 28px; align-content: start; }
+.dash-section__head { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+.dash-section__head .t-heading { margin: 0; font-size: 15px; }
+.dash-section__head a { font-size: 13px; color: var(--muted-foreground); text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+.dash-section__head a:hover { color: var(--foreground); }
+.dash-section .segmented { font-size: 12px; }
+
+/* Waiting on clients */
+.waitcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 10px; }
+.waitcard { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; min-width: 0; animation: w-pane-rise var(--dur-spring-rise) var(--spring-rise) both; animation-delay: calc(var(--i, 0) * 35ms); }
+.waitcard__top { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted-foreground); }
+.waitcard__job { padding: 2px 8px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--border); max-width: 70%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.waitcard__title { font-size: 14px; font-weight: 500; color: var(--foreground); }
+.waitcard__detail { font-size: 12.5px; color: var(--muted-foreground); }
+.waitcard__foot { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 4px; }
+.dash-clear { display: flex; align-items: center; gap: 10px; padding: 14px 16px; font-size: 13px; color: var(--muted-foreground); }
+.dash-clear svg { color: var(--success); }
+
+/* Job cards */
+.jobcards-area { position: relative; }
+.jobcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 10px; }
+.jobcard {
+  display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; min-width: 0; color: inherit; text-decoration: none; cursor: pointer;
+  animation: w-pane-rise var(--dur-spring-rise) var(--spring-rise) both; animation-delay: calc(var(--i, 0) * 35ms);
+  transition: background-color var(--dur-hover) var(--ease-out), box-shadow var(--dur-hover) var(--ease-out), scale 120ms var(--ease-out);
+}
+.jobcard:hover { background: color-mix(in oklch, var(--card), var(--foreground) 2.5%); }
+.jobcard:active { scale: 0.985; transition-duration: 80ms; }
+.jobcard:focus-visible { outline: none; box-shadow: var(--shadow-raised), 0 0 0 2px var(--pace, #909cc2); }
+.jobcard[aria-current="true"] { box-shadow: var(--shadow-raised), 0 0 0 1.5px var(--primary); }
+.jobcard[data-selected] { background: color-mix(in oklab, var(--pace, #909cc2) 10%, var(--card)); box-shadow: var(--shadow-raised), 0 0 0 1.5px var(--pace, #909cc2); }
+.jobcard__top { display: flex; align-items: center; gap: 8px; }
+.jobcard__title { font-size: 14px; font-weight: 500; }
+.jobcard__now { display: grid; gap: 2px; font-size: 13px; min-width: 0; }
+.jobcard__now b { font-weight: 500; }
+.jobcard__meter { display: flex; align-items: center; gap: 10px; margin-top: auto; }
+.jobcard__meter .meter { flex: 1; }
+.jobcard--new {
+  align-items: center; justify-content: center; flex-direction: row; gap: 8px; min-height: 140px; border-radius: var(--radius);
+  color: var(--muted-foreground); font-size: 13px; font-weight: 500; box-shadow: inset 0 0 0 1.5px var(--border); background: transparent;
+}
+.jobcard--new:hover { color: var(--foreground); background: var(--well); }
+.jobcards-empty { padding: 18px 16px; }
+
+/* Activity + month */
+.dash-bottom { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 10px; margin-top: 28px; padding-bottom: 32px; }
+.dash-bottom .dash-section { margin-top: 0; }
+.dash-feed { display: flex; flex-direction: column; }
+.dash-feed .feed { color: inherit; text-decoration: none; align-items: center; transition: background-color var(--dur-hover) var(--ease-out); }
+.dash-feed a.feed:hover { background: color-mix(in oklch, var(--card), var(--foreground) 2.5%); }
+.dash-feed .feed + .feed { border-top: 1px solid var(--border); }
+.dash-feed .feed__text { flex: 1; min-width: 0; }
+.dash-feed .num { font-weight: 500; font-size: 13px; }
+.month { display: flex; flex-direction: column; }
+.month__row { display: flex; align-items: baseline; gap: 8px; padding: 12px 16px; font-size: 13px; }
+.month__row + .month__row { border-top: 1px solid var(--border); }
+.month__row b { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.month__row span:last-child { font-size: 12px; color: var(--muted-foreground); min-width: 0; }
+@media (max-width: 900px) { .dash-bottom { grid-template-columns: 1fr; } }
+
+/* Inspector, tuned for jobs. Kit gives .inspector the material and position. */
+.job-insp { top: 64px; }
+.job-insp__foot { display: flex; align-items: center; gap: 6px; padding: 12px 16px; border-top: 1px solid var(--border); }
+.job-insp__foot .btn { text-decoration: none; }
+.insp-phases, .insp-wait { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.insp-phases li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 6px 0; font-size: 13px; }
+.insp-phases__dot { width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--muted-foreground); }
+.insp-phases li[data-status="done"] .insp-phases__dot { background: var(--success); box-shadow: none; }
+.insp-phases li[data-status="active"] .insp-phases__dot { background: var(--pace, #909cc2); box-shadow: 0 0 0 3px color-mix(in oklab, var(--pace, #909cc2) 25%, transparent); }
+.insp-phases li[data-status="done"] > .truncate { color: var(--muted-foreground); }
+.insp-wait li { display: flex; gap: 10px; padding: 6px 0; align-items: flex-start; }
+.insp-wait svg { margin-top: 2px; color: color-mix(in oklab, var(--series-4) 70%, var(--foreground)); flex: none; }
+.main:has(> .inspector) { position: relative; }
+@media (max-width: 899px) { .job-insp { display: none; } }
+@media (prefers-reduced-motion: reduce) { .waitcard, .jobcard { animation: none; } }
+@media (prefers-reduced-transparency: reduce) { .job-insp { background: var(--popover); backdrop-filter: none; -webkit-backdrop-filter: none; } }
+.main:has(> .job-insp) .main__scroll { transition: margin-right 360ms var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .main:has(> .job-insp) .main__scroll { transition: none; } }
