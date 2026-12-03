@@ -33,12 +33,12 @@ export const PICKABLE_ICONS: Record<string, Icon> = {
   question: IconQuestionMark,
 };
 
-/** Any Solar Linear icon can be stored as `solar:<Name>`, e.g. `solar:HomeAngle`. */
-const SOLAR_KEY = /^solar:[A-Z][A-Za-z0-9]{1,60}$/;
+/** Any Tabler outline icon can be stored as `tabler:<Name>`, e.g. `tabler:HomeEdit`. Older `solar:<Name>` keys still resolve to the Tabler icon of the same name. */
+const SET_KEY = /^(tabler|solar):[A-Z][A-Za-z0-9]{1,60}$/;
 
-export const isIconKey = (v: unknown): v is string => typeof v === "string" && (v in PICKABLE_ICONS || SOLAR_KEY.test(v));
+export const isIconKey = (v: unknown): v is string => typeof v === "string" && (v in PICKABLE_ICONS || SET_KEY.test(v));
 
-export const solarName = (key: string) => (SOLAR_KEY.test(key) ? `${key.slice(6)}Icon` : null);
+export const tablerName = (key: string) => (SET_KEY.test(key) ? `Icon${key.slice(key.indexOf(":") + 1)}` : null);
 
-/** Splits "HomeAngle2" into "home angle 2" for search and labels. */
-export const iconLabel = (key: string) => (key.startsWith("solar:") ? key.slice(6) : key).replace(/([a-z])([A-Z0-9])/g, "$1 $2").toLowerCase();
+/** Splits "HomeEdit2" into "home edit 2" for search and labels. */
+export const iconLabel = (key: string) => key.replace(/^(tabler|solar):/, "").replace(/([a-z])([A-Z0-9])/g, "$1 $2").toLowerCase();

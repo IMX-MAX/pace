@@ -46,8 +46,11 @@ export function Segmented<T extends string>({ options, value, onChange, label, c
         s.w.set(on.offsetWidth);
       }
     };
-    sync(placed.current);
+    const first = !placed.current;
+    sync(!first);
     placed.current = true;
+    // Only the first placement waits for fonts; re-syncing later would snap the thumb mid-spring.
+    if (!first) return;
     let alive = true;
     document.fonts?.ready.then(() => alive && sync(false));
     return () => {

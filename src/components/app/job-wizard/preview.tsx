@@ -6,7 +6,7 @@ type PreviewProps = { orgName: string; clientName: string; name: string; address
 
 /** A miniature of the client link, so the contractor sees what the homeowner will open. */
 export function ClientPreview({ orgName, clientName, name, address, startsOn, finishesOn, template }: PreviewProps) {
-  const first = clientName.trim().split(/\s+/)[0] || "Your client";
+  const first = clientName.trim().split(/\s+/)[0] || "there";
   return (
     <div className="card preview-card" aria-label="Client link preview">
       <div className="preview-card__bar">
@@ -17,13 +17,13 @@ export function ClientPreview({ orgName, clientName, name, address, startsOn, fi
           <span className="project__icon project__icon--mono"><IconHomeFilled className="ti" size={16} aria-hidden /></span>
           <div style={{ minWidth: 0 }}>
             <div className="t-caption muted truncate">{orgName}</div>
-            <div className="t-heading truncate">{name.trim() || "Your job"}</div>
+            <div className={`t-heading truncate${name.trim() ? "" : " preview-card__ph"}`}>{name.trim() || "Job name"}</div>
           </div>
         </div>
-        <div className="t-label muted">{address.trim() || "Address"}</div>
+        <div className={`t-label truncate${address.trim() ? " muted" : " preview-card__ph"}`}>{address.trim() || "Job address"}</div>
         <div className="preview-card__facts">
-          <div className="stat"><b>{startsOn ? fmtDay(startsOn) : "TBD"}</b><span>start</span></div>
-          <div className="stat"><b>{finishesOn ? fmtDay(finishesOn) : "TBD"}</b><span>finish</span></div>
+          <div className="stat"><b className={startsOn ? "num" : "preview-card__ph"}>{startsOn ? fmtDay(startsOn) : "Not set"}</b><span>start</span></div>
+          <div className="stat"><b className={finishesOn ? "num" : "preview-card__ph"}>{finishesOn ? fmtDay(finishesOn) : "Not set"}</b><span>finish</span></div>
         </div>
         <div>
           <div className="insp-label">What&apos;s included</div>

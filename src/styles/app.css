@@ -620,7 +620,7 @@ body.is-marquee, body.is-marquee * { user-select: none !important; cursor: cross
 .note-doc { width: min(100%, 800px); margin: 0 auto; padding: 48px 0 160px; display: grid; gap: 4px; }
 .note-doc__title { all: unset; display: block; font-size: 40px; line-height: 1.2; font-weight: 700; letter-spacing: -0.025em; color: var(--foreground); padding: 4px 0; overflow-wrap: anywhere; }
 .note-doc__title::placeholder { color: var(--muted-foreground); opacity: 0.55; }
-.note-doc__meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding-bottom: 20px; margin-bottom: 4px; border-bottom: 1px solid var(--border); }
+.note-doc__meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding-bottom: 16px; margin-bottom: 8px; border-bottom: 1px solid var(--border); }
 .note-doc__body { min-height: 60vh; }
 .note-doc__body.skel { min-height: 240px; border-radius: 12px; }
 .note-doc .milkdown {
@@ -651,7 +651,7 @@ body.is-marquee, body.is-marquee * { user-select: none !important; cursor: cross
   background: transparent;
   color: var(--foreground);
 }
-.note-doc .milkdown .ProseMirror { padding: 16px 0 40px; outline: none; font-size: 15px; line-height: 1.6; color: var(--foreground); caret-color: var(--foreground); }
+.note-doc .note-doc__body .milkdown .ProseMirror { padding: 8px 0 40px; outline: none; font-size: 15px; line-height: 1.6; color: var(--foreground); caret-color: var(--foreground); }
 .note-doc .milkdown .ProseMirror > * + * { margin-top: 6px; }
 .note-doc .milkdown .ProseMirror p { margin: 0; padding: 3px 0; }
 .note-doc .milkdown .ProseMirror :is(h1, h2, h3, h4) { color: var(--foreground); letter-spacing: -0.015em; margin: 20px 0 4px; padding: 0; }
@@ -688,7 +688,7 @@ body.is-marquee, body.is-marquee * { user-select: none !important; cursor: cross
 .note-doc .milkdown .milkdown-toolbar .toolbar-item.active { background: color-mix(in oklab, var(--pace, #909cc2) 20%, transparent); color: var(--foreground); }
 .note-doc .milkdown .milkdown-toolbar .divider { background: var(--border); }
 .note-doc .milkdown :is(.ProseMirror .crepe-placeholder, .ProseMirror [data-placeholder])::before { color: var(--muted-foreground); opacity: 0.7; }
-@media (max-width: 860px) { .note-doc { padding-top: 16px; } .note-doc__title { font-size: 28px; } .note-doc .milkdown .ProseMirror { padding-left: 0; } }
+@media (max-width: 860px) { .note-doc { padding-top: 16px; } .note-doc__title { font-size: 28px; } .note-doc .note-doc__body .milkdown .ProseMirror { padding-left: 0; } }
 .billing-plan { display: grid; gap: 14px; }
 .billing-seats { display: grid; gap: 6px; max-width: 360px; }
 .billing-seats .bar { height: 6px; border-radius: 99px; background: var(--well); overflow: hidden; }
@@ -711,3 +711,33 @@ body.is-marquee, body.is-marquee * { user-select: none !important; cursor: cross
 .tabs-panel:not([hidden]) { animation: w-pane-rise var(--dur-spring-rise) var(--spring-rise) both; }
 
 @media (prefers-reduced-motion: reduce) { .tabs-panel:not([hidden]) { animation: w-body-fade 200ms ease both; } }
+
+/* A head inside a divided card needs room above its divider. */
+.card--stack > .panel__head { padding-bottom: 12px; }
+.card--stack > .pick-list { padding-top: 12px; }
+
+.preview-card__ph { color: var(--muted-foreground); font-weight: 500; }
+
+.ctl__summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 16px; padding: 12px 16px 4px; }
+.ctl__fact { display: grid; gap: 2px; min-width: 0; }
+.ctl__fact b { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+.ctl__meter { grid-column: 1 / -1; }
+.ctl__list { list-style: none; margin: 0; padding: 8px 16px 16px; }
+.ctl__item { grid-template-columns: 20px minmax(0, 1fr) auto; padding: 8px 0; }
+.ctl__item::before { top: 30px; }
+.ctl__main { display: grid; gap: 2px; min-width: 0; }
+.ctl__wait { justify-self: start; margin-top: 4px; }
+@media (max-width: 560px) { .ctl__summary { grid-template-columns: 1fr 1fr; } .ctl__summary .ctl__fact:nth-child(2) { display: none; } }
+
+/* Settings toggles follow the kit's settings card: divided rows and the kit switch. */
+.toggle-list { gap: 0; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.toggle-list legend { float: left; width: 100%; padding: 0; margin: 0; }
+.toggle-list legend + * { clear: left; }
+.toggle-row { padding: 12px 14px; border-radius: 0; transition: background-color var(--dur-hover) var(--ease-out); }
+.toggle-row + .toggle-row { border-top: 1px solid var(--border); }
+.toggle-row > span .t-ui { font-size: 14px; font-weight: 500; }
+.switch-input { width: 32px; height: 18px; background: rgb(0 0 0 / 0.15); box-shadow: none; }
+.dark .switch-input { background: rgb(255 255 255 / 0.2); }
+.switch-input::after { width: 14px; height: 14px; background: var(--surface); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06); }
+.switch-input:checked { background: var(--primary); }
+.switch-input:checked::after { translate: 14px 0; }

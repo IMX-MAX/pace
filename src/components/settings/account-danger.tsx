@@ -25,7 +25,7 @@ export function AccountDanger({ lastOwner, teamSize, orgName }: { lastOwner: boo
         {error && <p className="field__error" role="alert">{error}</p>}
         <button
           type="button"
-          className="btn btn--danger"
+          className="btn btn--destructive"
           style={{ alignSelf: "flex-start" }}
           disabled={typed.trim().toLowerCase() !== "delete" || pending}
           onClick={() =>

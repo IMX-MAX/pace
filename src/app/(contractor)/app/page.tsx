@@ -2,7 +2,6 @@ import { IconAlertCircleFilled, IconCircleCheckFilled, IconFileDollarFilled, Ico
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CopyLink } from "@/components/app/copy-link";
-import { SetupChecklist } from "@/components/app/setup-checklist";
 import { type JobRow, JobList } from "@/components/app/job-list";
 import { QuoteBadge, ChangeBadge } from "@/components/app/status-badge";
 import { Page, Topbar } from "@/components/app/topbar";
@@ -72,9 +71,7 @@ export default async function DashboardPage() {
           </div>
         </header>
 
-        <SetupChecklist org={org} jobs={jobs} />
-
-        {rows.length === 0 ? (
+        {jobs.length === 0 && archived.length === 0 ? (
           <div className="card empty rise">
             <span className="project__icon project__icon--mono"><IconHomeFilled className="ti" size={18} aria-hidden /></span>
             <div className="t-heading">Start your first job</div>

@@ -20,7 +20,7 @@
     "@neon/realtime": "0.2.2",
     "@neon/realtime-react": "0.2.0",
     "@neondatabase/serverless": "^1.2.2",
-    "@solar-icons/react": "2.8.0",
+    "@tabler/icons-react": "3.55.0",
     "drizzle-orm": "^0.45.4",
     "fflate": "0.8.2",
     "next": "16.5.0",

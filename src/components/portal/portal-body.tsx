@@ -3,9 +3,8 @@ import { ChangeCard } from "@/components/app/change-card";
 import { History } from "@/components/app/history";
 import { Ledger } from "@/components/app/ledger";
 import { PhotoGrid } from "@/components/app/photo-grid";
-import { Timeline } from "@/components/app/timeline";
 import { PortalBill } from "./portal-bill";
-import { ScheduleBoard } from "@/components/schedule/schedule-board";
+import { ClientTimeline } from "./client-timeline";
 import { fmtDay, fmtStampDay } from "@/lib/dates";
 import { cents } from "@/lib/money";
 import type { Portal } from "@/server/queries/portal";
@@ -118,8 +117,7 @@ export function PortalBody({ p, token, preview }: { p: Portal; token: string; pr
       {p.org.portalShowTimeline && (
         <div className="card client__timeline">
           <div className="panel__head"><h3>Timeline</h3></div>
-          {p.phases.some((x) => x.startsOn) && <ScheduleBoard editable={false} dayWidth={40} projects={[{ id: p.project.id, name: p.project.name, phases: p.phases.map((x) => ({ id: x.id, name: x.name, startsOn: x.startsOn, endsOn: x.endsOn, status: x.status })) }]} />}
-          {!p.phases.some((x) => x.startsOn) && <Timeline phases={p.phases} empty="Your contractor will add the schedule here." />}
+          <ClientTimeline phases={p.phases} waiting={new Map(p.openDecisions.filter((d) => d.blocksPhaseId).map((d) => [d.blocksPhaseId as string, d.title]))} />
         </div>
       )}
 

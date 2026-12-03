@@ -41,11 +41,11 @@ export function LogoField({ current, initials, name = "logo", hint, dark = false
       </div>
       <div className="stack" style={{ gap: 6 }}>
         <div className="row" style={{ gap: 6 }}>
-          <button type="button" className="btn btn--outline btn--sm" onClick={() => input.current?.click()}>
+          <button type="button" className="btn btn--outline" onClick={() => input.current?.click()}>
             <IconPhotoUp className="ti" size={16} aria-hidden />{preview && !remove ? "Replace logo" : "Upload logo"}
           </button>
           {preview && !remove && (
-            <button type="button" className="btn btn--ghost btn--sm" onClick={() => { setRemove(true); if (input.current) input.current.value = ""; }}>
+            <button type="button" className="btn btn--ghost" onClick={() => { setRemove(true); if (input.current) input.current.value = ""; }}>
               <IconTrash className="ti" size={16} aria-hidden />Remove
             </button>
           )}
