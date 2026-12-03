@@ -185,11 +185,12 @@ try {
   if (!unread || Number(unread.replace("+", "")) < 3) throw new Error(`expected bell notifications, got ${unread}`);
   await page.locator(".bell__btn:visible").click();
   await expectText(page, "3 new messages on");
-  const messagePings = await page.locator(".bell__item[data-kind='message']").count();
+  const messagePings = await page.locator(".bell__menu[data-open] .bell__item[data-kind='message']").count();
   if (messagePings !== 1) throw new Error(`expected 1 grouped message notification, got ${messagePings}`);
-  await page.locator(".bell__row", { hasText: "3 new messages on" }).hover();
-  await page.locator(".bell__row", { hasText: "3 new messages on" }).locator(".bell__dismiss").click();
-  await page.locator(".bell__item[data-kind='message']").waitFor({ state: "detached" });
+  const grouped = page.locator(".bell__menu[data-open] .bell__row", { hasText: "3 new messages on" });
+  await grouped.hover();
+  await grouped.locator(".bell__dismiss").click();
+  await grouped.waitFor({ state: "detached" });
   await page.keyboard.press("Escape");
   await page.goto(`${base}/app/projects/${projectId}?tab=messages`);
   await expectText(page, "Can we start at 9 on Monday?");
@@ -201,11 +202,11 @@ try {
   await expectText(cp, "Yes, 9 works. See you then.");
   step(`messages both ways, bell showed ${unread} unread`);
 
-  await page.goto(`${base}/app/settings`);
+  await page.goto(`${base}/app/settings/client-link`);
   await page.fill('textarea[name="portalWelcome"]', "WelcomeQA thanks for choosing us");
   await page.locator('label.toggle-row:has-text("Photos") input').uncheck();
   await page.click("form:has(textarea[name=portalWelcome]) button[type=submit]");
-  await expectText(page, "Branding saved");
+  await expectText(page, "Saved");
   await cp.reload();
   await expectText(cp, "WelcomeQA thanks for choosing us");
   if (await cp.locator("h3:has-text('Latest photos')").count()) throw new Error("photos should be hidden on client link");

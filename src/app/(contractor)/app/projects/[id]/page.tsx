@@ -173,8 +173,8 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
                 </div>
               ),
               messages: (
-                <section className="card card--stack">
-                  <div className="panel__head" style={{ paddingBottom: 8 }}><h3>Messages with {first}</h3><span className="spacer" /><span className="t-caption muted">{first} sees this thread on their link</span></div>
+                <section className="card thread-card">
+                  <div className="panel__head thread-card__head"><h3>Messages with {first}</h3><span className="t-caption muted">{first} sees this thread on their client link</span></div>
                   <ProjectThread projectId={id} items={thread} clientFirst={first} live={live} />
                 </section>
               ),

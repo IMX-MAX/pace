@@ -52,7 +52,7 @@ export function SettingsForm({ action, title, description, children, submitLabel
           <span className="notice notice--bad" role="alert"><IconAlertCircleFilled className="ti" size={16} aria-hidden />{state.error}</span>
         )}
         <span className="spacer" />
-        <button type="submit" className="btn btn--primary btn--sm" disabled={pending} aria-busy={pending}>{pending ? "Saving…" : submitLabel}</button>
+        <button type="submit" className="btn btn--primary" disabled={pending} aria-busy={pending}>{pending ? "Saving…" : submitLabel}</button>
       </div>
     </form>
   );

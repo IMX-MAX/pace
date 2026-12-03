@@ -132,7 +132,12 @@ svg.ti { flex-shrink: 0; display: block; }
   .swatch,
   .switch,
   .switch *,
+  .switch::before,
+  .switch::after,
+  .radio,
+  .radio::after,
   .switch-input,
+  .switch-input::after,
   .wire i,
   .bell__count {
     corner-shape: round;

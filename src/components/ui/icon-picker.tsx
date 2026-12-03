@@ -6,7 +6,7 @@ import { type IconTarget, setRecordIcon } from "@/app/actions/icons";
 import { iconLabel, PICKABLE_ICONS } from "@/content/icons";
 import { IconSearch, type Icon } from "@/lib/icons";
 import { usePopover } from "@/lib/use-popover";
-import { loadSolar, useIcon } from "./stored-icon";
+import { loadTabler, useIcon } from "./stored-icon";
 
 type IconPickerProps = {
   name?: string;
@@ -18,7 +18,7 @@ type IconPickerProps = {
 
 const MAX_SHOWN = 240;
 
-/** A button showing the chosen icon that opens a searchable grid: the kit's picks, then every Solar icon. */
+/** A button showing the chosen icon that opens a searchable grid: the kit's picks, then every Tabler icon. */
 export function IconPicker({ name, defaultValue, value, onChange, label = "Icon" }: IconPickerProps) {
   const [inner, setInner] = useState(defaultValue ?? "");
   const current = value ?? inner;
@@ -32,9 +32,9 @@ export function IconPicker({ name, defaultValue, value, onChange, label = "Icon"
   useEffect(() => {
     if (!open) return;
     let alive = true;
-    loadSolar().then((m) => {
+    loadTabler().then((m) => {
       if (!alive) return;
-      setAll(Object.entries(m).filter(([k]) => k.endsWith("Icon")).map(([k, I]) => [`solar:${k.slice(0, -4)}`, I]));
+      setAll(Object.entries(m).filter(([k]) => /^Icon[A-Z]/.test(k) && !k.endsWith("Filled")).map(([k, I]) => [`tabler:${k.slice(4)}`, I]));
     });
     const raf = requestAnimationFrame(() => search.current?.focus());
     return () => {
@@ -74,7 +74,7 @@ export function IconPicker({ name, defaultValue, value, onChange, label = "Icon"
           <div ref={menu} id={id} className="menu icon-pick__menu" style={pos} data-open={open ? "" : undefined}>
             <label className="icon-pick__search">
               <IconSearch className="ti" size={14} aria-hidden />
-              <input ref={search} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search 1,700 icons" aria-label="Search icons" />
+              <input ref={search} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search icons" aria-label="Search icons" />
             </label>
             <div className="icon-pick__scroll" role="listbox" aria-label={label}>
               {results.kit.length > 0 && <div className="icon-pick__group">Suggested</div>}
