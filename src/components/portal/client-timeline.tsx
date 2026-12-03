@@ -30,8 +30,8 @@ export function ClientTimeline({ phases, waiting, finishesOn }: Props) {
   const done = phases.filter((p) => p.status === "done").length;
   const current = phases.find((p) => p.status === "active");
   const now = current ? current.name : done === phases.length ? "All done" : done === 0 ? "Not started" : "Between phases";
-  // The job's finish date already includes days added by approved changes; phase dates don't.
-  const finish = finishesOn ?? phases.map((p) => p.endsOn ?? p.startsOn).filter((d): d is string => !!d).sort().at(-1);
+  // The job's finish date includes days added by approved changes; a phase can still run past it.
+  const finish = [finishesOn, ...phases.map((p) => p.endsOn ?? p.startsOn)].filter((d): d is string => !!d).sort().at(-1);
   const pct = Math.round((done / phases.length) * 100);
 
   return (
