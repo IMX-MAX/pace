@@ -1,6 +1,6 @@
 "use client";
 
-import { IconAlertCircleFilled, IconSend2 } from "@/lib/icons";
+import { IconAlertCircleFilled, IconArrowUp, IconMessageCircle } from "@/lib/icons";
 import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import { useToast } from "@/components/ui/toast";
 import type { ActionResult } from "@/server/result";
@@ -58,7 +58,13 @@ export function Thread({ items, me, send, otherName, disabled, placeholder, onOp
   return (
     <div className="thread">
       <div className="thread__list" ref={scroller}>
-        {list.length === 0 && <p className="thread__empty">No messages yet. Questions and updates about this job go here, so both of you have the same history.</p>}
+        {list.length === 0 && (
+          <div className="thread__empty">
+            <span className="thread__empty-icon"><IconMessageCircle className="ti" size={20} aria-hidden /></span>
+            <b>No messages yet</b>
+            <span>Questions and updates about this job go here, so you both keep the same history.</span>
+          </div>
+        )}
         {list.map((m, i) => {
           const mine = m.author === me;
           const prev = list[i - 1];
@@ -84,7 +90,7 @@ export function Thread({ items, me, send, otherName, disabled, placeholder, onOp
           aria-label="Message"
         />
         <button type="submit" className="send" disabled={disabled || pending || !body.trim()} aria-label="Send message">
-          <IconSend2 className="ti" size={16} aria-hidden />
+          <IconArrowUp className="ti" size={18} stroke={2.25} aria-hidden />
         </button>
       </form>
     </div>

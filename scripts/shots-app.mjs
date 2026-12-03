@@ -60,7 +60,7 @@ for (const theme of ["light", "dark"]) {
       await page.goto(`${base}${path}`);
       await page.evaluate((t) => document.documentElement.classList.toggle("dark", t === "dark"), theme);
       await page.waitForLoadState("networkidle");
-      if (before) await before();
+      if (before) await before().catch((e) => errors.push(`step failed: ${name}: ${e.message.split("\n")[0]}`));
       await page.waitForTimeout(500);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
       if (overflow) errors.push(`horizontal overflow: ${name} ${tag} ${theme}`);

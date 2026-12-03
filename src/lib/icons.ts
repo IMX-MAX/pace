@@ -13,7 +13,7 @@ export {
   IconMenu2, IconDotsVertical as IconMenuDots, IconMessageCircleFilled, IconMessageQuestion, IconMinus, IconMoonFilled,
   IconNote, IconPaint, IconPaintFilled, IconPalette, IconPhone, IconPhoto, IconPhotoFilled, IconPhotoUp, IconPin,
   IconPlant2, IconPlayerPlay as IconPlay, IconPlus, IconPrinter, IconQuestionMark, IconReceipt, IconReceiptFilled,
-  IconRefresh, IconRotate as IconRestart, IconRuler, IconRuler2, IconSearch, IconSelector, IconSend, IconSend2,
+  IconRefresh, IconRotate as IconRestart, IconRuler, IconRuler2, IconSearch, IconSelector, IconSend, IconSend2, IconArrowUp, IconMessageCircle,
   IconSendFilled, IconSettings, IconSofa, IconSquare, IconStairs, IconSunFilled, IconTarget, IconTemplate,
   IconTimeline, IconTool, IconTools, IconToolsKitchen2, IconTrash, IconTrees, IconTruck, IconUserCircle, IconUserPlus,
   IconUsers, IconWall, IconWindow, IconWorld, IconX, IconZoomIn, IconZoomOut,
