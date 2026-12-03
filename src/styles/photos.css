@@ -80,8 +80,13 @@
 @keyframes lb-out { to { opacity: 0; } }
 @keyframes lb-in { from { opacity: 0; scale: 0.94; } }
 @keyframes lb-img-out { to { opacity: 0; scale: 0.96; } }
-@media (max-width: 640px), (hover: none) {
+@media (max-width: 640px) {
   .lightbox__stage { padding: 0 0 24px; }
+  .lightbox__nav { width: 36px; height: 36px; background: rgb(0 0 0 / 0.4); }
+  .lightbox__nav--prev { left: 8px; }
+  .lightbox__nav--next { right: 8px; }
+}
+@media (hover: none) and (pointer: coarse) {
   .lightbox__nav { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
