@@ -108,7 +108,7 @@ export default async function DashboardPage() {
                 </div>
               ) : (
                 <div className="waitcards">
-                  {blockers.slice(0, 6).map((b, i) => (
+                  {blockers.map((b, i) => (
                     <div key={b.key} className="card waitcard" style={{ "--i": i } as React.CSSProperties}>
                       <div className="waitcard__top">
                         <span className="waitcard__job">{jobLabel(b.job)}</span>

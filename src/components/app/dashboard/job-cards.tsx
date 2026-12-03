@@ -86,12 +86,12 @@ function Cards({ jobs, all, empty, inspecting, onInspect }: { jobs: JobCard[]; a
             draggable={false}
             style={{ "--i": i } as React.CSSProperties}
             onClick={(e) => {
-              if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.detail !== 1 || !canInspect()) return;
+              if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.detail !== 1 || j.status === "archived" || !canInspect()) return;
               e.preventDefault();
               onInspect(inspecting === j.id ? null : j.id);
             }}
             onDoubleClick={(e) => {
-              if (!canInspect()) return;
+              if (j.status === "archived" || !canInspect()) return;
               e.preventDefault();
               router.push(`/app/projects/${j.id}`);
             }}
