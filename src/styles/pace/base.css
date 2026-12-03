@@ -139,7 +139,12 @@ svg.ti { flex-shrink: 0; display: block; }
   .switch-input,
   .switch-input::after,
   .wire i,
-  .bell__count {
+  .bell__count,
+  .bell__ago::before,
+  .chat-btn__badge,
+  .datepick__day[data-today]::after,
+  .icon-btn,
+  .send {
     corner-shape: round;
   }
 }

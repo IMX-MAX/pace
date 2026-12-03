@@ -1,4 +1,4 @@
-import { IconHomeFilled, IconLockFilled } from "@/lib/icons";
+import { IconHomeFilled } from "@/lib/icons";
 import type { QuoteTemplate } from "@/content/quote-templates";
 import { fmtDay } from "@/lib/dates";
 
@@ -9,9 +9,6 @@ export function ClientPreview({ orgName, clientName, name, address, startsOn, fi
   const first = clientName.trim().split(/\s+/)[0] || "there";
   return (
     <div className="card preview-card" aria-label="Client link preview">
-      <div className="preview-card__bar">
-        <span className="badge badge--outline"><IconLockFilled className="ti" size={11} aria-hidden />Private link · no account needed</span>
-      </div>
       <div className="preview-card__body">
         <div className="row" style={{ gap: 10 }}>
           <span className="project__icon project__icon--mono"><IconHomeFilled className="ti" size={16} aria-hidden /></span>

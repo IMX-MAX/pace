@@ -3,37 +3,45 @@
 import { useRouter } from "next/navigation";
 import { useContextMenu } from "@/components/ui/context-menu";
 import { STATUS_LABEL } from "@/content/project-status";
-import { IconChevronDown, IconCircleCheckFilled, IconCircleDashed, IconCircleDot, IconArchive, IconEdit } from "@/lib/icons";
+import { IconChevronDown, IconCircleCheckFilled, IconCircleDashed, IconCircleDot, IconArchive, IconEdit, IconMenuDots } from "@/lib/icons";
 import { useJobEditor } from "./job-editor";
-import { type MenuJob, useJobMenu } from "./job-menu";
+import { type JobMenuPart, type MenuJob, useJobMenu } from "./job-menu";
 
 const ICON = { quoting: IconCircleDashed, active: IconCircleDot, complete: IconCircleCheckFilled, archived: IconArchive } as const;
 
-/** Status pill on the job page; opens the same actions as right-clicking the job. */
-export function ProjectStatusButton({ job }: { job: MenuJob }) {
+/** Opens a job menu part under a button. Deleting from the job page goes back to the dashboard. */
+function useOpenBelow(job: MenuJob, part: JobMenuPart) {
   const open = useContextMenu();
   const menu = useJobMenu();
   const router = useRouter();
+  return (e: React.MouseEvent<HTMLButtonElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    open(
+      { clientX: r.left, clientY: r.bottom + 6 },
+      menu(job, [], part).map((x) => (typeof x === "object" && "label" in x && x.danger ? { ...x, onSelect: async () => (await x.onSelect?.()) && router.push("/app") } : x)),
+    );
+  };
+}
+
+/** Status pill on the job page: only changes the job's status. */
+export function ProjectStatusButton({ job }: { job: MenuJob }) {
+  const onClick = useOpenBelow(job, "status");
   const Icon = ICON[job.status];
   return (
-    <button
-      type="button"
-      className="status-pill"
-      data-status={job.status}
-      aria-haspopup="menu"
-      onClick={(e) => {
-        const r = e.currentTarget.getBoundingClientRect();
-        open(
-          { clientX: r.left, clientY: r.bottom + 6 },
-          menu(job).filter((x) => !(typeof x === "object" && "href" in x && x.href === `/app/projects/${job.id}`)).map((x) =>
-            typeof x === "object" && "label" in x && x.danger ? { ...x, onSelect: async () => (await x.onSelect?.()) && router.push("/app") } : x,
-          ),
-        );
-      }}
-    >
+    <button type="button" className="status-pill" data-status={job.status} aria-haspopup="menu" onClick={onClick}>
       <Icon className="ti" size={14} aria-hidden />
       {STATUS_LABEL[job.status]}
       <IconChevronDown className="ti" size={12} aria-hidden />
+    </button>
+  );
+}
+
+/** "⋯" next to the status pill: edit, quote, client link, archive and delete. */
+export function JobMoreButton({ job }: { job: MenuJob }) {
+  const onClick = useOpenBelow(job, "actions");
+  return (
+    <button type="button" className="icon-btn" aria-haspopup="menu" aria-label="More job actions" onClick={onClick}>
+      <IconMenuDots className="ti" size={16} aria-hidden />
     </button>
   );
 }
