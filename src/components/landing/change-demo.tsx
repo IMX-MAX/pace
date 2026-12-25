@@ -1,6 +1,6 @@
 "use client";
 
-import { IconCheck, IconRefresh, IconSendFilled } from "@/lib/icons";
+import { IconRefresh } from "@/lib/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useCountTo } from "@/hooks/use-count-to";
 import { useInView } from "@/hooks/use-in-view";
@@ -21,14 +21,13 @@ type Stage = "typing" | "ready" | "sent" | "deciding" | "approved" | "declined";
 /* Sam's change types itself in, you send it, then approve it as Maria. */
 export function ChangeDemo() {
   const host = useRef<HTMLDivElement>(null);
-  const inView = useInView(host, { threshold: 0.5 });
+  const inView = useInView(host, { threshold: 0.4 });
   const { later, clearAll } = useTimers();
   const toast = useToast();
   const [typed, setTyped] = useState(["", "", ""]);
   const [caret, setCaret] = useState(-1);
   const [stage, setStage] = useState<Stage>("typing");
   const [rows, setRows] = useState(BASE);
-  const [wire, setWire] = useState(0);
   const [decidedAt, setDecidedAt] = useState("");
   const agreed = useCountTo<HTMLSpanElement>(stage === "approved" ? 40449 : 40029, {
     format: (v) => (stage === "approved" ? `Agreed total ${money(v)} · approved ${decidedAt}` : `Agreed total ${money(v)}`),
@@ -69,7 +68,6 @@ export function ChangeDemo() {
   function send() {
     const at = clockTime();
     setStage("sent");
-    setWire((w) => w + 1);
     setRows([{ id: "CO-3", title: FIELDS[0], when: `Sent ${at}`, amount: 420, status: "pending" }, ...BASE]);
     later(() => setStage("deciding"), prefersReducedMotion() ? 0 : 850);
   }
@@ -82,87 +80,96 @@ export function ChangeDemo() {
       { ...r[0], when: `${r[0].when} · ${approved ? "approved" : "declined"} ${at}`, status: approved ? "approved" : "declined" },
       ...r.slice(1),
     ]);
-    if (approved) toast("Approved. The agreed total is now $40,449");
+    if (approved) toast("Change 003 approved. We added $420 to the job total.");
   }
 
   const live = stage === "deciding" || stage === "approved" || stage === "declined";
   const status =
-    stage === "approved" ? ["badge badge--good", "Approved"]
-    : stage === "declined" ? ["badge badge--outline", "Declined"]
-    : stage === "deciding" ? ["badge badge--wait", "Needs approval"]
-    : ["badge badge--outline", "Waiting"];
+    stage === "approved" ? "Approved"
+    : stage === "declined" ? "Declined"
+    : stage === "deciding" ? "Review requested"
+    : "Waiting";
 
   return (
-    <>
-      <div className="co-demo" ref={host}>
-        <div className="card" data-reveal>
-          <div className="co-who">
-            <span className="avatar">SO</span>
-            <div>
-              <div className="t-ui">Sam sends a change</div>
-              <div className="t-caption muted">Northline Renovations</div>
-            </div>
+    <div className="change-record" ref={host}>
+      <div className="record record--app" data-reveal>
+        <aside className="record__rail">
+          <span className="record__rail-mark">Pace</span>
+          <p className="kicker">18 Palmer Ave</p>
+          <nav aria-label="Sample project record">
+            <span>Project record</span>
+            <span>Quotes</span>
+            <span className="is-current">Changes</span>
+            <span>Photos</span>
+            <span>Receipts</span>
+          </nav>
+        </aside>
+        <div className="record__main">
+          <div className="record__bar record__bar--plain">
+            <span>Change order / 003</span>
+            <span className={`record__status${stage === "approved" ? " is-done" : ""}`}><i />{status}</span>
           </div>
-          <div className="stack" style={{ gap: 8 }}>
-            <span className="typed" style={{ "--caret": caret === 0 ? 1 : 0 } as React.CSSProperties}>{typed[0]}</span>
-            <div className="row" style={{ gap: 8, flexWrap: "nowrap" }}>
-              <span className="typed" style={{ flex: 1, "--caret": caret === 1 ? 1 : 0 } as React.CSSProperties}>{typed[1]}</span>
-              <span className="typed" style={{ flex: 1, "--caret": caret === 2 ? 1 : 0 } as React.CSSProperties}>{typed[2]}</span>
+          <div className="change-record__compose">
+            <p className="kicker">Sam · Northline Renovations</p>
+            <span className="typed" style={{ "--caret": caret === 0 ? 1 : 0 } as React.CSSProperties}>{typed[0] || " "}</span>
+            <div className="change-record__pair">
+              <span className="typed" style={{ "--caret": caret === 1 ? 1 : 0 } as React.CSSProperties}>{typed[1] || " "}</span>
+              <span className="typed" style={{ "--caret": caret === 2 ? 1 : 0 } as React.CSSProperties}>{typed[2] || " "}</span>
             </div>
-          </div>
-          <div className="row">
-            {stage === "declined" ? (
-              <span className="t-caption muted">Declined. Total unchanged at $40,029</span>
-            ) : (
-              <span className="t-caption muted" ref={agreed}>Agreed total $40,029</span>
-            )}
-            <span className="spacer" />
-            <button type="button" className="btn btn--primary btn--sm" disabled={stage !== "ready"} onClick={send}>
-              {stage === "ready" || stage === "typing" ? (
-                <><IconSendFilled className="ti" size={16} aria-hidden />Send to Maria</>
+            <div className="change-record__send">
+              {stage === "declined" ? (
+                <span className="t-caption muted">Declined. Total unchanged at $40,029</span>
               ) : (
-                <><IconCheck className="ti" size={16} aria-hidden />Sent</>
+                <span className="t-caption muted" ref={agreed}>Agreed total $40,029</span>
               )}
-            </button>
-          </div>
-        </div>
-        <div key={wire} className={`wire${wire ? " go" : ""}`} aria-hidden>
-          <i />
-        </div>
-        <div className="card" data-reveal style={{ "--d": 1 } as React.CSSProperties}>
-          <div className="co-who">
-            <span className="avatar">MA</span>
-            <div>
-              <div className="t-ui">Maria decides</div>
-              <div className="t-caption muted">On her phone, no account</div>
+              <button
+                type="button"
+                className={stage === "ready" || stage === "typing" ? "btn-signal" : "btn-quiet"}
+                disabled={stage !== "ready"}
+                onClick={send}
+              >
+                {stage === "ready" || stage === "typing" ? "Send to Maria" : "Sent"}
+              </button>
             </div>
-            <span className="spacer" />
-            <span className={status[0]}>{status[1]}</span>
           </div>
-          <div className="stack co-body" data-live={live || undefined}>
-            <div className="t-heading">Two extra outlets on the island</div>
-            <div className="change__facts">
-              <div className="stat"><b className="num">+$420</b><span>price difference</span></div>
-              <div className="stat"><b className="num">$40,449</b><span>new agreed total</span></div>
-              <div className="stat"><b>+1 day</b><span>finish date</span></div>
+          <div className={`change-record__decide${live ? " is-live" : ""}`}>
+            <h3>Two extra outlets on the island</h3>
+            <p>Add two outlets above the counter before the backsplash goes in. Maria decides on her phone, with no account.</p>
+            <div className="change-record__facts">
+              <div>
+                <span className="kicker">Added cost</span>
+                <b>+$420</b>
+              </div>
+              <div>
+                <span className="kicker">Schedule</span>
+                <b>+1 day</b>
+              </div>
+              <div>
+                <span className="kicker">New total</span>
+                <b>$40,449</b>
+              </div>
             </div>
-            <div className="change__actions">
-              <button type="button" className="btn btn--outline" disabled={stage !== "deciding"} onClick={() => decide(false)}>Decline</button>
-              <button type="button" className="squish" disabled={stage !== "deciding"} onClick={() => decide(true)}>
-                <IconCheck className="ti" size={16} aria-hidden />
+            <div className="change-record__actions">
+              <button
+                type="button"
+                className={stage === "approved" ? "btn-quiet" : "btn-signal"}
+                disabled={stage !== "deciding"}
+                onClick={() => decide(true)}
+              >
                 {stage === "approved" ? "Approved" : "Approve +$420"}
+              </button>
+              <button type="button" className="btn-quiet" disabled={stage !== "deciding"} onClick={() => decide(false)}>
+                Decline
               </button>
             </div>
           </div>
         </div>
       </div>
-      <div className="row" style={{ marginTop: 16 }}>
-        <ChangeHistory rows={rows} />
-      </div>
-      <button type="button" className="btn btn--ghost btn--sm" style={{ marginTop: 10 }} onClick={replay}>
+      <ChangeHistory rows={rows} />
+      <button type="button" className="btn-quiet change-record__replay" onClick={replay}>
         <IconRefresh className="ti" size={16} aria-hidden />
         Replay
       </button>
-    </>
+    </div>
   );
 }

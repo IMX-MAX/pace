@@ -30,7 +30,7 @@ const HEX = /^#[0-9a-f]{6}$/i;
 export function ColorPicker({ value, onChange, active }: { value: string; onChange: (hex: string) => void; active: boolean }) {
   const { open, setOpen, trigger, menu, pos, mounted } = usePopover(232);
   const [hsv, setHsv] = useState<HSV>({ h: 8, s: 0.91, v: 1 });
-  const [hex, setHex] = useState(value || "#FF3616");
+  const [hex, setHex] = useState(value || "#FF391A");
 
   function set(next: HSV) {
     setHsv(next);

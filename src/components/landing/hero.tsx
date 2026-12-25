@@ -1,62 +1,57 @@
-"use client";
-
-import { IconArrowRight, IconCalendar, IconCameraFilled, IconCircleCheckFilled } from "@/lib/icons";
+import Image from "next/image";
 import Link from "next/link";
 import { HeroPhone } from "./hero-phone";
+import { PixelWord } from "./pixel-word";
 
 export function Hero() {
   return (
-    <section className="hero2" id="top">
-      <div className="hero2__bg" aria-hidden>
-        <span className="hero2__glow hero2__glow--warm" />
-        <span className="hero2__glow hero2__glow--cool" />
-      </div>
-      <div className="hero__inner">
-        <div className="wrap hero2__grid">
-          <div>
-            <h1 className="rise">
-              The shared project record for <em>renovation contractors.</em>
-            </h1>
-            <p className="lead rise" style={{ "--i": 1 } as React.CSSProperties}>
-              Quote, track progress, approve changes and bill, all in one link your client opens without an account.
-            </p>
-            <div className="hero__cta rise" style={{ "--i": 2 } as React.CSSProperties}>
-              <Link className="squish btn-lg" href="/pricing">
-                Get started
-                <IconArrowRight className="ti" size={16} aria-hidden />
-              </Link>
-              <Link className="btn btn--outline btn-lg" href="/demo">
-                <IconCalendar className="ti" size={16} aria-hidden />
-                Book a demo
-              </Link>
-            </div>
-          </div>
-          <div className="stage rise" style={{ "--i": 2 } as React.CSSProperties}>
-            <div className="chip glass" style={{ "--z": -22, "--t": "6s", left: "-10%", top: "30%" } as React.CSSProperties}>
-              <div>
-                <span className="chip__ico">
-                  <IconCircleCheckFilled className="ti" size={16} aria-hidden />
-                </span>
-                <div>
-                  <b>Quote approved</b>
-                  <span className="t-caption muted">Oct 16 · $37,359</span>
-                </div>
-              </div>
-            </div>
-            <div className="chip glass" style={{ "--z": 26, "--t": "7s", right: "-4%", top: "24%" } as React.CSSProperties}>
-              <div>
-                <span className="chip__ico">
-                  <IconCameraFilled className="ti" size={16} aria-hidden />
-                </span>
-                <div>
-                  <b>3 photos posted</b>
-                  <span className="t-caption muted">Drywall, basement</span>
-                </div>
-              </div>
-            </div>
-            <HeroPhone />
+    <section className="hero-brand" id="top">
+      <div className="hero-brand__plus" aria-hidden />
+      <div className="wrap hero-brand__cover">
+        <p className="kicker hero-brand__kicker">Renovation software</p>
+        <div className="hero-brand__art">
+          <Image
+            className="hero-brand__art-light"
+            src="/brand/residence.png"
+            alt="ASCII drawing of a house with the front entry marked in signal orange"
+            width={1600}
+            height={1032}
+            priority
+          />
+          <Image
+            className="hero-brand__art-dark"
+            src="/brand/assembly.png"
+            alt="ASCII drawing of a house with the front entry marked in signal orange"
+            width={1600}
+            height={1032}
+          />
+        </div>
+        <div className="hero-brand__copy">
+          <h1>
+            Every job,
+            <br />
+            on <PixelWord text="record." />
+          </h1>
+          <p className="lead">
+            See what changed, who approved it and what it cost. Give clients one place to follow the renovation.
+          </p>
+          <div className="hero__cta">
+            <Link className="btn-signal" href="/sign-up">
+              Start a project
+            </Link>
+            <Link className="btn-quiet" href="#quote">
+              View a sample job
+            </Link>
           </div>
         </div>
+      </div>
+      <div className="wrap hero-brand__sample">
+        <div className="hero-brand__sample-copy">
+          <p className="kicker">Sample job / 014</p>
+          <h2>Open the client link.</h2>
+          <p>Maria can see the drywall update, the extra outlets, and the agreed total. Approve the change and the record updates on both sides.</p>
+        </div>
+        <HeroPhone />
       </div>
     </section>
   );

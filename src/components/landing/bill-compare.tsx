@@ -46,7 +46,8 @@ export function BillCompare() {
   return (
     <div
       ref={cmp}
-      className={`cmp${dragging ? " dragging" : ""}`}
+      className="cmp"
+      data-dragging={dragging ? "true" : undefined}
       data-reveal
       style={{ "--x": `${x}%` } as React.CSSProperties}
       onPointerDown={(e) => {
@@ -61,7 +62,7 @@ export function BillCompare() {
     >
       <div className="cmp__layer">
         <div className="cmp__title" style={{ justifyContent: "flex-end" }}>
-          <span className="t-caption muted">INV-1187 · Dec 19</span>
+          <span className="kicker">INV-1187 · Dec 19</span>
           <span className="t-heading">Final bill</span>
         </div>
         {quoteSectionsDemo.map(([n, v], i) => (
@@ -81,7 +82,7 @@ export function BillCompare() {
       <div className="cmp__layer cmp__layer--top">
         <div className="cmp__title">
           <span className="t-heading">Original quote</span>
-          <span className="t-caption muted">approved Oct 16</span>
+          <span className="kicker">Approved Oct 16</span>
         </div>
         {quoteSectionsDemo.map(([n, v], i) => (
           <Row key={n} a={n} b={<span className="source">Quote §{i + 1}</span>} c={money(v)} />

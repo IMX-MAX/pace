@@ -37,4 +37,4 @@ bun run build && bun run start
 
 ## Design
 
-Marketing style follows `design.md` (extracted from Hoplite): ground `#F2F2F0`, ink keys, Ember `#FF3616` as the rare Pace accent. App tokens still live in `src/styles/pace/`. Green, amber and red stay status-only.
+Marketing style follows the Pace brand kit in `design.md`: paper `#F2F2EF`, ink `#191918`, signal `#FF391A` for primary actions. App tokens still live in `src/styles/pace/`. Green, amber and red stay status-only.
