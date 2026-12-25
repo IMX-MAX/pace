@@ -120,6 +120,13 @@ try {
   }
   step("added 2 phases");
 
+  // Clicking a tab has to change the panel, not just the address.
+  for (const [tab, heading] of [["Photos", "Progress photos"], ["Messages", "Messages with"], ["Schedule", "Schedule"]]) {
+    await page.locator('[aria-label="Project sections"]').getByText(tab, { exact: true }).click();
+    await page.locator(".tabs-panel:not([hidden]) h3", { hasText: heading }).first().waitFor({ timeout: 5000 });
+  }
+  step("job tabs switch on click");
+
   await page.goto(`${base}/app/projects/${projectId}?tab=changes`);
   await page.click("button:has-text('Send a change')");
   await page.fill('.dialog[data-open] input[name="title"]', "Two extra island outlets");

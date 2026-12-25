@@ -14,7 +14,8 @@ export function ProjectTabs({ panels, hide = [] }: { panels: Record<ProjectTab, 
   function change(next: ProjectTab) {
     const url = new URL(window.location.href);
     url.searchParams.set("tab", next);
-    window.history.replaceState(window.history.state, "", url);
+    // Pass null, not history.state: with the router's own state Next treats the call as its own and never updates useSearchParams.
+    window.history.replaceState(null, "", url);
   }
 
   return (
