@@ -1,7 +1,7 @@
 /** Swatches a contractor can tint a job's icon with. Stored as the key; unknown keys fall back to none. */
 export const JOB_COLORS = [
   { key: "slate", label: "Slate", hex: "#7c8597" },
-  { key: "pace", label: "Pace", hex: "#ff3616" },
+  { key: "pace", label: "Pace", hex: "#ff391a" },
   { key: "blue", label: "Blue", hex: "#4f86f7" },
   { key: "teal", label: "Teal", hex: "#2fa49a" },
   { key: "green", label: "Green", hex: "#3f9d5a" },

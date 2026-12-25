@@ -27,6 +27,7 @@ export function PricingTiers() {
         <div className="card tier tier--pro" data-reveal>
           <div className="row">
             <div>
+              <div className="kicker">Plan / crew</div>
               <div className="t-heading">{starterPlan.name}</div>
               <div className="t-caption muted">{starterPlan.audience}</div>
             </div>
@@ -51,6 +52,7 @@ export function PricingTiers() {
         <div className="card tier" data-reveal style={{ "--d": 1 } as React.CSSProperties}>
           <div className="row">
             <div>
+              <div className="kicker">Plan / builders</div>
               <div className="t-heading">{enterprisePlan.name}</div>
               <div className="t-caption muted">{enterprisePlan.audience}</div>
             </div>

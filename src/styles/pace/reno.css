@@ -138,11 +138,17 @@ details.qsec[open] .chev { rotate: 180deg; }
 .gantt__tag { position: absolute; top: 8px; line-height: 18px; font-size: 11px; color: var(--muted-foreground); white-space: nowrap; }
 .gantt__tag[data-s="blocked"] { color: color-mix(in oklab, var(--series-4) 70%, var(--foreground)); font-weight: 500; }
 
-/* Pace brand: #FF3616 Ember. Rare marks, selection and live fills; text
-   accents use --pace-ink for contrast. Status colors stay. */
-.pace { --pace: #ff3616; --pace-ink: #b42318; --pace-soft: color-mix(in oklab, #ff3616 16%, transparent); --pace-line: color-mix(in oklab, #ff3616 45%, transparent); --pace-deep: #d21f00; }
-.dark .pace { --pace-ink: #ff8589; --pace-soft: color-mix(in oklab, #ff3616 22%, transparent); }
-.pace ::selection { background: color-mix(in oklab, #ff3616 32%, transparent); }
+/* Pace brand kit: Signal #FF391A. Primary actions and the mark. Status colors stay. */
+.pace { --pace: #ff391a; --pace-ink: #b42318; --pace-soft: color-mix(in oklab, #ff391a 16%, transparent); --pace-line: color-mix(in oklab, #ff391a 45%, transparent); --pace-deep: #d42e12; }
+.dark .pace { --pace-ink: #ff8a74; --pace-soft: color-mix(in oklab, #ff391a 22%, transparent); }
+.pace ::selection { background: color-mix(in oklab, #ff391a 32%, transparent); }
+.pace-lockup-img { display: inline-flex; align-items: center; }
+.pace-lockup-img img { display: block; height: 28px; width: auto; }
+.pace-lockup-img .pace-logo__dark { display: none; }
+.dark .pace-lockup-img .pace-logo__light { display: none; }
+.dark .pace-lockup-img .pace-logo__dark { display: block; }
+.sidebar__head .pace-lockup-img img,
+.pace-lockup .pace-lockup-img img { height: 22px; }
 .pace .meter--primary span { background: var(--pace); }
 .pace .tl__item[data-s="active"] .tl__dot { color: var(--pace-ink); }
 .pace .kpi__top svg { color: var(--pace-ink); }

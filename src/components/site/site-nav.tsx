@@ -166,8 +166,8 @@ export function SiteNav() {
           <Link className="lnav__link-btn" href="/sign-in">
             Sign in
           </Link>
-          <Link className="squish lnav__cta" href="/demo">
-            Book a demo
+          <Link className="squish lnav__cta" href="/sign-up">
+            Start a project
             <IconArrowRight className="ti" size={16} aria-hidden />
           </Link>
           <button
