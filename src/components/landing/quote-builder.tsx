@@ -1,6 +1,6 @@
 "use client";
 
-import { IconCheck, IconSendFilled } from "@/lib/icons";
+import { IconCheck } from "@/lib/icons";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { quoteItems, quoteStart } from "@/content/landing";
@@ -31,8 +31,13 @@ export function QuoteBuilder() {
   const totalRef = useCountTo<HTMLDivElement>(total, { from: 0 });
 
   return (
-    <div className="qb">
-      <div className="card card--stack" data-reveal>
+    <div className="record qb" data-reveal>
+      <header className="record__bar">
+        <span>Quote / 014</span>
+        <span>Kitchen + basement</span>
+        <span className="record__status"><i />Draft</span>
+      </header>
+      <div className="qb__grid">
         <div className="addons">
           {quoteItems.map((it, i) => (
             <button
@@ -49,53 +54,49 @@ export function QuoteBuilder() {
               <span>
                 <b>{it.name}</b>
                 <small>
-                  {it.note} · {it.days} day{it.days > 1 ? "s" : ""}
+                  {it.locked ? "Base scope" : it.note} · {it.days} day{it.days > 1 ? "s" : ""}
                 </small>
               </span>
               <span className="num">{it.locked ? money(it.price) : money(it.price, true)}</span>
             </button>
           ))}
         </div>
-      </div>
-      <div className="card qb__sum" data-reveal style={{ "--d": 1 } as React.CSSProperties}>
-        <div className="row">
-          <span className="t-ui">Quote total</span>
-          <span className="spacer" />
-          <span className="t-caption muted">incl. all selected items</span>
-        </div>
-        <div className="qb__total" ref={totalRef}>$0</div>
-        <div className="stack" style={{ gap: 8 }}>
-          <span className="t-caption muted">Schedule</span>
-          <div className="daybar">
-            <span className="daybar__fill" style={{ width: `${(days / MAX_DAYS) * 100}%` }} />
-            <span className="daybar__label">
-              <span>Oct 27</span>
-              <span>
-                Finish {shortDate(finish)} · {days} work days
+        <aside className="qb__sum">
+          <p className="kicker">Quote total</p>
+          <div className="qb__total" ref={totalRef}>$0</div>
+          <p className="qb__note">Includes every selected line.</p>
+          <div className="qb__block">
+            <p className="kicker">Schedule</p>
+            <div className="daybar">
+              <span className="daybar__fill" style={{ width: `${(days / MAX_DAYS) * 100}%` }} />
+              <span className="daybar__label">
+                <span>Oct 27</span>
+                <span>
+                  Finish {shortDate(finish)} · {days} work days
+                </span>
               </span>
-            </span>
+            </div>
           </div>
-        </div>
-        <div className="stack" style={{ gap: 8 }}>
-          <span className="t-caption muted">Payment schedule</span>
-          <div className="paybar">
-            {pay.map(([label, v]) => (
-              <span key={label} style={{ flexGrow: v }} />
-            ))}
+          <div className="qb__block">
+            <p className="kicker">Payment schedule</p>
+            <div className="paybar">
+              {pay.map(([label, v]) => (
+                <span key={label} style={{ flexGrow: v }} />
+              ))}
+            </div>
+            <div className="ledger">
+              {pay.map(([label, v]) => (
+                <div key={label} className="ledger__row">
+                  <span>{label}</span>
+                  <b>{money(v)}</b>
+                </div>
+              ))}
+            </div>
           </div>
-          <div className="ledger" style={{ padding: 0, gap: 6 }}>
-            {pay.map(([label, v]) => (
-              <div key={label} className="ledger__row">
-                <span>{label}</span>
-                <b>{money(v)}</b>
-              </div>
-            ))}
-          </div>
-        </div>
-        <Link className="squish squish--block" href="/product#quotes" style={{ textDecoration: "none" }}>
-          <IconSendFilled className="ti" size={16} aria-hidden />
-          Send a quote like this
-        </Link>
+          <Link className="btn-signal qb__send" href="/product#quotes">
+            Send a quote like this
+          </Link>
+        </aside>
       </div>
     </div>
   );

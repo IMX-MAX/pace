@@ -59,7 +59,7 @@ export function BuildScrub() {
         <div className="wrap scrub__grid">
           <div>
             <span className="chapter__step">
-              <i>2</i>The build
+              <i>02</i> / Build
             </span>
             <h2 className="t-display scrub__title">Progress your client can actually see.</h2>
             <p className="scrub__lead">
@@ -84,12 +84,12 @@ export function BuildScrub() {
               ))}
             </div>
           </div>
-          <div className="card" style={{ padding: "8px 0" }}>
-            <div className="panel__head">
-              <h3>Kitchen + basement refresh</h3>
-              <span className="spacer" />
-              <span className={complete ? "badge badge--good" : "badge"}>{complete ? "Complete" : buildPhases[idx][0]}</span>
-            </div>
+          <div className="record scrub__record">
+            <header className="record__bar">
+              <span>Job / 014</span>
+              <span>Kitchen + basement</span>
+              <span className={`record__status${complete ? " is-done" : ""}`}><i />{complete ? "Complete" : buildPhases[idx][0]}</span>
+            </header>
             <div className="tl">
               {buildPhases.map(([name, date], i) => {
                 const s: PhaseState = i < idx ? "done" : i === idx ? "active" : i === idx + 1 ? "next" : "todo";

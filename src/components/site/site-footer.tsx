@@ -13,8 +13,9 @@ export function SiteFooter() {
           <div className="lfoot__cta" data-reveal>
             <span className="lfoot__blueprint" />
             <div>
-              <Words as="h2" text="Your next client deserves one link." />
-              <p>Set up your first job in about ten minutes. Plans start at $50 a month for a crew of three.</p>
+              <p className="kicker">Start a project</p>
+              <Words as="h2" text="Every job, on record." />
+              <p>Keep quotes, approvals, photos and receipts together for each job. Plans start at $50 a month for a crew of three.</p>
             </div>
             <EmailCapture source="footer" />
           </div>
@@ -24,7 +25,7 @@ export function SiteFooter() {
                 <PaceLogo />
               </span>
               <span className="t-label muted" style={{ maxWidth: "30ch" }}>
-                One shared record for every renovation, from the first quote to the final walkthrough.
+                A shared record for every renovation. Quotes, approvals, photos and receipts in one place.
               </span>
             </div>
             {footerColumns.map((col) => (
@@ -37,6 +38,9 @@ export function SiteFooter() {
                 ))}
               </div>
             ))}
+          </div>
+          <div className="lfoot__word" aria-hidden>
+            Pace
           </div>
           <div className="lfoot__base">
             <span>© 2026 Pace Labs Inc. Made in Toronto.</span>

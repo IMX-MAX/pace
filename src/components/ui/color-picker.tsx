@@ -29,8 +29,8 @@ const HEX = /^#[0-9a-f]{6}$/i;
 /** A custom-color swatch that opens the kit's picker: saturation field, hue rail and hex entry. */
 export function ColorPicker({ value, onChange, active }: { value: string; onChange: (hex: string) => void; active: boolean }) {
   const { open, setOpen, trigger, menu, pos, mounted } = usePopover(232);
-  const [hsv, setHsv] = useState<HSV>({ h: 228, s: 0.26, v: 0.76 });
-  const [hex, setHex] = useState(value || "#909CC2");
+  const [hsv, setHsv] = useState<HSV>({ h: 8, s: 0.91, v: 1 });
+  const [hex, setHex] = useState(value || "#FF391A");
 
   function set(next: HSV) {
     setHsv(next);

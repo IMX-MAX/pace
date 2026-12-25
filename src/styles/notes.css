@@ -7,15 +7,15 @@
   --crepe-color-on-surface: var(--foreground);
   --crepe-color-on-surface-variant: var(--muted-foreground);
   --crepe-color-outline: var(--border-strong, var(--border));
-  --crepe-color-primary: #909cc2;
-  --crepe-color-secondary: color-mix(in oklab, #909cc2 30%, transparent);
+  --crepe-color-primary: #ff3616;
+  --crepe-color-secondary: color-mix(in oklab, #ff3616 30%, transparent);
   --crepe-color-on-secondary: var(--foreground);
   --crepe-color-inverse: var(--foreground);
   --crepe-color-on-inverse: var(--background);
   --crepe-color-inline-code: var(--foreground-soft);
   --crepe-color-error: var(--destructive);
   --crepe-color-hover: var(--accent);
-  --crepe-color-selected: color-mix(in oklab, #909cc2 22%, transparent);
+  --crepe-color-selected: color-mix(in oklab, #ff3616 22%, transparent);
   --crepe-color-inline-area: var(--well);
   --crepe-font-title: inherit;
   --crepe-font-default: inherit;
@@ -35,11 +35,11 @@
 .note-doc .milkdown .ProseMirror h2 { font-size: 22px; line-height: 1.3; font-weight: 650; }
 .note-doc .milkdown .ProseMirror h3 { font-size: 18px; line-height: 1.35; font-weight: 600; }
 .note-doc .milkdown .ProseMirror h4 { font-size: 15px; font-weight: 600; }
-.note-doc .milkdown .ProseMirror a { color: var(--pace, #909cc2); text-decoration: underline; text-underline-offset: 2px; }
+.note-doc .milkdown .ProseMirror a { color: var(--pace, #ff3616); text-decoration: underline; text-underline-offset: 2px; }
 .note-doc .milkdown .ProseMirror blockquote { margin: 8px 0; padding: 2px 0 2px 16px; border-left: 3px solid var(--border-strong, var(--border)); color: var(--foreground-soft); }
 .note-doc .milkdown .ProseMirror code { padding: 1px 5px; border-radius: 4px; background: var(--well); color: var(--foreground); font-size: 0.9em; }
 .note-doc .milkdown .ProseMirror hr { border: 0; height: 1px; margin: 16px 0; background: var(--border); }
-.note-doc .milkdown .ProseMirror ::selection { background: color-mix(in oklab, var(--pace, #909cc2) 30%, transparent); }
+.note-doc .milkdown .ProseMirror ::selection { background: color-mix(in oklab, var(--pace, #ff3616) 30%, transparent); }
 .note-doc .milkdown .milkdown-code-block { border-radius: 10px; background: var(--well); color: var(--foreground); }
 .note-doc .milkdown .milkdown-code-block .cm-editor { background: transparent; color: var(--foreground); }
 .note-doc .milkdown .milkdown-table-block :is(th, td) { border-color: var(--border); color: var(--foreground); }
@@ -97,7 +97,7 @@
 .note-doc .milkdown .milkdown-toolbar { padding: 4px; gap: 2px; border-radius: 10px; }
 .note-doc .milkdown .milkdown-toolbar .toolbar-item { width: 28px; height: 28px; border-radius: 6px; color: var(--foreground-soft); }
 .note-doc .milkdown .milkdown-toolbar .toolbar-item:hover { background: var(--accent); color: var(--foreground); }
-.note-doc .milkdown .milkdown-toolbar .toolbar-item.active { background: color-mix(in oklab, var(--pace, #909cc2) 20%, transparent); color: var(--foreground); }
+.note-doc .milkdown .milkdown-toolbar .toolbar-item.active { background: color-mix(in oklab, var(--pace, #ff3616) 20%, transparent); color: var(--foreground); }
 .note-doc .milkdown .milkdown-toolbar .divider { background: var(--border); }
 .note-doc .milkdown :is(.ProseMirror .crepe-placeholder, .ProseMirror [data-placeholder])::before { color: var(--muted-foreground); opacity: 0.7; }
 

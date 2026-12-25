@@ -9,7 +9,7 @@
 }
 .dash-search:hover { background: color-mix(in oklch, var(--well), var(--foreground) 3%); }
 .dash-search:active { scale: 0.99; }
-.dash-search:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in oklab, var(--pace, #909cc2) 45%, transparent); }
+.dash-search:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in oklab, var(--pace, #ff3616) 45%, transparent); }
 .dash-search > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dash-search .kbd { font: 500 11px/1 var(--font-mono, ui-monospace, monospace); padding: 4px 6px; border-radius: 6px; background: var(--surface); box-shadow: 0 0 0 1px var(--border); color: var(--muted-foreground); }
 .dash-hero .capsule { text-decoration: none; padding: 0 14px; }
@@ -43,9 +43,9 @@
 }
 .jobcard:hover { background: color-mix(in oklch, var(--card), var(--foreground) 2.5%); }
 .jobcard:active { scale: 0.985; transition-duration: 80ms; }
-.jobcard:focus-visible { outline: none; box-shadow: var(--shadow-raised), 0 0 0 2px var(--pace, #909cc2); }
+.jobcard:focus-visible { outline: none; box-shadow: var(--shadow-raised), 0 0 0 2px var(--pace, #ff3616); }
 .jobcard[aria-current="true"] { box-shadow: var(--shadow-raised), 0 0 0 1.5px var(--primary); }
-.jobcard[data-selected] { background: color-mix(in oklab, var(--pace, #909cc2) 10%, var(--card)); box-shadow: var(--shadow-raised), 0 0 0 1.5px var(--pace, #909cc2); }
+.jobcard[data-selected] { background: color-mix(in oklab, var(--pace, #ff3616) 10%, var(--card)); box-shadow: var(--shadow-raised), 0 0 0 1.5px var(--pace, #ff3616); }
 .jobcard__top { display: flex; align-items: center; gap: 8px; }
 .jobcard__title { font-size: 14px; font-weight: 500; }
 .jobcard__now { display: grid; gap: 2px; font-size: 13px; min-width: 0; }
@@ -83,7 +83,7 @@
 .insp-phases li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 6px 0; font-size: 13px; }
 .insp-phases__dot { width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--muted-foreground); }
 .insp-phases li[data-status="done"] .insp-phases__dot { background: var(--success); box-shadow: none; }
-.insp-phases li[data-status="active"] .insp-phases__dot { background: var(--pace, #909cc2); box-shadow: 0 0 0 3px color-mix(in oklab, var(--pace, #909cc2) 25%, transparent); }
+.insp-phases li[data-status="active"] .insp-phases__dot { background: var(--pace, #ff3616); box-shadow: 0 0 0 3px color-mix(in oklab, var(--pace, #ff3616) 25%, transparent); }
 .insp-phases li[data-status="done"] > .truncate { color: var(--muted-foreground); }
 .insp-wait li { display: flex; gap: 10px; padding: 6px 0; align-items: flex-start; }
 .insp-wait svg { margin-top: 2px; color: color-mix(in oklab, var(--series-4) 70%, var(--foreground)); flex: none; }

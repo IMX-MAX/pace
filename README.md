@@ -37,4 +37,4 @@ bun run build && bun run start
 
 ## Design
 
-Tokens, components and motion come from Whirl's design system (`src/styles/pace/`), with `#909CC2` as the brand accent. UI stays monotone; green, amber and red are only used for status.
+Marketing style follows the Pace brand kit in `design.md`: paper `#F2F2EF`, ink `#191918`, signal `#FF391A` for primary actions. App tokens still live in `src/styles/pace/`. Green, amber and red stay status-only.

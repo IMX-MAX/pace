@@ -173,7 +173,7 @@
 /* Brand accents on the landing page */
 .pace .hero2 h1 em { color: var(--pace-ink); }
 .pace .blueprint { color: var(--pace-line); }
-.pace .hero2__bg::after { --grid: color-mix(in oklab, #909cc2 38%, transparent); }
+.pace .hero2__bg::after { --grid: color-mix(in oklab, #ff3616 38%, transparent); }
 .pace .chip__ico, .pace .side__ico, .pace .marquee__track svg { color: var(--pace-ink); }
 .pace .chapter__step i { background: var(--pace); color: #141414; }
 .pace .lnav__pill { background: var(--pace-soft); }
@@ -183,8 +183,8 @@
 .pace .cmp__handle::before { background: var(--pace); }
 .pace .cmp__knob { background: var(--pace); color: #141414; }
 .pace .addon[aria-pressed="true"]:not([disabled]) .addon__box { background: var(--pace); color: #141414; }
-.pace .tier__badge { background: color-mix(in oklab, #909cc2 30%, transparent); }
-.pace .lfoot__blueprint { color: #909cc2; opacity: 0.2; }
+.pace .tier__badge { background: color-mix(in oklab, #ff3616 30%, transparent); }
+.pace .lfoot__blueprint { color: #ff3616; opacity: 0.2; }
 .pace .stats b { background: linear-gradient(180deg, var(--foreground) 40%, var(--pace-ink)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .hero2 h1 { max-width: 15ch; }
 .hero2 p.lead { max-width: 40ch; }

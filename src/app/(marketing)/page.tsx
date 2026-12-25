@@ -19,7 +19,7 @@ export default function HomePage() {
 
       <section className="lsec" id="quote">
         <div className="wrap">
-          <SectionHead step={1} label="The quote" title="Build the quote. Watch it add up.">
+          <SectionHead step={1} label="Quote" title="Build the quote. Watch it add up.">
             <p>Toggle the add-ons a client is weighing. The total, finish date and payment schedule update as you go, exactly as your client will see them.</p>
           </SectionHead>
           <QuoteBuilder />
@@ -30,7 +30,7 @@ export default function HomePage() {
 
       <section className="lsec" id="change">
         <div className="wrap">
-          <SectionHead step={3} label="The change" title="Two extra outlets? Send it, don't text it.">
+          <SectionHead step={3} label="Change" title="Show the cost before asking for approval.">
             <p>Every change shows the work, the price difference and the schedule effect. Your client approves in one tap and the agreed total updates on both sides.</p>
           </SectionHead>
           <ChangeDemo />
@@ -39,16 +39,16 @@ export default function HomePage() {
 
       <section className="lsec lsec--tight" id="bill">
         <div className="wrap">
-          <SectionHead step={4} label="The bill" title="Drag from the quote to the final bill.">
+          <SectionHead step={4} label="Bill" title="Drag from the quote to the final bill.">
             <p>Every line on the invoice traces back to the original quote or an approved change, with the date it was agreed.</p>
           </SectionHead>
           <BillCompare />
         </div>
       </section>
 
-      <section className="lsec lsec--tight" id="sides">
+      <section className="lsec lsec--vault" id="sides">
         <div className="wrap">
-          <SectionHead label="Built for both sides" title="What you keep private stays private.">
+          <SectionHead label="Both sides" title="What you keep private stays private.">
             <p>Contractors get a real back office. Clients get one calm page they can open from any phone.</p>
           </SectionHead>
           <BothSides />

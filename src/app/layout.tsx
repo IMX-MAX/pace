@@ -4,16 +4,16 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
-  title: { default: "Pace · The shared project record for renovation contractors", template: "%s · Pace" },
+  title: { default: "Pace · Every job, on record.", template: "%s · Pace" },
   description:
-    "Quote, track progress, approve changes and bill, all in one link your client opens without an account.",
-  icons: { icon: "/pace-mark.svg" },
+    "The shared project record for renovation contractors and their clients. Quotes, approvals, photos and receipts in one place.",
+  icons: { icon: "/brand/icon.svg" },
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f3f3f3" },
-    { media: "(prefers-color-scheme: dark)", color: "#202020" },
+    { media: "(prefers-color-scheme: light)", color: "#f2f2ef" },
+    { media: "(prefers-color-scheme: dark)", color: "#191918" },
   ],
 };
 

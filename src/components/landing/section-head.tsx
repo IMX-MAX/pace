@@ -6,7 +6,8 @@ export function SectionHead({ step, label, title, children, center }: SectionHea
   return (
     <div className={`lsec__head${center ? " lsec__head--center" : ""}`}>
       <span className="chapter__step">
-        {step ? <i>{step}</i> : null}
+        {step ? <i>{String(step).padStart(2, "0")}</i> : null}
+        {step ? " / " : null}
         {label}
       </span>
       <Words as="h2" text={title} />

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ColorPicker } from "@/components/ui/color-picker";
 
-const SWATCHES = ["#909CC2", "#5B7DB1", "#3F8F7A", "#B7794A", "#B05B6E", "#7A6BB5", "#4A4A4A"];
+const SWATCHES = ["#FF391A", "#5B7DB1", "#3F8F7A", "#B7794A", "#B05B6E", "#7A6BB5", "#4A4A4A"];
 
 /** Brand color picker: kit swatches plus a custom color. Empty means Pace's default. */
 export function ColorField({ defaultValue }: { defaultValue: string | null }) {

@@ -30,7 +30,7 @@
 .datepick__day:active { scale: 0.92; }
 .datepick__day:focus-visible { box-shadow: 0 0 0 2px var(--ring); }
 .datepick__day[data-outside] { color: var(--muted-foreground); opacity: 0.6; }
-.datepick__day[data-today]::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--pace, #909cc2); }
+.datepick__day[data-today]::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--pace, #ff3616); }
 .datepick__day[aria-selected="true"] { background: var(--foreground); color: var(--background); font-weight: 600; }
 .datepick__day[aria-selected="true"]::after { background: var(--background); }
 .datepick__day:disabled { opacity: 0.3; cursor: default; background: transparent; }
