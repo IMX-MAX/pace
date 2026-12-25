@@ -24,7 +24,8 @@ export function PortalBody({ p, token, preview }: { p: Portal; token: string; pr
   const approved = quote?.status === "approved";
   const awaitingQuote = quote && ["sent", "viewed"].includes(quote.status);
   const pending = p.changes.filter((c) => c.status === "pending");
-  const toDecide = pending.length + p.openDecisions.length + (awaitingQuote ? 1 : 0);
+  const questions = readPrefs(p.org.prefs).decisions ? p.openDecisions : [];
+  const toDecide = pending.length + questions.length + (awaitingQuote ? 1 : 0);
   const shifted = totals.days;
   const headline = project.clientHeadline || (p.current ? `${p.current.name} is underway.` : approved ? "Your quote is approved. Work starts soon." : awaitingQuote ? "Your quote is ready to review." : "Your project is being set up.");
 
@@ -68,7 +69,7 @@ export function PortalBody({ p, token, preview }: { p: Portal; token: string; pr
       {pending.map((c) => (
         <ChangeCard key={c.id} change={c} agreed={totals.agreed} actions={preview ? undefined : <ChangeButtons token={token} id={c.id} newTotal={cents(totals.agreed + c.amountCents)} />} />
       ))}
-      {p.openDecisions.map((d) => {
+      {questions.map((d) => {
         const blocks = p.phases.find((ph) => ph.id === d.blocksPhaseId);
         return (
           <div key={d.id} className="card change">
@@ -115,7 +116,7 @@ export function PortalBody({ p, token, preview }: { p: Portal; token: string; pr
           {approved && (
             <div className="card">
               <div className="panel__head"><h3>Your total</h3><span className="spacer" /><span className="t-caption muted">Final bill traces to this</span></div>
-              <Ledger totals={totals} approvedAt={quote.approvedAt} />
+              <Ledger totals={totals} approvedAt={quote.approvedAt} taxRateBps={quote.taxRateBps} />
             </div>
           )}
         </div>
@@ -124,7 +125,7 @@ export function PortalBody({ p, token, preview }: { p: Portal; token: string; pr
       {p.org.portalShowTimeline && (
         <div className="card client__timeline">
           <div className="panel__head"><h3>Timeline</h3></div>
-          <ClientTimeline phases={p.phases} waiting={blockers(p.openDecisions)} finishesOn={project.finishesOn} />
+          <ClientTimeline phases={p.phases} waiting={blockers(questions)} finishesOn={project.finishesOn} />
         </div>
       )}
 

@@ -1,5 +1,4 @@
 import { IconEyeFilled, IconLockFilled, IconMail, IconPhone, IconWorld } from "@/lib/icons";
-import type { CSSProperties } from "react";
 import { DitherScene } from "@/components/art/dither-scene";
 import { PaceLogo } from "@/components/brand/pace-logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
@@ -10,6 +9,8 @@ import { ViewedPing } from "./portal-actions";
 import { readPrefs } from "@/content/preferences";
 import { LiveRefresh } from "@/components/shared/live-refresh";
 import { PortalChat } from "./portal-chat";
+import { BrandClientFrame } from "./brand-frame";
+import { readBrand } from "@/content/branding";
 
 export async function PortalView({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
@@ -18,7 +19,7 @@ export async function PortalView({ params }: { params: Promise<{ token: string }
   const viewer = await getMembership().catch(() => null);
   const preview = Boolean(viewer?.member) && viewer?.org?.id === p.project.organizationId;
   const initials = p.org.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
-  const brand = p.org.brandColor ? ({ "--client-brand": p.org.brandColor } as CSSProperties) : undefined;
+  const style = readBrand(p.org.prefs);
   const prefs = readPrefs(p.org.prefs);
   const contractorFirst = p.contractor?.name.split(" ")[0] ?? p.org.name;
   const contacts = [
@@ -28,7 +29,7 @@ export async function PortalView({ params }: { params: Promise<{ token: string }
   ].filter(Boolean) as { href: string; label: string; Icon: typeof IconPhone }[];
 
   return (
-    <div className="client" style={brand} data-branded={brand ? "" : undefined}>
+    <BrandClientFrame color={p.org.brandColor} style={style}>
       {prefs.liveUpdates && <LiveRefresh token={token} />}
       {!preview && p.quote && ["sent", "viewed"].includes(p.quote.status) && <ViewedPing token={token} />}
       <div className="client__bar">
@@ -44,7 +45,7 @@ export async function PortalView({ params }: { params: Promise<{ token: string }
         )}
         <div style={{ minWidth: 0 }}>
           <div className="t-ui truncate">{p.org.name}</div>
-          <div className="t-caption muted truncate">{[p.project.address, p.client && `for ${p.client.name}`].filter(Boolean).join(" · ")}</div>
+          <div className="t-caption muted truncate">{[style.brandTagline || p.project.address, p.client && `for ${p.client.name}`].filter(Boolean).join(" · ")}</div>
         </div>
         <span className="spacer" />
         <ThemeToggle className="tpill" />
@@ -76,7 +77,7 @@ export async function PortalView({ params }: { params: Promise<{ token: string }
           <span className="pace-lockup" style={{ color: "var(--foreground-soft)", height: 16 }}><PaceLogo /></span>
         </div>
       </div>
-    </div>
+    </BrandClientFrame>
   );
 }
 

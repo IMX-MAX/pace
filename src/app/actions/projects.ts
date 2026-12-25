@@ -1,7 +1,7 @@
 "use server";
 
 import { randomBytes, randomUUID } from "node:crypto";
-import { and, count, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import { redirect } from "next/navigation";
 import { PROJECT_STATUSES, type ProjectStatus } from "@/content/project-status";
@@ -49,8 +49,9 @@ export async function createProject(_prev: ActionResult | null, form: FormData):
         phone: text(form, "clientPhone", { label: "the client's phone", max: 40 }),
       };
     }
-    const [{ quotes: existing }] = await db
-      .select({ quotes: count() })
+    // One past the highest number in use, so deleting a job never hands out a number twice.
+    const [{ last }] = await db
+      .select({ last: sql<number>`coalesce(max(nullif(regexp_replace(${schema.quotes.number}, '\\D', '', 'g'), '')::int), 1000)` })
       .from(schema.quotes)
       .innerJoin(schema.projects, eq(schema.projects.id, schema.quotes.projectId))
       .where(eq(schema.projects.organizationId, org.id));
@@ -75,7 +76,7 @@ export async function createProject(_prev: ActionResult | null, form: FormData):
         finishesOn,
         clientLinkToken: randomBytes(24).toString("base64url"),
       }),
-      db.insert(schema.quotes).values({ id: quoteId, projectId, number: `Q-${1001 + existing}`, taxRateBps: org.taxEnabled ? org.taxRateBps : 0 }),
+      db.insert(schema.quotes).values({ id: quoteId, projectId, number: `Q-${Number(last) + 1}`, taxRateBps: org.taxEnabled ? org.taxRateBps : 0 }),
       db.insert(schema.quoteSections).values(sections),
       ...(items.length ? [db.insert(schema.quoteLineItems).values(items)] : []),
     ];

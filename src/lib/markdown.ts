@@ -1,4 +1,14 @@
-const strip = (line: string) => line.replace(/^\s{0,3}(#{1,6}\s+|[-*+]\s+(\[[ x]\]\s+)?|\d+\.\s+|>\s*)/i, "").replace(/[*_`~]|\[([^\]]*)\]\([^)]*\)/g, "$1").trim();
+const strip = (line: string) =>
+  line
+    .replace(/<br\s*\/?>/gi, "") // the editor writes these for blank lines
+    .replace(/^\s*(```.*|\|?[\s:|-]+\|[\s:|-]*)$/, "") // code fences and table rules
+    .replace(/^\s{0,3}(#{1,6}\s+|[-*+]\s+(\[[ x]\]\s+)?|\d+\.\s+|>\s*)/i, "")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/(?<![\\\w])[*_`~]+|(?<!\\)[*_`~]+(?!\w)/g, "") // emphasis marks, not the underscore in side_door
+    .replace(/(?<!\\)\|/g, " ")
+    .replace(/\\([\\`*_{}[\]()#+\-.!|~<>])/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
 const lines = (md: string) => md.split("\n").map(strip).filter(Boolean);
 
 /** First line of a Markdown note, as plain text. */

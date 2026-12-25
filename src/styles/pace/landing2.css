@@ -50,19 +50,6 @@
 @keyframes burst { from { opacity: 1; transform: translate(0, 0) scale(1); } to { opacity: 0; transform: translate(var(--bx), var(--by)) scale(0.4); } }
 
 /* Floating foreground chips with pointer parallax */
-.chip { position: absolute; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 10px 14px 10px 10px; border-radius: 16px; font-size: 13px; white-space: nowrap;
-  translate: calc(var(--px, 0) * var(--z) * 1px) calc(var(--py, 0) * var(--z) * 1px); transition: translate 500ms var(--ease-out); }
-.chip > div { animation: float var(--t, 6s) ease-in-out infinite alternate; display: flex; align-items: center; gap: 10px; }
-.chip b { display: block; font-weight: 600; }
-.chip span.t-caption { display: block; }
-.chip__ico { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: var(--well); box-shadow: var(--shadow-well); }
-.chip__ico svg { width: 16px; height: 16px; }
-@keyframes float { from { transform: translateY(-5px); } to { transform: translateY(6px); } }
-
-/* Trades marquee */
-.marquee { position: relative; z-index: 1; overflow: hidden; padding: 22px 0; border-block: 1px solid var(--border); background: var(--background);
-  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
-@keyframes marquee { to { transform: translateX(-50%); } }
 
 /* Interactive quote */
 .qb { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 14px; align-items: start; }
@@ -127,15 +114,14 @@
 @media (max-width: 960px) {
   .hero2__grid, .qb { grid-template-columns: 1fr; }
   .stage { height: 600px; }
-  .chip { display: none; }
   .co-demo { grid-template-columns: 1fr; gap: 16px; } .wire { display: none; }
   .cmp__row { grid-template-columns: minmax(0, 1fr) 90px; } .cmp__row > :nth-child(2) { display: none; }
   .blueprint { opacity: 0.5; }
 }
 @media (prefers-reduced-motion: reduce) {
   .blueprint path, .blueprint line, .blueprint rect { animation: none; stroke-dashoffset: 0; } .blueprint text { animation: none; opacity: 1; }
-  .chip > div, .typed::after { animation: none; }
-  .phone, .chip { transform: none; translate: 0 0; }
+  .typed::after { animation: none; }
+  .phone { transform: none; translate: 0 0; }
 }
 .hero__proof .avatars .avatar { width: 30px; height: 30px; font-size: 10.5px; }
 @media (max-width: 520px) { .does { grid-template-columns: 1fr; } }

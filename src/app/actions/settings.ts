@@ -1,6 +1,7 @@
 "use server";
 
 import { and, eq, inArray } from "drizzle-orm";
+import { BRAND_CHOICES, HEX_COLOR, readBrand } from "@/content/branding";
 import { PREFS } from "@/content/preferences";
 import { revalidatePath } from "next/cache";
 import { getDb, schema } from "@/db";
@@ -9,7 +10,6 @@ import { type ActionResult, attempt, UserError } from "@/server/result";
 import { adminForAction } from "@/server/session";
 
 const LOGO_TYPES = ["image/png", "image/jpeg", "image/webp", "image/svg+xml"];
-const HEX = /^#[0-9a-f]{6}$/i;
 
 function refresh() {
   revalidatePath("/app", "layout");
@@ -50,8 +50,10 @@ export async function saveBranding(_: unknown, form: FormData): Promise<ActionRe
   return attempt("saveBranding", async () => {
     const { org } = await adminForAction();
     const color = String(form.get("brandColor") ?? "").trim();
-    if (color && !HEX.test(color)) throw new UserError("Pick a brand color.");
-    const patch: Partial<typeof schema.organizations.$inferInsert> = { brandColor: color || null, updatedAt: new Date() };
+    if (color && !HEX_COLOR.test(color)) throw new UserError("Pick a brand color.");
+    const style = readBrand(Object.fromEntries([...Object.keys(BRAND_CHOICES), "brandHeaderColor"].map((k) => [k, String(form.get(k) ?? "")])));
+    style.brandTagline = text(form, "brandTagline", { label: "a tagline", max: 80 }) ?? "";
+    const patch: Partial<typeof schema.organizations.$inferInsert> = { brandColor: color || null, prefs: { ...org.prefs, ...style }, updatedAt: new Date() };
     const light = await readLogo(form, "logo");
     const dark = await readLogo(form, "logoDark");
     if (light) (patch.logoData = light.buf), (patch.logoType = light.type);
@@ -85,7 +87,7 @@ export async function saveClientLink(_: unknown, form: FormData): Promise<Action
 export async function savePreferences(_: unknown, form: FormData): Promise<ActionResult> {
   return attempt("savePreferences", async () => {
     const { org } = await adminForAction();
-    const prefs = Object.fromEntries(PREFS.map((p) => [p.key, form.get(p.key) === "on"]));
+    const prefs = { ...org.prefs, ...Object.fromEntries(PREFS.map((p) => [p.key, form.get(p.key) === "on"])) };
     const taxEnabled = form.get("taxEnabled") === "on";
     const db = getDb();
     await db.update(schema.organizations).set({ prefs, taxEnabled }).where(eq(schema.organizations.id, org.id));

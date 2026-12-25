@@ -23,10 +23,11 @@ const Badge = ({ map, status }: { map: Record<string, [string, string]>; status:
 export const ChangeBadge = ({ status }: { status: string }) => <Badge map={CHANGE} status={status} />;
 export const QuoteBadge = ({ status }: { status: string }) => <Badge map={QUOTE} status={status} />;
 
-export function JobBadge({ waiting, status }: { waiting: number; status: string }): ReactNode {
+export function JobBadge({ waiting, status, late = false }: { waiting: number; status: string; late?: boolean }): ReactNode {
   if (status === "quoting") return <span className="badge badge--outline">Not started</span>;
   if (status === "complete") return <span className="badge badge--good">Complete</span>;
   if (status === "archived") return <span className="badge badge--outline">Archived</span>;
   if (waiting) return <span className="badge badge--wait">Waiting on client</span>;
+  if (late) return <span className="badge badge--wait">Behind schedule</span>;
   return <span className="badge badge--good">On schedule</span>;
 }

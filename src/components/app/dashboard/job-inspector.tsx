@@ -113,7 +113,7 @@ export function JobInspector({ job, onClose }: { job: JobCard | null; onClose: (
           </div>
           <div className="inspector__body">
             <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-              <JobBadge waiting={waiting.length} status={j.status} />
+              <JobBadge waiting={waiting.length} status={j.status} late={j.late} />
               {j.dates && <span className="t-caption muted">{j.dates}</span>}
             </div>
             <div className="stat-grid">

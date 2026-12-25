@@ -4,7 +4,9 @@ import { readPrefs } from "@/content/preferences";
 import { STATUS_LABEL } from "@/content/project-status";
 import { requireMember } from "@/server/session";
 import { CommandPalette, type SearchItem } from "./command-palette";
+import { LiveRefresh } from "@/components/shared/live-refresh";
 import { MobileNav } from "./mobile-nav";
+import { ScrollEdge } from "./scroll-edge";
 import { Sidebar } from "./sidebar";
 
 export async function ContractorShell({ children }: { children: React.ReactNode }) {
@@ -26,6 +28,8 @@ export async function ContractorShell({ children }: { children: React.ReactNode 
         jobs={jobs.filter((j) => j.project.status !== "complete").map((j) => ({ id: j.project.id, label: jobLabel(j), name: j.project.name, status: j.project.status, token: j.project.clientLinkToken, waiting: j.waitingOnClient > 0 }))}
       />
       <main className="main">{children}</main>
+      <ScrollEdge />
+      {prefs.liveUpdates && <LiveRefresh />}
       <MobileNav bell={bell} />
       <CommandPalette items={searchIndex(jobs)} />
     </div>
@@ -41,7 +45,7 @@ function searchIndex(jobs: Job[]): SearchItem[] {
     out.push({ id: j.project.id, kind: "job", label: j.project.name, hint: [j.client?.name, j.project.address, STATUS_LABEL[j.project.status]].filter(Boolean).join(" · "), href });
     if (j.client && !clients.has(j.client.id)) {
       clients.add(j.client.id);
-      out.push({ id: j.client.id, kind: "client", label: j.client.name, hint: [j.client.email, j.client.phone].filter(Boolean).join(" · ") || j.project.name, href: `/app/clients?c=${j.client.id}` });
+      out.push({ id: j.client.id, kind: "client", label: j.client.name, hint: [j.client.email, j.client.phone].filter(Boolean).join(" · ") || j.project.name, href: `/app/clients/${j.client.id}` });
     }
     if (j.quote) out.push({ id: j.quote.id, kind: "quote", label: `${j.quote.number} · ${j.project.name}`, hint: j.quote.status, href: `${href}/quote` });
     for (const c of j.changes) out.push({ id: c.id, kind: "change", label: `CO-${c.number} · ${c.title}`, hint: `${j.project.name} · ${c.status}`, href: `${href}?tab=changes` });

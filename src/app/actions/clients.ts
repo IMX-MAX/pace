@@ -32,6 +32,25 @@ export async function updateClient(clientId: string, input: ClientInput): Promis
   );
 }
 
+/** A client on file before there's a job for them. */
+export async function createClient(_prev: ActionResult | null, form: FormData): Promise<ActionResult<{ id: string }>> {
+  return attempt(
+    "createClient",
+    async () => {
+      const { org } = await memberForAction();
+      const name = String(form.get("name") ?? "").trim().slice(0, 80);
+      if (!name) throw new UserError("Add the client's name.");
+      const email = String(form.get("email") ?? "").trim().toLowerCase().slice(0, 254) || null;
+      if (email && !EMAIL.test(email)) throw new UserError("That email doesn't look right.");
+      const phone = String(form.get("phone") ?? "").trim().slice(0, 40) || null;
+      const [row] = await getDb().insert(schema.clients).values({ organizationId: org.id, name, email, phone }).returning({ id: schema.clients.id });
+      refreshRecord();
+      return { id: row.id };
+    },
+    "Client added",
+  );
+}
+
 /** Removes clients from the company. Their jobs stay, with no client attached. */
 export async function deleteClients(ids: string[]): Promise<ActionResult> {
   return attempt(

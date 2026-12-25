@@ -10,9 +10,11 @@ export function Topbar({ children, actions }: { children: ReactNode; actions?: R
   );
 }
 
-export function Page({ children }: { children: ReactNode }) {
+/** `lead` sits above the page column and spans the whole main area. */
+export function Page({ children, lead }: { children: ReactNode; lead?: ReactNode }) {
   return (
     <div className="main__scroll">
+      {lead}
       <div className="page">{children}</div>
     </div>
   );

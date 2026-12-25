@@ -52,11 +52,14 @@ export function NoteEditor({ id, project, title: initialTitle, body, author, upd
     if (!root) return;
     let crepe: import("@milkdown/crepe").Crepe | null = null;
     let disposed = false;
+    // What the editor last reported, to catch keystrokes it hasn't reported yet when you leave.
+    let seen: string | null = null;
     import("@milkdown/crepe").then(async ({ Crepe }) => {
       if (disposed) return;
       crepe = new Crepe({
         root,
-        defaultValue: body,
+        // Not the `body` prop: a page kept alive and shown again must reopen with the latest text.
+        defaultValue: latest.current.body,
         features: { [Crepe.Feature.AI]: false, [Crepe.Feature.Latex]: false, [Crepe.Feature.ImageBlock]: false, [Crepe.Feature.TopBar]: false },
         featureConfigs: {
           [Crepe.Feature.Placeholder]: { text: "Type / for headings, lists, checklists, tables and code…", mode: "doc" },
@@ -65,20 +68,28 @@ export function NoteEditor({ id, project, title: initialTitle, body, author, upd
       });
       crepe.on((l) =>
         l.markdownUpdated((_, md, prev) => {
+          seen = md;
           if (md === prev) return;
           latest.current.body = md;
           schedule();
         }),
       );
       await crepe.create();
-      if (disposed) crepe.destroy();
-      else setReady(true);
+      if (disposed) return void crepe.destroy();
+      seen = crepe.getMarkdown();
+      setReady(true);
     });
     return () => {
       disposed = true;
+      // Change events arrive a moment late, so read the text directly before the editor goes.
+      const now = seen === null ? null : crepe?.getMarkdown();
+      if (now != null && now !== seen) {
+        latest.current.body = now;
+        schedule(); // the effect below saves whatever is still pending
+      }
       void crepe?.destroy();
     };
-    // The editor owns its content after mount; `body` is only the starting value.
+    // The editor owns its content after mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -92,6 +103,7 @@ export function NoteEditor({ id, project, title: initialTitle, body, author, upd
       window.removeEventListener("beforeunload", warn);
       if (timer.current !== undefined) {
         window.clearTimeout(timer.current);
+        timer.current = undefined;
         void saveNote(id, draft.current);
       }
     };

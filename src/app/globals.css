@@ -15,6 +15,7 @@
 @import "../styles/photos.css" layer(components);
 @import "../styles/dashboard.css" layer(components);
 @import "../styles/pace/product.css" layer(components);
+@import "../styles/pace/motion.css" layer(components);
 
 @custom-variant dark (&:where(.dark, .dark *));
 

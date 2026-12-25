@@ -8,6 +8,7 @@ import { JobCards } from "@/components/app/dashboard/job-cards";
 import type { JobCard } from "@/components/app/dashboard/types";
 import { ChangeBadge, QuoteBadge } from "@/components/app/status-badge";
 import { Page, Topbar } from "@/components/app/topbar";
+import { daysLate, lateLabel, worstLate } from "@/lib/health";
 import { fmtDay, fmtStamp, greeting, relativeDays, todayString } from "@/lib/dates";
 import { cents, dollars } from "@/lib/money";
 import { clientFirstName, type Job, jobLabel, loadArchived, loadOrg } from "@/server/queries/org";
@@ -40,6 +41,18 @@ export default async function DashboardPage() {
     .sort((a, b) => (b.c.decidedAt ?? b.c.sentAt).getTime() - (a.c.decidedAt ?? a.c.sentAt).getTime())
     .slice(0, 6);
 
+  const lateOn = (j: Job) => (j.project.status === "active" ? worstLate(j.phases, today) : undefined);
+  /* Things only the contractor can clear: overdue phases, unsent quotes and finished jobs still marked open. */
+  const todos = jobs.flatMap((j) => {
+    const late = lateOn(j);
+    const href = `/app/projects/${j.project.id}`;
+    return [
+      ...(late ? [{ key: `late-${late.id}`, job: j, title: `${late.name} is ${lateLabel(daysLate(late, today))}`, action: "Update schedule", href: `${href}?tab=schedule` }] : []),
+      ...(j.quote?.status === "draft" ? [{ key: `draft-${j.quote.id}`, job: j, title: j.quote.total ? `Quote ${j.quote.number} is ready to send` : `Quote ${j.quote.number} needs prices`, action: "Open quote", href: `${href}/quote` }] : []),
+      ...(j.project.status === "active" && j.phases.length > 0 && j.phases.every((p) => p.status === "done") ? [{ key: `done-${j.project.id}`, job: j, title: "Every phase is done. Bill it and close it out", action: "Open job", href }] : []),
+    ];
+  });
+
   const cards: JobCard[] = [
     ...jobs.map((j) => ({
       id: j.project.id,
@@ -53,7 +66,8 @@ export default async function DashboardPage() {
       address: j.project.address,
       dates: j.project.startsOn ? `${fmtDay(j.project.startsOn)} – ${fmtDay(j.project.finishesOn)}` : null,
       now: j.project.status === "complete" ? "Finished" : (j.current?.name ?? (j.project.status === "quoting" ? `Quote ${j.quote?.status ?? "draft"}` : "Between phases")),
-      next: j.next ? `Next: ${j.next.name} · ${fmtDay(j.next.startsOn)}` : j.project.finishesOn ? `Finish ${fmtDay(j.project.finishesOn)}` : "No dates yet",
+      late: !!lateOn(j),
+      next: lateOn(j) ? `${lateOn(j)!.name} is ${lateLabel(daysLate(lateOn(j)!, today))}` : j.next ? `Next: ${j.next.name} · ${fmtDay(j.next.startsOn)}` : j.project.finishesOn ? `Finish ${fmtDay(j.project.finishesOn)}` : "No dates yet",
       progress: j.project.status === "complete" ? 100 : j.progress,
       waiting: waitingOn(j).map((w) => ({ id: w.key, title: w.title, detail: w.detail, since: relativeDays(w.since) })),
       agreed: j.totals.agreed,
@@ -75,9 +89,7 @@ export default async function DashboardPage() {
       <Topbar>
         <span className="tpill">{org.name}</span>
       </Topbar>
-      <Page>
-        <DashHero greeting={`${greeting()}, ${member.name.split(" ")[0]}`} summary={summary} />
-
+      <Page lead={<DashHero greeting={`${greeting()}, ${member.name.split(" ")[0]}`} summary={summary} />}>
         {cards.length === 0 ? (
           <div className="card empty rise" style={{ marginTop: 28 }}>
             <AsciiArt name="house" />
@@ -123,6 +135,24 @@ export default async function DashboardPage() {
                 </div>
               )}
             </section>
+
+            {todos.length > 0 && (
+              <section className="dash-section">
+                <div className="dash-section__head"><h2 className="t-heading">Your to-do</h2><span className="badge badge--outline num">{todos.length}</span></div>
+                <div className="card dash-feed rise">
+                  {todos.slice(0, 6).map((t, i) => (
+                    <Link key={t.key} href={t.href} className="feed todo" style={{ "--i": i } as React.CSSProperties}>
+                      <span className="todo__ring" aria-hidden />
+                      <div className="feed__text">
+                        <div className="truncate"><b>{t.title}</b></div>
+                        <div className="t-caption muted truncate">{jobLabel(t.job)}</div>
+                      </div>
+                      <span className="todo__go">{t.action} <IconArrowRight className="ti" size={12} aria-hidden /></span>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            )}
 
             <JobCards jobs={cards} />
 
@@ -173,8 +203,8 @@ export default async function DashboardPage() {
                 <section className="dash-section" style={{ marginTop: 0 }}>
                   <div className="dash-section__head"><h2 className="t-heading">This month</h2></div>
                   <div className="card month rise">
-                    <div className="month__row"><span>Active jobs</span><b>{active.length}</b><span>{finishing} finishing</span></div>
-                    <div className="month__row"><span>Out for signature</span><b>{dollars(awaiting.reduce((a, j) => a + (j.quote?.total ?? 0), 0))}</b><span>{plural(awaiting.length, "quote")}</span></div>
+                    <Link href="/app/schedule" className="month__row"><span>Active jobs</span><b>{active.length}</b><span>{finishing} finishing</span></Link>
+                    <Link href="/app/quotes" className="month__row"><span>Out for signature</span><b>{dollars(awaiting.reduce((a, j) => a + (j.quote?.total ?? 0), 0))}</b><span>{plural(awaiting.length, "quote")}</span></Link>
                     <div className="month__row"><span>Approved extras</span><b>{dollars(extras.reduce((a, c) => a + c.amountCents, 0), { sign: true })}</b><span>{plural(extras.length, "change")}</span></div>
                   </div>
                 </section>

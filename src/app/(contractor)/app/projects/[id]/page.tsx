@@ -65,14 +65,18 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           </>
         }
       >
-        <span className="tpill"><IconHomeFilled className="ti" size={16} aria-hidden />{client?.name.split(" ").at(-1) ?? project.name}</span>
+        {client ? (
+          <Link className="tpill" href={`/app/clients/${client.id}`} style={{ textDecoration: "none" }}><IconHomeFilled className="ti" size={16} aria-hidden />{client.name}</Link>
+        ) : (
+          <span className="tpill"><IconHomeFilled className="ti" size={16} aria-hidden />{project.name}</span>
+        )}
       </Topbar>
       <Page>
         <header className="dash-head project-head rise" style={{ alignItems: "center" }}>
           <span className="project__icon project__icon--mono" style={{ width: 44, height: 44 }} data-color={project.color ?? undefined}><RecordIconPicker kind="project" id={project.id} value={project.icon} label="Job icon" /></span>
           <div className="project-head__text">
             <h1 className="t-title" style={{ margin: 0 }}>{project.name}</h1>
-            <p>{[client?.name, project.address, project.startsOn && `${fmtDay(project.startsOn)} – ${fmtDay(project.finishesOn)}`].filter(Boolean).join(" · ")}</p>
+            <p>{client && <><Link className="head-link" href={`/app/clients/${client.id}`}>{client.name}</Link>{(project.address || project.startsOn) && " · "}</>}{[project.address, project.startsOn && `${fmtDay(project.startsOn)} – ${fmtDay(project.finishesOn)}`].filter(Boolean).join(" · ")}</p>
           </div>
           <EditJobButton id={project.id} />
           <ProjectStatusButton job={{ id: project.id, name: project.name, status: project.status, token: project.clientLinkToken }} />
@@ -123,7 +127,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                     <h3>Schedule</h3><span className="spacer" />
                     <AddPhaseDialog projectId={id} defaultStart={r.phases.at(-1)?.endsOn ?? project.startsOn ?? todayString()} />
                   </div>
-                  <ScheduleBoard editable projects={[{ id, name: project.name, phases: r.phases.map((p) => ({ id: p.id, name: p.name, startsOn: p.startsOn, endsOn: p.endsOn, status: p.status, waiting: blocked.get(p.id)?.replace(/^Waiting: /, "") })) }]} />
+                  <ScheduleBoard editable shadeWeekends={!prefs.weekends} projects={[{ id, name: project.name, live: project.status === "active", phases: r.phases.map((p) => ({ id: p.id, name: p.name, startsOn: p.startsOn, endsOn: p.endsOn, status: p.status, waiting: blocked.get(p.id)?.replace(/^Waiting: /, "") })) }]} />
                 </section>
               ),
               photos: (
@@ -142,7 +146,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                     <ChangeCard key={c.id} change={c} agreed={totals.agreed} actions={<><WithdrawChange id={c.id} /><NudgeButton token={project.clientLinkToken} first={first} /></>} />
                   ))}
                   {approved && pending.length === 0 && <div className="card card__pad t-label muted">No changes waiting on {first}.</div>}
-                  <div className="card">
+                  {prefs.decisions && <div className="card">
                     <div className="panel__head" style={{ paddingBottom: 4 }}>
                       <h3>Decisions</h3><span className="spacer" />
                       <AskDecisionDialog projectId={id} clientFirst={first} phases={r.phases.map((p) => ({ id: p.id, name: p.name }))} />
@@ -164,7 +168,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                         ))}
                       </div>
                     )}
-                  </div>
+                  </div>}
                   <div className="card">
                     <div className="panel__head" style={{ paddingBottom: 4 }}><h3>Change history</h3></div>
                     <History changes={r.changes} />
@@ -183,13 +187,14 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           <div className="stack" style={{ gap: 12 }}>
             <div className="card">
               <div className="panel__head"><h3>Agreed total</h3><span className="spacer" /><span className="t-caption muted">{first} sees this</span></div>
-              <Ledger totals={totals} approvedAt={quote?.approvedAt ?? null} />
+              <Ledger totals={totals} approvedAt={quote?.approvedAt ?? null} taxRateBps={quote?.taxRateBps} />
             </div>
             <div className="card card--stack private-card">
               <div className="panel__head" style={{ paddingBottom: 12 }}>
-                <h3>Job costs</h3><span className="spacer" />
+                <h3>{prefs.costs ? "Job costs" : "Internal"}</h3><span className="spacer" />
                 <span className="private-tag"><IconLockFilled className="ti" size={12} aria-hidden />Only you</span>
               </div>
+              {prefs.costs && <>
               <div className="ledger">
                 {byKind.map((k) => <div key={k.label} className="ledger__row"><span>{k.label}</span><b>{cents(k.amount)}</b></div>)}
                 <div className="ledger__total"><span className="t-ui">Spent to date</span><span className="t-heading num" style={{ marginLeft: "auto" }}>{cents(priv.spent)}</span></div>
@@ -221,6 +226,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                   ))}
                 </div>
               </div>
+              </>}
               <div className="panel__body">
                 <div className="row"><div className="insp-label">Internal notes</div><span className="spacer" /><NewNoteButton projectId={id} /></div>
                 <div className="stack" style={{ gap: 8 }}>

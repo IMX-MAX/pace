@@ -2,6 +2,7 @@
 
 import { and, eq, max, ne } from "drizzle-orm";
 import { getDb, schema } from "@/db";
+import { addDays } from "@/lib/dates";
 import { day, pickIcon, requiredText } from "@/server/form";
 import { type ActionResult, attempt, UserError } from "@/server/result";
 import { refreshRecord } from "@/server/revalidate";
@@ -112,16 +113,47 @@ export async function updatePhaseDates(phaseId: string, startsOn: string, endsOn
   });
 }
 
-export async function renamePhase(phaseId: string, name: string): Promise<ActionResult> {
+/** Edit a phase's name and dates together, from its panel. */
+export async function updatePhase(phaseId: string, input: { name: string; startsOn: string; endsOn: string }): Promise<ActionResult> {
   return attempt(
-    "renamePhase",
+    "updatePhase",
     async () => {
-      const clean = name.trim().slice(0, 80);
-      if (!clean) throw new UserError("Give the phase a name.");
+      const name = input.name.trim().slice(0, 80);
+      if (!name) throw new UserError("Give the phase a name.");
+      checkRange(input.startsOn, input.endsOn);
       const { phase, project } = await phaseForAction(phaseId);
-      await getDb().update(schema.phases).set({ name: clean }).where(eq(schema.phases.id, phase.id));
+      await getDb().update(schema.phases).set({ name, startsOn: input.startsOn, endsOn: input.endsOn }).where(eq(schema.phases.id, phase.id));
+      await stretchProject(project, input.startsOn, input.endsOn);
       refreshRecord(project.clientLinkToken);
     },
-    "Phase renamed",
+    "Phase saved",
+  );
+}
+
+/** When work slips: moves this phase and every unfinished one after it, and the job's finish date with them. */
+export async function shiftPhases(phaseId: string, days: number): Promise<ActionResult> {
+  return attempt(
+    "shiftPhases",
+    async () => {
+      if (!Number.isInteger(days) || !days || Math.abs(days) > 365) throw new UserError("Pick how many days to move.");
+      const { phase, project } = await phaseForAction(phaseId);
+      const db = getDb();
+      const all = await db.select().from(schema.phases).where(eq(schema.phases.projectId, project.id));
+      const from = phase.startsOn ?? "";
+      const moving = all.filter((p) => p.startsOn && p.endsOn && (p.id === phase.id || (p.status !== "done" && p.startsOn >= from)));
+      if (!moving.length) throw new UserError("Give the phase dates first.");
+      const [first, ...rest] = moving.map((p) =>
+        db.update(schema.phases).set({ startsOn: addDays(p.startsOn!, days), endsOn: addDays(p.endsOn!, days) }).where(eq(schema.phases.id, p.id)),
+      );
+      await db.batch([first, ...rest]);
+      const moved = new Set(moving.map((p) => p.id));
+      const last = all.reduce((m, p) => {
+        const end = p.endsOn && moved.has(p.id) ? addDays(p.endsOn, days) : (p.endsOn ?? "");
+        return end > m ? end : m;
+      }, "");
+      if (last) await db.update(schema.projects).set({ finishesOn: last }).where(eq(schema.projects.id, project.id));
+      refreshRecord(project.clientLinkToken);
+    },
+    "Schedule moved",
   );
 }

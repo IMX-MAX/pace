@@ -101,7 +101,7 @@ function Cards({ jobs, all, empty, inspecting, onInspect }: { jobs: JobCard[]; a
             <div className="jobcard__top">
               <span className="project__icon project__icon--mono" data-color={j.color ?? undefined}><StoredIcon name={j.icon} fallback={IconHomeFilled} /></span>
               <span className="spacer" />
-              <JobBadge waiting={j.waiting.length} status={j.status} />
+              <JobBadge waiting={j.waiting.length} status={j.status} late={j.late} />
             </div>
             <div style={{ minWidth: 0 }}>
               <div className="jobcard__title truncate">{j.name}</div>

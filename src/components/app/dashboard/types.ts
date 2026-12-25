@@ -12,6 +12,7 @@ export type JobCard = MenuJob & {
   now: string;
   next: string;
   progress: number;
+  late?: boolean;
   waiting: WaitingItem[];
   agreed: number;
   quote: { status: string; total: number } | null;

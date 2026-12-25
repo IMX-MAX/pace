@@ -1,0 +1,70 @@
+/* ==========================================================================
+   Small touches. Every one is quick, none blocks input, and all of it sits
+   behind prefers-reduced-motion. Entrances fill backwards only, so nothing is
+   left holding a transform once it has arrived.
+   ========================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Pages arrive top to bottom. */
+  .app .page > :not(.rise), .client__page > :not(.rise) { animation: charm-up var(--dur-spring-rise) var(--spring-rise) backwards; }
+  .app .page > :nth-child(2), .client__page > :nth-child(2) { animation-delay: 45ms; }
+  .app .page > :nth-child(3), .client__page > :nth-child(3) { animation-delay: 90ms; }
+  .app .page > :nth-child(n+4), .client__page > :nth-child(n+4) { animation-delay: 135ms; }
+  .app .dash-section, .app .dash-bottom { animation: charm-up var(--dur-spring-rise) var(--spring-rise) backwards; animation-delay: 80ms; }
+
+  /* Rows deal themselves in. */
+  .app :is(.dash-feed, .history, .card--stack) > :is(.feed, .list-row, .history__row, .qline):nth-child(-n+10) { animation: charm-row 320ms var(--ease-out) backwards; }
+  .app :is(.dash-feed, .history, .card--stack) > :nth-child(2) { animation-delay: 30ms; }
+  .app :is(.dash-feed, .history, .card--stack) > :nth-child(3) { animation-delay: 60ms; }
+  .app :is(.dash-feed, .history, .card--stack) > :nth-child(4) { animation-delay: 90ms; }
+  .app :is(.dash-feed, .history, .card--stack) > :nth-child(5) { animation-delay: 120ms; }
+  .app :is(.dash-feed, .history, .card--stack) > :nth-child(n+6) { animation-delay: 150ms; }
+
+  /* Buttons give under a press. */
+  :is(.app, .client) :is(.btn, .tpill, .squish, .chip, .status-pill, .pick, .tpl):not(:disabled):active { scale: 0.96; transition-duration: 70ms; }
+  :is(.app, .client) :is(.btn, .tpill, .chip, .status-pill, .pick, .tpl) { transition: background-color var(--dur-hover), color var(--dur-hover), box-shadow var(--dur-hover), scale 240ms var(--spring-swap), translate 240ms var(--spring-swap); }
+  .icon-btn { transition: background-color var(--dur-hover), color var(--dur-hover), scale 240ms var(--spring-swap); }
+  .icon-btn:not(:disabled):active { scale: 0.88; }
+
+  /* Cards you can open lift to meet the pointer. */
+  .app :is(.jobcard, .waitcard, .pick, .tpl) { transition: translate 260ms var(--spring-swap), box-shadow 260ms var(--ease-out), background-color var(--dur-hover), scale 160ms var(--ease-out); }
+  @media (hover: hover) {
+    .app :is(.jobcard:not(.jobcard--new), .waitcard, .pick, .tpl):hover { translate: 0 -3px; box-shadow: 0 0 0 1px var(--border), 0 10px 24px -14px rgb(0 0 0 / 0.35); }
+    .app :is(.project__icon, .avatar) { transition: rotate 320ms var(--spring-bounce), scale 320ms var(--spring-bounce); }
+    .app :is(.jobcard, .client-row, .client-job, .pick):hover :is(.project__icon, .avatar) { rotate: -6deg; scale: 1.08; }
+    .srow > .ti, .srow__icon, .starter__foot .ti, .mobile-nav__tab .ti { transition: rotate 300ms var(--spring-bounce), scale 300ms var(--spring-bounce); }
+    .srow:hover > .ti, .srow:hover .srow__icon, .starter__foot a:hover .ti { rotate: -8deg; scale: 1.14; }
+    .app :is(.squish, .starter__go, .jobcard--new) .ti { transition: rotate 360ms var(--spring-bounce); }
+    .app :is(.squish, .starter__go, .jobcard--new):hover .ti { rotate: 90deg; }
+    .bell__btn:hover .ti { animation: charm-ring 700ms ease; transform-origin: 50% 2px; }
+    .list-row .ti, .feed .ti { transition: translate 240ms var(--spring-swap); }
+  }
+
+  /* Numbers, bars and badges settle into place. */
+  .app :is(.meter, .jobcard__meter) > span, .app .meter > span, .client .meter > span { animation: charm-fill 800ms var(--ease-glide) backwards; transform-origin: left; }
+  .app .badge, .client .badge { animation: charm-pop 420ms var(--spring-bounce) backwards; animation-delay: 160ms; }
+  .kpi b, .stat b, .t-metric, .month__row b { animation: charm-up 460ms var(--spring-rise) backwards; animation-delay: 110ms; }
+  .srow__dot--wait { animation: charm-breathe 2.4s ease-in-out infinite; }
+
+  /* Schedule: bars draw out from their start date; late ones glow once. */
+  .sb-bar:not(.sb-bar--draft):not([data-drag]) { animation: charm-draw 460ms var(--ease-glide) backwards; transform-origin: left; transition: left 260ms var(--ease-glide), width 260ms var(--ease-glide), background-color var(--dur-hover), scale 160ms var(--ease-out); }
+  .sb[data-editable] .sb-bar:active { transition: none; }
+  .sb__lane:nth-child(2) .sb-bar { animation-delay: 40ms; }
+  .sb__lane:nth-child(3) .sb-bar { animation-delay: 80ms; }
+  .sb__lane:nth-child(n+4) .sb-bar { animation-delay: 120ms; }
+  .sb__today::before { content: ""; position: absolute; top: -3px; left: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--pace, #ff391a); animation: charm-breathe 2.4s ease-in-out infinite; }
+  .sb__fold .ti { transition: rotate 200ms var(--ease-out); }
+
+  /* Empty states drift. */
+  .empty .ascii, .jobcards-empty .ascii { animation: charm-float 5s ease-in-out infinite alternate; }
+
+}
+
+@keyframes charm-up { from { opacity: 0; translate: 0 10px; } }
+@keyframes charm-row { from { opacity: 0; translate: -6px 0; } }
+@keyframes charm-pop { from { opacity: 0; scale: 0.7; } }
+@keyframes charm-fill { from { scale: 0 1; } }
+@keyframes charm-draw { from { opacity: 0; scale: 0.2 1; } }
+@keyframes charm-float { from { translate: 0 -3px; } to { translate: 0 4px; } }
+@keyframes charm-breathe { 50% { opacity: 0.45; scale: 0.82; } }
+@keyframes charm-ring { 15% { rotate: 16deg; } 30% { rotate: -13deg; } 45% { rotate: 9deg; } 60% { rotate: -5deg; } 75% { rotate: 2deg; } }

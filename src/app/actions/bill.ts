@@ -1,6 +1,6 @@
 "use server";
 
-import { count, eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { todayString } from "@/lib/dates";
 import { day, money, requiredText } from "@/server/form";
@@ -22,10 +22,10 @@ export async function draftBill(projectId: string): Promise<ActionResult> {
       const db = getDb();
       let invoiceId = record.invoice?.id;
       if (!invoiceId) {
-        const [{ n }] = await db.select({ n: count() }).from(schema.invoices).innerJoin(schema.projects, eq(schema.projects.id, schema.invoices.projectId)).where(eq(schema.projects.organizationId, org.id));
+        const [{ last }] = await db.select({ last: sql<number>`coalesce(max(nullif(regexp_replace(${schema.invoices.number}, '\\D', '', 'g'), '')::int), 1000)` }).from(schema.invoices).innerJoin(schema.projects, eq(schema.projects.id, schema.invoices.projectId)).where(eq(schema.projects.organizationId, org.id));
         const [created] = await db
           .insert(schema.invoices)
-          .values({ projectId: project.id, number: `INV-${1001 + n}`, taxRateBps: record.quote.taxRateBps })
+          .values({ projectId: project.id, number: `INV-${Number(last) + 1}`, taxRateBps: record.quote.taxRateBps })
           .onConflictDoNothing({ target: schema.invoices.projectId })
           .returning({ id: schema.invoices.id });
         if (!created) throw new UserError("Someone else just drew up this bill. Refresh to see it.");
