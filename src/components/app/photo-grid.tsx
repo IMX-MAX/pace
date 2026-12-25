@@ -1,6 +1,6 @@
 "use client";
 
-import { AsciiArt } from "@/components/art/ascii-art";
+import { EmptyArt } from "@/components/art/empty-art";
 import { useMemo, useState } from "react";
 import { deletePhoto } from "@/app/actions/photos";
 import { ContextTarget, type MenuEntry } from "@/components/ui/context-menu";
@@ -65,7 +65,7 @@ export function PhotoGrid({ photos, token, phases, editable, limit, empty = "No 
   if (!photos.length)
     return (
       <div className="pgrid-empty">
-        <AsciiArt name="photo" />
+        <EmptyArt scene="prints" />
         <span>{empty}</span>
       </div>
     );

@@ -1,6 +1,6 @@
 "use client";
 
-import { AsciiArt } from "@/components/art/ascii-art";
+import { EmptyArt } from "@/components/art/empty-art";
 import { IconAlertCircleFilled, IconArrowUp, } from "@/lib/icons";
 import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import { useToast } from "@/components/ui/toast";
@@ -61,7 +61,7 @@ export function Thread({ items, me, send, otherName, disabled, placeholder, onOp
       <div className="thread__list" ref={scroller}>
         {list.length === 0 && (
           <div className="thread__empty">
-            <AsciiArt name="chat" />
+            <EmptyArt scene="rooftops" />
             <b>No messages yet</b>
             <span>Questions and updates about this job go here, so you both keep the same history.</span>
           </div>

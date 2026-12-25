@@ -1,6 +1,6 @@
 "use client";
 
-import { AsciiArt } from "@/components/art/ascii-art";
+import { EmptyArt } from "@/components/art/empty-art";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
@@ -71,7 +71,7 @@ function Cards({ jobs, all, empty, inspecting, onInspect }: { jobs: JobCard[]; a
   if (!jobs.length)
     return (
       <div className="card jobcards-empty view-swap">
-        <AsciiArt name="crane" />
+        <EmptyArt scene="site" />
         <span className="t-label muted">{empty}</span>
       </div>
     );

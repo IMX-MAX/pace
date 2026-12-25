@@ -1,4 +1,4 @@
-import { AsciiArt } from "@/components/art/ascii-art";
+import { EmptyArt } from "@/components/art/empty-art";
 import { IconFileDollarFilled, IconPlus } from "@/lib/icons";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -28,7 +28,7 @@ export default async function QuotesPage() {
       </Topbar>
       <Page>
         <header className="dash-head rise"><div><h1 className="t-title" style={{ margin: 0 }}>Quotes</h1><p>Every job starts with one. Drafts save as you type.</p></div></header>
-        {jobs.length === 0 && <div className="card empty"><AsciiArt name="quote" /><p>No quotes yet. Create a job to start one.</p><Link className="squish" href="/app/projects/new">New job</Link></div>}
+        {jobs.length === 0 && <div className="card empty"><EmptyArt scene="street" /><p>No quotes yet. Create a job to start one.</p><Link className="squish" href="/app/projects/new">New job</Link></div>}
         <div className="stack" style={{ gap: 12 }}>
           {GROUPS.map((g) => {
             const rows = jobs.filter((j) => g.match.includes(j.quote!.status));

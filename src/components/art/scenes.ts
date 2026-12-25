@@ -1,7 +1,7 @@
 /* Grey drawings for DitherScene. Black is dense, white is empty paper. Everything is measured
    from the height, so a scene keeps its proportions in a short strip or a tall panel. */
 
-export type SceneName = "street" | "site" | "valley" | "rooftops";
+export type SceneName = "street" | "site" | "valley" | "rooftops" | "prints";
 type Ctx = CanvasRenderingContext2D;
 
 const ink = (a: number) => `rgba(0,0,0,${a})`;
@@ -217,6 +217,46 @@ export const scenes: Record<SceneName, (c: Ctx, w: number, h: number, t: number)
       const left = i % 2 === 0;
       const x = left ? pick(i) * w * 0.34 : w * (0.64 + pick(i) * 0.36);
       tree(c, x, h * (0.76 + pick(i + 50) * 0.26), h * (0.12 + pick(i + 5) * 0.1), 0.34);
+    }
+  },
+  /** Photos pegged to a line across the valley, each stirring a little in the wind. */
+  prints(c, w, h, t) {
+    sky(c, w, h, w * 0.5, h * 0.2, t);
+    hills(c, w, h, 0.86, 0.24, 0.12, 2.2);
+    hills(c, w, h, 0.98, 0.18, 0.16, 5.1);
+    const ph = h * 0.56;
+    const pw = ph * 1.3;
+    const step = pw * 1.28;
+    const n = Math.max(1, Math.floor((w + step * 0.6) / step));
+    const left = (w - (n - 1) * step) / 2;
+    const rope = (x: number) => h * 0.13 + Math.sin(((x - left) / step + 0.5) * Math.PI) ** 2 * h * 0.035;
+    const pts: [number, number][] = [];
+    for (let x = 0; x <= w + 3; x += 3) pts.push([x, rope(x)]);
+    line(c, 0.6, 1, pts);
+    const views = [scenes.valley, scenes.site, scenes.street, scenes.rooftops];
+    for (let i = 0; i < n; i++) {
+      const x = left + i * step;
+      c.save();
+      c.translate(x, rope(x));
+      c.rotate((pick(i + 4) - 0.5) * 0.07 + Math.sin(t * 0.7 + i * 1.9) * 0.018);
+      c.fillStyle = ink(0.3);
+      c.fillRect(-pw / 2 + 2, h * 0.03 + 2, pw, ph);
+      c.fillStyle = "#fff";
+      c.fillRect(-pw / 2, h * 0.03, pw, ph);
+      c.strokeStyle = ink(0.7);
+      c.lineWidth = 1;
+      c.strokeRect(-pw / 2, h * 0.03, pw, ph);
+      const m = ph * 0.07;
+      c.beginPath();
+      c.rect(-pw / 2 + m, h * 0.03 + m, pw - m * 2, ph - m * 3);
+      c.clip();
+      c.translate(-pw / 2 + m, h * 0.03 + m);
+      views[i % views.length](c, pw - m * 2, ph - m * 3, t);
+      c.fillStyle = ink(0.08);
+      c.fillRect(0, 0, pw, ph);
+      c.restore();
+      c.fillStyle = ink(0.75);
+      for (const side of [-0.3, 0.3]) c.fillRect(x + side * pw - 1, rope(x) - h * 0.02, 2, h * 0.09);
     }
   },
   rooftops(c, w, h, t) {

@@ -1,4 +1,4 @@
-import { AsciiArt } from "@/components/art/ascii-art";
+import { EmptyArt } from "@/components/art/empty-art";
 import { IconAlertTriangleFilled, IconCircleCheckFilled, IconCircleXFilled, IconReceipt } from "@/lib/icons";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -58,14 +58,14 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
 
         {!approved ? (
           <div className="card empty">
-            <AsciiArt name="quote" />
+            <EmptyArt scene="street" />
             <div className="t-heading">The bill comes from the approved quote</div>
             <p>Once {first} approves the quote, Pace draws up the final bill from it and every approved change.</p>
             <Link className="btn btn--outline" href={`/app/projects/${id}`}>Back to the job</Link>
           </div>
         ) : !invoice ? (
           <div className="card empty">
-            <AsciiArt name="quote" />
+            <EmptyArt scene="street" />
             <div className="t-heading">Ready when you are</div>
             <p>Pace will add one line per quote section and one per approved change, then check it against the agreed total of {cents(totals.agreed)}.</p>
             <DrawBill projectId={id} redraw={false} />

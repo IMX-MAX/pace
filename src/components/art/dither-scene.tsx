@@ -72,7 +72,9 @@ export function DitherScene({ scene, className = "", clear }: DitherSceneProps) 
       const box = canvas.getBoundingClientRect();
       const w = Math.round(box.width / CELL);
       const h = Math.round(box.height / CELL);
-      if (!w || !h || (w === canvas.width && h === canvas.height)) return;
+      // The pen is new on every mount while the canvas can outlive one: a page kept alive and shown again
+      // comes back at its old size. So the pen's size, not the canvas's, says whether there's work to do.
+      if (!w || !h || (w === pen.canvas.width && h === pen.canvas.height && w === canvas.width && h === canvas.height)) return;
       canvas.width = pen.canvas.width = w;
       canvas.height = pen.canvas.height = h;
       mask = null;

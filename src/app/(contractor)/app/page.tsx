@@ -1,4 +1,4 @@
-import { AsciiArt } from "@/components/art/ascii-art";
+import { EmptyArt } from "@/components/art/empty-art";
 import { IconArrowRight, IconCircleCheckFilled, IconFileDollarFilled, IconHomeFilled, IconHourglassFilled, IconPlus } from "@/lib/icons";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -92,7 +92,7 @@ export default async function DashboardPage() {
       <Page lead={<DashHero greeting={`${greeting()}, ${member.name.split(" ")[0]}`} summary={summary} />}>
         {cards.length === 0 ? (
           <div className="card empty rise" style={{ marginTop: 28 }}>
-            <AsciiArt name="house" />
+            <EmptyArt scene="site" />
             <div className="t-heading">Start your first job</div>
             <p>Add the client and the address, build the itemized quote, then send them their link. They don&apos;t need an account.</p>
             <Link className="squish" href="/app/projects/new" style={{ textDecoration: "none" }}>

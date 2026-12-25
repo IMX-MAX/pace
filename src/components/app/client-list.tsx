@@ -1,6 +1,6 @@
 "use client";
 
-import { AsciiArt } from "@/components/art/ascii-art";
+import { EmptyArt } from "@/components/art/empty-art";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -55,7 +55,7 @@ export function ClientList({ clients }: { clients: ClientRow[] }) {
       </FormDialog>
     </div>
     <SelectionArea className="card card--stack rise" as="section">
-      {clients.length === 0 && <div className="empty"><AsciiArt name="house" /><p>Add a client here, or while creating a job.</p></div>}
+      {clients.length === 0 && <div className="empty"><EmptyArt scene="street" /><p>Add a client here, or while creating a job.</p></div>}
       {clients.length > 0 && shown.length === 0 && <div className="panel__body t-label muted">No client matches “{q}”.</div>}
       <Rows clients={shown} onEdit={(c) => (setEditing(c), setOpen(true))} />
       <Bar clients={clients} />

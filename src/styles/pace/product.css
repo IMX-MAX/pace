@@ -10,7 +10,14 @@
 /* -- Drawings: a halftone scene behind content, and type drawings in empty places -- */
 .dither { display: block; width: 100%; height: 100%; color: #8f8f89; image-rendering: pixelated; pointer-events: none; }
 .dark .dither { color: #55554f; }
-.ascii { margin: 0; font: 400 12px/1.25 var(--font-mono); letter-spacing: 0; color: var(--muted-foreground); white-space: pre; user-select: none; }
+/* Pictures for places with nothing in them yet. They run to the card's edges and fade out above the words. */
+.empty-art { align-self: stretch; height: 168px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+.empty > .empty-art { margin: -18px -16px 0; }
+.jobcards-empty > .empty-art { margin: -18px -16px 8px; }
+.pgrid-empty > .empty-art { width: 100%; border-radius: 6px; }
+.thread__empty > .empty-art { width: min(300px, 100%); height: 120px; justify-self: center; margin-bottom: 8px; }
+/* The company name sits on the dashboard art, so it carries its own patch of paper. */
+.app .main:has(.dash-hero) .topbar > span.tpill:first-child { height: 30px; padding: 0 10px; background: var(--background); box-shadow: 0 0 0 1px var(--border); }
 
 /* -- Rail: a shade under the page, and the place you are in is a chalk tab --- */
 .app .sidebar { padding: 16px 12px 10px; gap: 8px; background: #e6e6e1; }
