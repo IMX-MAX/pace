@@ -34,7 +34,7 @@ Ink on Signal for button text. Pair each status colour with a written label.
 | Body | Helvetica Neue Regular | 18 / 1.45, tracking `-0.02em` |
 | Label | Menlo Regular | 12–14, uppercase |
 
-The brand kit does not bundle fonts. The site uses Helvetica Neue, Menlo, and Georgia when they are installed, and loads open fallbacks only when they are missing. Georgia stays reserved for the pixel word.
+The brand kit does not bundle fonts. The site uses Helvetica Neue, Menlo, and Georgia when they are installed, and loads open fallbacks only when they are missing. Display fallbacks use a Medium weight. Georgia Italic stays reserved for the pixel word, which scales with the headline.
 
 ## Logo
 

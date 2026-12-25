@@ -13,7 +13,7 @@
 }
 @font-face {
   font-family: "Pace Sans";
-  src: local("HelveticaNeue-Medium"), local("Helvetica Neue Medium"), local(".HelveticaNeueDeskInterface-Medium"), url("/fonts/pace-sans-regular.woff2") format("woff2");
+  src: local("HelveticaNeue-Medium"), local("Helvetica Neue Medium"), local(".HelveticaNeueDeskInterface-Medium"), url("/fonts/pace-sans-medium.woff2") format("woff2");
   font-weight: 500;
   font-style: normal;
   font-display: swap;
@@ -307,7 +307,7 @@
 .pixel-word__fallback {
   font-family: var(--mk-serif);
   font-style: italic;
-  font-weight: 700;
+  font-weight: 400;
   background: linear-gradient(90deg, #191918, #ff391a);
   -webkit-background-clip: text;
   background-clip: text;
@@ -315,7 +315,6 @@
 }
 .pixel-word canvas {
   display: block;
-  height: 0.86em;
   width: auto;
   image-rendering: pixelated;
 }
