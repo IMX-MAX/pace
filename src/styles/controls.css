@@ -19,19 +19,19 @@
 .proxy-input { position: absolute; left: 50%; bottom: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
 .datepick__menu { width: 288px; padding: 10px; }
 .datepick__head { display: flex; align-items: center; gap: 2px; padding: 0 2px 8px 6px; }
-.datepick__head b { flex: 1; font-size: 13px; font-weight: 600; }
+.datepick__head b { flex: 1; font-size: 13px; font-weight: 500; }
 .datepick__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
 .datepick__dow { height: 24px; display: grid; place-items: center; font-size: 11px; font-weight: 500; color: var(--muted-foreground); }
 .datepick__day {
-  position: relative; height: 34px; border: 0; border-radius: 9px; background: transparent; font-size: 13px; font-variant-numeric: tabular-nums;
+  position: relative; height: 34px; border: 0; border-radius: 6px; background: transparent; font-size: 13px; font-variant-numeric: tabular-nums;
   cursor: pointer; outline: none; transition: background var(--dur-hover), scale 160ms var(--spring-swap);
 }
 .datepick__day:hover { background: var(--accent); }
 .datepick__day:active { scale: 0.92; }
 .datepick__day:focus-visible { box-shadow: 0 0 0 2px var(--ring); }
 .datepick__day[data-outside] { color: var(--muted-foreground); opacity: 0.6; }
-.datepick__day[data-today]::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--pace, #ff3616); }
-.datepick__day[aria-selected="true"] { background: var(--foreground); color: var(--background); font-weight: 600; }
+.datepick__day[data-today]::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--pace, #ff391a); }
+.datepick__day[aria-selected="true"] { background: var(--foreground); color: var(--background); font-weight: 500; }
 .datepick__day[aria-selected="true"]::after { background: var(--background); }
 .datepick__day:disabled { opacity: 0.3; cursor: default; background: transparent; }
 .datepick__foot { display: flex; justify-content: space-between; gap: 6px; padding-top: 8px; margin-top: 6px; border-top: 1px solid var(--border); }
@@ -41,16 +41,16 @@
 .stepper:focus-within { box-shadow: 0 0 0 2px var(--ring); }
 .stepper__input { height: 30px; flex: 1; text-align: center; box-shadow: none !important; background: transparent; }
 .stepper__unit { font-size: 12px; color: var(--muted-foreground); padding-right: 4px; }
-.stepper__btn { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border: 0; border-radius: 9px; background: var(--well); color: var(--foreground-soft); cursor: pointer; transition: background var(--dur-hover), scale 160ms var(--spring-swap); }
+.stepper__btn { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border: 0; border-radius: 6px; background: var(--well); color: var(--foreground-soft); cursor: pointer; transition: background var(--dur-hover), scale 160ms var(--spring-swap); }
 .stepper__btn:hover { background: var(--accent); color: var(--foreground); }
 .stepper__btn:active { scale: 0.9; }
 .stepper__btn:disabled { opacity: 0.35; cursor: default; }
 
 /* -- Color picker ------------------------------------------------------- */
 .colorpick { width: 232px; padding: 10px; display: flex; flex-direction: column; gap: 10px; }
-.colorpick__field { position: relative; height: 140px; border-radius: 10px; touch-action: none; cursor: crosshair; outline: none; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08); }
+.colorpick__field { position: relative; height: 140px; border-radius: 6px; touch-action: none; cursor: crosshair; outline: none; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08); }
 .colorpick__field::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent); }
-.colorpick__rail { position: relative; height: 12px; border-radius: 999px; touch-action: none; cursor: pointer; outline: none; background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
+.colorpick__rail { position: relative; height: 12px; border-radius: var(--radius-pill); touch-action: none; cursor: pointer; outline: none; background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
 .colorpick__knob { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; box-shadow: 0 0 0 2px #fff, 0 1px 4px rgb(0 0 0 / 0.35); pointer-events: none; }
 .colorpick__field:focus-visible, .colorpick__rail:focus-visible { box-shadow: 0 0 0 2px var(--ring); }
 .colorpick__row { display: flex; align-items: center; gap: 8px; }
@@ -73,7 +73,7 @@
 .gantt__text { display: block; overflow: hidden; text-overflow: ellipsis; }
 [data-tip]::after {
   content: attr(data-tip); position: absolute; z-index: 70; bottom: calc(100% + 6px); left: 50%; translate: -50% 2px; scale: 0.96;
-  padding: 3px 8px; border-radius: 7px; white-space: nowrap; pointer-events: none;
+  padding: 3px 8px; border-radius: 6px; white-space: nowrap; pointer-events: none;
   background: var(--foreground); color: var(--background); font-size: 11.5px; font-weight: 500; line-height: 18px;
   opacity: 0; transition: opacity var(--dur-menu) var(--ease-out), translate var(--dur-spring-flip) var(--spring-flip), scale var(--dur-spring-flip) var(--spring-flip);
 }

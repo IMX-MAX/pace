@@ -6,7 +6,7 @@ One Next.js app holds everything:
 
 | Route | What |
 | --- | --- |
-| `src/app/(marketing)` | Marketing site: `/`, `/product`, `/pricing`, `/resources`, `/resources/[slug]`, `/faq`, `/demo`, `/sign-in` |
+| `src/app/(marketing)` | Marketing site: `/`, `/product`, `/pricing`, `/resources`, `/resources/[slug]`, `/blog`, `/blog/[slug]`, `/blog/rss.xml`, `/faq`, `/demo`, `/privacy`, `/terms` |
 | `src/app/(contractor)` | Contractor back office, starting at `/app` (placeholder) |
 | `src/app/(portal)` | No-account client link at `/p/[token]` (placeholder) |
 | `src/db` | Drizzle schema for Neon Postgres; migrations in `drizzle/` |
@@ -37,4 +37,4 @@ bun run build && bun run start
 
 ## Design
 
-Marketing style follows the Pace brand kit in `design.md`: paper `#F2F2EF`, ink `#191918`, signal `#FF391A` for primary actions. App tokens still live in `src/styles/pace/`. Green, amber and red stay status-only.
+The site, app and client link follow the Pace brand kit in `design.md`: paper `#F2F2EF`, ink `#191918`, signal `#FF391A` for primary actions. App tokens live in `src/styles/pace/`. Green, amber and red stay status-only.

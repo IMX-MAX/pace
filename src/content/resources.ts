@@ -1,12 +1,15 @@
 export type ResourceKind = "guide" | "template" | "checklist";
 
+/** One piece of an article, in reading order. */
+export type Block = { h?: string; p?: string; list?: string[] };
+
 export type Resource = {
   slug: string;
   kind: ResourceKind;
   title: string;
   summary: string;
   minutes: number;
-  body: { h?: string; p?: string; list?: string[] }[];
+  body: Block[];
 };
 
 export const kindLabel: Record<ResourceKind, string> = { guide: "Guide", template: "Template", checklist: "Checklist" };

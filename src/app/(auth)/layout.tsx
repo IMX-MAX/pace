@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DitherScene } from "@/components/art/dither-scene";
 import { PaceLogo } from "@/components/brand/pace-logo";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
@@ -9,6 +10,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <PaceLogo />
         </Link>
         {children}
+      </div>
+      <div className="auth-shell__light" aria-hidden>
+        <DitherScene scene="street" />
       </div>
     </div>
   );

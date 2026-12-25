@@ -12,7 +12,7 @@
 }
 .sidebar__head { display: flex; align-items: center; height: 28px; padding: 0 6px; gap: 8px; color: var(--foreground-soft); }
 .sidebar__head .logo { width: 20px; height: 20px; color: var(--foreground-soft); }
-.sidebar__head .wordmark { font-size: 15px; font-weight: 600; letter-spacing: -0.02em; color: var(--foreground); transition: opacity var(--dur-hover); }
+.sidebar__head .wordmark { font-size: 15px; font-weight: 500; letter-spacing: -0.02em; color: var(--foreground); transition: opacity var(--dur-hover); }
 .sidebar__scroll { flex: 1; min-height: 0; overflow: auto; margin: 0 -12px; padding: 0 12px; display: flex; flex-direction: column; gap: 2px; }
 .sidebar__foot { display: flex; flex-direction: column; gap: 6px; }
 html[data-sidebar-collapsed] .sidebar { width: 60px; padding-left: 10px; padding-right: 10px; }

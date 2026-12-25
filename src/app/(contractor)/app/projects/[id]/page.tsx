@@ -14,7 +14,7 @@ import { ProjectThread } from "@/components/app/project-thread";
 import { RecordIconPicker } from "@/components/ui/icon-picker";
 import { loadThread } from "@/server/queries/messages";
 import { AddPhaseDialog, AskDecisionDialog, SendChangeDialog } from "@/components/app/project-dialogs";
-import { type ProjectTab, ProjectTabs } from "@/components/app/project-tabs";
+import { ProjectTabs } from "@/components/app/project-tabs";
 import { DeleteCost, DeleteNote, NudgeButton, WithdrawChange, WithdrawDecision } from "@/components/app/record-actions";
 import { QuoteBadge } from "@/components/app/status-badge";
 import { ScheduleBoard } from "@/components/schedule/schedule-board";
@@ -30,11 +30,10 @@ import { AddReceiptButton, OpenReceipt } from "@/components/app/receipts/receipt
 
 export const metadata: Metadata = { title: "Job", robots: { index: false } };
 
-const TABS: ProjectTab[] = ["quote", "schedule", "photos", "changes", "messages"];
 const COST_LABEL = { materials: "Materials", labour: "Labour", subcontractor: "Subcontractors", permit: "Permits", other: "Other" } as const;
 
-export default async function ProjectPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> }) {
-  const [{ id }, { tab }, { org }] = await Promise.all([params, searchParams, requireMember()]);
+export default async function ProjectPage({ params }: { params: Promise<{ id: string }> }) {
+  const [{ id }, { org }] = await Promise.all([params, requireMember()]);
   if (!(await projectInOrg(org.id, id))) notFound();
   const [r, priv, thread, live] = await Promise.all([loadSharedRecord(id), loadPrivateRecord(id), loadThread(id), liveThread(id, { projectId: id })]);
   if (!r) notFound();
@@ -70,7 +69,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
       </Topbar>
       <Page>
         <header className="dash-head project-head rise" style={{ alignItems: "center" }}>
-          <span className="project__icon project__icon--mono" style={{ width: 44, height: 44, borderRadius: 12 }} data-color={project.color ?? undefined}><RecordIconPicker kind="project" id={project.id} value={project.icon} label="Job icon" /></span>
+          <span className="project__icon project__icon--mono" style={{ width: 44, height: 44 }} data-color={project.color ?? undefined}><RecordIconPicker kind="project" id={project.id} value={project.icon} label="Job icon" /></span>
           <div className="project-head__text">
             <h1 className="t-title" style={{ margin: 0 }}>{project.name}</h1>
             <p>{[client?.name, project.address, project.startsOn && `${fmtDay(project.startsOn)} – ${fmtDay(project.finishesOn)}`].filter(Boolean).join(" · ")}</p>
@@ -85,7 +84,6 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
         <div className="client__grid project-grid">
           <ProjectTabs
             hide={[...(prefs.photos ? [] : (["photos"] as const)), ...(prefs.messages ? [] : (["messages"] as const))]}
-            initial={TABS.includes(tab as ProjectTab) ? (tab as ProjectTab) : "quote"}
             panels={{
               quote: (
                 <section className="card card--stack">

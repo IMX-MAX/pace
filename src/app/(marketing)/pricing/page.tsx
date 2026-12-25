@@ -1,11 +1,10 @@
-import { IconCheck, IconMinus } from "@/lib/icons";
 import type { Metadata } from "next";
 import { FaqList } from "@/components/landing/faq-list";
+import { TileWall } from "@/components/art/tile-wall";
 import { PricingTiers } from "@/components/landing/pricing-tiers";
-import { SectionHead } from "@/components/landing/section-head";
 import { PageHero } from "@/components/site/page-hero";
 import { faqGroups } from "@/content/faq";
-import { comparison } from "@/content/pricing";
+import { billingFacts, comparison } from "@/content/pricing";
 
 export const metadata: Metadata = {
   title: "Pricing",
@@ -13,48 +12,128 @@ export const metadata: Metadata = {
 };
 
 function Cell({ v }: { v: string | boolean }) {
-  if (v === true) return <IconCheck className="ti cmpt__yes" size={16} aria-label="Included" />;
-  if (v === false) return <IconMinus className="ti cmpt__no" size={16} aria-label="Not included" />;
-  return <span>{v}</span>;
+  if (typeof v === "string") return <td>{v}</td>;
+  return (
+    <td>
+      <i className="matrix__mark" data-yes={v || undefined} aria-hidden />
+      <span className="sr-only">{v ? "Included" : "Not included"}</span>
+    </td>
+  );
+}
+
+/* Twelve months at each price. Annual costs the same as ten. */
+function YearCard() {
+  const years = [
+    { label: "Billed monthly", sum: "$60 × 12", total: "$720", paid: 12 },
+    { label: "Billed annually", sum: "Two months less", total: "$600", paid: 10 },
+  ];
+  const rows = [
+    ["Three people on your crew", "Included"],
+    ["Every active job", "Included"],
+    ["Every client link", "Included"],
+    ["Photos, receipts and exports", "Included"],
+  ];
+  return (
+    <div className="year">
+      <header>
+        <h3>One year of Pace</h3>
+        <span className="mono">Crew of 3</span>
+      </header>
+      <div className="year__pair">
+        {years.map((y) => (
+          <div key={y.label}>
+            <p>
+              <span>{y.label}</span>
+              <b>{y.total}</b>
+            </p>
+            <div className="year__bar" aria-hidden>
+              {Array.from({ length: 12 }, (_, i) => (
+                <i key={i} data-paid={i < y.paid || undefined} />
+              ))}
+            </div>
+            <small>{y.sum}</small>
+          </div>
+        ))}
+      </div>
+      <dl>
+        {rows.map(([k, v]) => (
+          <div key={k}>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
 }
 
 export default function PricingPage() {
   return (
     <>
-      <PageHero eyebrow="Pricing" title="Simple pricing. Clients are always free." lead="One plan for small crews, and a custom plan for builders running many. Every plan includes unlimited jobs and client links." />
-      <section className="lsec" style={{ paddingTop: 0 }}>
+      <PageHero title="Simple pricing. Clients are always free." lead="One plan for small crews, and a custom plan for builders running many. Every plan includes unlimited jobs and client links." />
+      <div className="wrap tiers-page">
+        <PricingTiers light={<TileWall wall="card" />} />
+      </div>
+
+      <section className="band">
         <div className="wrap">
-          <PricingTiers />
-        </div>
-      </section>
-      <section className="pagesec">
-        <div className="wrap">
-          <SectionHead label="Compare" title="Everything in each plan." />
-          <div className="cmpt card" data-reveal>
-            <div className="cmpt__head">
-              <span />
-              <b>Pace</b>
-              <b>Enterprise</b>
-            </div>
+          <header className="band__head">
+            <h2>Compare the plans.</h2>
+            <p>The plan names stay in view while you read down.</p>
+          </header>
+          <table className="matrix">
+            <thead>
+              <tr>
+                <th scope="col">
+                  <span className="sr-only">Feature</span>
+                </th>
+                <th scope="col">Pace</th>
+                <th scope="col">Enterprise</th>
+              </tr>
+            </thead>
             {comparison.map((g) => (
-              <div key={g.group} className="cmpt__group">
-                <div className="cmpt__label">{g.group}</div>
+              <tbody key={g.group}>
+                <tr className="matrix__group">
+                  <th scope="rowgroup" colSpan={3}>
+                    {g.group}
+                  </th>
+                </tr>
                 {g.rows.map((r) => (
-                  <div key={r.feature} className="cmpt__row">
-                    <span>{r.feature}</span>
+                  <tr key={r.feature}>
+                    <th scope="row">{r.feature}</th>
                     <Cell v={r.starter} />
                     <Cell v={r.enterprise} />
-                  </div>
+                  </tr>
                 ))}
-              </div>
+              </tbody>
             ))}
-          </div>
+          </table>
         </div>
       </section>
-      <section className="pagesec">
+
+      <section className="band">
+        <div className="wrap billing">
+          <div>
+            <h2>How billing works.</h2>
+            <dl className="billing__facts">
+              {billingFacts.map((f) => (
+                <div key={f.title}>
+                  <dt>{f.title}</dt>
+                  <dd>{f.body}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <YearCard />
+        </div>
+      </section>
+
+      <section className="band band--split">
         <div className="wrap">
-          <SectionHead label="Billing questions" title="Before you pick a plan." />
-          <FaqList items={[...faqGroups[3].items, faqGroups[0].items[3]]} />
+          <header className="band__head">
+            <h2>Pricing, answered.</h2>
+          </header>
+          <FaqList items={[...faqGroups[3].items, faqGroups[0].items[3], faqGroups[2].items[2]]} openFirst={false} />
         </div>
       </section>
     </>

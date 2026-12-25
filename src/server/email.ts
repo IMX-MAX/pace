@@ -31,16 +31,16 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 
 /** One simple, branded layout for every Pace email. */
 export function emailLayout({ heading, body, cta, href, from }: { heading: string; body: string; cta: string; href: string; from: string }) {
-  const html = `<!doctype html><html><body style="margin:0;background:#f4f5f8;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1d2130">
+  const html = `<!doctype html><html><body style="margin:0;background:#f2f2ef;font-family:Helvetica Neue,Helvetica,Arial,sans-serif;color:#191918">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
-<table role="presentation" width="100%" style="max-width:520px;background:#fff;border-radius:14px;box-shadow:0 0 0 1px #e4e6ee" cellpadding="0" cellspacing="0"><tr><td style="padding:28px">
-<div style="font-size:13px;color:#6b7186;margin-bottom:12px">${esc(from)}</div>
-<h1 style="font-size:20px;margin:0 0 12px">${esc(heading)}</h1>
-<p style="font-size:15px;line-height:1.55;margin:0 0 22px;color:#3a4052">${esc(body)}</p>
-<a href="${esc(href)}" style="display:inline-block;background:#1d2130;color:#fff;text-decoration:none;font-size:14px;font-weight:600;padding:11px 18px;border-radius:9px">${esc(cta)}</a>
-<p style="font-size:12px;color:#8a90a3;margin:22px 0 0">Or paste this link into your browser:<br><span style="word-break:break-all">${esc(href)}</span></p>
+<table role="presentation" width="100%" style="max-width:520px;background:#fcfcfa;border-radius:8px;border:1px solid #d2d2cd" cellpadding="0" cellspacing="0"><tr><td style="padding:28px">
+<div style="font-size:13px;color:#62625e;margin-bottom:12px">${esc(from)}</div>
+<h1 style="font-size:26px;line-height:1.15;letter-spacing:-0.04em;font-weight:500;margin:0 0 12px">${esc(heading)}</h1>
+<p style="font-size:15px;line-height:1.55;margin:0 0 22px;color:#454541">${esc(body)}</p>
+<a href="${esc(href)}" style="display:inline-block;background:#ff391a;color:#191918;text-decoration:none;font-size:15px;font-weight:500;padding:13px 20px;border-radius:6px">${esc(cta)}</a>
+<p style="font-size:12px;color:#62625e;margin:22px 0 0">Or paste this link into your browser:<br><span style="word-break:break-all">${esc(href)}</span></p>
 </td></tr></table>
-<div style="font-size:11px;color:#9aa0b2;margin-top:14px">Sent with Pace</div>
+<div style="font-size:11px;color:#62625e;margin-top:14px">Sent with Pace</div>
 </td></tr></table></body></html>`;
   return { html, text: `${heading}\n\n${body}\n\n${cta}: ${href}\n\n— ${from}` };
 }

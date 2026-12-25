@@ -1,5 +1,6 @@
 import { loadNotifications } from "@/server/queries/messages";
 import { type Job, jobLabel, loadOrg } from "@/server/queries/org";
+import { readPrefs } from "@/content/preferences";
 import { STATUS_LABEL } from "@/content/project-status";
 import { requireMember } from "@/server/session";
 import { CommandPalette, type SearchItem } from "./command-palette";
@@ -8,6 +9,7 @@ import { Sidebar } from "./sidebar";
 
 export async function ContractorShell({ children }: { children: React.ReactNode }) {
   const { org, member } = await requireMember();
+  const prefs = readPrefs(org.prefs);
   const [jobs, bell] = await Promise.all([loadOrg(org.id), loadNotifications(org.id)]);
   return (
     <div className="app pace">
@@ -18,6 +20,7 @@ export async function ContractorShell({ children }: { children: React.ReactNode 
         icons={Object.fromEntries(jobs.map((j) => [j.project.id, j.project.icon]))}
         colors={Object.fromEntries(jobs.map((j) => [j.project.id, j.project.color]))}
         userName={member.name}
+        hideTabs={[...(prefs.photos ? [] : (["photos"] as const)), ...(prefs.messages ? [] : (["messages"] as const))]}
         email={member.email}
         openQuotes={jobs.filter((j) => j.quote && ["sent", "viewed"].includes(j.quote.status)).length}
         jobs={jobs.filter((j) => j.project.status !== "complete").map((j) => ({ id: j.project.id, label: jobLabel(j), name: j.project.name, status: j.project.status, token: j.project.clientLinkToken, waiting: j.waitingOnClient > 0 }))}

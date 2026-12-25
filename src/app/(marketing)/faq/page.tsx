@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FaqList } from "@/components/landing/faq-list";
+import { FaqPanel } from "@/components/site/hero-panels";
 import { PageHero } from "@/components/site/page-hero";
 import { faqGroups } from "@/content/faq";
 
@@ -9,7 +10,7 @@ export const metadata: Metadata = { title: "FAQ", description: "Answers about cl
 export default function FaqPage() {
   return (
     <>
-      <PageHero eyebrow="FAQ" title="Questions, answered." lead="Everything contractors ask before they send their first client link." />
+      <PageHero title="Questions, answered." lead="Everything contractors ask before they send their first client link." panel={<FaqPanel />} />
       <div className="wrap faqpage">
         <nav className="faqpage__toc" aria-label="FAQ topics">
           {faqGroups.map((g) => (

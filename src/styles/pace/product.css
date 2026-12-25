@@ -1,0 +1,213 @@
+/* ==========================================================================
+   The product in brand kit v2: contractor app, onboarding and client link.
+   Same system as the site. Ink rail, paper ground, chalk records with mortar
+   edges, Menlo labels, signal on the next step.
+   ========================================================================== */
+
+:is(.app, .client-portal, .auth-shell, .nf) { font-family: var(--font-sans); letter-spacing: -0.012em; color: var(--foreground); }
+:is(.app, .client-portal, .auth-shell) :is(input, textarea, select, button) { letter-spacing: inherit; }
+
+/* -- Drawings: a halftone scene behind content, and type drawings in empty places -- */
+.dither { display: block; width: 100%; height: 100%; color: #8f8f89; image-rendering: pixelated; pointer-events: none; }
+.dark .dither { color: #55554f; }
+.ascii { margin: 0; font: 400 12px/1.25 var(--font-mono); letter-spacing: 0; color: var(--muted-foreground); white-space: pre; user-select: none; }
+
+/* -- Rail: a shade under the page, and the place you are in is a chalk tab --- */
+.app .sidebar { padding: 16px 12px 10px; gap: 8px; background: #e6e6e1; }
+.dark .app .sidebar { background: #121211; }
+.app .sidebar__head { height: 34px; margin-bottom: 6px; padding: 0 4px 0 8px; }
+.app .sidebar__head .pace-lockup .pace-lockup-img img { height: 28px; }
+.app .sidebar .squish { height: 40px; justify-content: center; }
+.app .side-search { height: 38px; margin: 2px 0 6px; border-radius: 6px; background: var(--card); box-shadow: none; font-size: 14.5px; }
+.app .sidebar .srow { height: 36px; font-size: 15px; letter-spacing: -0.02em; color: var(--foreground); }
+.app .sidebar .srow::before { border-radius: 6px; }
+.app .sidebar .srow:hover::before { background: color-mix(in srgb, var(--card) 55%, transparent); }
+.app .sidebar .srow[aria-current="page"]::before { background: var(--card); }
+.app .sidebar .srow > svg, .app .sidebar .srow__icon:not([data-color]) svg { color: var(--foreground); }
+.app .sidebar .sgroup-label { position: relative; padding: 26px 8px 8px; }
+.app .sidebar .sgroup-label::before { content: ""; position: absolute; inset: 12px 0 auto; height: 1px; background: color-mix(in srgb, var(--border) 80%, transparent); }
+.app .sidebar .side-user b { font-size: 14px; font-weight: 500; }
+.sidebar__scene { height: 84px; margin: 0 -12px -8px; opacity: 0.75; -webkit-mask-image: linear-gradient(transparent, #000 45%); mask-image: linear-gradient(transparent, #000 45%); }
+@media (max-height: 640px) { .sidebar__scene { display: none; } }
+
+/* The open job's sections hang off its row on a drawn line; the dot marks the one on screen. */
+.branch { position: relative; display: grid; margin: 2px 0 6px 18px; }
+.branch a { position: relative; display: flex; align-items: center; height: 32px; padding-left: 24px; border-radius: 6px; color: var(--foreground-soft); font-size: 14.5px; letter-spacing: -0.02em; text-decoration: none; }
+.branch a:hover, .branch a[aria-current] { color: var(--foreground); }
+.branch a::before { content: ""; position: absolute; left: 0; top: -17px; width: 10px; height: 33px; border: solid color-mix(in srgb, var(--foreground) 24%, transparent); border-width: 0 0 1.5px 1.5px; border-bottom-left-radius: 7px; corner-shape: round; }
+.branch a:first-child::before { top: -4px; height: 20px; }
+.branch a[aria-current]::after { content: ""; position: absolute; left: 10px; top: 13px; width: 6px; height: 6px; border-radius: 50%; corner-shape: round; background: #ff391a; }
+
+/* -- Labels: Menlo, as on the record --------------------------------------- */
+:is(.app, .client-portal) :is(.qline--head, .qedit--head, .stat span, .insp-label, .cmdk__group, .month__row span:last-child, .receipt-items__head, .datepick__dow, .kpi__top),
+:is(.app, .client-portal) .table th {
+  font: 400 11.5px/1.4 var(--font-mono);
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.app .month__row span:last-child { font-size: 11px; }
+.source, .badge--outline { font-family: var(--font-mono); letter-spacing: 0; }
+.badge--outline { font-size: 11px; font-weight: 400; }
+
+/* -- Page ------------------------------------------------------------------ */
+.app .main { margin: 0; border: 0; border-radius: 0; background: var(--background); box-shadow: none; }
+.app .topbar::before { background: linear-gradient(to bottom, var(--background) 55%, transparent); }
+.app .page { max-width: 1240px; padding: 76px 40px 56px; }
+.t-title { font-weight: 500; letter-spacing: -0.045em; }
+.app .page h1.t-title { font-size: 36px; line-height: 1.12; }
+.auth-shell h1.t-title, .nf h1 { font-size: 30px; line-height: 1.14; letter-spacing: -0.045em; font-weight: 500; }
+.t-metric { font-size: 32px; line-height: 1.1; font-weight: 500; letter-spacing: -0.05em; }
+.app .dash-section__head .t-heading { font-size: 21px; letter-spacing: -0.04em; }
+.app .dash-section { margin-top: 36px; gap: 12px; }
+.app .dash-bottom .dash-section { margin-top: 0; }
+:is(.app, .client-portal) :is(.panel__head, .settings-card__head) h3 { font-size: 18px; line-height: 1.25; font-weight: 500; letter-spacing: -0.035em; }
+:is(.app, .client-portal) .panel__head { padding: 16px 18px 0; }
+:is(.app, .client-portal) .card--stack > .panel__head { padding-bottom: 14px; }
+.t-ui { font-weight: 500; letter-spacing: -0.015em; }
+.t-caption { font-size: 12.5px; font-weight: 400; }
+.qsec__head { background: var(--background); }
+.private-card { background: var(--background); }
+.private-tag { font: 400 11.5px/1.4 var(--font-mono); text-transform: uppercase; }
+
+/* -- Actions --------------------------------------------------------------- */
+.btn { --h: 34px; border-radius: 6px; padding: 0 12px; letter-spacing: -0.02em; }
+.btn--sm { --h: 30px; }
+.btn--xs { --h: 26px; border-radius: 4px; }
+.btn--outline { border-color: var(--border); background: var(--surface); }
+.btn--outline:hover { background: var(--surface); border-color: var(--foreground); }
+.dark .btn--outline, .dark .btn--outline:hover { background: transparent; }
+.dark .btn--outline:hover { border-color: var(--foreground); }
+.btn--link { color: var(--foreground); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 4px; }
+.squish { border-radius: 6px; background-image: none; letter-spacing: -0.02em; }
+.send { border-radius: 6px; background-image: none; }
+/* Approving is the client's next step, so it is signal. Green stays for "approved". */
+.btn--good, .dark .btn--good { background: #ff391a; color: #191918; box-shadow: none; }
+.btn--good:hover, .dark .btn--good:hover { background: #ff5338; }
+/* Destructive actions are tinted, not solid: they should be findable, never the loudest thing. */
+.btn--danger, .btn--danger:hover { background: color-mix(in srgb, var(--destructive) 14%, var(--background)); color: var(--destructive); box-shadow: none; }
+.btn--danger:hover { background: color-mix(in srgb, var(--destructive) 22%, var(--background)); }
+.tpill { height: 34px; border-radius: 6px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); color: var(--foreground); letter-spacing: -0.02em; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.tpill:is(a, button):hover, .tpill[aria-expanded="true"] { box-shadow: inset 0 0 0 1px var(--foreground); }
+/* What a page is called, at the left of the top bar: a label, not a button. */
+.app .topbar > span.tpill:first-child { padding: 0 4px; background: none; box-shadow: none; font-size: 15px; font-weight: 500; }
+.capsule { border-radius: 6px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); color: var(--foreground); }
+.capsule:hover { background: var(--surface); box-shadow: inset 0 0 0 1px var(--foreground); }
+.input { border-radius: 6px; background: var(--surface); }
+.icon-btn { border-radius: 6px; }
+
+/* The same switch as the site: an outline with the current choice in ink. */
+.segmented { padding: 3px; border-radius: 8px; background: transparent; box-shadow: inset 0 0 0 1px var(--border); }
+.segmented__thumb, .dark .segmented__thumb { border-radius: 5px; background: var(--foreground); box-shadow: none; }
+.segmented :is(button, a) { height: 28px; border-radius: 5px; font-size: 13.5px; letter-spacing: -0.02em; }
+.segmented button[aria-pressed="true"], .segmented button[aria-selected="true"], .segmented a[aria-pressed="true"] { color: var(--background); }
+.segmented a[aria-pressed="true"] { background: var(--foreground); box-shadow: none; }
+
+/* -- Status: always written, the dot only repeats it ------------------------ */
+.badge { font-size: 13px; letter-spacing: -0.015em; }
+.badge:is(.badge--good, .badge--wait, .badge--danger):not(:has(svg, .dot))::before { content: ""; width: 7px; height: 7px; border-radius: 50%; corner-shape: round; background: currentColor; }
+.badge--wait { color: color-mix(in oklab, var(--series-4) 62%, #191918); }
+.dark .badge--wait { color: var(--series-4); }
+.bell__count { background: #ff391a; color: #191918; border-radius: 4px; }
+.meter, .setup__bar { border-radius: 0; background: var(--muted); }
+.dark .meter { background: var(--muted); }
+.notice, .notice--brand { border-radius: 6px; }
+.notice--brand, .notice--brand svg { color: var(--foreground); }
+.notice--brand { background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); }
+.steps__item[data-state="current"] { background: transparent; box-shadow: none; }
+.pace .steps__item[data-state="done"] .steps__dot { background: var(--foreground); color: var(--background); }
+.pace :is(.kpi__top svg, .project__icon--mono, .tl__item[data-s="active"] .tl__dot) { color: var(--foreground); }
+.tpl svg, .setup__item[data-next] svg { color: var(--foreground); }
+.bubble { border-radius: 8px; }
+.bubble-row[data-mine] .bubble { background: var(--foreground); color: var(--background); }
+.avatar { background: var(--muted); }
+
+/* -- Dashboard opening: one box to start from, in front of a slow drawing ----- */
+.app .dash-hero { position: relative; isolation: isolate; display: grid; justify-items: center; gap: 26px; margin: -76px -40px 0; padding: 116px 24px 64px; text-align: center; }
+.app .dash-hero > .dither { position: absolute; z-index: -1; inset: 0; -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
+.app .dash-hero h1 { font-size: clamp(34px, 4vw, 52px); line-height: 1.06; letter-spacing: -0.05em; font-weight: 500; }
+.app .dash-hero__sub { margin: 10px 0 0; font-size: 15px; }
+.starter { width: min(100%, 700px); padding: 5px; border-radius: 12px; background: var(--accent); }
+.starter__search { display: flex; align-items: center; gap: 12px; width: 100%; height: 66px; padding: 0 18px; border: 0; border-radius: 8px; background: var(--card); color: var(--muted-foreground); font: inherit; font-size: 16.5px; letter-spacing: -0.02em; text-align: left; cursor: text; }
+.starter__search > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.starter__search:hover { color: var(--foreground); }
+.starter__foot { display: flex; align-items: center; gap: 2px; padding: 5px 0 0; }
+.starter__foot a { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; border-radius: 6px; color: var(--foreground); font-size: 15px; letter-spacing: -0.02em; text-decoration: none; white-space: nowrap; }
+.starter__foot a:hover { background: color-mix(in srgb, var(--card) 60%, transparent); }
+.starter__foot .starter__go, .starter__foot .starter__go:hover { margin-left: auto; background: #ff391a; color: #191918; font-weight: 500; }
+.starter__foot .starter__go:hover { background: #ff5338; }
+.starter :is(a, button):focus-visible, .branch a:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.jobcard__title, .waitcard__title { font-size: 17px; letter-spacing: -0.03em; }
+.waitcard__job { border-radius: 4px; }
+
+/* -- Records ---------------------------------------------------------------- */
+.bline--due { grid-template-columns: minmax(0, 1fr) auto auto; }
+.ledger__total .t-ui { font-size: 15px; }
+.project__icon { border-radius: 6px; }
+.dialog h3 { font-size: 19px; line-height: 1.25; letter-spacing: -0.035em; }
+.dialog { padding: 20px; }
+.scrim { background: rgb(25 25 24 / 0.5); }
+.toast { border-radius: 6px; background: #191918; color: #f2f2ef; box-shadow: 0 0 0 1px #3a3a36, var(--shadow-float); }
+.toast .toast__err { color: #ff8a7d; }
+
+/* -- Settings: sections on the page itself, split by rules, not boxed ---------- */
+.settings-shell { grid-template-columns: 208px minmax(0, 660px); gap: clamp(32px, 6vw, 88px); }
+.settings-nav { gap: 0; }
+.settings-nav__group { display: grid; gap: 2px; padding-bottom: 12px; }
+.settings-nav__group + .settings-nav__group { padding-top: 6px; border-top: 1px solid var(--border); }
+.settings-nav__item { height: 36px; border-radius: 6px; font-size: 15px; letter-spacing: -0.02em; color: var(--foreground); }
+.settings-nav__item[aria-current="page"], .settings-nav__item[aria-current="page"]:hover { background: var(--card); }
+.settings-body { gap: 0 !important; }
+.settings-body > .card { border: 0; border-radius: 0; background: none; box-shadow: none; padding-block: 0 36px; }
+.settings-body > .card + .card { padding-top: 32px; border-top: 1px solid var(--border); }
+.settings-body > .card :is(.panel__head, .panel__body, .settings-card__head, .settings-card__body, .settings-card__foot) { padding-inline: 0; }
+.settings-body > .card :is(.panel__head, .settings-card__head) h3 { font-size: 23px; letter-spacing: -0.045em; }
+.settings-body .settings-card__foot { border-top: 0; }
+.crumb { gap: 6px; }
+
+/* -- Client link ------------------------------------------------------------- */
+.client__bar { height: 64px; border-bottom: 1px solid var(--border); background: var(--background); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.client__page { max-width: 1000px; padding-top: 24px; gap: 16px; }
+.client__grid { gap: 16px; }
+.client__mark { border-radius: 6px; background: var(--foreground); color: var(--background); }
+.client__hero { position: relative; isolation: isolate; padding: clamp(20px, 3.4vw, 40px); gap: 20px; overflow: hidden; }
+/* A strip of street above the greeting. The headline starts below it. */
+.client__scene { height: clamp(84px, 13vw, 132px); margin: calc(-1 * clamp(20px, 3.4vw, 40px)) calc(-1 * clamp(20px, 3.4vw, 40px)) 0; border-bottom: 1px solid var(--border); background: var(--background); }
+.client__hero h1 { font-size: clamp(30px, 4.6vw, 48px); line-height: 1.08; letter-spacing: -0.05em; font-weight: 500; text-wrap: balance; }
+.client:not([data-branded]) .client__welcome { background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); }
+.stat { border-radius: 6px; }
+.stat b { font-weight: 500; letter-spacing: -0.035em; }
+/* On a branded link the contractor's colour leads, so our actions step back to ink. */
+.client[data-branded] { --primary: var(--foreground); --primary-hover: var(--foreground-soft); --primary-foreground: var(--background); }
+.client[data-branded] .btn--good, .client[data-branded] .btn--good:hover { background: var(--foreground); color: var(--background); }
+
+/* -- Onboarding, invitations, 404 --------------------------------------------- */
+.auth-shell { position: relative; isolation: isolate; padding: 48px 24px 200px; }
+.auth-shell .pace-lockup .pace-lockup-img img { height: 32px; }
+.auth-shell__light, .nf__art { position: absolute; z-index: -1; inset: auto 0 0; height: min(46vh, 420px); overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 60%); mask-image: linear-gradient(transparent, #000 60%); }
+.nf, .portal-gone { position: relative; isolation: isolate; }
+.auth-shell .squish--block { height: 48px; font-size: 16px; }
+.nf__code { color: var(--foreground); background: none; -webkit-background-clip: border-box; background-clip: border-box; font-weight: 500; }
+
+@media (max-width: 860px) {
+  .app .page { padding: 68px 16px 32px; }
+  .app .page h1.t-title { font-size: 30px; }
+  .app .mobile-nav { border-radius: 10px; background: var(--card); box-shadow: 0 0 0 1px var(--border), var(--shadow-float); }
+  .mobile-nav__tab { border-radius: 6px; }
+  .mobile-nav__tab[data-primary] .ti { border-radius: 4px; }
+  .app .dash-hero { margin: -68px -16px 0; padding: 92px 16px 44px; }
+  .settings-shell { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .settings-nav__group { display: contents; }
+  .settings-nav .sgroup-label { display: none; }
+}
+@media (max-width: 560px) {
+  .starter__search { height: 56px; padding: 0 14px; font-size: 15px; }
+  .starter__search .kbd { display: none; }
+  .qline { grid-template-columns: minmax(0, 1fr) 54px 58px 68px; gap: 8px; }
+  .bline:not(.bline--due) { grid-template-columns: minmax(0, 1fr) auto 84px; }
+  .project-grid .segmented { display: flex; width: 100%; }
+  .project-grid .segmented button { flex: 1 1 auto; padding: 0 5px; font-size: 13px; }
+  .starter__foot a { padding: 0 9px; font-size: 14px; }
+  .starter__foot a:not(.starter__go) svg { display: none; }
+}
+@media print { .client__scene { display: none; } }

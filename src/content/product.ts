@@ -37,10 +37,10 @@ export const features: Feature[] = [
     title: "Send changes through the project, not a text thread.",
     lead: "Each change shows the work, the price difference and the effect on the schedule. The client approves in one tap and the agreed total updates on both sides.",
     points: [
-      { title: "Numbered automatically", body: "CO-1, CO-2, CO-3, in order, forever." },
+      { title: "Numbered automatically", body: "CO-1, CO-2, CO-3, in order." },
       { title: "Price and schedule together", body: "New agreed total and finish date before they decide." },
       { title: "Timestamped history", body: "When it was sent, and when it was approved or declined." },
-      { title: "Nudges", body: "Remind a client about a waiting decision in one click." },
+      { title: "Nudges", body: "Copy the link in one click to remind a client about a waiting decision." },
     ],
   },
   {
@@ -49,7 +49,7 @@ export const features: Feature[] = [
     title: "A final bill that traces to every dollar agreed.",
     lead: "Every line is tagged with the quote section or change order it came from. Pace checks the bill matches the agreed total before you send it.",
     points: [
-      { title: "Source on every line", body: "\u201cQuote §3\u201d or \u201cCO-1 · Nov 15\u201d." },
+      { title: "Source on every line", body: "\u201cQuote §3\u201d or \u201cCO-1 · Oct 14\u201d." },
       { title: "Reconciliation check", body: "A green match or a red mismatch, before the client sees it." },
       { title: "Payments received", body: "Deposit and milestones subtracted, balance due shown." },
       { title: "How we got here", body: "A dated trail of every approval, attached to the bill." },

@@ -354,3 +354,8 @@ ygrave.sc Yhookabove yhookabove yhookabove.sc Ytilde ytilde ytilde.sc Z z
 z.sc Zacute zacute zacute.sc Zcaron zcaron zcaron.sc Zdotaccent
 zdotaccent zdotaccent.sc Zdotbelow zdotbelow zdotbelow.sc zero
 zero.oldstyle zero.prop zero.slash zero.taboldstyle Zeta zeta
+
+---------------------------------------------------------------------------
+Note from Pace: pace-sans-medium.woff2 is a modified version of TeX Gyre
+Heros Regular. Its outlines were thickened to a Medium weight and it was
+renamed "Pace Sans Medium". It is not an official TeX Gyre font.

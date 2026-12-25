@@ -8,10 +8,11 @@ type AuthFormProps = {
   action: (prev: ActionResult | null, form: FormData) => Promise<ActionResult>;
   submitLabel: string;
   pendingLabel: string;
+  submitClass?: string;
   children: ReactNode;
 };
 
-export function AuthForm({ action, submitLabel, pendingLabel, children }: AuthFormProps) {
+export function AuthForm({ action, submitLabel, pendingLabel, submitClass = "squish squish--block", children }: AuthFormProps) {
   const [state, formAction, pending] = useActionState(action, null);
   return (
     <form action={formAction} className="stack" style={{ gap: 12 }}>
@@ -22,7 +23,7 @@ export function AuthForm({ action, submitLabel, pendingLabel, children }: AuthFo
           <span>{state.error}</span>
         </div>
       )}
-      <button type="submit" className="squish squish--block" disabled={pending}>
+      <button type="submit" className={submitClass} disabled={pending}>
         {pending ? pendingLabel : submitLabel}
       </button>
     </form>

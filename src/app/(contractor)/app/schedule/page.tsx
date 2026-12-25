@@ -1,3 +1,4 @@
+import { AsciiArt } from "@/components/art/ascii-art";
 import { IconCalendarFilled } from "@/lib/icons";
 import type { Metadata } from "next";
 import { ScheduleBoard } from "@/components/schedule/schedule-board";
@@ -20,7 +21,7 @@ export default async function SchedulePage() {
         <header className="dash-head rise"><div><h1 className="t-title" style={{ margin: 0 }}>Schedule</h1><p>Every open job, day by day. Drag on a row to add a phase, drag a bar to move it, and click it to change its status. Amber means a client decision is holding a phase.</p></div></header>
         <section className="card card--stack">
           {jobs.length === 0 ? (
-            <div className="empty"><p>Start a job and its phases show up here.</p></div>
+            <div className="empty"><AsciiArt name="calendar" /><p>Start a job and its phases show up here.</p></div>
           ) : (
             <ScheduleBoard
               editable

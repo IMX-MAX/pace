@@ -8,22 +8,22 @@
 }
 .pdrop:hover { background: var(--accent); }
 .pdrop:active { scale: 0.99; }
-.pdrop:focus-visible { box-shadow: inset 0 0 0 1px var(--border), 0 0 0 3px color-mix(in oklab, var(--pace, #ff3616) 45%, transparent); }
-.pdrop[data-over] { background: color-mix(in oklab, var(--pace, #ff3616) 14%, var(--well)); box-shadow: inset 0 0 0 1.5px var(--pace, #ff3616); }
+.pdrop:focus-visible { box-shadow: inset 0 0 0 1px var(--border), 0 0 0 3px color-mix(in oklab, var(--pace, #ff391a) 45%, transparent); }
+.pdrop[data-over] { background: color-mix(in oklab, var(--pace, #ff391a) 14%, var(--well)); box-shadow: inset 0 0 0 1.5px var(--pace, #ff391a); }
 .pdrop[data-busy] { cursor: progress; }
-.pdrop__icon { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--surface); color: var(--foreground-soft); box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgb(0 0 0 / 0.05); }
-.pdrop[data-over] .pdrop__icon { color: var(--pace, #ff3616); scale: 1.06; transition: scale 260ms var(--spring-rise); }
+.pdrop__icon { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 6px; background: var(--surface); color: var(--foreground-soft); box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgb(0 0 0 / 0.05); }
+.pdrop[data-over] .pdrop__icon { color: var(--pace, #ff391a); scale: 1.06; transition: scale 260ms var(--spring-rise); }
 .pdrop__text { min-width: 0; display: grid; gap: 1px; }
 .pdrop__text b { font-size: 14px; font-weight: 500; color: var(--foreground); }
 .pdrop__text span { font-size: 12.5px; color: var(--muted-foreground); }
-.pdrop__bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--pace, #ff3616); transform-origin: left; scale: var(--p, 0) 1; transition: scale 300ms var(--ease-out); }
+.pdrop__bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--pace, #ff391a); transform-origin: left; scale: var(--p, 0) 1; transition: scale 300ms var(--ease-out); }
 .pdrop__fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(140px, 200px); gap: 8px; }
 .pdrop__fields:has(> :only-child) { grid-template-columns: 1fr; }
 @media (max-width: 560px) { .pdrop__fields { grid-template-columns: 1fr; } }
 
 .pgrid { display: grid; gap: 18px; }
 .pgrid__day { display: grid; gap: 8px; }
-.pgrid__label { margin: 0; display: flex; align-items: baseline; gap: 8px; font-size: 13px; font-weight: 600; color: var(--foreground); }
+.pgrid__label { margin: 0; display: flex; align-items: baseline; gap: 8px; font-size: 13px; font-weight: 500; color: var(--foreground); }
 .pgrid__label span { font-size: 12px; font-weight: 400; color: var(--muted-foreground); }
 .pgrid__tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 @media (max-width: 480px) { .pgrid__tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; } .ptile__cap { font-size: 12px; left: 8px; right: 8px; } }
@@ -36,20 +36,20 @@
   transition: scale 160ms var(--ease-out); outline: none;
 }
 .ptile:active { scale: 0.97; }
-.ptile:focus-visible { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--pace, #ff3616); }
+.ptile:focus-visible { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--pace, #ff391a); }
 .ptile img { width: 100%; height: 100%; object-fit: cover; display: block; transition: scale 400ms var(--ease-glide); }
 .ptile:hover img { scale: 1.04; }
 .ptile__shade { position: absolute; inset: 0; background: linear-gradient(to top, rgb(0 0 0 / 0.55), transparent 55%); opacity: 0.85; transition: opacity var(--dur-hover) var(--ease-out); }
 .ptile:hover .ptile__shade { opacity: 1; }
 .ptile__cap { position: absolute; left: 10px; right: 10px; bottom: 8px; text-align: left; font-size: 12.5px; font-weight: 500; color: #fff; text-shadow: 0 1px 2px rgb(0 0 0 / 0.35); }
 .ptile__phase {
-  position: absolute; left: 8px; top: 8px; max-width: calc(100% - 16px); padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 500;
+  position: absolute; left: 8px; top: 8px; max-width: calc(100% - 16px); padding: 2px 8px; border-radius: var(--radius-pill); font-size: 11.5px; font-weight: 500;
   color: #fff; background: rgb(0 0 0 / 0.38); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 
 .pgrid-empty { display: grid; justify-items: center; gap: 8px; padding: 28px 16px; text-align: center; font-size: 13px; color: var(--muted-foreground); }
-.pgrid-empty__icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--well); box-shadow: var(--shadow-well); color: var(--foreground-soft); }
+.pgrid-empty__icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; background: var(--well); box-shadow: var(--shadow-well); color: var(--foreground-soft); }
 
 /* Viewer: always dark, like Photos, so the picture is what stands out. */
 .lightbox { position: fixed; inset: 0; z-index: 78; display: grid; grid-template-rows: auto minmax(0, 1fr); color: #fff; }
@@ -67,7 +67,7 @@
 .lightbox__btn:focus-visible, .lightbox__nav:focus-visible { box-shadow: 0 0 0 2px rgb(255 255 255 / 0.8); }
 .lightbox__stage { position: relative; display: grid; place-items: center; padding: 0 72px 32px; overflow: hidden; touch-action: pan-y; }
 .lightbox__img {
-  max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 10px; cursor: zoom-in; user-select: none;
+  max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; cursor: zoom-in; user-select: none;
   animation: lb-in 320ms var(--spring-rise) both; transition: scale 320ms var(--ease-glide);
 }
 .lightbox__img[data-zoom] { scale: 2.2; cursor: zoom-out; border-radius: 0; }

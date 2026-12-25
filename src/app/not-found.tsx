@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { DitherScene } from "@/components/art/dither-scene";
 import { PaceLogo } from "@/components/brand/pace-logo";
 import { IconArrowLeft, IconHome } from "@/lib/icons";
 
@@ -19,6 +20,7 @@ export default function NotFound() {
         </div>
         <p className="t-caption muted">Client looking for your project? Ask your contractor to resend the link.</p>
       </section>
+      <div className="nf__art" aria-hidden><DitherScene scene="site" /></div>
     </main>
   );
 }

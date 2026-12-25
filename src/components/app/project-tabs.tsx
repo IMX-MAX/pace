@@ -1,30 +1,17 @@
 "use client";
 
-import { type ReactNode, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import type { ReactNode } from "react";
 import { Segmented } from "@/components/ui/segmented";
+import { PROJECT_TABS, type ProjectTab } from "@/content/project-tabs";
 
-export type ProjectTab = "quote" | "schedule" | "photos" | "changes" | "messages";
-
-const OPTIONS: { value: ProjectTab; label: string }[] = [
-  { value: "quote", label: "Quote" },
-  { value: "schedule", label: "Schedule" },
-  { value: "photos", label: "Photos" },
-  { value: "changes", label: "Changes" },
-  { value: "messages", label: "Messages" },
-];
-
-/** All panels render on the server; switching is instant and keeps the URL in sync for sharing. */
-export function ProjectTabs({ initial, panels, hide = [] }: { initial: ProjectTab; panels: Record<ProjectTab, ReactNode>; hide?: ProjectTab[] }) {
-  const options = OPTIONS.filter((o) => !hide.includes(o.value));
-  const [tab, setTab] = useState<ProjectTab>(hide.includes(initial) ? "quote" : initial);
-  const [shown, setShown] = useState(initial);
-  if (initial !== shown) {
-    setShown(initial);
-    setTab(initial);
-  }
+/** All panels render on the server; switching is instant. The URL holds the tab, so the rail and shared links agree with it. */
+export function ProjectTabs({ panels, hide = [] }: { panels: Record<ProjectTab, ReactNode>; hide?: ProjectTab[] }) {
+  const options = PROJECT_TABS.filter((o) => !hide.includes(o.value));
+  const asked = useSearchParams().get("tab");
+  const tab = options.find((o) => o.value === asked)?.value ?? "quote";
 
   function change(next: ProjectTab) {
-    setTab(next);
     const url = new URL(window.location.href);
     url.searchParams.set("tab", next);
     window.history.replaceState(window.history.state, "", url);

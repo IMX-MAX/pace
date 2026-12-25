@@ -1,3 +1,4 @@
+import { AsciiArt } from "@/components/art/ascii-art";
 import { IconArrowRight, IconCircleCheckFilled, IconFileDollarFilled, IconHomeFilled, IconHourglassFilled, IconPlus } from "@/lib/icons";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -71,14 +72,7 @@ export default async function DashboardPage() {
 
   return (
     <>
-      <Topbar
-        actions={
-          <Link className="tpill" href="/app/projects/new" style={{ textDecoration: "none" }}>
-            <IconPlus className="ti" size={16} aria-hidden />
-            New job
-          </Link>
-        }
-      >
+      <Topbar>
         <span className="tpill">{org.name}</span>
       </Topbar>
       <Page>
@@ -86,7 +80,7 @@ export default async function DashboardPage() {
 
         {cards.length === 0 ? (
           <div className="card empty rise" style={{ marginTop: 28 }}>
-            <span className="project__icon project__icon--mono"><IconHomeFilled className="ti" size={18} aria-hidden /></span>
+            <AsciiArt name="house" />
             <div className="t-heading">Start your first job</div>
             <p>Add the client and the address, build the itemized quote, then send them their link. They don&apos;t need an account.</p>
             <Link className="squish" href="/app/projects/new" style={{ textDecoration: "none" }}>

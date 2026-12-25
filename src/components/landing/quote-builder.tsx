@@ -1,102 +1,109 @@
 "use client";
 
-import { IconCheck } from "@/lib/icons";
-import Link from "next/link";
-import { useMemo, useState } from "react";
-import { quoteItems, quoteStart } from "@/content/landing";
-import { useCountTo } from "@/hooks/use-count-to";
-import { money, shortDate } from "@/lib/format";
+import { useState } from "react";
+import { blankLine, lineCents, type LineState, sectionCents, type SectionState } from "@/components/app/quote-editor/model";
+import { quoteSections } from "@/content/sample-job";
+import { IconPlus, IconTrash } from "@/lib/icons";
+import { cents } from "@/lib/money";
+import { splitPayments, taxOn } from "@/server/totals";
 
-const MAX_DAYS = quoteItems.reduce((a, i) => a + i.days, 0) + 6;
+/* The quote editor from the app, on the first three sections of the sample job. Change a quantity or a price and everything below it follows. */
+const start = (): SectionState[] =>
+  quoteSections.slice(0, 3).map((s, i) => ({
+    key: `s${i}`,
+    title: s.name,
+    icon: "",
+    items: s.items.map((it, j) => ({ key: `s${i}l${j}`, description: it.name, quantity: String(it.qty), unit: it.unit, price: it.price.toFixed(2) })),
+  }));
 
-/* Toggle add-ons; total, finish date and payment split update live. */
 export function QuoteBuilder() {
-  const [selected, setSelected] = useState(() => quoteItems.map((it) => Boolean(it.locked || it.on)));
+  const [sections, setSections] = useState(start);
+  const editSection = (si: number, fn: (s: SectionState) => SectionState) => setSections((all) => all.map((s, i) => (i === si ? fn(s) : s)));
+  const setLine = (si: number, li: number, patch: Partial<LineState>) => editSection(si, (s) => ({ ...s, items: s.items.map((l, j) => (j === li ? { ...l, ...patch } : l)) }));
 
-  const { total, days, finish, pay } = useMemo(() => {
-    const chosen = quoteItems.filter((_, i) => selected[i]);
-    const total = chosen.reduce((a, i) => a + i.price, 0);
-    const days = chosen.reduce((a, i) => a + i.days, 0) + 6;
-    const finish = new Date(quoteStart);
-    finish.setDate(finish.getDate() + Math.round(days * 1.4));
-    const deposit = 5000, roughIn = Math.round(total * 0.4);
-    const pay: [string, number][] = [
-      ["Deposit on approval", deposit],
-      ["Rough-in complete", roughIn],
-      ["Final walkthrough", total - deposit - roughIn],
-    ];
-    return { total, days, finish, pay };
-  }, [selected]);
-
-  const totalRef = useCountTo<HTMLDivElement>(total, { from: 0 });
+  const subtotal = sections.reduce((a, s) => a + sectionCents(s), 0);
+  const tax = taxOn(subtotal, 1300);
 
   return (
-    <div className="record qb" data-reveal>
-      <header className="record__bar">
-        <span>Quote / 014</span>
-        <span>Kitchen + basement</span>
-        <span className="record__status"><i />Draft</span>
-      </header>
-      <div className="qb__grid">
-        <div className="addons">
-          {quoteItems.map((it, i) => (
-            <button
-              key={it.name}
-              type="button"
-              className="addon"
-              aria-pressed={selected[i]}
-              disabled={it.locked}
-              onClick={() => setSelected((s) => s.map((v, j) => (j === i ? !v : v)))}
-            >
-              <span className="addon__box">
-                <IconCheck className="ti" size={16} aria-hidden />
-              </span>
-              <span>
-                <b>{it.name}</b>
-                <small>
-                  {it.locked ? "Base scope" : it.note} · {it.days} day{it.days > 1 ? "s" : ""}
-                </small>
-              </span>
-              <span className="num">{it.locked ? money(it.price) : money(it.price, true)}</span>
-            </button>
-          ))}
-        </div>
-        <aside className="qb__sum">
-          <p className="kicker">Quote total</p>
-          <div className="qb__total" ref={totalRef}>$0</div>
-          <p className="qb__note">Includes every selected line.</p>
-          <div className="qb__block">
-            <p className="kicker">Schedule</p>
-            <div className="daybar">
-              <span className="daybar__fill" style={{ width: `${(days / MAX_DAYS) * 100}%` }} />
-              <span className="daybar__label">
-                <span>Oct 27</span>
-                <span>
-                  Finish {shortDate(finish)} · {days} work days
-                </span>
-              </span>
-            </div>
-          </div>
-          <div className="qb__block">
-            <p className="kicker">Payment schedule</p>
-            <div className="paybar">
-              {pay.map(([label, v]) => (
-                <span key={label} style={{ flexGrow: v }} />
-              ))}
-            </div>
-            <div className="ledger">
-              {pay.map(([label, v]) => (
-                <div key={label} className="ledger__row">
-                  <span>{label}</span>
-                  <b>{money(v)}</b>
+    <div className="real demo" data-reveal>
+      <div className="app">
+        <div className="client__grid project-grid">
+          <div className="stack" style={{ gap: 12 }}>
+            {sections.map((s, si) => (
+              <section key={s.key} className="card card--stack">
+                <div className="qsec__head">
+                  <span className="t-ui">{s.title}</span>
+                  <span className="spacer" />
+                  <span className="num t-ui">{cents(sectionCents(s))}</span>
                 </div>
-              ))}
+                <div className="qedit qedit--head" aria-hidden>
+                  <span>Description</span>
+                  <span>Qty</span>
+                  <span>Unit</span>
+                  <span>Unit price</span>
+                  <span>Total</span>
+                  <span />
+                </div>
+                {s.items.map((l, li) => (
+                  <div key={l.key} className="qedit">
+                    <input className="input" value={l.description} onChange={(e) => setLine(si, li, { description: e.target.value })} placeholder="Line item" aria-label="Description" maxLength={200} />
+                    <input className="input num-in" value={l.quantity} onChange={(e) => setLine(si, li, { quantity: e.target.value })} inputMode="decimal" aria-label="Quantity" />
+                    <input className="input qedit__unit" value={l.unit} onChange={(e) => setLine(si, li, { unit: e.target.value })} placeholder="ea" aria-label="Unit" maxLength={16} />
+                    <input className="input num-in" value={l.price} onChange={(e) => setLine(si, li, { price: e.target.value })} inputMode="decimal" placeholder="0.00" aria-label="Unit price" />
+                    <span className="qedit__total">{cents(lineCents(l))}</span>
+                    <button type="button" className="icon-btn" aria-label={`Remove ${l.description || "line"}`} onClick={() => editSection(si, (x) => ({ ...x, items: x.items.filter((_, j) => j !== li) }))}>
+                      <IconTrash className="ti" size={14} aria-hidden />
+                    </button>
+                  </div>
+                ))}
+                <div style={{ padding: "6px 12px 12px" }}>
+                  <button type="button" className="btn btn--ghost btn--sm" onClick={() => editSection(si, (x) => ({ ...x, items: [...x.items, blankLine()] }))}>
+                    <IconPlus className="ti" size={14} aria-hidden />
+                    Add line
+                  </button>
+                </div>
+              </section>
+            ))}
+          </div>
+          <div className="stack" style={{ gap: 12 }}>
+            <div className="card">
+              <div className="panel__head">
+                <h3>Summary</h3>
+              </div>
+              <div className="ledger">
+                {sections.map((s) => (
+                  <div key={s.key} className="ledger__row">
+                    <span className="truncate">{s.title}</span>
+                    <b>{cents(sectionCents(s))}</b>
+                  </div>
+                ))}
+                <div className="ledger__row">
+                  <span>Tax</span>
+                  <span className="t-caption muted">13%</span>
+                  <b>{cents(tax)}</b>
+                </div>
+                <div className="ledger__total">
+                  <span className="t-ui">Quote total</span>
+                  <span className="t-metric">{cents(subtotal + tax)}</span>
+                </div>
+              </div>
+            </div>
+            <div className="card">
+              <div className="panel__head">
+                <h3>Payment schedule</h3>
+              </div>
+              <div className="ledger">
+                {splitPayments(subtotal).map((p) => (
+                  <div key={p.label} className="ledger__row">
+                    <span>{p.label}</span>
+                    <span className="t-caption muted">{Math.round(p.share * 100)}%</span>
+                    <b>{cents(p.amountCents)}</b>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
-          <Link className="btn-signal qb__send" href="/product#quotes">
-            Send a quote like this
-          </Link>
-        </aside>
+        </div>
       </div>
     </div>
   );

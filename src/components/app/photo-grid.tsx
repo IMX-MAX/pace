@@ -1,12 +1,13 @@
 "use client";
 
+import { AsciiArt } from "@/components/art/ascii-art";
 import { useMemo, useState } from "react";
 import { deletePhoto } from "@/app/actions/photos";
 import { ContextTarget, type MenuEntry } from "@/components/ui/context-menu";
 import { Lightbox, type LightboxItem } from "@/components/ui/lightbox";
 import { useRunAction } from "@/components/ui/use-run-action";
 import { fmtStampDay } from "@/lib/dates";
-import { IconDownload, IconMaximize, IconPhoto, IconTrash } from "@/lib/icons";
+import { IconDownload, IconMaximize, IconTrash } from "@/lib/icons";
 
 type Photo = { id: string; caption: string | null; createdAt: Date; phaseId?: string | null };
 
@@ -64,7 +65,7 @@ export function PhotoGrid({ photos, token, phases, editable, limit, empty = "No 
   if (!photos.length)
     return (
       <div className="pgrid-empty">
-        <span className="pgrid-empty__icon"><IconPhoto className="ti" size={20} aria-hidden /></span>
+        <AsciiArt name="photo" />
         <span>{empty}</span>
       </div>
     );

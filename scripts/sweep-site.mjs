@@ -3,7 +3,7 @@
 import fs from "fs";
 
 const base = process.env.SITE_URL ?? "http://localhost:3100";
-const routes = ["/", "/product", "/pricing", "/resources", "/resources/change-order-template", "/faq", "/demo", "/sign-in", "/app", "/p/demo"];
+const routes = ["/", "/product", "/pricing", "/resources", "/resources/change-order-template", "/blog", "/blog/a-new-look-for-pace", "/faq", "/demo", "/privacy", "/terms", "/sign-in", "/sign-up", "/app", "/p/demo"];
 const shots = process.argv.includes("--shots");
 fs.mkdirSync("shots", { recursive: true });
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { AsciiArt } from "@/components/art/ascii-art";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -23,7 +24,7 @@ export function ClientList({ clients }: { clients: ClientRow[] }) {
   const [open, setOpen] = useState(false);
   return (
     <SelectionArea className="card card--stack rise" as="section">
-      {clients.length === 0 && <div className="empty"><p>Clients are added when you create a job.</p></div>}
+      {clients.length === 0 && <div className="empty"><AsciiArt name="house" /><p>Clients are added when you create a job.</p></div>}
       <Rows clients={clients} onEdit={(c) => (setEditing(c), setOpen(true))} />
       <Bar clients={clients} />
       <SidePanel open={open} onClose={() => setOpen(false)} title="Edit client" sub={editing?.name}>

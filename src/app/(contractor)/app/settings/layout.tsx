@@ -1,11 +1,10 @@
 import { Page, Topbar } from "@/components/app/topbar";
-import { SettingsNav } from "@/components/settings/settings-nav";
-import { IconSettings } from "@/lib/icons";
+import { SettingsCrumb, SettingsNav } from "@/components/settings/settings-nav";
 
 export default function SettingsLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <Topbar><span className="tpill"><IconSettings className="ti" size={16} aria-hidden />Settings</span></Topbar>
+      <Topbar><SettingsCrumb /></Topbar>
       <Page>
         <div className="settings-shell">
           <SettingsNav />

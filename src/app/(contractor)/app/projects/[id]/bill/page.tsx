@@ -1,3 +1,4 @@
+import { AsciiArt } from "@/components/art/ascii-art";
 import { IconAlertTriangleFilled, IconCircleCheckFilled, IconCircleXFilled, IconReceipt } from "@/lib/icons";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -57,12 +58,14 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
 
         {!approved ? (
           <div className="card empty">
+            <AsciiArt name="quote" />
             <div className="t-heading">The bill comes from the approved quote</div>
             <p>Once {first} approves the quote, Pace draws up the final bill from it and every approved change.</p>
             <Link className="btn btn--outline" href={`/app/projects/${id}`}>Back to the job</Link>
           </div>
         ) : !invoice ? (
           <div className="card empty">
+            <AsciiArt name="quote" />
             <div className="t-heading">Ready when you are</div>
             <p>Pace will add one line per quote section and one per approved change, then check it against the agreed total of {cents(totals.agreed)}.</p>
             <DrawBill projectId={id} redraw={false} />
@@ -87,7 +90,7 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
               {r.payments.map((p) => (
                 <div key={p.id} className="bline"><span className="muted">{p.label}</span><span className="t-caption muted">{fmtDay(p.receivedOn)}</span><span>−{cents(p.amountCents)}</span></div>
               ))}
-              <div className="bline bline--sum"><span className="t-ui">Balance due</span><span /><span className="t-metric">{cents(Math.max(0, billed + tax - paid))}</span></div>
+              <div className="bline bline--sum bline--due"><span className="t-ui">Balance due</span><span /><span className="t-metric">{cents(Math.max(0, billed + tax - paid))}</span></div>
             </section>
 
             <div className="stack" style={{ gap: 12 }}>

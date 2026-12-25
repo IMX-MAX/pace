@@ -8,7 +8,7 @@
 /* Job rows on the dashboard */
 .job { display: grid; grid-template-columns: 32px minmax(0, 1.6fr) minmax(0, 1fr) 140px minmax(0, 1fr) 24px; align-items: center; gap: 14px; padding: 12px 16px; color: inherit; text-decoration: none;
   transition: background-color var(--dur-hover) var(--ease-out); }
-a.job:hover { background: color-mix(in oklch, var(--surface), var(--foreground) 2.5%); }
+a.job:hover { background: color-mix(in srgb, var(--surface), var(--foreground) 2.5%); }
 .job__title { font-size: 13.5px; font-weight: 500; }
 .job__sub { font-size: 12px; color: var(--muted-foreground); }
 
@@ -22,7 +22,7 @@ a.job:hover { background: color-mix(in oklch, var(--surface), var(--foreground) 
 .blocker__icon svg { width: 15px; height: 15px; }
 
 /* Quote */
-.qsec__head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: color-mix(in oklch, var(--surface), var(--foreground) 2%); }
+.qsec__head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: color-mix(in srgb, var(--surface), var(--foreground) 2%); }
 .qsec__head svg { width: 16px; height: 16px; color: var(--foreground-soft); }
 .qline { display: grid; grid-template-columns: minmax(0, 1fr) 110px 90px 100px; gap: 12px; padding: 9px 16px; font-size: 13px; align-items: center; }
 .qline > :not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
@@ -45,7 +45,7 @@ a.job:hover { background: color-mix(in oklch, var(--surface), var(--foreground) 
 .tl__dot svg { width: 18px; height: 18px; }
 .tl__item[data-s="done"] .tl__dot { color: var(--success); }
 .tl__item[data-s="active"] .tl__dot { color: var(--foreground); }
-.tl__item[data-s="active"] .tl__name { font-weight: 600; }
+.tl__item[data-s="active"] .tl__name { font-weight: 500; }
 .tl__item[data-s="todo"] .tl__name { color: var(--muted-foreground); }
 
 /* Progress photos: tinted placeholders standing in for uploads */
@@ -71,7 +71,7 @@ a.job:hover { background: color-mix(in oklch, var(--surface), var(--foreground) 
 .client { min-height: 100dvh; background: var(--background); }
 .client__bar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 20px;
   background: color-mix(in oklab, var(--background) 82%, transparent); backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%); }
-.client__mark { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: var(--primary); color: var(--primary-foreground); font-size: 12px; font-weight: 700; }
+.client__mark { width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center; background: var(--primary); color: var(--primary-foreground); font-size: 12px; font-weight: 500; }
 .client__page { max-width: 880px; margin: 0 auto; padding: 8px 20px 64px; display: flex; flex-direction: column; gap: 12px; }
 .client__hero { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
 .client__grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 12px; align-items: start; }
@@ -88,7 +88,7 @@ details.qsec .chev { margin-left: auto; transition: rotate var(--dur-spring-swap
 details.qsec[open] .chev { rotate: 180deg; }
 @media (max-width: 860px) { .client__grid { grid-template-columns: 1fr; } .job { grid-template-columns: 32px 1fr 24px; } .job > .hide-sm { display: none; } }
 .pace-mark { width: 22px; height: 22px; display: block; }
-.pace-word { font-size: 16px; font-weight: 650; letter-spacing: -0.035em; color: var(--foreground); }
+.pace-word { font-size: 16px; font-weight: 500; letter-spacing: -0.035em; color: var(--foreground); }
 .pace-lockup { display: inline-flex; align-items: center; gap: 7px; color: var(--foreground); }
 
 /* Quote builder */
@@ -105,7 +105,7 @@ details.qsec[open] .chev { rotate: 180deg; }
 .bline { display: grid; grid-template-columns: minmax(0, 1fr) 150px 110px; gap: 12px; align-items: center; padding: 10px 16px; font-size: 13px; }
 .bline + .bline { border-top: 1px solid var(--border); }
 .bline > :last-child { text-align: right; font-variant-numeric: tabular-nums; font-weight: 500; }
-.bline--sum { background: color-mix(in oklch, var(--surface), var(--foreground) 2%); font-weight: 500; }
+.bline--sum { background: color-mix(in srgb, var(--surface), var(--foreground) 2%); font-weight: 500; }
 
 /* Schedule: one track per phase, monotone bars, amber only when blocked */
 .gantt { --cols: 28; overflow-x: auto; }
@@ -120,7 +120,7 @@ details.qsec[open] .chev { rotate: 180deg; }
 .gantt__bar[data-s="blocked"] { background: color-mix(in oklab, var(--series-4) 16%, transparent); color: color-mix(in oklab, var(--series-4) 70%, var(--foreground)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--series-4) 35%, transparent); }
 .gantt__today { position: absolute; top: 0; bottom: 0; width: 1.5px; background: var(--foreground); z-index: 1; }
 .gantt__head { font-size: 11.5px; color: var(--muted-foreground); }
-.gantt__job { background: color-mix(in oklch, var(--surface), var(--foreground) 2%); font-weight: 500; }
+.gantt__job { background: color-mix(in srgb, var(--surface), var(--foreground) 2%); font-weight: 500; }
 
 @media (max-width: 520px) {
   .client__bar .tpill:last-child { font-size: 0; gap: 0; }
@@ -157,4 +157,4 @@ details.qsec[open] .chev { rotate: 180deg; }
 .pace .squish:focus-visible, .pace .btn:focus-visible { box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--pace); }
 .pace .sb__day[data-today] .sb__num,
 .pace .sb-bar[data-s="active"],
-.pace .steps__item[data-state="done"] .steps__dot { color: #121212; }
+.pace .steps__item[data-state="done"] .steps__dot { color: #191918; }

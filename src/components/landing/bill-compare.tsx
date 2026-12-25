@@ -2,13 +2,12 @@
 
 import { IconArrowsHorizontal, IconCheck } from "@/lib/icons";
 import { useEffect, useRef, useState } from "react";
-import { approvedChanges, quoteSectionsDemo } from "@/content/landing";
+import { finalTotal, outletChange, pastChanges, quoteLines, quoteTotal } from "@/content/sample-job";
 import { useInView } from "@/hooks/use-in-view";
 import { clamp, money } from "@/lib/format";
 import { prefersReducedMotion, Spring } from "@/lib/motion/spring";
 
-const base = quoteSectionsDemo.reduce((a, [, v]) => a + v, 0);
-const final = base + approvedChanges.reduce((a, c) => a + c.amount, 0);
+const changes = [...pastChanges, outletChange];
 
 function Row({ a, b, c, x }: { a: React.ReactNode; b: React.ReactNode; c: React.ReactNode; x?: boolean }) {
   return (
@@ -62,37 +61,37 @@ export function BillCompare() {
     >
       <div className="cmp__layer">
         <div className="cmp__title" style={{ justifyContent: "flex-end" }}>
-          <span className="kicker">INV-1187 · Dec 19</span>
+          <span className="kicker">INV-1001 · Dec 19</span>
           <span className="t-heading">Final bill</span>
         </div>
-        {quoteSectionsDemo.map(([n, v], i) => (
+        {quoteLines.map(({ name: n, price: v }, i) => (
           <Row key={n} a={n} b={<span className="source">Quote §{i + 1}</span>} c={money(v)} />
         ))}
-        {approvedChanges.map((c) => (
-          <Row key={c.id} a={c.title} b={<span className="source">{c.id} · {c.approvedOn}</span>} c={money(c.amount, true)} />
+        {changes.map((c) => (
+          <Row key={c.number} a={c.title} b={<span className="source">CO-{c.number} · {c.date}</span>} c={money(c.amount, true)} />
         ))}
         <div className="cmp__sum">
           <span className="badge badge--good">
             <IconCheck className="ti" size={16} aria-hidden />
-            Matches agreed total
+            Matches the agreed total
           </span>
-          <span className="t-metric">{money(final)}</span>
+          <span className="t-metric">{money(finalTotal)}</span>
         </div>
       </div>
       <div className="cmp__layer cmp__layer--top">
         <div className="cmp__title">
           <span className="t-heading">Original quote</span>
-          <span className="kicker">Approved Oct 16</span>
+          <span className="kicker">Approved Oct 5</span>
         </div>
-        {quoteSectionsDemo.map(([n, v], i) => (
+        {quoteLines.map(({ name: n, price: v }, i) => (
           <Row key={n} a={n} b={<span className="source">Quote §{i + 1}</span>} c={money(v)} />
         ))}
-        {approvedChanges.map((c) => (
-          <Row key={c.id} a={c.title} b={<span className="t-caption muted">Not in quote</span>} c="—" x />
+        {changes.map((c) => (
+          <Row key={c.number} a={c.title} b={<span className="t-caption muted">Not in quote</span>} c="—" x />
         ))}
         <div className="cmp__sum">
-          <span className="t-ui">Quote total</span>
-          <span className="t-metric">{money(base)}</span>
+          <span className="t-ui">Before tax</span>
+          <span className="t-metric">{money(quoteTotal)}</span>
         </div>
       </div>
       <div

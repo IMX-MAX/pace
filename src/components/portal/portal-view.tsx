@@ -1,5 +1,6 @@
 import { IconEyeFilled, IconLockFilled, IconMail, IconPhone, IconWorld } from "@/lib/icons";
 import type { CSSProperties } from "react";
+import { DitherScene } from "@/components/art/dither-scene";
 import { PaceLogo } from "@/components/brand/pace-logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { loadPortal } from "@/server/queries/portal";
@@ -82,6 +83,7 @@ export async function PortalView({ params }: { params: Promise<{ token: string }
 function LinkGone() {
   return (
     <div className="portal-gone">
+      <div className="nf__art" aria-hidden><DitherScene scene="street" /></div>
       <div className="card auth-card" style={{ textAlign: "center", alignItems: "center" }}>
         <span className="pace-lockup"><PaceLogo /></span>
         <h1 className="t-title">This link doesn&apos;t work</h1>

@@ -35,7 +35,7 @@ export const faqGroups: { id: string; title: string; items: Faq[] }[] = [
     title: "Billing and data",
     items: [
       { q: "Can I cancel anytime?", a: "Yes. Monthly plans stop at the end of the month and annual plans at the end of the year. You can export every project before you go." },
-      { q: "Where is my data stored?", a: "Project data lives in a managed Postgres database with daily backups and point-in-time restore. Photos and receipts are stored separately and served through signed links." },
+      { q: "Where is my data stored?", a: "Project data lives in a managed Postgres database with daily backups and point-in-time restore. Photos and receipts are kept with the job, and receipts only open for your signed-in team." },
       { q: "Is there a free plan?", a: "No. The Pace plan is $60 a month, or $50 a month billed annually, for a crew of three. Book a demo and we'll set up your first job with you." },
     ],
   },

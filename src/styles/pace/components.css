@@ -35,7 +35,7 @@
 .btn--destructive:hover { background: color-mix(in oklch, var(--destructive) 20%, transparent); }
 .btn--link { color: var(--primary); padding: 0; height: auto; }
 .btn--link:hover { text-decoration: underline; text-underline-offset: 4px; }
-.btn--xs { --h: 24px; padding: 0 8px; font-size: 12px; gap: 4px; border-radius: 10px; }
+.btn--xs { --h: 24px; padding: 0 8px; font-size: 12px; gap: 4px; border-radius: 6px; }
 .btn--xs svg { width: 12px; height: 12px; }
 .btn--sm { --h: 28px; padding: 0 10px; font-size: 12.8px; gap: 4px; }
 .btn--sm svg { width: 14px; height: 14px; }
@@ -139,7 +139,7 @@
   color: var(--muted-foreground); font-size: 13px; line-height: 18px; text-align: left; cursor: pointer;
   transition: background-color var(--dur-hover), box-shadow var(--dur-hover), color var(--dur-hover);
 }
-.capsule:hover { background: color-mix(in oklch, var(--well), var(--foreground) 5%); color: var(--foreground); box-shadow: var(--shadow-well), 0 0 0 1px var(--border); }
+.capsule:hover { background: color-mix(in srgb, var(--well), var(--foreground) 5%); color: var(--foreground); box-shadow: var(--shadow-well), 0 0 0 1px var(--border); }
 .capsule svg { width: 14px; height: 14px; }
 .capsule__x { margin-left: auto; width: 24px; height: 24px; opacity: 0; }
 .capsule:hover .capsule__x { opacity: 1; }
@@ -170,7 +170,7 @@
 .card--stack > * + * { border-top: 1px solid var(--border); }
 .card__pad { padding: 16px; }
 .srow-set { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
-.srow-set__icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--well); box-shadow: var(--shadow-well); color: var(--foreground-soft); flex-shrink: 0; }
+.srow-set__icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 6px; background: var(--well); box-shadow: var(--shadow-well); color: var(--foreground-soft); flex-shrink: 0; }
 .srow-set__icon svg { width: 16px; height: 16px; }
 .srow-set__title { font-size: 14px; font-weight: 500; }
 .srow-set__desc { margin-top: 2px; font-size: 13px; line-height: 18px; color: var(--muted-foreground); }
@@ -212,7 +212,7 @@
 .badge { display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0; border-radius: var(--radius-pill);
   font-size: 12px; font-weight: 500; line-height: 1; background: none; color: var(--muted-foreground); white-space: nowrap; }
 .badge svg { width: 13px; height: 13px; flex-shrink: 0; }
-.badge--primary { color: var(--foreground); font-weight: 600; }
+.badge--primary { color: var(--foreground); font-weight: 500; }
 .badge--outline { height: 22px; padding: 0 9px; box-shadow: inset 0 0 0 1px var(--border); }
 .badge--danger { color: var(--destructive); }
 .badge--good { color: color-mix(in oklab, var(--success) 80%, var(--foreground)); }
@@ -229,7 +229,7 @@
 .meter--primary > span { background: var(--primary); }
 
 /* -- Skeleton -------------------------------------------------------------- */
-.skel { border-radius: 8px; background: var(--muted); animation: w-pulse 1s ease-in-out infinite alternate; }
+.skel { border-radius: 6px; background: var(--muted); animation: w-pulse 1s ease-in-out infinite alternate; }
 @keyframes w-pulse { to { opacity: 0.5; } }
 
 /* -- Notice (destructive-soft panel) ------------------------------------- */
@@ -252,7 +252,7 @@
 .menu--static { position: relative; opacity: 1; scale: 1; visibility: visible; pointer-events: auto; }
 .menu__label { padding: 4px 6px; font-size: 12px; font-weight: 500; color: var(--muted-foreground); }
 .menu__item {
-  display: flex; align-items: center; gap: 6px; width: 100%; padding: 4px 6px; min-height: 28px; border: 0; border-radius: 9px;
+  display: flex; align-items: center; gap: 6px; width: 100%; padding: 4px 6px; min-height: 28px; border: 0; border-radius: 6px;
   background: transparent; font-size: 14px; text-align: left; cursor: pointer; outline: none;
 }
 .menu__item:hover, .menu__item:focus-visible { background: var(--accent); }
@@ -286,7 +286,7 @@
   transition: opacity var(--dur-dialog) var(--ease-out), scale var(--dur-dialog) var(--ease-out), visibility 0s var(--dur-dialog);
 }
 .dialog[data-open] { opacity: 1; scale: 1; visibility: visible; transition-delay: 0s; }
-.dialog h3 { margin: 0; font-size: 14px; line-height: 1; font-weight: 600; }
+.dialog h3 { margin: 0; font-size: 14px; line-height: 1; font-weight: 500; }
 .dialog p { margin: 8px 0 0; font-size: 14px; color: var(--muted-foreground); }
 .dialog__footer { display: flex; justify-content: flex-end; gap: 8px; padding-top: 16px; }
 
@@ -301,7 +301,7 @@
 
 /* -- Avatar ----------------------------------------------------------------- */
 .avatar { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; overflow: hidden;
-  background: var(--muted); color: var(--foreground-soft); font-size: 11.5px; font-weight: 600; }
+  background: var(--muted); color: var(--foreground-soft); font-size: 11.5px; font-weight: 500; }
 .avatar--sm { width: 22px; height: 22px; font-size: 10px; }
 .avatar-stack { display: flex; }
 .avatar-stack .avatar { box-shadow: 0 0 0 2px var(--surface); }
@@ -313,7 +313,7 @@
 .table td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
 .table tr:last-child td { border-bottom: 0; }
 .table tbody tr { transition: background-color var(--dur-hover); }
-.table tbody tr:hover { background: color-mix(in oklch, var(--surface), var(--foreground) 2.5%); }
+.table tbody tr:hover { background: color-mix(in srgb, var(--surface), var(--foreground) 2.5%); }
 .table .num, .table td.r, .table th.r { text-align: right; font-variant-numeric: tabular-nums; }
 
 /* -- Chart primitives ------------------------------------------------------- */
@@ -332,7 +332,7 @@
 }
 .chart-tip[data-open] { opacity: 1; }
 .chart-tip__row { display: flex; align-items: center; gap: 6px; }
-.chart-tip__row b { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; padding-left: 12px; }
+.chart-tip__row b { margin-left: auto; font-weight: 500; font-variant-numeric: tabular-nums; padding-left: 12px; }
 .chart-tip__row i { width: 8px; height: 8px; border-radius: 3px; }
 
 /* -- Scroll edge (apple-design §12): fade where floating chrome meets

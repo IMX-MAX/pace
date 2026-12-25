@@ -1,19 +1,8 @@
 /* ==========================================================================
-   Whirl Design Kit — tokens
-   Extracted from whirlchat/whirl apps/v2/app/{globals,accents,fonts}.css.
-   Strict monochrome with real tonal structure: every hover/press is a
-   lightness move, never a hue. Light descends from white; dark climbs from
-   near-black. Hue enters only through the opt-in accent, chart series and
-   brand moments.
+   Pace tokens — brand kit v2, shared by the app, the client link and the site.
+   Paper ground, chalk records, mortar rules, ink type. Signal is the primary
+   action. Green, amber and red are status only.
    ========================================================================== */
-
-@font-face {
-  font-family: InterVariable;
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-  src: url("/fonts/InterVariable.woff2") format("woff2");
-}
 
 :root {
   color-scheme: light;
@@ -21,48 +10,48 @@
   /* -- Brand (brand/README.md) -------------------------------------------- */
   --brand-blue: #0c82f2;
   --brand-sky: #38bdf8;
-  --brand-ink: #141414;
-  --brand-graphite: #202020;
-  --brand-canvas: #f3f3f3;
-  --brand-paper: #ffffff;
+  --brand-ink: #191918;
+  --brand-graphite: #62625e;
+  --brand-canvas: #f2f2ef;
+  --brand-paper: #fcfcfa;
 
   /* -- Surface ladder ------------------------------------------------------ */
-  --background: #f3f3f3;          /* chrome: the sidebar rail / app frame   */
-  --surface: #ffffff;             /* content plane everything sits against  */
-  --well: #f3f3f3;                /* recess sunk INTO the surface           */
-  --well-outline: rgb(0 0 0 / 0.05);
-  --well-highlight: rgb(255 255 255 / 0.9);
-  --well-translucent: rgb(243 243 243 / 0.72);
-  --card: #ffffff;
-  --popover: #ffffff;
-  --popover-translucent: rgb(255 255 255 / 0.88);
-  --border: rgb(0 0 0 / 0.07);    /* a hairline, not a rule                 */
-  --input: oklch(0.9 0 0);
+  --background: #f2f2ef;          /* chrome: the sidebar rail / app frame   */
+  --surface: #fcfcfa;             /* content plane everything sits against  */
+  --well: #f2f2ef;                /* recess sunk INTO the surface           */
+  --well-outline: #dcdcd7;
+  --well-highlight: transparent;
+  --well-translucent: #fcfcfa;
+  --card: #fcfcfa;
+  --popover: #fcfcfa;
+  --popover-translucent: #fcfcfa;
+  --border: #d2d2cd;    /* a hairline, not a rule                 */
+  --input: #c4c4be;
 
   /* -- Ink ------------------------------------------------------------------ */
-  --foreground: #141414;
-  --foreground-soft: oklch(0.45 0 0);   /* chrome labels, the logo          */
-  --muted-foreground: oklch(0.52 0 0);
-  --muted: oklch(0.91 0 0);             /* skeleton bones, tracks           */
+  --foreground: #191918;
+  --foreground-soft: #454541;   /* chrome labels, the logo          */
+  --muted-foreground: #62625e;
+  --muted: #e2e2dd;             /* skeleton bones, tracks           */
 
   /* -- Interaction ---------------------------------------------------------- */
-  --accent: #e7e8e8;              /* the ONE hover tone for the whole app   */
-  --accent-pressed: #eeeeee;      /* press releases back toward the ground  */
-  --accent-foreground: oklch(0.2 0 0);
-  --secondary: oklch(0.96 0 0);
-  --secondary-foreground: oklch(0.2 0 0);
+  --accent: #e8e8e3;              /* the ONE hover tone for the whole app   */
+  --accent-pressed: #deded9;      /* press releases back toward the ground  */
+  --accent-foreground: #191918;
+  --secondary: #e8e8e3;
+  --secondary-foreground: #191918;
 
   /* -- Primary (graphite by default; re-inked by data-accent) -------------- */
-  --primary: oklch(0.17 0 0);
-  --primary-hover: oklch(0.28 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --ring: oklch(0.6 0 0);
+  --primary: #ff391a;
+  --primary-hover: #ff5338;
+  --primary-foreground: #191918;
+  --ring: #191918;
 
   /* -- Feedback -------------------------------------------------------------- */
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-soft: rgb(220 38 38 / 0.07);
-  --destructive-outline: rgb(220 38 38 / 0.16);
-  --success: #10b981;             /* emerald-500, the usage meter          */
+  --destructive: #b3261e;
+  --destructive-soft: rgb(179 38 30 / 0.07);
+  --destructive-outline: rgb(179 38 30 / 0.24);
+  --success: #2f7d32;             /* emerald-500, the usage meter          */
   --highlight: rgb(251 191 36 / 0.34);  /* the "whirl just edited this" flash */
 
   /* -- Chart series: validated CVD-safe order. Assign in sequence, never
@@ -77,22 +66,20 @@
   --series-8: #e34948;
 
   /* -- Shape ------------------------------------------------------------------ */
-  --radius: 12px;                 /* every rounded-* in the app is 0.75rem */
-  --radius-composer: 26px;
-  --radius-pill: 9999px;
+  --radius: 8px;                 /* every rounded-* in the app is 0.75rem */
+  --radius-composer: 8px;
+  --radius-pill: 6px;
 
   /* -- Elevation ---------------------------------------------------------------- */
-  --shadow-well: inset 0 0 0 1px var(--well-outline), inset 0 1px 0 0 var(--well-highlight);
+  --shadow-well: inset 0 0 0 1px var(--well-outline);
   --shadow-raised: 0 0 #0000;     /* light mode: hairlines carry the depth  */
-  --shadow-float: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -6px rgb(0 0 0 / 0.1);
+  --shadow-float: 0 1px 2px rgb(25 25 24 / 0.05), 0 16px 40px -16px rgb(25 25 24 / 0.28);
   --blur-popover: 4px;            /* backdrop-blur-xs                       */
   --blur-well: 24px;              /* backdrop-blur-xl                       */
 
   /* -- Type ----------------------------------------------------------------------- */
-  --font-sans: InterVariable, system-ui, -apple-system, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
-  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
-    "Liberation Mono", "Courier New", monospace;
+  --font-sans: "Pace Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: "Pace Mono", Menlo, Consolas, "Liberation Mono", monospace;
 
   /* -- Motion --------------------------------------------------------------------- */
   --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);      /* EASE_OUT          */
@@ -116,35 +103,35 @@
    surface → chrome → well → popover → accent. */
 .dark {
   color-scheme: dark;
-  --surface: #181818;
-  --background: #202020;
-  --well: #242424;
-  --well-outline: rgb(255 255 255 / 0.05);
-  --well-highlight: rgb(255 255 255 / 0.12);
-  --well-translucent: rgb(36 36 36 / 0.72);
-  --popover-translucent: rgb(38 38 38 / 0.88);
-  --foreground: #f0f0f0;
-  --foreground-soft: oklch(0.78 0 0);
-  --border: rgb(255 255 255 / 0.06);
-  --card: #181818;
-  --popover: #262626;
-  --primary: oklch(0.9 0 0);
-  --primary-hover: oklch(0.95 0 0);
-  --primary-foreground: oklch(0.17 0 0);
-  --secondary: #292929;
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: #303030;
-  --muted-foreground: oklch(0.72 0 0);
-  --accent: #313131;
-  --accent-pressed: #2a2a2a;
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-soft: rgb(248 113 113 / 0.1);
-  --destructive-outline: rgb(248 113 113 / 0.2);
-  --success: #34d399;
+  --surface: #222220;
+  --background: #191918;
+  --well: #1b1b1a;
+  --well-outline: #383834;
+  --well-highlight: transparent;
+  --well-translucent: #222220;
+  --popover-translucent: #262624;
+  --foreground: #f2f2ef;
+  --foreground-soft: #cfcfc9;
+  --border: #3a3a36;
+  --card: #222220;
+  --popover: #262624;
+  --primary: #ff391a;
+  --primary-hover: #ff5338;
+  --primary-foreground: #191918;
+  --secondary: #2e2e2b;
+  --secondary-foreground: #f2f2ef;
+  --muted: #34342f;
+  --muted-foreground: #a8a8a2;
+  --accent: #2e2e2b;
+  --accent-pressed: #282825;
+  --accent-foreground: #f2f2ef;
+  --destructive: #ff8a7d;
+  --destructive-soft: rgb(255 138 125 / 0.1);
+  --destructive-outline: rgb(255 138 125 / 0.26);
+  --success: #63b867;
   --highlight: rgb(251 191 36 / 0.26);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.56 0 0);
+  --input: #4a4a45;
+  --ring: #a8a8a2;
   --series-1: #3987e5;
   --series-2: #d95926;
   --series-3: #199e70;

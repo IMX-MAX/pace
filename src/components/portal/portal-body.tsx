@@ -1,3 +1,4 @@
+import { DitherScene } from "@/components/art/dither-scene";
 import { readPrefs } from "@/content/preferences";
 import { ChangeCard } from "@/components/app/change-card";
 import { History } from "@/components/app/history";
@@ -30,6 +31,7 @@ export function PortalBody({ p, token, preview }: { p: Portal; token: string; pr
   return (
     <>
       <section className="card client__hero rise">
+        <div className="client__scene" aria-hidden><DitherScene scene="rooftops" /></div>
         <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>
           <span className="t-caption muted">{project.name}</span>
         </div>

@@ -9,10 +9,12 @@ import {
   IconUsers,
 } from "@/lib/icons";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import { DitherScene } from "@/components/art/dither-scene";
 import { PaceLogo } from "@/components/brand/pace-logo";
 import { ContextTarget } from "@/components/ui/context-menu";
 import type { ProjectStatus } from "@/content/project-status";
+import { PROJECT_TABS, type ProjectTab } from "@/content/project-tabs";
 import { SearchButton } from "./command-palette";
 import { useJobMenu } from "./job-menu";
 import { ProfileMenu } from "./profile-menu";
@@ -21,7 +23,7 @@ import { type BellItem, NotificationBell } from "./notification-bell";
 
 export type SidebarJob = { id: string; label: string; name: string; waiting: boolean; status: ProjectStatus; token: string };
 
-type SidebarProps = { orgName: string; userName: string; email: string; jobs: SidebarJob[]; openQuotes: number; logo: string | null; bell: { items: BellItem[]; unread: number }; icons: Record<string, string | null>; colors: Record<string, string | null> };
+type SidebarProps = { orgName: string; userName: string; email: string; jobs: SidebarJob[]; openQuotes: number; logo: string | null; bell: { items: BellItem[]; unread: number }; icons: Record<string, string | null>; colors: Record<string, string | null>; hideTabs: ProjectTab[] };
 
 const NAV = [
   { href: "/app", label: "Dashboard", icon: IconLayoutDashboardFilled, exact: true },
@@ -30,7 +32,7 @@ const NAV = [
   { href: "/app/clients", label: "Clients", icon: IconUsers },
 ];
 
-export function Sidebar({ orgName, userName, email, jobs, openQuotes, logo, bell, icons, colors }: SidebarProps) {
+export function Sidebar({ orgName, userName, email, jobs, openQuotes, logo, bell, icons, colors, hideTabs }: SidebarProps) {
   const path = usePathname();
   const jobMenu = useJobMenu();
   const on = (href: string, exact = false) => (exact ? path === href : path === href || path.startsWith(`${href}/`));
@@ -74,12 +76,30 @@ export function Sidebar({ orgName, userName, email, jobs, openQuotes, logo, bell
               <span className="srow__label">{j.label}</span>
               {j.waiting && <span className="srow__dot srow__dot--wait" role="img" aria-label="Waiting on client" />}
             </Link>
+            {path === `/app/projects/${j.id}` && <JobSections id={j.id} hide={hideTabs} />}
           </ContextTarget>
         ))}
       </nav>
+      <div className="sidebar__scene" aria-hidden>
+        <DitherScene scene="rooftops" />
+      </div>
       <div className="sidebar__foot">
         <ProfileMenu userName={userName} orgName={orgName} email={email} />
       </div>
     </aside>
+  );
+}
+
+/** The open job's sections, hung off its row. */
+function JobSections({ id, hide }: { id: string; hide: ProjectTab[] }) {
+  const tab = useSearchParams().get("tab") ?? "quote";
+  return (
+    <span className="branch">
+      {PROJECT_TABS.filter((t) => !hide.includes(t.value)).map((t) => (
+        <Link key={t.value} href={`/app/projects/${id}?tab=${t.value}`} replace scroll={false} aria-current={t.value === tab ? "true" : undefined}>
+          {t.label}
+        </Link>
+      ))}
+    </span>
   );
 }

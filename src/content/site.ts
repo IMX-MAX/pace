@@ -1,15 +1,10 @@
 import {
-  IconBookFilled,
-  IconChecklist,
   IconClipboardListFilled,
   IconDeviceMobileFilled,
   IconFileDollarFilled,
   IconFileInvoiceFilled,
-  IconHelpCircleFilled,
   IconLockFilled,
-  IconMessageCircleFilled,
   IconPhotoFilled,
-  IconTemplate,
   type Icon,
 } from "@/lib/icons";
 
@@ -24,12 +19,32 @@ export const productLinks: NavLink[] = [
   { href: "/product#costs", title: "Private job costs", description: "Receipts, notes and margin, only for you.", icon: IconLockFilled },
 ];
 
-export const resourceLinks: NavLink[] = [
-  { href: "/resources#guides", title: "Guides", description: "Pricing, change orders and client communication.", icon: IconBookFilled },
-  { href: "/resources#templates", title: "Templates", description: "Change order and quote templates you can copy.", icon: IconTemplate },
-  { href: "/resources#checklists", title: "Checklists", description: "Walkthroughs, handovers and quote reviews.", icon: IconChecklist },
-  { href: "/faq", title: "FAQ", description: "Answers about clients, billing and data.", icon: IconHelpCircleFilled },
-  { href: "/demo", title: "Book a demo", description: "A 20-minute walkthrough with your own job.", icon: IconMessageCircleFilled },
+export type NavItem = { href: string; label: string; menu?: { href: string; title: string; description: string }[] };
+
+/** The masthead. An item with a menu opens a panel; its own page is the panel's first stop. */
+export const navItems: NavItem[] = [
+  { href: "/product", label: "Product", menu: productLinks },
+  {
+    href: "/resources",
+    label: "Resources",
+    menu: [
+      { href: "/resources", title: "Guides and templates", description: "Pricing changes, payment schedules, walkthroughs." },
+      { href: "/blog", title: "Blog", description: "What's new, and how to use it on a real job." },
+      { href: "/resources/change-order-template", title: "Change order template", description: "The fields every change needs." },
+      { href: "/faq", title: "FAQ", description: "Straight answers about links, billing and data." },
+    ],
+  },
+  { href: "/blog", label: "Blog" },
+  { href: "/pricing", label: "Pricing" },
+];
+
+/** The phone menu lists pages, not panels. */
+export const navLinks = [
+  { href: "/product", label: "Product" },
+  { href: "/pricing", label: "Pricing" },
+  { href: "/resources", label: "Resources" },
+  { href: "/blog", label: "Blog" },
+  { href: "/faq", label: "FAQ" },
 ];
 
 export const footerColumns: { title: string; links: { href: string; label: string }[] }[] = [
@@ -47,6 +62,7 @@ export const footerColumns: { title: string; links: { href: string; label: strin
     title: "Resources",
     links: [
       { href: "/resources", label: "All resources" },
+      { href: "/blog", label: "Blog" },
       { href: "/resources/change-order-template", label: "Change order template" },
       { href: "/resources/quote-checklist", label: "Quote checklist" },
       { href: "/faq", label: "FAQ" },
@@ -58,6 +74,8 @@ export const footerColumns: { title: string; links: { href: string; label: strin
       { href: "/pricing", label: "Pricing" },
       { href: "/demo", label: "Book a demo" },
       { href: "/sign-in", label: "Sign in" },
+      { href: "/terms", label: "Terms" },
+      { href: "/privacy", label: "Privacy" },
     ],
   },
 ];

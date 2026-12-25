@@ -34,11 +34,11 @@ svg.ti { flex-shrink: 0; display: block; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* -- Type scale -------------------------------------------------------- */
-.t-display  { font-size: 44px;   line-height: 48px; font-weight: 600; letter-spacing: -0.035em; }
+.t-display  { font-size: 44px;   line-height: 48px; font-weight: 500; letter-spacing: -0.035em; }
 .t-greeting { font-size: 28px;   line-height: 36px; font-weight: 500; letter-spacing: -0.025em; }
-.t-title    { font-size: 20px;   line-height: 28px; font-weight: 600; letter-spacing: -0.025em; }
-.t-metric   { font-size: 26px;   line-height: 32px; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-.t-heading  { font-size: 15px;   line-height: 24px; font-weight: 600; letter-spacing: -0.015em; }
+.t-title    { font-size: 20px;   line-height: 28px; font-weight: 500; letter-spacing: -0.025em; }
+.t-metric   { font-size: 26px;   line-height: 32px; font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.t-heading  { font-size: 15px;   line-height: 24px; font-weight: 500; letter-spacing: -0.015em; }
 .t-reading  { font-size: 15px;   line-height: 24px; font-weight: 400; }
 .t-prose    { font-size: 14.5px; line-height: 1.7;  font-weight: 400; }
 .t-ui       { font-size: 13.5px; line-height: 16px; font-weight: 500; }
@@ -48,7 +48,7 @@ svg.ti { flex-shrink: 0; display: block; }
 .t-micro    { font-size: 11px;   line-height: 16px; font-weight: 500; letter-spacing: 0.01em; }
 .t-muted { color: var(--muted-foreground); }
 .t-soft  { color: var(--foreground-soft); }
-.t-strong { font-weight: 600; }
+.t-strong { font-weight: 500; }
 
 /* -- Layout helpers (4px grid) ----------------------------------------- */
 .row { display: flex; align-items: center; }
@@ -108,9 +108,8 @@ svg.ti { flex-shrink: 0; display: block; }
     corner-shape: squircle;
   }
   .accent-pick i,
-  .auth-phases__dot,
-  .auth-showcase__glow,
   .avatar,
+  .matrix__mark,
   .bell__ago::before,
   .blocker__icon,
   .burst,

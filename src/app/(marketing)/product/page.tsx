@@ -1,10 +1,10 @@
-import { IconArrowRight, IconCalendar } from "@/lib/icons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BillCompare } from "@/components/landing/bill-compare";
 import { ChangeDemo } from "@/components/landing/change-demo";
 import { QuoteBuilder } from "@/components/landing/quote-builder";
 import { FeatureSection } from "@/components/site/feature-section";
+import { ProductPanel } from "@/components/site/hero-panels";
 import { PageHero } from "@/components/site/page-hero";
 import { productLinks } from "@/content/site";
 import { features } from "@/content/product";
@@ -24,16 +24,14 @@ export default function ProductPage() {
   return (
     <>
       <PageHero
-        eyebrow="Product"
         title="Quote to walkthrough, on one shared record."
-        lead="Pace gives you a real back office and gives your client one calm link. Here's everything it does."
+        lead="Pace gives you a real back office and gives your client one calm link. Here is everything it does."
+        panel={<ProductPanel />}
       >
-        <Link className="squish btn-lg" href="/pricing">
-          See pricing
-          <IconArrowRight className="ti" size={16} aria-hidden />
+        <Link className="action" href="/sign-up">
+          Start a project
         </Link>
-        <Link className="btn btn--outline btn-lg" href="/demo">
-          <IconCalendar className="ti" size={16} aria-hidden />
+        <Link className="action action--quiet" href="/demo">
           Book a demo
         </Link>
       </PageHero>

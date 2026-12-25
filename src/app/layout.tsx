@@ -1,13 +1,17 @@
 import type { Metadata, Viewport } from "next";
 import { FormGuard } from "@/components/ui/form-guard";
+import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(siteUrl()),
   title: { default: "Pace · Every job, on record.", template: "%s · Pace" },
   description:
     "The shared project record for renovation contractors and their clients. Quotes, approvals, photos and receipts in one place.",
   icons: { icon: "/brand/icon.svg" },
+  /* The preview image is src/app/opengraph-image.png, made by scripts/og-card.mjs. */
+  openGraph: { type: "website", siteName: "Pace", locale: "en_CA" },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {

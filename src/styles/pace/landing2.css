@@ -22,13 +22,11 @@
 .hero2 h1 { margin: 20px 0 0; font-size: clamp(40px, 5.2vw, 70px); line-height: 1; letter-spacing: -0.05em; font-weight: 650; text-wrap: balance; }
 .hero2 h1 em { font-style: normal; color: var(--muted-foreground); }
 .hero2 p.lead { margin: 18px 0 0; max-width: 50ch; font-size: 18px; line-height: 28px; color: var(--foreground-soft); }
-.hero2 .hero__cta { justify-content: flex-start; }
 .does { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 22px; max-width: 560px; }
 .does li { display: flex; gap: 11px; align-items: center; font-size: 13px; line-height: 17px; color: var(--muted-foreground); }
 .does b { display: block; font-size: 14px; font-weight: 600; color: var(--foreground); }
 .does__ico { width: 34px; height: 34px; flex-shrink: 0; border-radius: 11px; display: grid; place-items: center; background: var(--surface); box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgb(0 0 0 / 0.04); color: var(--foreground); }
 .does__ico svg { width: 17px; height: 17px; }
-.hero2 .hero__cta { margin-top: 26px; }
 .stage__label { position: absolute; top: 0; left: 50%; translate: -50% 0; z-index: 3; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 11px; border-radius: 999px; white-space: nowrap;
   font-size: 12px; font-weight: 500; color: var(--foreground-soft); background: color-mix(in oklab, var(--surface) 80%, transparent); backdrop-filter: blur(12px); box-shadow: 0 0 0 1px var(--border); }
 .stage__label svg { width: 13px; height: 13px; }
@@ -64,10 +62,6 @@
 /* Trades marquee */
 .marquee { position: relative; z-index: 1; overflow: hidden; padding: 22px 0; border-block: 1px solid var(--border); background: var(--background);
   mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
-.marquee__track { display: flex; gap: 44px; width: max-content; animation: marquee 38s linear infinite; }
-.marquee:hover .marquee__track { animation-play-state: paused; }
-.marquee__track span { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 500; color: var(--muted-foreground); }
-.marquee__track svg { width: 18px; height: 18px; }
 @keyframes marquee { to { transform: translateX(-50%); } }
 
 /* Interactive quote */
@@ -94,24 +88,6 @@
 .daybar { position: relative; height: 34px; border-radius: 10px; background: var(--well); box-shadow: var(--shadow-well); overflow: hidden; }
 .daybar__fill { position: absolute; inset: 0 auto 0 0; background: color-mix(in oklab, var(--foreground) 10%, transparent); transition: width 600ms var(--spring-flip); }
 .daybar__label { position: relative; display: flex; justify-content: space-between; align-items: center; height: 100%; padding: 0 12px; font-size: 12.5px; font-weight: 500; }
-
-/* Scroll-scrubbed build */
-.scrub { position: relative; z-index: 1; height: 320vh; background: var(--background); }
-.scrub__pin { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; }
-.scrub__grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 48px; align-items: center; }
-.scrub__bar { height: 4px; border-radius: 2px; background: var(--well); overflow: hidden; margin-top: 26px; }
-.scrub__bar span { display: block; height: 100%; width: 100%; background: var(--foreground); transform-origin: 0 50%; transform: scaleX(var(--s, 0)); }
-.scrub__pct { font-size: 64px; line-height: 1; letter-spacing: -0.05em; font-weight: 650; font-variant-numeric: tabular-nums; margin-top: 20px; }
-.scrub .tl__item { transition: color 300ms; }
-.scrub .tl__dot svg { transition: scale 400ms var(--spring-swap); }
-.scrub .tl__item[data-s="active"] .tl__dot svg { scale: 1.15; }
-.shots { position: relative; height: 230px; margin-top: 8px; }
-.shot { position: absolute; width: 190px; border-radius: 16px; overflow: hidden; background: var(--card, var(--surface)); box-shadow: 0 0 0 1px var(--border), 0 20px 40px -20px rgb(0 0 0 / 0.3);
-  left: calc(var(--n) * 120px); top: calc(var(--n) * 6px); rotate: calc((var(--n) - 1.5) * 3deg); opacity: 0; translate: 0 40px; scale: 0.9;
-  transition: opacity 400ms var(--ease-out), translate 700ms var(--spring-rise), scale 700ms var(--spring-rise); }
-.shot.on { opacity: 1; translate: 0 0; scale: 1; }
-.shot .photo__img { aspect-ratio: 4 / 3; }
-.shot .photo__img svg { width: 28px; height: 28px; }
 
 /* Change demo: contractor → client */
 .co-demo { display: grid; grid-template-columns: minmax(0, 1fr) 90px minmax(0, 1fr); align-items: center; }
@@ -147,44 +123,34 @@
 .cmp.dragging .cmp__knob { scale: 1.1; }
 
 /* Pricing toggle */
-.price-swap { display: inline-block; transition: opacity 180ms var(--ease-out), translate 380ms var(--spring-swap), filter 180ms; }
-.price-swap.out { opacity: 0; translate: 0 -10px; filter: blur(3px); }
 
 @media (max-width: 960px) {
-  .hero2__grid, .qb, .scrub__grid { grid-template-columns: 1fr; }
+  .hero2__grid, .qb { grid-template-columns: 1fr; }
   .stage { height: 600px; }
   .chip { display: none; }
   .co-demo { grid-template-columns: 1fr; gap: 16px; } .wire { display: none; }
-  .scrub { height: auto; } .scrub__pin { position: static; height: auto; padding: 80px 0; }
   .cmp__row { grid-template-columns: minmax(0, 1fr) 90px; } .cmp__row > :nth-child(2) { display: none; }
   .blueprint { opacity: 0.5; }
 }
 @media (prefers-reduced-motion: reduce) {
   .blueprint path, .blueprint line, .blueprint rect { animation: none; stroke-dashoffset: 0; } .blueprint text { animation: none; opacity: 1; }
-  .chip > div, .marquee__track, .typed::after { animation: none; }
+  .chip > div, .typed::after { animation: none; }
   .phone, .chip { transform: none; translate: 0 0; }
 }
 .hero__proof .avatars .avatar { width: 30px; height: 30px; font-size: 10.5px; }
-@media (max-width: 600px) {
-  .shot { width: 140px; left: calc(var(--n) * 62px); }
-}
 @media (max-width: 520px) { .does { grid-template-columns: 1fr; } }
 
 /* Brand accents on the landing page */
 .pace .hero2 h1 em { color: var(--pace-ink); }
 .pace .blueprint { color: var(--pace-line); }
 .pace .hero2__bg::after { --grid: color-mix(in oklab, #ff3616 38%, transparent); }
-.pace .chip__ico, .pace .side__ico, .pace .marquee__track svg { color: var(--pace-ink); }
+.pace .chip__ico, .pace .side__ico { color: var(--pace-ink); }
 .pace .chapter__step i { background: var(--pace); color: #141414; }
-.pace .lnav__pill { background: var(--pace-soft); }
-.pace .scrub__bar span { background: var(--pace); }
 .pace .daybar__fill { background: var(--pace-soft); }
 .pace .paybar span:nth-child(1) { background: var(--pace); opacity: 1; }
 .pace .cmp__handle::before { background: var(--pace); }
 .pace .cmp__knob { background: var(--pace); color: #141414; }
 .pace .addon[aria-pressed="true"]:not([disabled]) .addon__box { background: var(--pace); color: #141414; }
-.pace .tier__badge { background: color-mix(in oklab, #ff3616 30%, transparent); }
-.pace .lfoot__blueprint { color: #ff3616; opacity: 0.2; }
 .pace .stats b { background: linear-gradient(180deg, var(--foreground) 40%, var(--pace-ink)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .hero2 h1 { max-width: 15ch; }
 .hero2 p.lead { max-width: 40ch; }

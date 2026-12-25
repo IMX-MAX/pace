@@ -1,86 +1,74 @@
 "use client";
 
-import { IconArrowRight, IconCalendar, IconCheck, IconUsers } from "@/lib/icons";
 import Link from "next/link";
 import { useState } from "react";
-import { Segmented } from "@/components/ui/segmented";
-import { type Billing, enterprisePlan, starterPlan } from "@/content/pricing";
+import { type Billing, clientPlan, enterprisePlan, starterPlan } from "@/content/pricing";
 
-/* Monthly / annual toggle; prices and billing notes swap with a short blur. */
-export function PricingTiers() {
+/* Three cards: what a client pays, what a crew pays, and the plan you talk to us about.
+   `light` is drawn on the server and passed in. */
+export function PricingTiers({ light }: { light: React.ReactNode }) {
   const [billing, setBilling] = useState<Billing>("annual");
 
   return (
-    <>
-      <div className="lsec__head lsec__head--center" style={{ marginTop: -24 }}>
-        <Segmented
-          label="Billing period"
-          value={billing}
-          onChange={setBilling}
-          options={[
-            { value: "monthly", label: "Monthly" },
-            { value: "annual", label: "Annually · save 20%" },
-          ]}
-        />
+    <div className="tiers">
+      <div className="toggle tiers__toggle" role="group" aria-label="Billing period">
+        <button type="button" aria-pressed={billing === "monthly"} onClick={() => setBilling("monthly")}>
+          Monthly
+        </button>
+        <button type="button" aria-pressed={billing === "annual"} onClick={() => setBilling("annual")}>
+          Annual, save $120
+        </button>
       </div>
-      <div className="tiers tiers--two">
-        <div className="card tier tier--pro" data-reveal>
-          <div className="row">
-            <div>
-              <div className="kicker">Plan / crew</div>
-              <div className="t-heading">{starterPlan.name}</div>
-              <div className="t-caption muted">{starterPlan.audience}</div>
-            </div>
-            <span className="spacer" />
-            <span className="badge tier__badge">
-              <IconUsers className="ti" size={16} aria-hidden />3 users included
-            </span>
-          </div>
-          <div>
-            <div className="tier__price">
-              <span key={billing} className="price-swap price-swap--in">{starterPlan.price[billing]}</span>
-              <small> / month</small>
-            </div>
-            <div key={billing} className="t-caption muted tier__bill price-swap--in">{starterPlan.note[billing]}</div>
-          </div>
-          <Features items={starterPlan.features} />
-          <Link className="squish squish--block tier__cta" href="/sign-in" style={{ textDecoration: "none" }}>
-            Get started
-            <IconArrowRight className="ti" size={16} aria-hidden />
+      <div className="tiers__row">
+        <Tier plan={clientPlan} price="$0" note="Free forever">
+          <Link className="action action--quiet" href="/p/demo">
+            See a client link
           </Link>
-        </div>
-        <div className="card tier" data-reveal style={{ "--d": 1 } as React.CSSProperties}>
-          <div className="row">
-            <div>
-              <div className="kicker">Plan / builders</div>
-              <div className="t-heading">{enterprisePlan.name}</div>
-              <div className="t-caption muted">{enterprisePlan.audience}</div>
-            </div>
-          </div>
-          <div>
-            <div className="tier__price">Custom</div>
-            <div className="t-caption muted tier__bill">Priced for your team size and workflow.</div>
-          </div>
-          <Features items={enterprisePlan.features} />
-          <Link className="btn btn--outline tier__cta" href="/demo" style={{ justifyContent: "center", height: 40, textDecoration: "none" }}>
-            <IconCalendar className="ti" size={16} aria-hidden />
+        </Tier>
+        <Tier plan={starterPlan} price={starterPlan.price[billing]} unit="a month" note={starterPlan.note[billing]} tone="signal" light={light}>
+          <Link className="action" href="/sign-up">
+            Start a project
+          </Link>
+        </Tier>
+        <Tier plan={enterprisePlan} price="Custom" note="Priced for your team and workflow" tone="ink">
+          <Link className="action action--quiet" href="/demo">
             Book a demo
           </Link>
-        </div>
+        </Tier>
       </div>
-    </>
+    </div>
   );
 }
 
-function Features({ items }: { items: string[] }) {
+type TierProps = {
+  plan: { name: string; audience: string; features: string[] };
+  price: string;
+  unit?: string;
+  note: string;
+  tone?: "signal" | "ink";
+  light?: React.ReactNode;
+  children: React.ReactNode;
+};
+
+function Tier({ plan, price, unit, note, tone, light, children }: TierProps) {
   return (
-    <ul className="tier__feat">
-      {items.map((f) => (
-        <li key={f}>
-          <IconCheck className="ti" size={16} aria-hidden />
-          {f}
-        </li>
-      ))}
-    </ul>
+    <section className="tier" data-tone={tone} aria-label={plan.name}>
+      <header className="tier__top">
+        {light}
+        <h3>{plan.name}</h3>
+        <p className="tier__price">
+          <b>{price}</b>
+          {unit ? <span>{unit}</span> : null}
+        </p>
+        <p className="tier__note">{note}</p>
+      </header>
+      <p className="tier__for">{plan.audience}</p>
+      <ul className="tier__features">
+        {plan.features.map((f) => (
+          <li key={f}>{f}</li>
+        ))}
+      </ul>
+      {children}
+    </section>
   );
 }

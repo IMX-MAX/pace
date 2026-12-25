@@ -10,7 +10,7 @@ export function DemoForm() {
 
   if (state?.ok) {
     return (
-      <div className="card demo__form demo__done" role="status">
+      <div className="demo__form demo__done" role="status">
         <IconCalendar className="ti" size={22} aria-hidden />
         <b>Request received</b>
         <p>{state.message}</p>
@@ -19,7 +19,7 @@ export function DemoForm() {
   }
 
   return (
-    <form className="card demo__form" action={action}>
+    <form className="demo__form" action={action}>
       <label className="field"><span>Name</span><input className="input" name="name" required autoComplete="name" /></label>
       <label className="field"><span>Work email</span><input className="input" name="email" type="email" required autoComplete="email" /></label>
       <div className="demo__row">
@@ -31,7 +31,7 @@ export function DemoForm() {
       </div>
       <label className="field"><span>Anything we should know?</span><textarea className="input" name="message" rows={3} /></label>
       {state && !state.ok ? <p className="demo__error" role="alert">{state.message}</p> : null}
-      <button className="squish squish--block" disabled={pending}>{pending ? "Sending…" : "Request a demo"}</button>
+      <button className="action" disabled={pending}>{pending ? "Sending…" : "Request a demo"}</button>
     </form>
   );
 }

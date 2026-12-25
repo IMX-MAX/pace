@@ -1,25 +1,26 @@
 import Link from "next/link";
-import { AuthShowcase } from "@/components/auth/auth-showcase";
 import { PaceLogo } from "@/components/brand/pace-logo";
+import { TileWall } from "@/components/art/tile-wall";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 export default function AccountLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="auth-split pace">
-      <div className="auth-split__main">
-        <header className="auth-split__head">
-          <Link href="/" className="pace-lockup" aria-label="Pace home"><PaceLogo /></Link>
-          <ThemeToggle className="icon-btn" />
+    <div className="landing door">
+      <div className="door__main">
+        <header className="door__head">
+          <Link href="/" aria-label="Pace home">
+            <PaceLogo title="" />
+          </Link>
+          <ThemeToggle className="mast__icon" />
         </header>
-        <main className="auth-split__form">{children}</main>
-        <footer className="auth-split__foot">
-          <span>© Pace</span>
-          <Link href="/pricing">Pricing</Link>
-          <Link href="/faq">FAQ</Link>
-          <Link href="/demo">Book a demo</Link>
-        </footer>
+        <main className="door__form">{children}</main>
+        <p className="door__legal">
+          By continuing you agree to our <Link href="/terms">terms</Link> and <Link href="/privacy">privacy policy</Link>.
+        </p>
       </div>
-      <AuthShowcase />
+      <div className="door__light">
+        <TileWall wall="panel" />
+      </div>
     </div>
   );
 }

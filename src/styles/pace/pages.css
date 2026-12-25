@@ -35,7 +35,7 @@
 .ladder b { font-size: 13px; font-weight: 500; }
 .ladder span { font-size: 11px; color: var(--muted-foreground); font-family: var(--font-mono); }
 .series { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
-.series > div { height: 40px; border-radius: 10px; display: flex; align-items: flex-end; padding: 6px 8px; font-size: 11px; font-weight: 600; color: #fff; }
+.series > div { height: 40px; border-radius: 6px; display: flex; align-items: flex-end; padding: 6px 8px; font-size: 11px; font-weight: 500; color: #fff; }
 .accents { display: flex; gap: 8px; flex-wrap: wrap; }
 .accent-pick { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px 0 8px; border: 0; border-radius: var(--radius-pill);
   background: var(--well); box-shadow: var(--shadow-well); font-size: 13px; cursor: pointer; transition: scale var(--dur-hover) var(--ease-out); }
@@ -76,7 +76,7 @@
 .kpi__top svg { width: 15px; height: 15px; }
 .kpi__spark { height: 32px; margin-top: 4px; }
 .panel__head { display: flex; align-items: center; gap: 8px; padding: 14px 16px 0; }
-.panel__head h3 { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+.panel__head h3 { margin: 0; font-size: 14px; font-weight: 500; letter-spacing: -0.01em; }
 .panel__body { padding: 12px 16px 16px; }
 
 @media (max-width: 1100px) { .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .g6 { grid-template-columns: repeat(3, 1fr); } }
@@ -121,15 +121,15 @@ html.full .main, html.full .main__scroll { overflow: visible; }
 .home-hero .capsule { width: auto; }
 .recent { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; text-align: left; cursor: pointer; border: 1px solid var(--border); font: inherit; color: inherit;
   transition: background-color var(--dur-hover) var(--ease-out), scale var(--dur-hover) var(--ease-out); }
-.recent:hover { background: color-mix(in oklch, var(--card), var(--foreground) 2.5%); }
+.recent:hover { background: color-mix(in srgb, var(--card), var(--foreground) 2.5%); }
 .recent:active { scale: 0.985; }
 .recent__snippet { font-size: 13px; line-height: 19px; color: var(--muted-foreground); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .project { padding: 16px; display: flex; flex-direction: column; gap: 12px; text-align: left; cursor: pointer; border: 1px solid var(--border); font: inherit; color: inherit;
   transition: background-color var(--dur-hover) var(--ease-out), scale var(--dur-hover) var(--ease-out), box-shadow var(--dur-hover); }
-.project:hover { background: color-mix(in oklch, var(--card), var(--foreground) 2.5%); }
+.project:hover { background: color-mix(in srgb, var(--card), var(--foreground) 2.5%); }
 .project:active { scale: 0.985; }
 .project[aria-current="true"] { box-shadow: var(--shadow-raised), 0 0 0 1.5px var(--primary); }
-.project__icon { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; color: #fff; }
+.project__icon { width: 32px; height: 32px; border-radius: 6px; display: grid; place-items: center; color: #fff; }
 .project__icon svg { width: 16px; height: 16px; }
 .feed { display: flex; gap: 12px; padding: 12px 16px; }
 .feed__icon { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--well); box-shadow: var(--shadow-well); color: var(--foreground-soft); flex-shrink: 0; }
@@ -149,7 +149,7 @@ html.full .main, html.full .main__scroll { overflow: visible; }
 .inspector__body { flex: 1; min-height: 0; overflow: auto; padding: 0 16px 16px; display: flex; flex-direction: column; gap: 16px; }
 .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .stat { padding: 10px 12px; border-radius: var(--radius); background: var(--well); box-shadow: var(--shadow-well); }
-.stat b { display: block; font-size: 17px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.stat b { display: block; font-size: 17px; font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .stat span { font-size: 11.5px; color: var(--muted-foreground); }
 .insp-label { font-size: 12px; font-weight: 500; color: var(--muted-foreground); margin-bottom: 4px; }
 @media (max-width: 1100px) { .main[data-inspector-open] .main__scroll { margin-right: 0; } }

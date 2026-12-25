@@ -1,4 +1,3 @@
-import { IconCircleCheckFilled } from "@/lib/icons";
 import type { Metadata } from "next";
 import { DemoForm } from "@/components/site/demo-form";
 import { PageHero } from "@/components/site/page-hero";
@@ -9,21 +8,30 @@ const expect = ["We set up one of your real jobs together", "You see the client 
 
 export default function DemoPage() {
   return (
-    <>
-      <PageHero eyebrow="Book a demo" title="See Pace with one of your own jobs." lead="Twenty minutes, on a call or on site. Bring a quote you've sent recently." />
-      <section className="pagesec" style={{ paddingTop: 0 }}>
-        <div className="wrap demo">
-          <div className="demo__side">
-            <h2>What to expect</h2>
-            <ul>
+    <PageHero
+      title="See Pace with one of your own jobs."
+      lead="Twenty minutes, on a call or on site. Bring a quote you've sent recently."
+      panel={
+        <div className="panes panes--form">
+          <div className="pane">
+            <header>
+              <h2>Request a time</h2>
+              <span className="mono">20 minutes</span>
+            </header>
+            <DemoForm />
+          </div>
+          <div className="pane">
+            <header>
+              <h2>What to expect</h2>
+            </header>
+            <ul className="pane__ticks">
               {expect.map((e) => (
-                <li key={e}><IconCircleCheckFilled className="ti" size={16} aria-hidden />{e}</li>
+                <li key={e}>{e}</li>
               ))}
             </ul>
           </div>
-          <DemoForm />
         </div>
-      </section>
-    </>
+      }
+    />
   );
 }

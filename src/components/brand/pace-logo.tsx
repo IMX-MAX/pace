@@ -1,8 +1,14 @@
 import Image from "next/image";
 
-type PaceLogoProps = { className?: string; title?: string; markOnly?: boolean };
+type PaceLogoProps = {
+  className?: string;
+  title?: string;
+  markOnly?: boolean;
+  /** `reverse` is for surfaces that are ink in both themes. */
+  tone?: "auto" | "reverse";
+};
 
-export function PaceLogo({ className = "pace-logo", title = "Pace", markOnly = false }: PaceLogoProps) {
+export function PaceLogo({ className = "pace-logo", title = "Pace", markOnly = false, tone = "auto" }: PaceLogoProps) {
   if (markOnly) {
     return (
       <Image
@@ -13,6 +19,14 @@ export function PaceLogo({ className = "pace-logo", title = "Pace", markOnly = f
         height={29}
         unoptimized
       />
+    );
+  }
+
+  if (tone === "reverse") {
+    return (
+      <span className={`${className} pace-lockup-img`}>
+        <Image src="/brand/pace-reverse.svg" alt={title} width={112} height={33} unoptimized />
+      </span>
     );
   }
 

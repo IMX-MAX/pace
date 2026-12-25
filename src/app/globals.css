@@ -9,16 +9,18 @@
 @import "../styles/pace/landing2.css" layer(components);
 @import "../styles/site.css" layer(components);
 @import "../styles/pace/marketing.css" layer(components);
+@import "../styles/pace/home.css" layer(components);
 @import "../styles/app.css" layer(components);
 @import "../styles/controls.css" layer(components);
 @import "../styles/photos.css" layer(components);
 @import "../styles/dashboard.css" layer(components);
+@import "../styles/pace/product.css" layer(components);
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: InterVariable, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --font-sans: "Pace Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: "Pace Mono", Menlo, Consolas, "Liberation Mono", monospace;
   --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
   --ease-glide: cubic-bezier(0.32, 0.72, 0, 1);
 }

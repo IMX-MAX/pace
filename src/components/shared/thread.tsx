@@ -1,6 +1,7 @@
 "use client";
 
-import { IconAlertCircleFilled, IconArrowUp, IconMessageCircle } from "@/lib/icons";
+import { AsciiArt } from "@/components/art/ascii-art";
+import { IconAlertCircleFilled, IconArrowUp, } from "@/lib/icons";
 import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import { useToast } from "@/components/ui/toast";
 import type { ActionResult } from "@/server/result";
@@ -60,7 +61,7 @@ export function Thread({ items, me, send, otherName, disabled, placeholder, onOp
       <div className="thread__list" ref={scroller}>
         {list.length === 0 && (
           <div className="thread__empty">
-            <span className="thread__empty-icon"><IconMessageCircle className="ti" size={20} aria-hidden /></span>
+            <AsciiArt name="chat" />
             <b>No messages yet</b>
             <span>Questions and updates about this job go here, so you both keep the same history.</span>
           </div>
