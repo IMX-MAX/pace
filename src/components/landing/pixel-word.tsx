@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-const FACE = 'italic 700 72px Georgia, "Liberation Serif", "Times New Roman", serif';
+const FACE = 'italic 700 72px "Pace Serif", Georgia, "Times New Roman", serif';
 
 /* One display word, pixelated, as the brand kit reserves the effect. */
 export function PixelWord({ text }: { text: string }) {
@@ -27,7 +27,7 @@ export function PixelWord({ text }: { text: string }) {
       const ctx = el.getContext("2d");
       if (!sctx || !ctx) return;
       sctx.clearRect(0, 0, small.width, small.height);
-      sctx.font = `italic 700 ${Math.round(small.height * 0.78)}px Georgia, "Liberation Serif", "Times New Roman", serif`;
+      sctx.font = `italic 700 ${Math.round(small.height * 0.78)}px "Pace Serif", Georgia, "Times New Roman", serif`;
       sctx.textBaseline = "alphabetic";
       const dark = document.documentElement.classList.contains("dark");
       const grad = sctx.createLinearGradient(0, 0, small.width, 0);
@@ -47,6 +47,7 @@ export function PixelWord({ text }: { text: string }) {
     };
 
     draw();
+    document.fonts?.load(FACE).then(draw);
     document.fonts?.ready.then(draw);
     const observer = new MutationObserver(draw);
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });

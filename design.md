@@ -34,7 +34,7 @@ Ink on Signal for button text. Pair each status colour with a written label.
 | Body | Helvetica Neue Regular | 18 / 1.45, tracking `-0.02em` |
 | Label | Menlo Regular | 12–14, uppercase |
 
-Fonts are not bundled. Stacks: `"Helvetica Neue", Helvetica, Arial, sans-serif`, `Georgia, "Times New Roman", serif`, `Menlo, Consolas, monospace`.
+The brand kit does not bundle fonts. The site uses Helvetica Neue, Menlo, and Georgia when they are installed, and loads open fallbacks only when they are missing. Georgia stays reserved for the pixel word.
 
 ## Logo
 
@@ -42,7 +42,7 @@ Use Pace-Signal on light surfaces and Pace-Reverse on dark ones. Full logo at 10
 
 ## Shape
 
-Primary actions: Signal fill, ink label, 6px radius, 14px 22px padding. Record cards: chalk, 1px mortar edge, 8px radius. The phone is a physical device: metal rim, side keys, Dynamic Island, status bar, home indicator. The screen is a flat chalk surface with no grain.
+Primary actions: Signal fill, ink label, 6px radius, 14px 22px padding. Record cards: chalk, 1px mortar edge, 8px radius. The phone is a physical device: metal rim, side keys, Dynamic Island, status bar, home indicator. Screen corners follow the iPhone 17 display radius of 62 pt on a 402 pt wide screen. The screen is a flat chalk surface with no grain.
 
 ## Marketing
 
