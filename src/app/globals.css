@@ -8,6 +8,7 @@
 @import "../styles/pace/landing.css" layer(components);
 @import "../styles/pace/landing2.css" layer(components);
 @import "../styles/site.css" layer(components);
+@import "../styles/pace/marketing.css" layer(components);
 @import "../styles/app.css" layer(components);
 @import "../styles/controls.css" layer(components);
 @import "../styles/photos.css" layer(components);

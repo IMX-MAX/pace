@@ -46,7 +46,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="lsec lsec--tight" id="sides">
+      <section className="lsec lsec--vault" id="sides">
         <div className="wrap">
           <SectionHead label="Built for both sides" title="What you keep private stays private.">
             <p>Contractors get a real back office. Clients get one calm page they can open from any phone.</p>

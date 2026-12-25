@@ -10,6 +10,8 @@ export function RevealObserver() {
 
   useEffect(() => {
     const springs: Spring[] = [];
+    let io: IntersectionObserver | undefined;
+    let raf = 0;
     const count = (el: HTMLElement) => {
       const to = Number(el.dataset.count);
       const pre = el.dataset.prefix ?? "";
@@ -18,20 +20,27 @@ export function RevealObserver() {
       springs.push(s);
       s.to(to);
     };
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (!e.isIntersecting) continue;
-          e.target.classList.add("in");
-          e.target.querySelectorAll<HTMLElement>("[data-count]").forEach(count);
-          io.unobserve(e.target);
-        }
-      },
-      { threshold: 0.2, rootMargin: "0px 0px -8% 0px" },
-    );
-    document.querySelectorAll("[data-reveal], .words").forEach((el) => io.observe(el));
+    const start = () => {
+      io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (!e.isIntersecting) continue;
+            e.target.classList.add("in");
+            e.target.querySelectorAll<HTMLElement>("[data-count]").forEach(count);
+            io?.unobserve(e.target);
+          }
+        },
+        { threshold: 0.2, rootMargin: "0px 0px -8% 0px" },
+      );
+      document.querySelectorAll("[data-reveal], .words").forEach((el) => io?.observe(el));
+    };
+    /* Wait until streamed markup has hydrated. Adding `in` earlier races cacheComponents. */
+    raf = requestAnimationFrame(() => {
+      raf = requestAnimationFrame(start);
+    });
     return () => {
-      io.disconnect();
+      cancelAnimationFrame(raf);
+      io?.disconnect();
       springs.forEach((s) => s.stop());
     };
   }, [pathname]);

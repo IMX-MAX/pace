@@ -2,66 +2,16 @@
 
 import { IconArrowRight, IconCalendar, IconCameraFilled, IconCircleCheckFilled } from "@/lib/icons";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
-import { clamp } from "@/lib/format";
-import { prefersReducedMotion } from "@/lib/motion/spring";
-import { Blueprint } from "./blueprint";
 import { HeroPhone } from "./hero-phone";
 
 export function Hero() {
-  const hero = useRef<HTMLElement>(null);
-  const bg = useRef<HTMLDivElement>(null);
-  const stage = useRef<HTMLDivElement>(null);
-  const inner = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const h = hero.current, b = bg.current, s = stage.current, i = inner.current;
-    if (!h || !b || !s || !i || prefersReducedMotion()) return;
-    let raf = 0;
-    let px = 0, py = 0, mx = 0, my = 0;
-    const paint = () => {
-      raf = 0;
-      b.style.setProperty("--mx", `${mx}px`);
-      b.style.setProperty("--my", `${my}px`);
-      s.style.setProperty("--px", px.toFixed(3));
-      s.style.setProperty("--py", py.toFixed(3));
-      i.style.setProperty("--h", String(clamp(window.scrollY / (window.innerHeight * 0.8))));
-    };
-    const kick = () => {
-      if (!raf) raf = requestAnimationFrame(paint);
-    };
-    const fine = window.matchMedia("(pointer: fine)").matches;
-    const onMove = (e: PointerEvent) => {
-      const r = h.getBoundingClientRect(), sr = s.getBoundingClientRect();
-      mx = e.clientX - r.left;
-      my = e.clientY - r.top;
-      px = clamp((e.clientX - (sr.left + sr.width / 2)) / (sr.width / 2), -1, 1);
-      py = clamp((e.clientY - (sr.top + sr.height / 2)) / (sr.height / 2), -1, 1);
-      kick();
-    };
-    const onLeave = () => {
-      px = py = 0;
-      kick();
-    };
-    if (fine) {
-      h.addEventListener("pointermove", onMove);
-      h.addEventListener("pointerleave", onLeave);
-    }
-    window.addEventListener("scroll", kick, { passive: true });
-    return () => {
-      cancelAnimationFrame(raf);
-      h.removeEventListener("pointermove", onMove);
-      h.removeEventListener("pointerleave", onLeave);
-      window.removeEventListener("scroll", kick);
-    };
-  }, []);
-
   return (
-    <section className="hero2" id="top" ref={hero}>
-      <div className="hero2__bg" ref={bg} aria-hidden>
-        <Blueprint />
+    <section className="hero2" id="top">
+      <div className="hero2__bg" aria-hidden>
+        <span className="hero2__glow hero2__glow--warm" />
+        <span className="hero2__glow hero2__glow--cool" />
       </div>
-      <div className="hero__inner" ref={inner}>
+      <div className="hero__inner">
         <div className="wrap hero2__grid">
           <div>
             <h1 className="rise">
@@ -81,7 +31,7 @@ export function Hero() {
               </Link>
             </div>
           </div>
-          <div className="stage rise" style={{ "--i": 2 } as React.CSSProperties} ref={stage}>
+          <div className="stage rise" style={{ "--i": 2 } as React.CSSProperties}>
             <div className="chip glass" style={{ "--z": -22, "--t": "6s", left: "-10%", top: "30%" } as React.CSSProperties}>
               <div>
                 <span className="chip__ico">

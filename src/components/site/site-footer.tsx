@@ -38,6 +38,9 @@ export function SiteFooter() {
               </div>
             ))}
           </div>
+          <div className="lfoot__word" aria-hidden>
+            Pace
+          </div>
           <div className="lfoot__base">
             <span>© 2026 Pace Labs Inc. Made in Toronto.</span>
             <span className="spacer" />
