@@ -1,11 +1,13 @@
 import { loadNotifications } from "@/server/queries/messages";
-import { type Job, jobLabel, loadOrg } from "@/server/queries/org";
+import { clientFirstName, type Job, jobLabel, loadOrg } from "@/server/queries/org";
 import { readPrefs } from "@/content/preferences";
 import { STATUS_LABEL } from "@/content/project-status";
 import { requireMember } from "@/server/session";
 import { CommandPalette, type SearchItem } from "./command-palette";
 import { LiveRefresh } from "@/components/shared/live-refresh";
 import { MobileNav } from "./mobile-nav";
+import { Assistant } from "./assistant/assistant";
+import { QuickAdd } from "./quick-add";
 import { ScrollEdge } from "./scroll-edge";
 import { Sidebar } from "./sidebar";
 
@@ -13,6 +15,7 @@ export async function ContractorShell({ children }: { children: React.ReactNode 
   const { org, member } = await requireMember();
   const prefs = readPrefs(org.prefs);
   const [jobs, bell] = await Promise.all([loadOrg(org.id), loadNotifications(org.id)]);
+  const open = jobs.filter((j) => j.project.status !== "complete").map((j) => ({ id: j.project.id, label: jobLabel(j), first: clientFirstName(j) }));
   return (
     <div className="app pace">
       <Sidebar
@@ -31,6 +34,8 @@ export async function ContractorShell({ children }: { children: React.ReactNode 
       <ScrollEdge />
       {prefs.liveUpdates && <LiveRefresh />}
       <MobileNav bell={bell} />
+      <QuickAdd jobs={open} photos={prefs.photos} costs={prefs.costs} />
+      <Assistant jobs={open} />
       <CommandPalette items={searchIndex(jobs)} />
     </div>
   );

@@ -1,10 +1,11 @@
 import "server-only";
+import { todayString } from "@/lib/dates";
 import { and, asc, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { cache } from "react";
 import { getDb, schema } from "@/db";
 import { agreedTotals, progressOf, taxOn } from "../totals";
 
-const { projects, clients, phases, quotes, quoteSections, quoteLineItems, changeOrders, decisions } = schema;
+const { projects, clients, phases, quotes, quoteSections, quoteLineItems, changeOrders, decisions, selections, todos, progressInvoices, dailyLogs } = schema;
 
 export type Phase = typeof phases.$inferSelect;
 export type ChangeOrder = typeof changeOrders.$inferSelect;
@@ -22,7 +23,7 @@ export const loadOrg = cache(async (orgId: string) => {
   const ids = rows.map((r) => r.project.id);
   if (!ids.length) return [];
 
-  const [phaseRows, quoteRows, sums, changeRows, decisionRows] = await Promise.all([
+  const [phaseRows, quoteRows, sums, changeRows, decisionRows, selectionRows, todoRows, dueRows, loggedRows] = await Promise.all([
     db.select().from(phases).where(inArray(phases.projectId, ids)).orderBy(asc(phases.position)),
     db.select().from(quotes).where(inArray(quotes.projectId, ids)).orderBy(desc(quotes.createdAt)),
     db
@@ -34,6 +35,10 @@ export const loadOrg = cache(async (orgId: string) => {
       .groupBy(quotes.id),
     db.select().from(changeOrders).where(inArray(changeOrders.projectId, ids)).orderBy(asc(changeOrders.number)),
     db.select().from(decisions).where(and(inArray(decisions.projectId, ids), isNull(decisions.decidedAt))).orderBy(asc(decisions.createdAt)),
+    db.select().from(selections).where(and(inArray(selections.projectId, ids), isNull(selections.decidedAt))).orderBy(asc(selections.createdAt)),
+    db.select().from(todos).where(and(inArray(todos.projectId, ids), isNull(todos.doneAt))).orderBy(sql`${todos.dueOn} asc nulls last`, asc(todos.createdAt)),
+    db.select().from(progressInvoices).where(and(inArray(progressInvoices.projectId, ids), eq(progressInvoices.status, "sent"))).orderBy(asc(progressInvoices.dueOn)),
+    db.select({ projectId: dailyLogs.projectId }).from(dailyLogs).where(and(inArray(dailyLogs.projectId, ids), eq(dailyLogs.day, todayString()))),
   ]);
   const subtotal = new Map(sums.map((s) => [s.quoteId, Number(s.subtotal)]));
 
@@ -42,6 +47,7 @@ export const loadOrg = cache(async (orgId: string) => {
     const quoteRow = quoteRows.find((q) => q.projectId === project.id) ?? null;
     const changes = changeRows.filter((c) => c.projectId === project.id);
     const open = decisionRows.filter((d) => d.projectId === project.id);
+    const picks = selectionRows.filter((d) => d.projectId === project.id);
     const quoteSubtotal = quoteRow ? (subtotal.get(quoteRow.id) ?? 0) : 0;
     const totals = agreedTotals(quoteRow?.status === "approved" ? quoteSubtotal : 0, changes);
     const current = ps.find((p) => p.status === "active") ?? null;
@@ -57,7 +63,11 @@ export const loadOrg = cache(async (orgId: string) => {
       changes,
       totals,
       openDecisions: open,
-      waitingOnClient: open.length + totals.pending.length,
+      openSelections: picks,
+      openTodos: todoRows.filter((t) => t.projectId === project.id),
+      unpaid: dueRows.filter((i) => i.projectId === project.id),
+      loggedToday: loggedRows.some((l) => l.projectId === project.id),
+      waitingOnClient: open.length + picks.length + totals.pending.length,
     };
   });
 });

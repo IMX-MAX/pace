@@ -14,6 +14,11 @@ export function todayString(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: APP_TIME_ZONE }).format(new Date());
 }
 
+/** The calendar day a moment falls on, in the contractor's zone. */
+export function dayInZone(at: Date): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: APP_TIME_ZONE }).format(at);
+}
+
 export function addDays(value: string, days: number): string {
   const d = toDay(value);
   d.setUTCDate(d.getUTCDate() + days);

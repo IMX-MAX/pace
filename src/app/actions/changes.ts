@@ -5,6 +5,7 @@ import { getDb, schema } from "@/db";
 import { int, money, pickIcon, requiredText, text } from "@/server/form";
 import { type ActionResult, attempt, UserError } from "@/server/result";
 import { refreshRecord } from "@/server/revalidate";
+import { reopenSelection } from "@/server/selections";
 import { memberForAction, projectForAction } from "@/server/session";
 
 /** CO numbers count up per job. The unique index catches a race and we retry once. */
@@ -55,6 +56,7 @@ export async function withdrawChange(changeId: string): Promise<ActionResult> {
     if (!row) throw new UserError("That change doesn't exist anymore.");
     if (row.change.status !== "pending") throw new UserError(`CO-${row.change.number} was already ${row.change.status}.`);
     await db.update(schema.changeOrders).set({ status: "withdrawn", decidedAt: new Date() }).where(and(eq(schema.changeOrders.id, changeId), eq(schema.changeOrders.status, "pending")));
+    await reopenSelection(changeId);
     refreshRecord(row.project.clientLinkToken);
   });
 }

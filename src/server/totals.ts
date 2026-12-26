@@ -46,3 +46,12 @@ export function progressOf(phases: Phase[]): number {
   const score = phases.reduce((a, p) => a + (p.status === "done" ? 1 : p.status === "active" ? 0.5 : 0), 0);
   return Math.round((score / phases.length) * 100);
 }
+
+/** What has been billed and paid so far against the agreed total, tax included. */
+export function billingOf(agreed: number, taxRateBps: number, invoices: { amountCents: number; status: string }[], payments: { amountCents: number }[]) {
+  const total = agreed + taxOn(agreed, taxRateBps);
+  const open = invoices.filter((i) => i.status === "sent").reduce((a, i) => a + i.amountCents, 0);
+  const paid = payments.reduce((a, p) => a + p.amountCents, 0);
+  // Money already in, plus money asked for, is spoken for. Only the rest can go on a new invoice.
+  return { total, open, paid, left: Math.max(0, total - paid - open) };
+}

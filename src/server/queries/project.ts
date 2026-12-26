@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { lineTotal } from "@/lib/money";
 import { agreedTotals, progressOf, sumItems, taxOn } from "../totals";
@@ -31,7 +31,7 @@ export type QuoteRecord = NonNullable<Awaited<ReturnType<typeof loadQuote>>>;
 /** The shared record: what both the contractor and the client can see. */
 export async function loadSharedRecord(projectId: string) {
   const db = getDb();
-  const [[row], quote, phases, photos, changes, decisions, [invoice], payments] = await Promise.all([
+  const [[row], quote, phases, photos, changes, decisions, [invoice], payments, progressInvoices, picks, options] = await Promise.all([
     db.select({ project: s.projects, client: s.clients }).from(s.projects).leftJoin(s.clients, eq(s.clients.id, s.projects.clientId)).where(eq(s.projects.id, projectId)).limit(1),
     loadQuote(projectId),
     db.select().from(s.phases).where(eq(s.phases.projectId, projectId)).orderBy(asc(s.phases.position)),
@@ -44,11 +44,20 @@ export async function loadSharedRecord(projectId: string) {
     db.select().from(s.decisions).where(eq(s.decisions.projectId, projectId)).orderBy(asc(s.decisions.createdAt)),
     db.select().from(s.invoices).where(eq(s.invoices.projectId, projectId)).limit(1),
     db.select().from(s.payments).where(eq(s.payments.projectId, projectId)).orderBy(asc(s.payments.receivedOn)),
+    db.select().from(s.progressInvoices).where(eq(s.progressInvoices.projectId, projectId)).orderBy(asc(s.progressInvoices.sentAt)),
+    db.select().from(s.selections).where(eq(s.selections.projectId, projectId)).orderBy(asc(s.selections.createdAt)),
+    db
+      .select({ id: s.selectionOptions.id, selectionId: s.selectionOptions.selectionId, name: s.selectionOptions.name, priceCents: s.selectionOptions.priceCents })
+      .from(s.selectionOptions)
+      .innerJoin(s.selections, eq(s.selections.id, s.selectionOptions.selectionId))
+      .where(eq(s.selections.projectId, projectId))
+      .orderBy(asc(s.selectionOptions.position)),
   ]);
   if (!row) return null;
   const lines = invoice
     ? await db.select().from(s.invoiceLines).where(eq(s.invoiceLines.invoiceId, invoice.id)).orderBy(asc(s.invoiceLines.position))
     : [];
+  const selections = picks.map((p) => ({ ...p, options: options.filter((o) => o.selectionId === p.id) }));
   const approvedQuote = quote?.status === "approved" ? quote : null;
   return {
     ...row,
@@ -61,6 +70,9 @@ export async function loadSharedRecord(projectId: string) {
     changes,
     decisions,
     openDecisions: decisions.filter((d) => !d.decidedAt),
+    selections,
+    openSelections: selections.filter((x) => !x.decidedAt),
+    progressInvoices,
     totals: agreedTotals(approvedQuote?.subtotal ?? 0, changes),
     invoice: invoice ? { ...invoice, lines } : null,
     payments,
@@ -72,12 +84,35 @@ export type SharedRecord = NonNullable<Awaited<ReturnType<typeof loadSharedRecor
 /** Contractor-only: costs, receipts and notes. Never call this from the client link. */
 export async function loadPrivateRecord(projectId: string) {
   const db = getDb();
-  const [costs, notes] = await Promise.all([
+  const [costs, notes, todos, budgets] = await Promise.all([
     db.select().from(s.jobCosts).where(eq(s.jobCosts.projectId, projectId)).orderBy(desc(s.jobCosts.incurredOn), desc(s.jobCosts.createdAt)),
     db.select().from(s.internalNotes).where(eq(s.internalNotes.projectId, projectId)).orderBy(desc(s.internalNotes.createdAt)),
+    db.select().from(s.todos).where(eq(s.todos.projectId, projectId)).orderBy(sql`${s.todos.dueOn} asc nulls last`, asc(s.todos.createdAt)),
+    db.select().from(s.sectionBudgets).where(eq(s.sectionBudgets.projectId, projectId)),
   ]);
-  return { costs, notes, spent: costs.reduce((a, c) => a + c.amountCents, 0) };
+  return { costs, notes, todos, budgets, spent: costs.reduce((a, c) => a + c.amountCents, 0) };
 }
+
+/** Daily logs, newest first. The client link must ask for shared ones only. */
+export async function loadLogs(projectId: string, { sharedOnly }: { sharedOnly: boolean }) {
+  return getDb()
+    .select({ id: s.dailyLogs.id, day: s.dailyLogs.day, crew: s.dailyLogs.crew, weather: s.dailyLogs.weather, work: s.dailyLogs.work, delays: s.dailyLogs.delays, shared: s.dailyLogs.shared, author: s.members.name })
+    .from(s.dailyLogs)
+    .leftJoin(s.members, eq(s.members.id, s.dailyLogs.authorId))
+    .where(and(eq(s.dailyLogs.projectId, projectId), sharedOnly ? eq(s.dailyLogs.shared, true) : undefined))
+    .orderBy(desc(s.dailyLogs.day), desc(s.dailyLogs.createdAt));
+}
+export type DailyLog = Awaited<ReturnType<typeof loadLogs>>[number];
+
+/** File details without their contents. The client link must ask for shared ones only. */
+export async function loadFiles(projectId: string, { sharedOnly }: { sharedOnly: boolean }) {
+  return getDb()
+    .select({ id: s.projectFiles.id, name: s.projectFiles.name, kind: s.projectFiles.kind, sizeBytes: s.projectFiles.sizeBytes, shared: s.projectFiles.shared, createdAt: s.projectFiles.createdAt })
+    .from(s.projectFiles)
+    .where(and(eq(s.projectFiles.projectId, projectId), sharedOnly ? eq(s.projectFiles.shared, true) : undefined))
+    .orderBy(desc(s.projectFiles.createdAt));
+}
+export type JobFile = Awaited<ReturnType<typeof loadFiles>>[number];
 
 export async function projectInOrg(orgId: string, projectId: string) {
   if (!/^[0-9a-f-]{36}$/i.test(projectId)) return null;

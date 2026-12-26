@@ -2,6 +2,7 @@ import { EmptyArt } from "@/components/art/empty-art";
 import { IconCalendarFilled } from "@/lib/icons";
 import type { Metadata } from "next";
 import { ScheduleBoard } from "@/components/schedule/schedule-board";
+import { PageLead } from "@/components/app/job/job-hero";
 import { Page, Topbar } from "@/components/app/topbar";
 import { readPrefs } from "@/content/preferences";
 import { loadOrg } from "@/server/queries/org";
@@ -18,8 +19,7 @@ export default async function SchedulePage() {
       <Topbar>
         <span className="tpill"><IconCalendarFilled className="ti" size={16} aria-hidden />Schedule</span>
       </Topbar>
-      <Page>
-        <header className="dash-head rise"><div><h1 className="t-title" style={{ margin: 0 }}>Schedule</h1><p>Every open job on one timeline. Amber means a phase is late or waiting on a client decision.</p></div></header>
+      <Page lead={<PageLead scene="site" title="Schedule" sub="Every open job on one timeline. Amber means a phase is late or waiting on a client decision." />}>
         <section className="card card--stack">
           {jobs.length === 0 ? (
             <div className="empty"><EmptyArt scene="site" /><p>Start a job and its phases show up here.</p></div>

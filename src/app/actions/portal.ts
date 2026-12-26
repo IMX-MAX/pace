@@ -1,11 +1,13 @@
 "use server";
 
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { addDays } from "@/lib/dates";
 import { type ActionResult, attempt, UserError } from "@/server/result";
 import { notify } from "@/server/notify";
 import { refreshRecord } from "@/server/revalidate";
+import { reopenSelection } from "@/server/selections";
+import { cents } from "@/lib/money";
 
 /* The client link has no account: the unguessable token is the credential, checked on every call. */
 
@@ -52,6 +54,7 @@ export async function decideChange(token: string, changeId: string, decision: "a
       if (decision === "approved" && change.scheduleDays && project.finishesOn) {
         await db.update(schema.projects).set({ finishesOn: addDays(project.finishesOn, change.scheduleDays) }).where(eq(schema.projects.id, project.id));
       }
+      if (decision === "declined") await reopenSelection(change.id);
       await notify(project, decision === "approved" ? "change_approved" : "change_declined", `CO-${change.number} ${decision}: ${change.title}`, "changes");
       refreshRecord(token);
     },
@@ -79,6 +82,50 @@ export async function answerDecision(token: string, decisionId: string, choice: 
     },
     `Saved: ${choice}`,
   );
+}
+
+/** Saves a pick. When it costs more or less than the allowance, the difference goes out as a change the client still has to approve. */
+export async function pickSelection(token: string, selectionId: string, optionId: string): Promise<ActionResult<{ difference: number }>> {
+  return attempt("pickSelection", async () => {
+    const project = await projectByToken(token);
+    const db = getDb();
+    const s = schema.selections;
+    const o = schema.selectionOptions;
+    const [row] = await db
+      .select({ selection: s, option: o })
+      .from(s)
+      .innerJoin(o, and(eq(o.selectionId, s.id), eq(o.id, optionId)))
+      .where(and(eq(s.id, selectionId), eq(s.projectId, project.id)))
+      .limit(1);
+    if (!row) throw new UserError("This selection was withdrawn. Refresh to see the latest.");
+    const [saved] = await db.update(s).set({ chosenOptionId: optionId, decidedAt: new Date() }).where(and(eq(s.id, selectionId), isNull(s.decidedAt))).returning({ id: s.id });
+    if (!saved) throw new UserError("You already picked this one.");
+    const difference = row.option.priceCents - row.selection.allowanceCents;
+    if (difference) {
+      const co = schema.changeOrders;
+      const insert = () =>
+        db
+          .insert(co)
+          .values({
+            projectId: project.id,
+            title: `${row.selection.title}: ${row.option.name}`.slice(0, 180),
+            description: `${row.option.name} is ${cents(row.option.priceCents)}. The quote allows ${cents(row.selection.allowanceCents)}.`,
+            amountCents: difference,
+            number: sql`(select coalesce(max(${co.number}), 0) + 1 from ${co} where ${co.projectId} = ${project.id})`,
+          })
+          .returning({ id: co.id });
+      try {
+        const [change] = await insert().catch(insert);
+        await db.update(s).set({ changeOrderId: change.id }).where(eq(s.id, selectionId));
+      } catch (error) {
+        await db.update(s).set({ chosenOptionId: null, decidedAt: null }).where(eq(s.id, selectionId));
+        throw error;
+      }
+    }
+    await notify(project, "decision_answered", `${row.selection.title}: ${row.option.name}`, "changes");
+    refreshRecord(token);
+    return { difference };
+  });
 }
 
 /** Lets the contractor see when the client first opened a sent quote. */

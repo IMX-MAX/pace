@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import { FaqList } from "@/components/landing/faq-list";
 import { TileWall } from "@/components/art/tile-wall";
 import { PricingTiers } from "@/components/landing/pricing-tiers";
+import { PriceCompare } from "@/components/landing/price-compare";
 import { PageHero } from "@/components/site/page-hero";
 import { faqGroups } from "@/content/faq";
 import { billingFacts, comparison } from "@/content/pricing";
 
 export const metadata: Metadata = {
   title: "Pricing",
-  description: "The Pace plan is $60 a month, or $50 a month billed annually, for a crew of three. Clients are always free.",
+  description: "The Pace plan is $60 CAD a month, or $50 CAD a month billed annually, for a crew of three. Clients are always free.",
 };
 
 function Cell({ v }: { v: string | boolean }) {
@@ -70,7 +71,7 @@ function YearCard() {
 export default function PricingPage() {
   return (
     <>
-      <PageHero title="Simple pricing. Clients are always free." lead="One plan for small crews, and a custom plan for builders running many. Every plan includes unlimited jobs and client links." />
+      <PageHero title="Simple pricing. Clients are always free." lead="One plan for small crews, and a custom plan for builders running many. Every plan includes unlimited jobs and client links. Prices are in Canadian dollars." />
       <div className="wrap tiers-page">
         <PricingTiers light={<TileWall wall="card" />} />
       </div>
@@ -110,6 +111,8 @@ export default function PricingPage() {
           </table>
         </div>
       </section>
+
+      <PriceCompare />
 
       <section className="band">
         <div className="wrap billing">

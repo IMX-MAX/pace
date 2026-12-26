@@ -2,7 +2,7 @@
 
 import { IconCheck, IconX } from "@/lib/icons";
 import { useEffect, useState, useTransition } from "react";
-import { answerDecision, approveQuote, decideChange, markQuoteViewed } from "@/app/actions/portal";
+import { answerDecision, approveQuote, decideChange, markQuoteViewed, pickSelection } from "@/app/actions/portal";
 import { ActionButton } from "@/components/app/action-button";
 import { useToast } from "@/components/ui/toast";
 
@@ -24,6 +24,30 @@ export function ApproveQuoteButton({ token, quoteId, total }: { token: string; q
     <ActionButton run={() => approveQuote(token, quoteId)} className="btn btn--good" pendingLabel="Approving…" confirm={{ title: `Approve this quote for ${total}?`, body: "Your contractor will schedule the work. After this, the total only changes through changes you approve.", confirmLabel: "Approve quote", tone: "good" }} success="Quote approved. Your contractor will schedule the work">
       <IconCheck className="ti" size={16} aria-hidden />Approve quote
     </ActionButton>
+  );
+}
+
+export type PickOption = { id: string; name: string; price: string; difference: string | null };
+
+/** Options for one selection. A pick that differs from the allowance says so before it's made. */
+export function PickButtons({ token, id, options, preview }: { token: string; id: string; options: PickOption[]; preview: boolean }) {
+  return (
+    <div className="picks">
+      {options.map((o) => (
+        <ActionButton
+          key={o.id}
+          run={() => pickSelection(token, id, o.id)}
+          disabled={preview}
+          className="picks__opt"
+          confirm={{ title: `Pick ${o.name}?`, body: o.difference ? `It's ${o.price}, which is ${o.difference} against the allowance. You'll get that as a change to approve before it counts.` : "It's covered by your quote, so your total stays the same.", confirmLabel: "Pick this", tone: "good" }}
+          success={o.difference ? "Saved. Approve the price difference above" : "Saved. Your total stays the same"}
+        >
+          <b>{o.name}</b>
+          <span className="num">{o.price}</span>
+          <span className="t-caption muted num">{o.difference ?? "Covered by your quote"}</span>
+        </ActionButton>
+      ))}
+    </div>
   );
 }
 

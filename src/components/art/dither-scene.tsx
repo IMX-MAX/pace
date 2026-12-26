@@ -30,10 +30,12 @@ type DitherSceneProps = {
   className?: string;
   /** An ellipse of clear paper for content to sit in: centre x, y and radii, as shares of the box. */
   clear?: [number, number, number, number];
+  /** Dot size in CSS pixels. Small drawings need finer dots. */
+  cell?: number;
 };
 
 /** A quiet, slow drawing behind content. Its ink is the element's text colour. Decorative only. */
-export function DitherScene({ scene, className = "", clear }: DitherSceneProps) {
+export function DitherScene({ scene, className = "", clear, cell = CELL }: DitherSceneProps) {
   const ref = useRef<HTMLCanvasElement>(null);
   const hole = clear?.join(" ") ?? "";
 
@@ -70,8 +72,8 @@ export function DitherScene({ scene, className = "", clear }: DitherSceneProps) 
 
     const size = () => {
       const box = canvas.getBoundingClientRect();
-      const w = Math.round(box.width / CELL);
-      const h = Math.round(box.height / CELL);
+      const w = Math.round(box.width / cell);
+      const h = Math.round(box.height / cell);
       // The pen is new on every mount while the canvas can outlive one: a page kept alive and shown again
       // comes back at its old size. So the pen's size, not the canvas's, says whether there's work to do.
       if (!w || !h || (w === pen.canvas.width && h === pen.canvas.height && w === canvas.width && h === canvas.height)) return;
@@ -121,7 +123,7 @@ export function DitherScene({ scene, className = "", clear }: DitherSceneProps) 
       document.removeEventListener("visibilitychange", run);
       still.removeEventListener("change", run);
     };
-  }, [scene, hole]);
+  }, [scene, hole, cell]);
 
   return <canvas ref={ref} className={`dither ${className}`} aria-hidden />;
 }

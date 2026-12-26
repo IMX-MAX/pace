@@ -1,7 +1,8 @@
 import type { ThreadItem } from "@/components/shared/thread";
 import { job, outletChange, pastChanges, quoteSections, quoteTotal } from "@/content/sample-job";
 import type { ChangeOrder } from "@/server/queries/org";
-import { agreedTotals, sumItems, taxOn } from "@/server/totals";
+import type { BudgetRow, InvoiceRow, LogItem } from "@/components/app/job/money";
+import { agreedTotals, splitPayments, sumItems, taxOn } from "@/server/totals";
 
 /* The sample job in the same shape the database returns, so the app's own components can draw it. */
 export type Decision = "pending" | "approved" | "declined";
@@ -39,6 +40,37 @@ export const sections = quoteSections.map((s) => {
   return { name: s.name, items, total: sumItems(items) };
 });
 export const quoteTax = taxOn(base, HST);
+
+/* The payment schedule from the approved quote: the deposit is in, rough-in is paid, the rest is still to bill. */
+export const invoiceRows: InvoiceRow[] = splitPayments(base + quoteTax).map((m, i) => ({
+  id: m.label,
+  label: m.label,
+  number: ["INV-1001", "INV-1002"][i] ?? null,
+  amountCents: m.amountCents,
+  state: i < 2 ? "paid" : "ready",
+  note: ["paid Oct 7", "paid Oct 27"][i] ?? "from the approved quote",
+}));
+
+const BUDGETS: Record<string, [number, number]> = {
+  "Demolition and haul-away": [1900, 540],
+  "Electrical and plumbing": [4300, 2180],
+  "Cabinets and counters": [14200, 13250],
+  "Tile and backsplash": [2100, 1146],
+  Flooring: [2600, 0],
+  "Paint and trim": [1500, 0],
+};
+export const budgetRows: BudgetRow[] = sections.map((s) => ({ id: s.name, title: s.name, price: s.total, budget: (BUDGETS[s.name]?.[0] ?? 0) * 100, spent: (BUDGETS[s.name]?.[1] ?? 0) * 100 }));
+
+export const logs: LogItem[] = [
+  { id: "l1", day: "2026-11-26", crew: 3, weather: "Snow", work: "Hung the last two uppers and levelled the window wall. Pantry door is back on.", delays: null, shared: true },
+  { id: "l2", day: "2026-11-25", crew: 2, weather: "Cloudy", work: "Set the lowers and scribed the end panel to the wall.", delays: "Hardware order is short four handles. New ones land Friday.", shared: false },
+  { id: "l3", day: "2026-11-18", crew: 3, weather: "Clear", work: "Uppers level and fixed. Vented the hood through the roof.", delays: null, shared: true },
+];
+export const files = [
+  { name: "Signed contract.pdf", meta: "Contract · 412 KB · Oct 5", shared: true },
+  { name: "Kitchen layout rev C.pdf", meta: "Drawing · 1.8 MB · Oct 9", shared: true },
+  { name: "Electrical permit.pdf", meta: "Permit · 240 KB · Oct 12", shared: false },
+];
 
 export const phases = [
   { name: "Demolition", from: "2026-10-06", to: "2026-10-09", status: "done" },

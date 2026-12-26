@@ -1,5 +1,6 @@
 "use client";
 
+import { submitWith } from "@/lib/submit";
 import { ColorSwatches } from "@/components/ui/color-swatches";
 import { DatePicker } from "@/components/ui/date-picker";
 import { IconPicker } from "@/components/ui/icon-picker";
@@ -45,7 +46,7 @@ export function JobWizard({ orgName, clients, skipHref, initialClientId }: JobWi
   const error = hint ?? (state && !state.ok ? state.error : null);
 
   return (
-    <form ref={form} action={action} className="client__grid wizard" onSubmit={(e) => step < 2 && (e.preventDefault(), next())}>
+    <form ref={form} action={action} className="client__grid wizard" onSubmit={(e) => (step < 2 ? (e.preventDefault(), next()) : submitWith(action)(e))}>
       <input type="hidden" name="clientId" value={clientId === NEW ? "" : clientId} />
       <input type="hidden" name="template" value={v.template} />
       <div className="stack" style={{ gap: 12 }}>

@@ -1,12 +1,12 @@
 /* The app's icon set: Tabler, as in the Whirl design kit. Filled names use Tabler's filled style, the rest outline. */
 export {
   IconAlertCircleFilled, IconAlertTriangleFilled, IconArchive, IconArrowLeft, IconArrowRight, IconArrowsHorizontal,
-  IconBath, IconBell, IconBolt, IconBoltFilled, IconBookFilled, IconBrush, IconBuildingWarehouse, IconCalendar,
+  IconBath, IconBell, IconBolt, IconBoltFilled, IconBookFilled, IconBrush, IconBuildingWarehouse, IconBulb, IconMicrophone, IconCalendar,
   IconCalendarEvent, IconCalendarFilled, IconCalendarPlus, IconCamera, IconCameraFilled, IconPhotoPlus,
   IconMessageDots as IconChatUnread, IconCheck, IconChecklist, IconChevronDown, IconChevronLeft, IconChevronRight,
   IconCircleCheckFilled, IconCircleDashed, IconCircleDot, IconCircleXFilled, IconClipboardListFilled, IconClockFilled,
   IconCommand, IconCopy, IconDeviceMobileFilled, IconDoor, IconDownload, IconDroplet, IconDropletFilled, IconEdit,
-  IconEye, IconEyeFilled, IconEyeOff, IconFence, IconFileDollar, IconFileDollarFilled, IconFileInvoiceFilled, IconFlag,
+  IconEye, IconEyeFilled, IconEyeOff, IconFence, IconFile, IconFileDollar, IconFileDollarFilled, IconFileInvoiceFilled, IconFlag,
   IconFlame, IconHammer, IconHelpCircleFilled, IconHome, IconHomeFilled, IconHourglassFilled, IconInbox,
   IconInfoCircle as IconInfo, IconKey, IconLamp, IconLayoutDashboard, IconLayoutDashboardFilled, IconLayoutGrid,
   IconLayoutGridFilled, IconMailOpened as IconLetter, IconLink, IconLockFilled, IconLogout, IconMail, IconMaximize,

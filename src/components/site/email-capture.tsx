@@ -1,5 +1,6 @@
 "use client";
 
+import { submitWith } from "@/lib/submit";
 import { useActionState, useEffect } from "react";
 import { type FormState, joinWithEmail } from "@/app/actions/leads";
 import { useToast } from "@/components/ui/toast";
@@ -13,7 +14,7 @@ export function EmailCapture({ source, className = "lfoot__form" }: { source: st
   }, [state, toast]);
 
   return (
-    <form className={className} action={action} data-error-host="">
+    <form className={className} action={action} onSubmit={submitWith(action)} data-error-host="">
       <input type="hidden" name="source" value={source} />
       <input type="email" name="email" placeholder="you@yourcrew.ca" aria-label="Email" required disabled={pending} />
       <button disabled={pending}>{pending ? "Sending…" : "Email me updates"}</button>

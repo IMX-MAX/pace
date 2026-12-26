@@ -21,7 +21,7 @@ export default async function BillingSettings() {
         <div className="panel__body billing-plan">
           <div>
             <div className="t-heading">{plan.name}</div>
-            <div className="t-caption muted">{plan.price.monthly} a month, or {plan.price.annual} a month billed annually</div>
+            <div className="t-caption muted">{plan.price.monthly} CAD a month, or {plan.price.annual} CAD a month billed annually</div>
           </div>
           <div className="billing-seats">
             <div className="row t-caption"><span>Seats</span><span className="spacer" /><b className="num">{Number(n)} of {seats}</b></div>

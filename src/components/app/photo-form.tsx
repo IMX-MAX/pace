@@ -5,24 +5,8 @@ import { IconAlertCircleFilled, IconCamera, IconPhotoPlus } from "@/lib/icons";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { postPhoto } from "@/app/actions/photos";
+import { resizePhoto } from "@/lib/resize-photo";
 import { useToast } from "@/components/ui/toast";
-
-const MAX_EDGE = 1600;
-
-/** Shrinks to 1600px JPEG in the browser so uploads stay small on site Wi‑Fi. */
-async function resize(file: File): Promise<Blob> {
-  const bitmap = await createImageBitmap(file);
-  try {
-    const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(bitmap.width * scale);
-    canvas.height = Math.round(bitmap.height * scale);
-    canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    return await new Promise<Blob>((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error("encode"))), "image/jpeg", 0.82));
-  } finally {
-    bitmap.close();
-  }
-}
 
 export function PhotoForm({ projectId, phases }: { projectId: string; phases: { id: string; name: string }[] }) {
   const input = useRef<HTMLInputElement>(null);
@@ -46,9 +30,9 @@ export function PhotoForm({ projectId, phases }: { projectId: string; phases: { 
       let posted = 0;
       setProgress({ done: 0, total: files.length });
       for (const file of files) {
-        let blob: Blob;
+        let small: File;
         try {
-          blob = await resize(file);
+          small = await resizePhoto(file);
         } catch {
           setError(`${file.name} isn't an image we can read.`);
           continue;
@@ -57,7 +41,7 @@ export function PhotoForm({ projectId, phases }: { projectId: string; phases: { 
         form.set("projectId", projectId);
         form.set("caption", caption);
         form.set("phaseId", phaseId);
-        form.set("photo", new File([blob], file.name.replace(/\.\w+$/, ".jpg"), { type: "image/jpeg", lastModified: file.lastModified }));
+        form.set("photo", small);
         const result = await postPhoto(null, form).catch(() => ({ ok: false as const, error: "We couldn't reach Pace. Check your connection and try again." }));
         if (!result.ok) {
           setError(result.error);

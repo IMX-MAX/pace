@@ -1,8 +1,10 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { ChangeCard } from "@/components/app/change-card";
 import { History } from "@/components/app/history";
+import { JobHero } from "@/components/app/job/job-hero";
+import { BudgetTable, InvoiceRows, LogEntry, NextSteps } from "@/components/app/job/money";
 import { Ledger } from "@/components/app/ledger";
 import { DitherScene } from "@/components/art/dither-scene";
 import { PaceLogo } from "@/components/brand/pace-logo";
@@ -13,6 +15,7 @@ import { addDays, daysBetween, fmtDay, fmtStampDay, toDay } from "@/lib/dates";
 import {
   IconBell,
   IconCalendarFilled,
+  IconCheck,
   IconChevronDown,
   IconCircleDot,
   IconEdit,
@@ -31,7 +34,8 @@ import {
   IconUsers,
 } from "@/lib/icons";
 import { cents } from "@/lib/money";
-import { approvedAt, base, changesFor, client, company, type Decision, phases, progress, project, quoteTax, sections, today, totalsFor } from "./record";
+import { taxOn } from "@/server/totals";
+import { approvedAt, base, budgetRows, changesFor, client, company, type Decision, files, HST, invoiceRows, logs, phases, progress, project, quoteTax, sections, today, totalsFor } from "./record";
 
 /* The contractor's job page, drawn with the app's own components, classes and labels.
    When a screen in src/app/(contractor) changes, these follow it or sit right beside it to be changed too. */
@@ -137,7 +141,177 @@ export function JobPage({ tab, decision, onTab = () => {}, thread }: JobPageProp
     amount: receipts.filter((r) => r.kind === k).reduce((a, r) => a + r.amount, 0) * 100,
   }));
 
+  const tax = taxOn(totals.agreed, HST);
+  const paid = invoiceRows.filter((r) => r.state === "paid").reduce((a, r) => a + r.amountCents, 0);
+  const planned = budgetRows.reduce((a, r) => a + (r.budget ?? 0), 0);
+  const assigned = budgetRows.reduce((a, r) => a + r.spent, 0);
+  const only = (
+    <span className="private-tag">
+      <IconLockFilled className="ti" size={12} aria-hidden />
+      Only you
+    </span>
+  );
+
   const panels: Record<ProjectTab, ReactNode> = {
+    overview: (
+      <div className="job-cols">
+        <div className="job-col">
+          <section className="card">
+            <div className="panel__head">
+              <h3>Next on this job</h3>
+            </div>
+            <NextSteps
+              steps={totals.pending.map((c) => ({ id: c.id, who: first, tone: "wait" as const, title: `CO-${c.number} · ${c.title}`, detail: `${cents(c.amountCents, { sign: true })}, sent ${fmtStampDay(c.sentAt)}`, action: <span className="btn btn--outline btn--sm">Open</span> }))}
+              empty={`Nothing is waiting on you or ${first}.`}
+            />
+          </section>
+          <section className="card">
+            <div className="panel__head">
+              <h3>To do</h3>
+              <span className="spacer" />
+              {only}
+            </div>
+            <Ticks
+              list={[
+                { title: "Order the grout for the backsplash", who: "Sam", due: "Nov 30" },
+                { title: "Confirm the handle positions", who: "Dee", due: "Nov 28" },
+                { title: "Book the electrical inspection", who: "Sam", done: true },
+              ]}
+            />
+          </section>
+        </div>
+        <div className="job-col">
+          <section className="card">
+            <div className="panel__head">
+              <h3>Coming up</h3>
+            </div>
+            <ol className="soon">
+              {phases
+                .filter((p) => p.status !== "done")
+                .map((p) => (
+                  <li key={p.name} data-s={p.status}>
+                    <span className="truncate">{p.name}</span>
+                    <span className="t-caption muted">
+                      {fmtDay(p.from)} – {fmtDay(p.to)}
+                    </span>
+                  </li>
+                ))}
+            </ol>
+          </section>
+          <section className="card">
+            <div className="panel__head">
+              <h3>Latest on site</h3>
+            </div>
+            <LogEntry log={logs[0]} />
+          </section>
+        </div>
+      </div>
+    ),
+    money: (
+      <div className="job-cols">
+        <div className="job-col">
+          <section className="card">
+            <div className="panel__head">
+              <h3>Invoices</h3>
+            </div>
+            <InvoiceRows rows={invoiceRows} />
+          </section>
+          <section className="card private-card">
+            <div className="panel__head">
+              <h3>Budget and actual</h3>
+              <span className="spacer" />
+              {only}
+            </div>
+            <BudgetTable rows={budgetRows} unassigned={spent * 100 - assigned} />
+          </section>
+        </div>
+        <div className="job-col">
+          <div className="card">
+            <div className="panel__head">
+              <h3>Agreed total</h3>
+              <span className="spacer" />
+              <span className="t-caption muted">{first} sees this</span>
+            </div>
+            <Ledger totals={totals} approvedAt={approvedAt} taxRateBps={HST} />
+          </div>
+          <div className="card card--stack private-card">
+            <div className="panel__head" style={{ paddingBottom: 12 }}>
+              <h3>Job costs</h3>
+            </div>
+                <div className="ledger">
+                  {kinds.map((k) => (
+                    <div key={k.label} className="ledger__row">
+                      <span>{k.label}</span>
+                      <b>{cents(k.amount)}</b>
+                    </div>
+                  ))}
+                  <div className="ledger__total">
+                    <span className="t-ui">Spent to date</span>
+                    <span className="t-heading num" style={{ marginLeft: "auto" }}>
+                      {cents(spent * 100)}
+                    </span>
+                  </div>
+                  <div className="ledger__row">
+                    <span className="muted">Projected margin</span>
+                    <b className="delta delta--up">
+                      {cents(margin)} · {Math.round((margin / totals.agreed) * 100)}%
+                    </b>
+                  </div>
+                </div>
+            <div className="panel__body">
+              <div className="stack" style={{ gap: 2, margin: "0 -8px" }}>
+                    {receipts.map((r) => (
+                      <div key={r.vendor} className="srow">
+                        <IconReceipt className="ti" size={16} aria-hidden />
+                        <span className="srow__label">{r.vendor}</span>
+                        <span className="srow__meta">
+                          {r.date} · {cents(r.amount * 100, { exact: true })}
+                        </span>
+                      </div>
+                    ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    ),
+    log: (
+      <section className="card">
+        <div className="panel__head">
+          <h3>Daily log</h3>
+        </div>
+        <div className="logs">
+          {logs.map((l) => (
+            <LogEntry key={l.id} log={l} />
+          ))}
+        </div>
+      </section>
+    ),
+    files: (
+      <section className="card">
+        <div className="panel__head">
+          <h3>Files</h3>
+          <span className="spacer" />
+          <span className="t-caption muted">Contracts, drawings, permits and warranties</span>
+        </div>
+        <div className="panel__body">
+          <ul className="files">
+            {files.map((f) => (
+              <li key={f.name}>
+                <span className="files__ext" aria-hidden>
+                  pdf
+                </span>
+                <a>
+                  <b className="truncate">{f.name}</b>
+                  <span className="t-caption muted truncate">{f.meta}</span>
+                </a>
+                {f.shared && <span className="badge badge--outline">Client can see</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    ),
     quote: (
       <section className="card card--stack">
         <div className="panel__head" style={{ paddingBottom: 12 }}>
@@ -242,97 +416,72 @@ export function JobPage({ tab, decision, onTab = () => {}, thread }: JobPageProp
         ))}
       </div>
       <div className="main__scroll">
-        <div className="page">
-          <header className="dash-head project-head" style={{ alignItems: "center" }}>
-            <span className="project__icon project__icon--mono" style={{ width: 44, height: 44 }}>
+        <JobHero
+          scene="site"
+          icon={
+            <span className="project__icon project__icon--mono">
               <IconHomeFilled className="ti" size={18} aria-hidden />
             </span>
-            <div className="project-head__text">
-              <div className="t-title">{project.name}</div>
-              <p>
-                {client.name} · {project.address} · {fmtDay(project.startsOn)} – {fmtDay(project.finishesOn)}
-              </p>
+          }
+          title={<div className="job-hero__title">{project.name}</div>}
+          sub={`${client.name} · ${project.address}`}
+          tools={
+            <>
+              <span className="status-pill" data-status="active">
+                <IconCircleDot className="ti" size={14} aria-hidden />
+                In progress
+                <IconChevronDown className="ti" size={12} aria-hidden />
+              </span>
+              <span className="btn btn--outline btn--sm" aria-hidden>
+                <IconEdit className="ti" size={14} />
+                Edit details
+              </span>
+              <span className="icon-btn" aria-hidden>
+                <IconMenuDots className="ti" size={16} />
+              </span>
+            </>
+          }
+          badges={totals.pending.length > 0 && <span className="badge badge--wait">1 waiting on {first}</span>}
+          facts={[
+            { label: "Agreed total", value: cents(totals.agreed), note: `${cents(totals.extras, { sign: true })} from ${totals.approved.length} changes` },
+            { label: "Paid", value: cents(paid), note: `of ${cents(totals.agreed + tax)} with tax`, bar: (paid / (totals.agreed + tax)) * 100 },
+            { label: "Spent", lock: <IconLockFilled size={11} aria-hidden />, value: cents(spent * 100), note: `of ${cents(planned)} budget`, bar: ((spent * 100) / planned) * 100 },
+            { label: "Progress", value: `${progress}%`, note: "Cabinets", bar: progress },
+            { label: "Finish", value: fmtDay(project.finishesOn), note: `started ${fmtDay(project.startsOn)}` },
+          ]}
+        />
+        <div className="page">
+          <div className="job-body">
+            <div className="jobtabs">
+              <Segmented options={PROJECT_TABS} value={tab} onChange={onTab} label="Project sections" />
             </div>
-            <span className="btn btn--outline btn--sm" aria-hidden>
-              <IconEdit className="ti" size={14} />
-              Edit details
-            </span>
-            <span className="status-pill" data-status="active">
-              <IconCircleDot className="ti" size={14} aria-hidden />
-              In progress
-              <IconChevronDown className="ti" size={12} aria-hidden />
-            </span>
-            <span className="icon-btn" aria-hidden>
-              <IconMenuDots className="ti" size={16} />
-            </span>
-            <span className="badge">Cabinets · {progress}%</span>
-            {totals.pending.length > 0 && <span className="badge badge--wait">1 waiting on {first}</span>}
-          </header>
-
-          <div className="client__grid project-grid">
-            <div className="stack" style={{ gap: 12 }}>
-              <Segmented options={PROJECT_TABS} value={tab} onChange={onTab} label="Project sections" className="self-start" />
-              <div key={tab} className="tabs-panel">
-                {panels[tab]}
-              </div>
-            </div>
-            <div className="stack" style={{ gap: 12 }}>
-              <div className="card">
-                <div className="panel__head">
-                  <h3>Agreed total</h3>
-                  <span className="spacer" />
-                  <span className="t-caption muted">{first} sees this</span>
-                </div>
-                <Ledger totals={totals} approvedAt={approvedAt} />
-              </div>
-              <div className="card card--stack private-card">
-                <div className="panel__head" style={{ paddingBottom: 12 }}>
-                  <h3>Job costs</h3>
-                  <span className="spacer" />
-                  <span className="private-tag">
-                    <IconLockFilled className="ti" size={12} aria-hidden />
-                    Only you
-                  </span>
-                </div>
-                <div className="ledger">
-                  {kinds.map((k) => (
-                    <div key={k.label} className="ledger__row">
-                      <span>{k.label}</span>
-                      <b>{cents(k.amount)}</b>
-                    </div>
-                  ))}
-                  <div className="ledger__total">
-                    <span className="t-ui">Spent to date</span>
-                    <span className="t-heading num" style={{ marginLeft: "auto" }}>
-                      {cents(spent * 100)}
-                    </span>
-                  </div>
-                  <div className="ledger__row">
-                    <span className="muted">Projected margin</span>
-                    <b className="delta delta--up">
-                      {cents(margin)} · {Math.round((margin / totals.agreed) * 100)}%
-                    </b>
-                  </div>
-                </div>
-                <div className="panel__body">
-                  <div className="insp-label">Receipts</div>
-                  <div className="stack" style={{ gap: 2, margin: "0 -8px" }}>
-                    {receipts.map((r) => (
-                      <div key={r.vendor} className="srow">
-                        <IconReceipt className="ti" size={16} aria-hidden />
-                        <span className="srow__label">{r.vendor}</span>
-                        <span className="srow__meta">
-                          {r.date} · {cents(r.amount * 100, { exact: true })}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
+            <div key={tab} className="tabs-panel">
+              {panels[tab]}
             </div>
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+/* Ticks work here too, but only on this page. */
+function Ticks({ list }: { list: { title: string; who: string; due?: string; done?: boolean }[] }) {
+  const [done, setDone] = useState(() => list.map((t) => Boolean(t.done)));
+  return (
+    <div className="ticks">
+      <ul>
+        {list.map((t, i) => (
+          <li key={t.title} className="tick" data-done={done[i] ? "" : undefined}>
+            <button type="button" role="checkbox" aria-checked={done[i]} aria-label={t.title} className="tick__box" onClick={() => setDone((d) => d.map((x, n) => (n === i ? !x : x)))}>
+              <IconCheck size={13} stroke={2.6} aria-hidden />
+            </button>
+            <span className="tick__title">{t.title}</span>
+            <span className="tick__who">{t.who}</span>
+            {t.due && <span className="tick__due">{t.due}</span>}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

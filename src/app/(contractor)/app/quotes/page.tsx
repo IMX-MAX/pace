@@ -3,6 +3,7 @@ import { IconFileDollarFilled, IconPlus } from "@/lib/icons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { QuoteBadge } from "@/components/app/status-badge";
+import { PageLead } from "@/components/app/job/job-hero";
 import { Page, Topbar } from "@/components/app/topbar";
 import { relativeDays } from "@/lib/dates";
 import { cents } from "@/lib/money";
@@ -26,8 +27,7 @@ export default async function QuotesPage() {
       <Topbar actions={<Link className="tpill" href="/app/projects/new" style={{ textDecoration: "none" }}><IconPlus className="ti" size={16} aria-hidden />New job</Link>}>
         <span className="tpill"><IconFileDollarFilled className="ti" size={16} aria-hidden />Quotes</span>
       </Topbar>
-      <Page>
-        <header className="dash-head rise"><div><h1 className="t-title" style={{ margin: 0 }}>Quotes</h1><p>Every job starts with one. Drafts save as you type.</p></div></header>
+      <Page lead={<PageLead scene="street" title="Quotes" sub="Every job starts with one. Drafts save as you type." />}>
         {jobs.length === 0 && <div className="card empty"><EmptyArt scene="street" /><p>No quotes yet. Create a job to start one.</p><Link className="squish" href="/app/projects/new">New job</Link></div>}
         <div className="stack" style={{ gap: 12 }}>
           {GROUPS.map((g) => {

@@ -3,6 +3,7 @@ import { FaqList } from "@/components/landing/faq-list";
 import { Hero } from "@/components/landing/hero";
 import { JobStory } from "@/components/landing/job-story";
 import { TileWall } from "@/components/art/tile-wall";
+import { PriceCompare } from "@/components/landing/price-compare";
 import { PricingTiers } from "@/components/landing/pricing-tiers";
 import { SampleJob } from "@/components/landing/sample-job";
 import { TwoViews } from "@/components/landing/two-views";
@@ -49,6 +50,8 @@ export default function HomePage() {
           </p>
         </div>
       </section>
+
+      <PriceCompare />
 
       <section className="band band--split" id="faq">
         <div className="wrap">

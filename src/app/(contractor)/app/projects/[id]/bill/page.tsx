@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DrawBill, PrintBill, SendBill } from "@/components/app/bill-actions";
 import { RecordPaymentDialog } from "@/components/app/project-dialogs";
+import { PageLead } from "@/components/app/job/job-hero";
 import { Page, Topbar } from "@/components/app/topbar";
 import { fmtDay, fmtStampDay } from "@/lib/dates";
 import { cents } from "@/lib/money";
@@ -29,6 +30,7 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
   const billed = invoice?.lines.reduce((a, l) => a + l.amountCents, 0) ?? 0;
   const tax = invoice ? Math.round((billed * invoice.taxRateBps) / 10_000) : 0;
   const paid = r.payments.reduce((a, p) => a + p.amountCents, 0);
+  const unpaid = r.progressInvoices.filter((i) => i.status === "sent");
   const matches = invoice && billed === totals.agreed;
   const trail = [
     ...(quote?.approvedAt ? [{ at: quote.approvedAt, text: `Quote ${quote.number} approved`, amount: totals.base }] : []),
@@ -47,15 +49,7 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
       >
         <Link className="tpill" href={`/app/projects/${id}`} style={{ textDecoration: "none" }}><IconReceipt className="ti" size={16} aria-hidden />{project.name}</Link>
       </Topbar>
-      <Page>
-        <header className="dash-head rise">
-          <div style={{ flex: 1 }}>
-            <h1 className="t-title" style={{ margin: 0 }}>Final bill{invoice ? ` ${invoice.number}` : ""}</h1>
-            <p>{[client?.name, project.address].filter(Boolean).join(" · ")}. Every line traces to the quote or an approved change.</p>
-          </div>
-          {invoice && <span className={STATUS[invoice.status][0]}>{STATUS[invoice.status][1]}</span>}
-        </header>
-
+      <Page lead={<PageLead scene="street" title={`Final bill${invoice ? ` ${invoice.number}` : ""}`} sub={`${[client?.name, project.address].filter(Boolean).join(" · ")}. Every line traces to the quote or an approved change.`}>{invoice && <span className={STATUS[invoice.status][0]}>{STATUS[invoice.status][1]}</span>}</PageLead>}>
         {!approved ? (
           <div className="card empty">
             <EmptyArt scene="street" />
@@ -110,6 +104,7 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
                   {totals.pending.map((c) => (
                     <div key={c.id} className="notice notice--wait"><IconAlertTriangleFilled className="ti" size={16} aria-hidden /><span>CO-{c.number} ({cents(c.amountCents, { sign: true })}) is still awaiting approval and isn&apos;t on this bill.</span></div>
                   ))}
+                  {invoice.status === "draft" && unpaid.length > 0 && <div className="notice"><IconAlertTriangleFilled className="ti" size={16} aria-hidden /><span>{unpaid.map((i) => i.number).join(", ")} {unpaid.length === 1 ? "is" : "are"} still unpaid. Sending this bill moves that money into the balance due.</span></div>}
                   {invoice.status === "draft" && <SendBill projectId={id} clientFirst={first} />}
                   {invoice.sentAt && <span className="t-caption muted">Sent {fmtStampDay(invoice.sentAt)}</span>}
                 </div>

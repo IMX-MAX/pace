@@ -38,7 +38,7 @@ async function pickDate(scope, label, iso) {
 }
 const step = (s) => console.log(`✓ ${s}`);
 const expectText = async (p, text) => {
-  await p.getByText(text, { exact: false }).first().waitFor({ timeout: 15000 });
+  await p.getByText(text, { exact: false }).locator("visible=true").first().waitFor({ timeout: 15000 });
 };
 
 try {
@@ -88,7 +88,7 @@ try {
 
   await page.click("button:has-text('Send to Maria')");
   await page.waitForURL(new RegExp(`projects/${projectId}$`), { timeout: 20000 });
-  const quoteTotal = await page.locator(".qline .t-ui").last().innerText();
+  const quoteTotal = await page.locator(".qline .t-ui").last().textContent();
   step(`quote sent, total ${quoteTotal}`);
 
   await page.goto(`${base}/app`);
@@ -141,7 +141,9 @@ try {
   await expectText(page, "Pick a grout color");
   step("sent CO-1 (+$420, +1 day) and asked a decision");
 
-  await page.goto(`${base}/app/projects/${projectId}`);
+  await page.goto(`${base}/app/projects/${projectId}?tab=money`);
+  await page.locator("button:has-text('Add cost')").scrollIntoViewIfNeeded();
+  await page.waitForTimeout(400);
   await page.click("button:has-text('Add cost')");
   await page.click("text=Enter manually");
   await page.fill('.side-panel label:has-text("Vendor") input', "SecretVendorQA");
@@ -149,6 +151,7 @@ try {
   await page.fill('.side-panel input[placeholder="0.00"]', "1284.50");
   await page.click(".side-panel button:has-text('Save receipt')");
   await expectText(page, "SecretVendorQA");
+  await page.goto(`${base}/app/projects/${projectId}`);
   await page.click("button:has-text('New note')");
   await page.waitForURL(/\/notes\//);
   await page.fill(".note-doc__title", "Site rules");
@@ -164,7 +167,7 @@ try {
   await page.goto(`${base}/app/projects/${projectId}?tab=photos`);
   const png = readFileSync(new URL("./fixtures/site.png", import.meta.url));
   await page.fill('input[aria-label="Caption"]', "Demo done");
-  await page.setInputFiles('input[type="file"]', { name: "site.png", mimeType: "image/png", buffer: png });
+  await page.setInputFiles('.tabs-panel:not([hidden]) input[type="file"]', { name: "site.png", mimeType: "image/png", buffer: png });
   await expectText(page, "Demo done");
   step("posted photo");
 

@@ -6,6 +6,17 @@ import { notFound } from "next/navigation";
 import { ChangeCard } from "@/components/app/change-card";
 import { CopyLink } from "@/components/app/copy-link";
 import { History } from "@/components/app/history";
+import { FileDrop, FileTools } from "@/components/app/job/file-drop";
+import { FileList } from "@/components/app/job/file-list";
+import { BillCustomDialog, BillMilestone, BudgetDialog, CostSection, InvoiceActions, LogDialog, LogTools } from "@/components/app/job/job-dialogs";
+import { JobHero } from "@/components/app/job/job-hero";
+import { BudgetTable, InvoiceRows, LogEntry, NextSteps, type InvoiceRow, type Step } from "@/components/app/job/money";
+import { SelectionsCard } from "@/components/app/job/selections-card";
+import { TodoList } from "@/components/app/job/todo-list";
+import { EmptyArt } from "@/components/art/empty-art";
+import { ActionButton } from "@/components/app/action-button";
+import { markInvoicePaid } from "@/app/actions/progress";
+import { setPhaseStatus } from "@/app/actions/schedule";
 import { Ledger } from "@/components/app/ledger";
 import { PhotoForm } from "@/components/app/photo-form";
 import { PhotoGrid } from "@/components/app/photo-grid";
@@ -13,7 +24,7 @@ import { EditJobButton, ProjectStatusButton, JobMoreButton } from "@/components/
 import { ProjectThread } from "@/components/app/project-thread";
 import { RecordIconPicker } from "@/components/ui/icon-picker";
 import { loadThread } from "@/server/queries/messages";
-import { AddPhaseDialog, AskDecisionDialog, SendChangeDialog } from "@/components/app/project-dialogs";
+import { AddPhaseDialog, AskDecisionDialog, RecordPaymentDialog, SendChangeDialog } from "@/components/app/project-dialogs";
 import { ProjectTabs } from "@/components/app/project-tabs";
 import { DeleteCost, DeleteNote, NudgeButton, WithdrawChange, WithdrawDecision } from "@/components/app/record-actions";
 import { QuoteBadge } from "@/components/app/status-badge";
@@ -22,7 +33,11 @@ import { Page, Topbar } from "@/components/app/topbar";
 import { fmtDay, fmtStamp, fmtStampDay, todayString } from "@/lib/dates";
 import { notePreview, noteTitle } from "@/lib/markdown";
 import { cents } from "@/lib/money";
-import { loadPrivateRecord, loadSharedRecord, projectInOrg } from "@/server/queries/project";
+import { daysLate, lateLabel, worstLate } from "@/lib/health";
+import { dayInZone } from "@/lib/dates";
+import { loadTeam } from "@/server/queries/team";
+import { billingOf } from "@/server/totals";
+import { loadFiles, loadLogs, loadPrivateRecord, loadSharedRecord, projectInOrg } from "@/server/queries/project";
 import { requireMember } from "@/server/session";
 import { readPrefs } from "@/content/preferences";
 import { NewNoteButton } from "@/components/notes/new-note-button";
@@ -31,21 +46,92 @@ import { AddReceiptButton, OpenReceipt } from "@/components/app/receipts/receipt
 export const metadata: Metadata = { title: "Job", robots: { index: false } };
 
 const COST_LABEL = { materials: "Materials", labour: "Labour", subcontractor: "Subcontractors", permit: "Permits", other: "Other" } as const;
+const SCENE = { quoting: "valley", active: "site", complete: "street", archived: "street" } as const;
 
 export default async function ProjectPage({ params }: { params: Promise<{ id: string }> }) {
   const [{ id }, { org }] = await Promise.all([params, requireMember()]);
   if (!(await projectInOrg(org.id, id))) notFound();
-  const [r, priv, thread, live] = await Promise.all([loadSharedRecord(id), loadPrivateRecord(id), loadThread(id), liveThread(id, { projectId: id })]);
+  const [r, priv, thread, live, logs, files, team] = await Promise.all([
+    loadSharedRecord(id),
+    loadPrivateRecord(id),
+    loadThread(id),
+    liveThread(id, { projectId: id }),
+    loadLogs(id, { sharedOnly: false }),
+    loadFiles(id, { sharedOnly: false }),
+    loadTeam(org.id),
+  ]);
   if (!r) notFound();
 
-  const { project, client, quote, totals } = r;
+  const { project, client, quote, totals, invoice } = r;
   const prefs = readPrefs(org.prefs);
   const first = client?.name.split(" ")[0] ?? "the client";
+  const today = todayString();
   const approved = quote?.status === "approved";
   const blocked = new Map(r.openDecisions.filter((d) => d.blocksPhaseId).map((d) => [d.blocksPhaseId!, `Waiting: ${d.title}`]));
   const byKind = Object.entries(COST_LABEL).map(([k, label]) => ({ label, amount: priv.costs.filter((c) => c.kind === k).reduce((a, c) => a + c.amountCents, 0) })).filter((x) => x.amount);
   const margin = totals.agreed - priv.spent;
   const pending = r.changes.filter((c) => c.status === "pending");
+  const late = project.status === "active" ? worstLate(r.phases, today) : undefined;
+  const tab = (t: string) => `/app/projects/${id}?tab=${t}`;
+
+  /* Money: what's billed, what's paid, and what each section was meant to cost. */
+  const sections = quote?.sections.map((x) => ({ id: x.id, title: x.title })) ?? [];
+  const money = billingOf(totals.agreed, quote?.taxRateBps ?? 0, r.progressInvoices, r.payments);
+  const budgetFor = new Map(priv.budgets.map((b) => [b.sectionId, b.amountCents]));
+  const budgetRows = (quote?.sections ?? []).map((x) => ({ id: x.id, title: x.title, price: x.totalCents, budget: budgetFor.get(x.id) ?? null, spent: priv.costs.filter((c) => c.sectionId === x.id).reduce((a, c) => a + c.amountCents, 0) }));
+  const planned = priv.budgets.reduce((a, b) => a + b.amountCents, 0);
+  const unassigned = priv.costs.filter((c) => !c.sectionId || !sections.some((x) => x.id === c.sectionId)).reduce((a, c) => a + c.amountCents, 0);
+  const finalOut = invoice && invoice.status !== "draft";
+  const invoiceRow = (i: (typeof r.progressInvoices)[number]): InvoiceRow => {
+    const state = i.status === "sent" && i.dueOn && i.dueOn < today ? "late" : i.status;
+    return {
+      id: i.id,
+      label: i.label,
+      number: i.number,
+      amountCents: i.amountCents,
+      state,
+      note: i.paidAt ? `paid ${fmtStampDay(i.paidAt)}` : i.status === "rolled" ? "moved to the final bill" : `due ${fmtDay(i.dueOn)}`,
+      action: state === "rolled" || finalOut ? undefined : <InvoiceActions id={i.id} state={state} />,
+    };
+  };
+  const invoiceRows: InvoiceRow[] = [
+    ...(quote?.milestones ?? []).flatMap((m) => {
+      const sent = r.progressInvoices.find((i) => i.milestoneId === m.id);
+      if (sent) return [invoiceRow(sent)];
+      if (finalOut) return [];
+      return [{ id: m.id, label: m.label, number: null, amountCents: m.amountCents, state: "ready" as const, note: "from the approved quote", action: approved ? <BillMilestone projectId={id} id={m.id} label={m.label} amount={cents(m.amountCents)} first={first} /> : undefined }];
+    }),
+    ...r.progressInvoices.filter((i) => !i.milestoneId).map(invoiceRow),
+  ];
+  const overdue = r.progressInvoices.filter((i) => i.status === "sent" && i.dueOn && i.dueOn < today);
+
+  const todoItems = priv.todos.map((t) => ({ id: t.id, title: t.title, punch: t.punch, assigneeId: t.assigneeId, dueOn: t.dueOn, done: Boolean(t.doneAt) }));
+  const members = team.map((m) => ({ id: m.id, name: m.name }));
+  const waiting = pending.length + r.openDecisions.length + r.openSelections.length;
+
+  const go = (label: string, href: string) => <Link className="btn btn--outline btn--sm" href={href} replace scroll={false}>{label}</Link>;
+  const steps: Step[] = [
+    ...(quote?.status === "draft" ? [{ id: "draft", who: "You", tone: "you" as const, title: quote.total ? `Send quote ${quote.number}` : `Price quote ${quote.number}`, detail: quote.total ? `${cents(quote.total)} with tax, ready to go` : "Add a price to each line", action: <Link className="btn btn--outline btn--sm" href={`/app/projects/${id}/quote`}>Open quote</Link> }] : []),
+    ...(quote && ["sent", "viewed"].includes(quote.status) ? [{ id: "sent", who: first, tone: "wait" as const, title: `Approve the quote for ${cents(quote.total)}`, detail: quote.viewedAt ? `Opened ${fmtStampDay(quote.viewedAt)}` : `Sent ${fmtStampDay(quote.sentAt)}, not opened yet`, action: <NudgeButton token={project.clientLinkToken} first={first} /> }] : []),
+    ...(late ? [{ id: "late", who: "You", tone: "danger" as const, title: `${late.name} is ${lateLabel(daysLate(late, today))}`, detail: `Was due ${fmtDay(late.endsOn)}`, action: <ActionButton run={setPhaseStatus.bind(null, late.id, "done")} pendingLabel="Saving…">Mark done</ActionButton> }] : []),
+    ...overdue.map((i) => ({ id: i.id, who: first, tone: "danger" as const, title: `${i.number} is overdue`, detail: `${cents(i.amountCents)} for ${i.label}, due ${fmtDay(i.dueOn)}`, action: <ActionButton run={markInvoicePaid.bind(null, i.id)} pendingLabel="Saving…">Mark paid</ActionButton> })),
+    ...pending.map((c) => ({ id: c.id, who: first, tone: "wait" as const, title: `CO-${c.number} · ${c.title}`, detail: `${cents(c.amountCents, { sign: true })}, sent ${fmtStampDay(c.sentAt)}`, action: go("Open", tab("changes")) })),
+    ...r.openSelections.map((x) => ({ id: x.id, who: first, tone: "wait" as const, title: `Pick: ${x.title}`, detail: x.dueOn ? `Needed by ${fmtDay(x.dueOn)}` : `${cents(x.allowanceCents)} allowance`, action: go("Open", tab("changes")) })),
+    ...r.openDecisions.map((d) => ({ id: d.id, who: first, tone: "wait" as const, title: d.title, detail: d.dueOn ? `Needed by ${fmtDay(d.dueOn)}` : "Waiting for an answer", action: go("Open", tab("changes")) })),
+    ...(project.status === "active" && r.phases.length > 0 && r.phases.every((x) => x.status === "done") && !finalOut ? [{ id: "close", who: "You", tone: "you" as const, title: "Every phase is done", detail: "Draw up the final bill and close it out", action: <Link className="btn btn--outline btn--sm" href={`/app/projects/${id}/bill`}>Final bill</Link> }] : []),
+  ];
+  const photosOn = (day: string) => r.photos.filter((x) => dayInZone(x.takenAt ?? x.createdAt) === day).slice(0, 6);
+  const logEntry = (l: (typeof logs)[number], tools = true) => (
+    <LogEntry key={l.id} log={l} tools={tools && <><LogDialog key={`${l.id}${l.shared}`} projectId={id} today={today} first={first} log={l} /><LogTools log={l} /></>}>
+      {photosOn(l.day).length > 0 && (
+        <div className="log__photos">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {photosOn(l.day).map((x) => <img key={x.id} src={`/api/photos/${x.id}`} alt={x.caption ?? "Site photo"} loading="lazy" />)}
+        </div>
+      )}
+    </LogEntry>
+  );
+  const upcoming = r.phases.filter((x) => x.status !== "done").slice(0, 4);
 
   return (
     <>
@@ -71,24 +157,78 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           <span className="tpill"><IconHomeFilled className="ti" size={16} aria-hidden />{project.name}</span>
         )}
       </Topbar>
-      <Page>
-        <header className="dash-head project-head rise" style={{ alignItems: "center" }}>
-          <span className="project__icon project__icon--mono" style={{ width: 44, height: 44 }} data-color={project.color ?? undefined}><RecordIconPicker kind="project" id={project.id} value={project.icon} label="Job icon" /></span>
-          <div className="project-head__text">
-            <h1 className="t-title" style={{ margin: 0 }}>{project.name}</h1>
-            <p>{client && <><Link className="head-link" href={`/app/clients/${client.id}`}>{client.name}</Link>{(project.address || project.startsOn) && " · "}</>}{[project.address, project.startsOn && `${fmtDay(project.startsOn)} – ${fmtDay(project.finishesOn)}`].filter(Boolean).join(" · ")}</p>
-          </div>
-          <EditJobButton id={project.id} />
-          <ProjectStatusButton job={{ id: project.id, name: project.name, status: project.status, token: project.clientLinkToken }} />
-          <JobMoreButton job={{ id: project.id, name: project.name, status: project.status, token: project.clientLinkToken }} />
-          {r.current && <span className="badge">{r.current.name} · {r.progress}%</span>}
-          {r.openDecisions.length + pending.length > 0 && <span className="badge badge--wait">{r.openDecisions.length + pending.length} waiting on {first}</span>}
-        </header>
-
-        <div className="client__grid project-grid">
-          <ProjectTabs
+      <Page
+        lead={
+          <JobHero
+            scene={SCENE[project.status]}
+            icon={<span className="project__icon project__icon--mono" data-color={project.color ?? undefined}><RecordIconPicker kind="project" id={project.id} value={project.icon} label="Job icon" /></span>}
+            title={<h1>{project.name}</h1>}
+            sub={<>{client && <><Link className="head-link" href={`/app/clients/${client.id}`}>{client.name}</Link>{project.address && " · "}</>}{project.address}</>}
+            tools={<><ProjectStatusButton job={{ id: project.id, name: project.name, status: project.status, token: project.clientLinkToken }} /><EditJobButton id={project.id} /><JobMoreButton job={{ id: project.id, name: project.name, status: project.status, token: project.clientLinkToken }} /></>}
+            badges={waiting > 0 && <span className="badge badge--wait">{waiting} waiting on {first}</span>}
+            facts={[
+              { label: approved ? "Agreed total" : "Quoted", value: cents(approved ? totals.agreed : (quote?.subtotal ?? 0)), note: approved ? (totals.approved.length ? `${cents(totals.extras, { sign: true })} from ${totals.approved.length} change${totals.approved.length === 1 ? "" : "s"}` : "before tax, no changes") : "before tax, not approved yet", href: tab(approved ? "changes" : "quote") },
+              { label: "Paid", value: cents(money.paid), note: approved ? (money.open ? `${cents(money.open)} billed and unpaid` : `of ${cents(money.total)} with tax`) : "starts after approval", bar: money.total ? (money.paid / money.total) * 100 : 0, tone: overdue.length ? "danger" as const : undefined, href: tab("money") },
+              ...(prefs.costs ? [{ label: "Spent", lock: <IconLockFilled size={11} aria-label="Only you" />, value: cents(priv.spent), note: planned ? (priv.spent > planned ? `${cents(priv.spent - planned)} over budget` : `of ${cents(planned)} budget`) : approved ? "no budget set" : "private to you", bar: planned ? (priv.spent / planned) * 100 : 0, tone: planned && priv.spent > planned ? "danger" as const : undefined, href: tab("money") }] : []),
+              { label: "Progress", value: `${r.progress}%`, note: r.current ? r.current.name : r.next ? `next: ${r.next.name}` : r.phases.length ? "every phase done" : "no phases yet", bar: r.progress, href: tab("schedule") },
+              { label: "Finish", value: project.finishesOn ? fmtDay(project.finishesOn) : "Not set", note: late ? `${late.name} is ${lateLabel(daysLate(late, today))}` : totals.days ? `${totals.days > 0 ? "+" : ""}${totals.days} day${Math.abs(totals.days) === 1 ? "" : "s"} from changes` : project.startsOn ? `started ${fmtDay(project.startsOn)}` : "add dates in details", tone: late ? "danger" as const : undefined, href: tab("schedule") },
+            ]}
+          />
+        }
+      >
+        <ProjectTabs
             hide={[...(prefs.photos ? [] : (["photos"] as const)), ...(prefs.messages ? [] : (["messages"] as const))]}
             panels={{
+              overview: (
+                <div className="job-cols">
+                  <div className="job-col">
+                    <section className="card">
+                      <div className="panel__head"><h3>Next on this job</h3></div>
+                      <NextSteps steps={steps} empty={`Nothing is waiting on you or ${first}.`} />
+                    </section>
+                    <section className="card">
+                      <div className="panel__head"><h3>To do</h3><span className="spacer" /><span className="private-tag"><IconLockFilled className="ti" size={12} aria-hidden />Only you</span></div>
+                      <TodoList projectId={id} items={todoItems.filter((t) => !t.punch)} members={members} today={today} punch={false} />
+                    </section>
+                    <section className="card">
+                      <div className="panel__head"><h3>Punch list</h3><span className="spacer" /><span className="t-caption muted">What&apos;s left to fix before handover</span></div>
+                      <TodoList projectId={id} items={todoItems.filter((t) => t.punch)} members={members} today={today} punch />
+                    </section>
+                  </div>
+                  <div className="job-col">
+                    <section className="card">
+                      <div className="panel__head"><h3>Coming up</h3><span className="spacer" />{go("Schedule", tab("schedule"))}</div>
+                      {upcoming.length ? (
+                        <ol className="soon">
+                          {upcoming.map((x) => <li key={x.id} data-s={x.status}><span className="truncate">{x.name}</span><span className="t-caption muted">{fmtDay(x.startsOn)} – {fmtDay(x.endsOn)}</span></li>)}
+                        </ol>
+                      ) : <p className="next__clear">{r.phases.length ? "Every phase is done." : "Add phases on the Schedule tab and they show up here."}</p>}
+                    </section>
+                    <section className="card">
+                      <div className="panel__head"><h3>Latest on site</h3><span className="spacer" /><LogDialog key={`new-${logs.length}`} projectId={id} today={today} first={first} /></div>
+                      {logs[0] ? logEntry(logs[0], false) : <p className="next__clear">Log each day in a minute: who was there, what got done, what held it up.</p>}
+                    </section>
+                    <section className="card private-card">
+                      <div className="panel__body">
+                <div className="row"><div className="insp-label">Internal notes</div><span className="spacer" /><NewNoteButton projectId={id} /></div>
+                <div className="stack" style={{ gap: 8 }}>
+                  {priv.notes.length === 0 && <span className="t-caption muted">Notes for your crew. The client never sees them.</span>}
+                  {priv.notes.map((n) => (
+                    <div key={n.id} className="note-row">
+                      <Link href={`/app/projects/${id}/notes/${n.id}`} className="note-row__link">
+                        <span className="note-row__title">{n.title || noteTitle(n.body)}</span>
+                        <span className="t-caption muted note-row__preview">{notePreview(n.body, !n.title)}</span>
+                        <span className="t-caption muted">{fmtStamp(n.updatedAt)}</span>
+                      </Link>
+                      <DeleteNote id={n.id} />
+                    </div>
+                  ))}
+                </div>
+              </div>
+                    </section>
+                  </div>
+                </div>
+              ),
               quote: (
                 <section className="card card--stack">
                   <div className="panel__head" style={{ paddingBottom: 12 }}>
@@ -146,13 +286,14 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                     <ChangeCard key={c.id} change={c} agreed={totals.agreed} actions={<><WithdrawChange id={c.id} /><NudgeButton token={project.clientLinkToken} first={first} /></>} />
                   ))}
                   {approved && pending.length === 0 && <div className="card card__pad t-label muted">No changes waiting on {first}.</div>}
+                  <SelectionsCard selections={r.selections} changes={r.changes} approved={approved} projectId={id} first={first} />
                   {prefs.decisions && <div className="card">
                     <div className="panel__head" style={{ paddingBottom: 4 }}>
-                      <h3>Decisions</h3><span className="spacer" />
+                      <h3>Questions</h3><span className="spacer" />
                       <AskDecisionDialog projectId={id} clientFirst={first} phases={r.phases.map((p) => ({ id: p.id, name: p.name }))} />
                     </div>
                     {r.decisions.length === 0 ? (
-                      <div className="panel__body t-label muted">Ask {first} to pick finishes and colors here. Each answer is saved with the time.</div>
+                      <div className="panel__body t-label muted">For choices that don&apos;t change the price, like a grout colour. Each answer is saved with the time.</div>
                     ) : (
                       <div className="history">
                         {r.decisions.map((d) => (
@@ -175,35 +316,45 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                   </div>
                 </div>
               ),
-              messages: (
-                <section className="card thread-card">
-                  <div className="panel__head thread-card__head"><h3>Messages with {first}</h3><span className="t-caption muted">{first} sees this thread on their client link</span></div>
-                  <ProjectThread projectId={id} items={thread} clientFirst={first} live={live} />
-                </section>
-              ),
-            }}
-          />
-
-          <div className="stack" style={{ gap: 12 }}>
-            <div className="card">
-              <div className="panel__head"><h3>Agreed total</h3><span className="spacer" /><span className="t-caption muted">{first} sees this</span></div>
-              <Ledger totals={totals} approvedAt={quote?.approvedAt ?? null} taxRateBps={quote?.taxRateBps} />
-            </div>
-            <div className="card card--stack private-card">
-              <div className="panel__head" style={{ paddingBottom: 12 }}>
-                <h3>{prefs.costs ? "Job costs" : "Internal"}</h3><span className="spacer" />
-                <span className="private-tag"><IconLockFilled className="ti" size={12} aria-hidden />Only you</span>
-              </div>
-              {prefs.costs && <>
-              <div className="ledger">
+              money: (
+                <div className="job-cols">
+                  <div className="job-col">
+                    <section className="card">
+                      <div className="panel__head"><h3>Invoices</h3><span className="spacer" />{approved && !finalOut && money.left > 0 && <BillCustomDialog projectId={id} first={first} />}</div>
+                      {invoiceRows.length ? <InvoiceRows rows={invoiceRows} /> : <p className="next__clear">{finalOut ? "Everything went out on the final bill." : "Send the quote and its payment schedule shows up here, ready to bill."}</p>}
+                      <div className="invs__foot">
+                        <span>{finalOut ? `Final bill ${invoice.number} is ${invoice.status}` : approved ? `${cents(money.left)} still to bill, tax included` : `Billing opens once ${first} approves the quote`}</span>
+                        <span className="spacer" />
+                        {approved && <Link className="btn btn--outline btn--sm" href={`/app/projects/${id}/bill`}>{finalOut ? "Open final bill" : "Final bill"}</Link>}
+                      </div>
+                    </section>
+                    {prefs.costs && <section className="card private-card">
+                      <div className="panel__head"><h3>Budget and actual</h3><span className="spacer" /><span className="private-tag"><IconLockFilled className="ti" size={12} aria-hidden />Only you</span>{approved && <BudgetDialog projectId={id} sections={budgetRows.map((b) => ({ id: b.id, title: b.title, price: cents(b.price), budget: b.budget === null ? "" : (b.budget / 100).toFixed(2).replace(/\.00$/, "") }))} />}</div>
+                      {approved ? <BudgetTable rows={budgetRows} unassigned={unassigned} /> : <p className="next__clear">Set what you plan to spend per section once the quote is approved.</p>}
+                    </section>}
+                  </div>
+                  <div className="job-col">
+                    <div className="card">
+                      <div className="panel__head"><h3>Agreed total</h3><span className="spacer" /><span className="t-caption muted">{first} sees this</span></div>
+                      <Ledger totals={totals} approvedAt={quote?.approvedAt ?? null} taxRateBps={quote?.taxRateBps} />
+                    </div>
+                    <div className="card">
+                      <div className="panel__head"><h3>Payments</h3><span className="spacer" />{approved && <RecordPaymentDialog projectId={id} />}</div>
+                      <div className="ledger">
+                        {r.payments.length === 0 && <div className="ledger__row"><span className="muted">No payments yet</span></div>}
+                        {r.payments.map((x) => <div key={x.id} className="ledger__row"><span className="truncate">{x.label}</span><span className="t-caption muted">{fmtDay(x.receivedOn)}</span><b>{cents(x.amountCents)}</b></div>)}
+                      </div>
+                    </div>
+                    {prefs.costs && <div className="card card--stack private-card">
+                      <div className="panel__head" style={{ paddingBottom: 12 }}><h3>Job costs</h3><span className="spacer" /><AddReceiptButton projectId={id} /></div>
+                      <div className="ledger">
                 {byKind.map((k) => <div key={k.label} className="ledger__row"><span>{k.label}</span><b>{cents(k.amount)}</b></div>)}
                 <div className="ledger__total"><span className="t-ui">Spent to date</span><span className="t-heading num" style={{ marginLeft: "auto" }}>{cents(priv.spent)}</span></div>
                 {totals.agreed > 0 && (
                   <div className="ledger__row"><span className="muted">Projected margin</span><b className={`delta ${margin >= 0 ? "delta--up" : "delta--down"}`}>{cents(margin)} · {Math.round((margin / totals.agreed) * 100)}%</b></div>
                 )}
               </div>
-              <div className="panel__body">
-                <div className="row"><div className="insp-label">Receipts</div><span className="spacer" /><AddReceiptButton projectId={id} /></div>
+                      <div className="panel__body">
                 <div className="stack" style={{ gap: 2, margin: "0 -8px" }}>
                   {priv.costs.length === 0 && <span className="t-caption muted" style={{ padding: "4px 8px" }}>Costs and receipts you add stay private.</span>}
                   {priv.costs.map((c) => (
@@ -221,31 +372,41 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                           <span className="srow__meta">{fmtDay(c.incurredOn)} · {cents(c.amountCents, { exact: true })}</span>
                         </>
                       )}
+                      {sections.length > 0 && approved && <CostSection key={c.sectionId ?? "none"} costId={c.id} value={c.sectionId} sections={sections} />}
                       <DeleteCost id={c.id} />
                     </div>
                   ))}
                 </div>
-              </div>
-              </>}
-              <div className="panel__body">
-                <div className="row"><div className="insp-label">Internal notes</div><span className="spacer" /><NewNoteButton projectId={id} /></div>
-                <div className="stack" style={{ gap: 8 }}>
-                  {priv.notes.length === 0 && <span className="t-caption muted">Notes for your crew. The client never sees them.</span>}
-                  {priv.notes.map((n) => (
-                    <div key={n.id} className="note-row">
-                      <Link href={`/app/projects/${id}/notes/${n.id}`} className="note-row__link">
-                        <span className="note-row__title">{n.title || noteTitle(n.body)}</span>
-                        <span className="t-caption muted note-row__preview">{notePreview(n.body, !n.title)}</span>
-                        <span className="t-caption muted">{fmtStamp(n.updatedAt)}</span>
-                      </Link>
-                      <DeleteNote id={n.id} />
-                    </div>
-                  ))}
+                      </div>
+                    </div>}
+                  </div>
                 </div>
-              </div>
-            </div>
-          </div>
-        </div>
+              ),
+              log: (
+                <section className="card">
+                  <div className="panel__head"><h3>Daily log</h3><span className="spacer" /><LogDialog key={`log-${logs.length}`} projectId={id} today={today} first={first} /></div>
+                  {logs.length ? <div className="logs">{logs.map((l) => logEntry(l))}</div> : (
+                    <div className="empty"><EmptyArt scene="site" /><p>A minute at the end of the day: who was there, what got done, what held it up. If anyone asks later, it&apos;s written down.</p></div>
+                  )}
+                </section>
+              ),
+              files: (
+                <section className="card">
+                  <div className="panel__head"><h3>Files</h3><span className="spacer" /><span className="t-caption muted">Contracts, drawings, permits and warranties</span></div>
+                  <div className="panel__body stack" style={{ gap: 16 }}>
+                    <FileDrop projectId={id} />
+                    {files.length ? <FileList files={files} tools={(f) => <FileTools key={String(f.shared)} id={f.id} shared={Boolean(f.shared)} />} /> : <div className="pgrid-empty"><EmptyArt scene="street" /><span>No files yet. Add the signed contract so it stays with the job.</span></div>}
+                  </div>
+                </section>
+              ),
+              messages: (
+                <section className="card thread-card">
+                  <div className="panel__head thread-card__head"><h3>Messages with {first}</h3><span className="t-caption muted">{first} sees this thread on their client link</span></div>
+                  <ProjectThread projectId={id} items={thread} clientFirst={first} live={live} />
+                </section>
+              ),
+            }}
+        />
       </Page>
     </>
   );

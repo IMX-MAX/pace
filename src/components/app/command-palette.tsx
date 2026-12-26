@@ -7,6 +7,7 @@ import {
   IconArrowRight, IconCalendarFilled, IconFileDollarFilled, IconHomeFilled, IconLayoutDashboardFilled, IconMoonFilled, IconPlus,
   IconSearch, IconSettings, IconUsers, IconArrowsHorizontal, type Icon,
 } from "@/lib/icons";
+import { openQuickAdd } from "./quick-add";
 import { toggleTheme } from "@/lib/theme";
 
 export type SearchItem = { id: string; kind: "job" | "client" | "quote" | "change"; label: string; hint?: string; href: string };
@@ -78,6 +79,7 @@ export function CommandPalette({ items }: { items: SearchItem[] }) {
     const go = (href: string) => () => router.push(href);
     const pages: Row[] = [
       { id: "p-new", group: "Actions", label: "New job", icon: IconPlus, run: go("/app/projects/new") },
+      { id: "p-add", group: "Actions", label: "Add a photo, receipt, log or to-do", hint: "A", icon: IconPlus, run: () => window.setTimeout(openQuickAdd, 0) },
       { id: "p-theme", group: "Actions", label: "Toggle dark mode", icon: IconMoonFilled, run: toggleTheme },
       { id: "p-dash", group: "Pages", label: "Dashboard", icon: IconLayoutDashboardFilled, run: go("/app") },
       { id: "p-quotes", group: "Pages", label: "Quotes", icon: IconFileDollarFilled, run: go("/app/quotes") },

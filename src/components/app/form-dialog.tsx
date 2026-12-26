@@ -4,6 +4,7 @@ import { IconAlertCircleFilled } from "@/lib/icons";
 import { Fragment, type ReactNode, useActionState, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useToast } from "@/components/ui/toast";
+import { submitWith } from "@/lib/submit";
 import type { ActionResult } from "@/server/result";
 
 const noop = () => () => {};
@@ -46,7 +47,7 @@ export function FormDialog({ trigger, triggerClassName = "tpill", title, descrip
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.addEventListener("keydown", onKey);
-    const t = window.setTimeout(() => dialog.current?.querySelector<HTMLElement>("input:not([type=hidden]):not(.proxy-input),textarea,select")?.focus(), 60);
+    const t = window.setTimeout(() => !dialog.current?.contains(document.activeElement) && dialog.current?.querySelector<HTMLElement>("input:not([type=hidden]):not(.proxy-input),textarea,select")?.focus(), 60);
     return () => {
       document.removeEventListener("keydown", onKey);
       window.clearTimeout(t);
@@ -65,7 +66,7 @@ export function FormDialog({ trigger, triggerClassName = "tpill", title, descrip
             <div ref={dialog} className="dialog" role="dialog" aria-modal="true" aria-labelledby={titleId} data-open={open ? "" : undefined} style={{ maxWidth: width }} inert={!open}>
               <h3 id={titleId}>{title}</h3>
               {description && <p>{description}</p>}
-              <form action={formAction} className="stack form-stack">
+              <form action={formAction} onSubmit={submitWith(formAction)} className="stack form-stack">
                 {hidden && Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
                 <Fragment key={round}>{children}</Fragment>
                 {state && !state.ok && (

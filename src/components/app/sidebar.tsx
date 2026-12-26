@@ -1,11 +1,12 @@
 "use client";
 
+import { openQuickAdd } from "./quick-add";
 import {
   IconCalendarFilled,
   IconFileDollarFilled,
   IconHomeFilled,
   IconLayoutDashboardFilled,
-  IconPlus,
+  IconCamera, IconPlus,
   IconUsers,
 } from "@/lib/icons";
 import Link from "next/link";
@@ -14,7 +15,7 @@ import { DitherScene } from "@/components/art/dither-scene";
 import { PaceLogo } from "@/components/brand/pace-logo";
 import { ContextTarget } from "@/components/ui/context-menu";
 import type { ProjectStatus } from "@/content/project-status";
-import { PROJECT_TABS, type ProjectTab } from "@/content/project-tabs";
+import { DEFAULT_TAB, PROJECT_TABS, type ProjectTab } from "@/content/project-tabs";
 import { SearchButton } from "./command-palette";
 import { useJobMenu } from "./job-menu";
 import { ProfileMenu } from "./profile-menu";
@@ -59,6 +60,10 @@ export function Sidebar({ orgName, userName, email, jobs, openQuotes, logo, bell
         <IconPlus className="ti" size={16} aria-hidden />
         New job
       </Link>
+      <button type="button" className="btn btn--outline sidebar__add hide-collapsed" onClick={openQuickAdd}>
+        <IconCamera className="ti" size={16} aria-hidden />
+        Add to a job
+      </button>
       <SearchButton />
       <nav className="sidebar__scroll" aria-label="Back office">
         {NAV.map(({ href, label, icon: Icon, exact }) => (
@@ -92,7 +97,7 @@ export function Sidebar({ orgName, userName, email, jobs, openQuotes, logo, bell
 
 /** The open job's sections, hung off its row. */
 function JobSections({ id, hide }: { id: string; hide: ProjectTab[] }) {
-  const tab = useSearchParams().get("tab") ?? "quote";
+  const tab = useSearchParams().get("tab") ?? DEFAULT_TAB;
   return (
     <span className="branch">
       {PROJECT_TABS.filter((t) => !hide.includes(t.value)).map((t) => (

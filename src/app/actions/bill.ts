@@ -1,9 +1,10 @@
 "use server";
 
-import { eq, sql } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { todayString } from "@/lib/dates";
 import { day, money, requiredText } from "@/server/form";
+import { nextInvoiceNumber } from "@/server/invoice-number";
 import { loadSharedRecord } from "@/server/queries/project";
 import { type ActionResult, attempt, UserError } from "@/server/result";
 import { refreshRecord } from "@/server/revalidate";
@@ -22,10 +23,9 @@ export async function draftBill(projectId: string): Promise<ActionResult> {
       const db = getDb();
       let invoiceId = record.invoice?.id;
       if (!invoiceId) {
-        const [{ last }] = await db.select({ last: sql<number>`coalesce(max(nullif(regexp_replace(${schema.invoices.number}, '\\D', '', 'g'), '')::int), 1000)` }).from(schema.invoices).innerJoin(schema.projects, eq(schema.projects.id, schema.invoices.projectId)).where(eq(schema.projects.organizationId, org.id));
         const [created] = await db
           .insert(schema.invoices)
-          .values({ projectId: project.id, number: `INV-${Number(last) + 1}`, taxRateBps: record.quote.taxRateBps })
+          .values({ projectId: project.id, number: await nextInvoiceNumber(org.id), taxRateBps: record.quote.taxRateBps })
           .onConflictDoNothing({ target: schema.invoices.projectId })
           .returning({ id: schema.invoices.id });
         if (!created) throw new UserError("Someone else just drew up this bill. Refresh to see it.");
@@ -59,7 +59,12 @@ export async function sendBill(projectId: string): Promise<ActionResult> {
       if (pending.length) throw new UserError(`CO-${pending[0].number} is still awaiting approval. Withdraw it or wait for the client before sending the bill.`);
       const billed = invoice.lines.reduce((a, l) => a + l.amountCents, 0);
       if (billed !== record.totals.agreed) throw new UserError("The bill doesn't match the agreed total anymore. Redraw it first.");
-      await getDb().update(schema.invoices).set({ status: "sent", sentAt: new Date(), issuedOn: todayString() }).where(eq(schema.invoices.id, invoice.id));
+      const db = getDb();
+      // Unpaid progress invoices become part of the final balance, so the client is never asked for the same money twice.
+      await db.batch([
+        db.update(schema.invoices).set({ status: "sent", sentAt: new Date(), issuedOn: todayString() }).where(eq(schema.invoices.id, invoice.id)),
+        db.update(schema.progressInvoices).set({ status: "rolled" }).where(and(eq(schema.progressInvoices.projectId, project.id), eq(schema.progressInvoices.status, "sent"))),
+      ]);
       refreshRecord(project.clientLinkToken);
     },
     "Final bill is on the client link",

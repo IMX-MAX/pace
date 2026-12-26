@@ -9,7 +9,7 @@ import type { JobCard } from "@/components/app/dashboard/types";
 import { ChangeBadge, QuoteBadge } from "@/components/app/status-badge";
 import { Page, Topbar } from "@/components/app/topbar";
 import { daysLate, lateLabel, worstLate } from "@/lib/health";
-import { fmtDay, fmtStamp, greeting, relativeDays, todayString } from "@/lib/dates";
+import { APP_TIME_ZONE, fmtDay, fmtStamp, greeting, relativeDays, todayString } from "@/lib/dates";
 import { cents, dollars } from "@/lib/money";
 import { clientFirstName, type Job, jobLabel, loadArchived, loadOrg } from "@/server/queries/org";
 import { requireMember } from "@/server/session";
@@ -21,6 +21,7 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 function waitingOn(j: Job) {
   return [
     ...j.totals.pending.map((c) => ({ key: c.id, job: j, title: `CO-${c.number} · ${c.title}`, detail: `${cents(c.amountCents, { sign: true })} change`, since: c.sentAt })),
+    ...j.openSelections.map((d) => ({ key: d.id, job: j, title: `Pick: ${d.title}`, detail: `${cents(d.allowanceCents)} allowance${d.dueOn ? ` · due ${fmtDay(d.dueOn)}` : ""}`, since: d.createdAt })),
     ...j.openDecisions.map((d) => ({ key: d.id, job: j, title: d.title, detail: `Blocks ${j.phases.find((p) => p.id === d.blocksPhaseId)?.name ?? "no phase"}${d.dueOn ? ` · due ${fmtDay(d.dueOn)}` : ""}`, since: d.createdAt })),
   ];
 }
@@ -29,6 +30,8 @@ export default async function DashboardPage() {
   const { org, member } = await requireMember();
   const [jobs, archived] = await Promise.all([loadOrg(org.id), loadArchived(org.id)]);
   const today = todayString();
+  /* From 3 pm on, a job with work under way today and no log yet gets a reminder. */
+  const afternoon = Number(new Intl.DateTimeFormat("en-CA", { timeZone: APP_TIME_ZONE, hour: "numeric", hourCycle: "h23" }).format(new Date())) >= 15;
   const month = today.slice(0, 7);
 
   const active = jobs.filter((j) => j.project.status === "active");
@@ -42,11 +45,14 @@ export default async function DashboardPage() {
     .slice(0, 6);
 
   const lateOn = (j: Job) => (j.project.status === "active" ? worstLate(j.phases, today) : undefined);
-  /* Things only the contractor can clear: overdue phases, unsent quotes and finished jobs still marked open. */
+  /* Things only the contractor can clear: overdue invoices, to-dos that are due, overdue phases, unsent quotes and finished jobs still marked open. */
   const todos = jobs.flatMap((j) => {
     const late = lateOn(j);
     const href = `/app/projects/${j.project.id}`;
     return [
+      ...j.unpaid.filter((i) => i.dueOn && i.dueOn < today).map((i) => ({ key: i.id, job: j, title: `${i.number} is overdue: ${cents(i.amountCents)}`, action: "Open money", href: `${href}?tab=money` })),
+      ...j.openTodos.filter((t) => t.dueOn && t.dueOn <= today).map((t) => ({ key: t.id, job: j, title: t.title, action: t.dueOn! < today ? "Late" : "Due today", href })),
+      ...(afternoon && !j.loggedToday && j.project.status === "active" && j.phases.some((p) => p.status === "active" && p.startsOn && p.endsOn && p.startsOn <= today && p.endsOn >= today) ? [{ key: `log-${j.project.id}`, job: j, title: "Log today while it's fresh", action: "Daily log", href: `${href}?tab=log` }] : []),
       ...(late ? [{ key: `late-${late.id}`, job: j, title: `${late.name} is ${lateLabel(daysLate(late, today))}`, action: "Update schedule", href: `${href}?tab=schedule` }] : []),
       ...(j.quote?.status === "draft" ? [{ key: `draft-${j.quote.id}`, job: j, title: j.quote.total ? `Quote ${j.quote.number} is ready to send` : `Quote ${j.quote.number} needs prices`, action: "Open quote", href: `${href}/quote` }] : []),
       ...(j.project.status === "active" && j.phases.length > 0 && j.phases.every((p) => p.status === "done") ? [{ key: `done-${j.project.id}`, job: j, title: "Every phase is done. Bill it and close it out", action: "Open job", href }] : []),

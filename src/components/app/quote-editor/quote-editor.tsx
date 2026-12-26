@@ -1,7 +1,7 @@
 "use client";
 
 import { IconPicker } from "@/components/ui/icon-picker";
-import { IconAlertCircleFilled, IconEye, IconPlus, IconSend, IconTrash } from "@/lib/icons";
+import { IconAlertCircleFilled, IconEye, IconMicrophone, IconPlus, IconSend, IconTrash } from "@/lib/icons";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { saveQuote, sendQuote } from "@/app/actions/quotes";
@@ -9,6 +9,7 @@ import { useToast } from "@/components/ui/toast";
 import { cents } from "@/lib/money";
 import type { QuoteRecord } from "@/server/queries/project";
 import { PAYMENT_SPLIT } from "@/server/totals";
+import { TalkOffer, TalkPanel } from "./talk-panel";
 import { blankLine, fromRecord, key, lineCents, type LineState, sectionCents, type SectionState, toDraft } from "./model";
 
 type Props = { quote: QuoteRecord; projectId: string; clientFirst: string; token: string };
@@ -23,6 +24,8 @@ export function QuoteEditor({ quote, projectId, clientFirst, token }: Props) {
   const [taxPct, setTaxPct] = useState(String(quote.taxRateBps / 100));
   const [save, setSave] = useState<SaveState>("saved");
   const [error, setError] = useState<string | null>(null);
+  const [talking, setTalking] = useState(false);
+  const stopTalking = useCallback(() => setTalking(false), []);
   const [sending, startSend] = useTransition();
   const toast = useToast();
   const router = useRouter();
@@ -44,6 +47,17 @@ export function QuoteEditor({ quote, projectId, clientFirst, token }: Props) {
   }
   const editSection = (si: number, fn: (s: SectionState) => SectionState) => edit((all) => all.map((s, i) => (i === si ? fn(s) : s)));
   const setLine = (si: number, li: number, patch: Partial<LineState>) => editSection(si, (s) => ({ ...s, items: s.items.map((l, j) => (j === li ? { ...l, ...patch } : l)) }));
+
+  /** Lines from "Talk it through" go under the picked section, over any empty rows. */
+  function addSpoken(section: string, lines: Omit<LineState, "key">[]) {
+    const items = lines.map((l) => ({ ...blankLine(), ...l }));
+    edit((all) =>
+      all.some((s) => s.key === section)
+        ? all.map((s) => (s.key === section ? { ...s, items: [...s.items.filter((l) => l.description.trim() || l.price.trim()), ...items] } : s))
+        : [...all, { key: key(), title: `Section ${all.length + 1}`, icon: "", items }],
+    );
+    toast(`${items.length} ${items.length === 1 ? "line" : "lines"} added to the quote`);
+  }
 
   useEffect(() => {
     if (save !== "dirty") return;
@@ -93,6 +107,7 @@ export function QuoteEditor({ quote, projectId, clientFirst, token }: Props) {
   return (
     <div className="client__grid" style={{ gridTemplateColumns: "minmax(0,1.7fr) minmax(0,1fr)" }}>
       <div className="stack" style={{ gap: 12 }}>
+        <TalkOffer onStart={() => setTalking(true)} />
         {sections.map((s, si) => (
           <section key={s.key} className="card card--stack">
             <div className="qsec__head">
@@ -123,9 +138,15 @@ export function QuoteEditor({ quote, projectId, clientFirst, token }: Props) {
             </div>
           </section>
         ))}
+        <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
         <button type="button" className="btn btn--outline self-start" onClick={() => edit((all) => [...all, { key: key(), title: `Section ${all.length + 1}`, icon: "", items: [blankLine()] }])}>
           <IconPlus className="ti" size={16} aria-hidden />Add section
         </button>
+        <button type="button" className="btn btn--ghost" onClick={() => setTalking(true)}>
+          <IconMicrophone className="ti" size={16} aria-hidden />Talk it through
+        </button>
+        </div>
+        <TalkPanel open={talking} onClose={stopTalking} sections={sections} onAdd={addSpoken} />
       </div>
 
       <div className="stack" style={{ gap: 12 }}>

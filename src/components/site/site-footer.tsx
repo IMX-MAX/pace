@@ -12,7 +12,7 @@ export function SiteFooter() {
       </div>
       <div className="wrap close__call">
         <h2>Put your next job on record.</h2>
-        <p>Send the first client link before the walkthrough is over. $50 a month for a crew of three, billed annually.</p>
+        <p>Send the first client link before the walkthrough is over. $50 CAD a month for a crew of three, billed annually.</p>
         <div className="close__acts">
           <Link className="action" href="/sign-up">
             Start a project
@@ -45,7 +45,10 @@ export function SiteFooter() {
       </div>
       <p className="wrap close__base mono">
         <span>© 2026 Pace Labs Inc.</span>
-        <span>Made in Toronto</span>
+        <span className="close__made">
+          Made in Toronto, Canada
+          <DitherScene scene="flag" cell={1} />
+        </span>
       </p>
       <div className="close__light">
         <TileWall wall="floor" />

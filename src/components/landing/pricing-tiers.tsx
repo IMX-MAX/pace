@@ -25,7 +25,7 @@ export function PricingTiers({ light }: { light: React.ReactNode }) {
             See a client link
           </Link>
         </Tier>
-        <Tier plan={starterPlan} price={starterPlan.price[billing]} unit="a month" note={starterPlan.note[billing]} tone="signal" light={light}>
+        <Tier plan={starterPlan} price={starterPlan.price[billing]} unit="CAD a month" note={starterPlan.note[billing]} tone="signal" light={light}>
           <Link className="action" href="/sign-up">
             Start a project
           </Link>

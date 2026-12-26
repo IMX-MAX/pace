@@ -1,5 +1,6 @@
 "use client";
 
+import { submitWith } from "@/lib/submit";
 import { Select } from "@/components/ui/select";
 import { IconCalendar } from "@/lib/icons";
 import { useActionState } from "react";
@@ -19,7 +20,7 @@ export function DemoForm() {
   }
 
   return (
-    <form className="demo__form" action={action}>
+    <form className="demo__form" action={action} onSubmit={submitWith(action)}>
       <label className="field"><span>Name</span><input className="input" name="name" required autoComplete="name" /></label>
       <label className="field"><span>Work email</span><input className="input" name="email" type="email" required autoComplete="email" /></label>
       <div className="demo__row">

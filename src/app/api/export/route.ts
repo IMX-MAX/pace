@@ -18,7 +18,7 @@ function csv(rows: Row[]): string {
 const strip = (rows: Row[]) => rows.map((r) => Object.fromEntries(Object.entries(r).filter(([k]) => !BINARY.has(k))));
 const ext = (type: string | null) => (type?.split("/")[1] ?? "bin").replace("svg+xml", "svg").replace("jpeg", "jpg");
 
-/** Everything in the workspace as one ZIP: JSON, a CSV per table, and every photo, receipt and logo file. */
+/** Everything in the workspace as one ZIP: JSON, a CSV per table, and every photo, receipt, job file and logo. */
 export async function GET() {
   const m = await getMembership().catch(() => null);
   if (!m?.member || !m.org) return new Response("Sign in first.", { status: 401 });
@@ -26,28 +26,32 @@ export async function GET() {
   const org = m.org;
   const projects = await db.select().from(schema.projects).where(eq(schema.projects.organizationId, org.id));
   const ids = projects.map((p) => p.id);
-  const byProject = async <T extends typeof schema.phases | typeof schema.photos | typeof schema.decisions | typeof schema.internalNotes | typeof schema.changeOrders | typeof schema.jobCosts | typeof schema.receipts | typeof schema.invoices | typeof schema.payments | typeof schema.messages | typeof schema.quotes>(t: T) =>
+  const byProject = async <T extends typeof schema.phases | typeof schema.photos | typeof schema.decisions | typeof schema.internalNotes | typeof schema.changeOrders | typeof schema.jobCosts | typeof schema.receipts | typeof schema.invoices | typeof schema.payments | typeof schema.messages | typeof schema.quotes | typeof schema.progressInvoices | typeof schema.sectionBudgets | typeof schema.dailyLogs | typeof schema.todos | typeof schema.projectFiles | typeof schema.selections>(t: T) =>
     ids.length ? ((await db.select().from(t as typeof schema.phases).where(inArray((t as typeof schema.phases).projectId, ids))) as Row[]) : [];
-  const [clients, members, phases, photos, decisions, notes, changes, costs, receipts, invoices, payments, messages, quotes] = await Promise.all([
+  const [clients, members, phases, photos, decisions, notes, changes, costs, receipts, invoices, payments, messages, quotes, progress, budgets, logs, todos, jobFiles, selections] = await Promise.all([
     db.select().from(schema.clients).where(eq(schema.clients.organizationId, org.id)) as Promise<Row[]>,
     db.select({ name: schema.members.name, email: schema.members.email, role: schema.members.role, createdAt: schema.members.createdAt }).from(schema.members).where(eq(schema.members.organizationId, org.id)) as Promise<Row[]>,
     byProject(schema.phases), byProject(schema.photos), byProject(schema.decisions), byProject(schema.internalNotes), byProject(schema.changeOrders),
     byProject(schema.jobCosts), byProject(schema.receipts), byProject(schema.invoices), byProject(schema.payments), byProject(schema.messages), byProject(schema.quotes),
+    byProject(schema.progressInvoices), byProject(schema.sectionBudgets), byProject(schema.dailyLogs), byProject(schema.todos), byProject(schema.projectFiles), byProject(schema.selections),
   ]);
   const quoteIds = quotes.map((q) => q.id as string);
   const sections = quoteIds.length ? ((await db.select().from(schema.quoteSections).where(inArray(schema.quoteSections.quoteId, quoteIds))) as Row[]) : [];
   const sectionIds = sections.map((s) => s.id as string);
   const invoiceIds = invoices.map((i) => i.id as string);
   const receiptIds = receipts.map((r) => r.id as string);
-  const [lineItems, invoiceLines, receiptItems] = await Promise.all([
+  const selectionIds = selections.map((x) => x.id as string);
+  const [lineItems, invoiceLines, receiptItems, selectionOptions] = await Promise.all([
     sectionIds.length ? (db.select().from(schema.quoteLineItems).where(inArray(schema.quoteLineItems.sectionId, sectionIds)) as Promise<Row[]>) : [],
     invoiceIds.length ? (db.select().from(schema.invoiceLines).where(inArray(schema.invoiceLines.invoiceId, invoiceIds)) as Promise<Row[]>) : [],
     receiptIds.length ? (db.select().from(schema.receiptItems).where(inArray(schema.receiptItems.receiptId, receiptIds)) as Promise<Row[]>) : [],
+    selectionIds.length ? (db.select().from(schema.selectionOptions).where(inArray(schema.selectionOptions.selectionId, selectionIds)) as Promise<Row[]>) : [],
   ]);
 
   const tables: Record<string, Row[]> = {
     projects: projects as Row[], clients, members, quotes, quote_sections: sections, quote_line_items: lineItems, phases, photos, decisions, change_orders: changes,
     job_costs: costs, receipts, receipt_items: receiptItems, internal_notes: notes, invoices, invoice_lines: invoiceLines, payments, messages,
+    progress_invoices: progress, section_budgets: budgets, daily_logs: logs, todos, files: jobFiles, selections, selection_options: selectionOptions,
   };
   const { logoData, logoDarkData, ...company } = org;
   const files: Record<string, Uint8Array> = {
@@ -57,6 +61,7 @@ export async function GET() {
   for (const [name, rows] of Object.entries(tables)) files[`csv/${name}.csv`] = strToU8(csv(rows));
   for (const p of photos) if (p.data) files[`photos/${p.id}.${ext(p.contentType as string)}`] = new Uint8Array(p.data as Buffer);
   for (const r of receipts) if (r.imageData) files[`receipts/${r.id}.${ext(r.imageType as string)}`] = new Uint8Array(r.imageData as Buffer);
+  for (const f of jobFiles) files[`files/${String(f.id).slice(0, 8)}-${String(f.name).replace(/[^\w.\- ]+/g, "_")}`] = new Uint8Array(f.data as Buffer);
   if (logoData) files[`logo.${ext(org.logoType)}`] = new Uint8Array(logoData);
   if (logoDarkData) files[`logo-dark.${ext(org.logoDarkType)}`] = new Uint8Array(logoDarkData);
 

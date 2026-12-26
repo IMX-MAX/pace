@@ -2,7 +2,7 @@ import { customType, date, index, integer, jsonb, numeric, pgEnum, pgTable, text
 import { createdAt, id } from "./_shared";
 import { changeOrders } from "./changes";
 import { projects } from "./projects";
-import { quoteSections } from "./quotes";
+import { paymentMilestones, quoteSections } from "./quotes";
 
 export const costKind = pgEnum("cost_kind", ["materials", "labour", "subcontractor", "permit", "other"]);
 export const invoiceStatus = pgEnum("invoice_status", ["draft", "sent", "paid"]);
@@ -22,6 +22,8 @@ export const jobCosts = pgTable(
     receiptKey: text("receipt_key"),
     /** Set when this cost was entered as a full receipt; the receipt holds the line items. */
     receiptId: uuid("receipt_id").references(() => receipts.id, { onDelete: "cascade" }),
+    /** The quote section this was spent on, so it counts against that section's budget. */
+    sectionId: uuid("section_id").references(() => quoteSections.id, { onDelete: "set null" }),
     note: text("note"),
     createdAt: createdAt(),
   },
@@ -105,12 +107,53 @@ export const invoiceLines = pgTable(
   (t) => [index("invoice_lines_invoice_idx").on(t.invoiceId, t.position)],
 );
 
+export const progressStatus = pgEnum("progress_status", ["sent", "paid", "rolled"]);
+
+/** Invoices sent before the final bill: a payment milestone from the quote, or an amount the contractor sets.
+    Amounts include tax, like the milestones. "rolled" means it was unpaid when the final bill went out and is part of that balance now. */
+export const progressInvoices = pgTable(
+  "progress_invoices",
+  {
+    id: id(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    milestoneId: uuid("milestone_id").references(() => paymentMilestones.id, { onDelete: "set null" }),
+    number: text("number").notNull(),
+    label: text("label").notNull(),
+    amountCents: integer("amount_cents").notNull(),
+    status: progressStatus("status").notNull().default("sent"),
+    dueOn: date("due_on"),
+    sentAt: timestamp("sent_at", { withTimezone: true }).notNull().defaultNow(),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("progress_invoices_project_idx").on(t.projectId), uniqueIndex("progress_invoices_milestone_idx").on(t.milestoneId)],
+);
+
+/** What the contractor plans to spend on a quote section. Contractor-only: never load this for the client link. */
+export const sectionBudgets = pgTable(
+  "section_budgets",
+  {
+    id: id(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    sectionId: uuid("section_id")
+      .notNull()
+      .references(() => quoteSections.id, { onDelete: "cascade" }),
+    amountCents: integer("amount_cents").notNull(),
+  },
+  (t) => [uniqueIndex("section_budgets_section_idx").on(t.sectionId), index("section_budgets_project_idx").on(t.projectId)],
+);
+
 export const payments = pgTable("payments", {
   id: id(),
   projectId: uuid("project_id")
     .notNull()
     .references(() => projects.id, { onDelete: "cascade" }),
   invoiceId: uuid("invoice_id").references(() => invoices.id, { onDelete: "set null" }),
+  progressInvoiceId: uuid("progress_invoice_id").references(() => progressInvoices.id, { onDelete: "set null" }),
   label: text("label").notNull(),
   amountCents: integer("amount_cents").notNull(),
   receivedOn: date("received_on").notNull(),

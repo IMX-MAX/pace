@@ -57,6 +57,13 @@
       "when": 1796255903416,
       "tag": "0007_notification_count",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798241657229,
+      "tag": "0008_job_operations",
+      "breakpoints": true
     }
   ]
 }

@@ -1,7 +1,7 @@
 /* Grey drawings for DitherScene. Black is dense, white is empty paper. Everything is measured
    from the height, so a scene keeps its proportions in a short strip or a tall panel. */
 
-export type SceneName = "street" | "site" | "valley" | "rooftops" | "prints";
+export type SceneName = "street" | "site" | "valley" | "rooftops" | "prints" | "flag" | "orb";
 type Ctx = CanvasRenderingContext2D;
 
 const ink = (a: number) => `rgba(0,0,0,${a})`;
@@ -177,6 +177,28 @@ function row(c: Ctx, w: number, h: number, y: number, s: number, t: number, skip
   }
 }
 
+const LEAF = "m4890 4430-45-863a95 95 0 0 1 111-98l859 151-116-320a65 65 0 0 1 20-73l941-762-212-99a65 65 0 0 1-34-79l186-572-542 115a65 65 0 0 1-73-38l-105-247-423 454a65 65 0 0 1-111-57l204-1052-327 189a65 65 0 0 1-91-27l-332-652-332 652a65 65 0 0 1-91 27l-327-189 204 1052a65 65 0 0 1-111 57l-423-454-105 247a65 65 0 0 1-73 38l-542-115 186 572a65 65 0 0 1-34 79l-212 99 941 762a65 65 0 0 1 20 73l-116 320 859-151a95 95 0 0 1 111 98l-45 863z";
+let cloth: HTMLCanvasElement | null = null;
+
+/** The flag laid flat, drawn once per size. */
+function flagCloth(w: number, h: number) {
+  if (cloth && cloth.width === w && cloth.height === h) return cloth;
+  cloth = document.createElement("canvas");
+  cloth.width = w;
+  cloth.height = h;
+  const c = cloth.getContext("2d");
+  if (!c) return null;
+  c.fillStyle = ink(0.08);
+  c.fillRect(0, 0, w, h);
+  c.fillStyle = ink(0.86);
+  c.fillRect(0, 0, w / 4, h);
+  c.fillRect((w * 3) / 4, 0, w / 4, h);
+  c.scale(w / 9600, h / 4800);
+  c.fillStyle = "#000";
+  c.fill(new Path2D(LEAF));
+  return cloth;
+}
+
 export const scenes: Record<SceneName, (c: Ctx, w: number, h: number, t: number) => void> = {
   street(c, w, h, t) {
     sky(c, w, h, w * 0.5, h * 0.34, t);
@@ -217,6 +239,36 @@ export const scenes: Record<SceneName, (c: Ctx, w: number, h: number, t: number)
       const left = i % 2 === 0;
       const x = left ? pick(i) * w * 0.34 : w * (0.64 + pick(i) * 0.36);
       tree(c, x, h * (0.76 + pick(i + 50) * 0.26), h * (0.12 + pick(i + 5) * 0.1), 0.34);
+    }
+  },
+  /** A small ball with the light going round it. */
+  orb(c, w, h, t) {
+    const r = Math.min(w, h) * 0.46;
+    const lx = w / 2 + Math.cos(t * 0.9) * r * 0.5;
+    const ly = h / 2 + Math.sin(t * 0.9) * r * 0.5;
+    const g = c.createRadialGradient(lx, ly, r * 0.1, w / 2, h / 2, r * 1.15);
+    g.addColorStop(0, ink(0.08));
+    g.addColorStop(0.55, ink(0.6));
+    g.addColorStop(1, ink(1));
+    c.fillStyle = g;
+    c.beginPath();
+    c.arc(w / 2, h / 2, r, 0, Math.PI * 2);
+    c.fill();
+  },
+  /** The Canadian flag in a light wind. */
+  flag(c, w, h, t) {
+    const flat = flagCloth(Math.round(w * 0.92), Math.round(h * 0.78));
+    if (!flat) return;
+    const { width: fw, height: fh } = flat;
+    for (let x = 0; x < fw; x++) {
+      const u = x / fw;
+      const wave = Math.sin(u * 7 - t * 1.6);
+      const y = h * 0.11 + wave * h * 0.08 * u;
+      c.drawImage(flat, x, 0, 1, fh, x, y, 1, fh);
+      // Folds that face away from the light carry more ink; the lit ones break into dots.
+      const shade = Math.cos(u * 7 - t * 1.6);
+      c.fillStyle = shade > 0 ? ink(0.2 * shade * u) : paper(-0.42 * shade * (0.35 + u));
+      c.fillRect(x, y, 1, fh);
     }
   },
   /** Photos pegged to a line across the valley, each stirring a little in the wind. */

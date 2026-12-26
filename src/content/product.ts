@@ -27,7 +27,7 @@ export const features: Feature[] = [
     points: [
       { title: "Plain-language status", body: "\u201cDrywall is going up this week\u201d sits at the top of the client link." },
       { title: "Schedule across jobs", body: "A 4-week view of every crew, with blocked phases in amber." },
-      { title: "Dated photos", body: "Tied to the phase they belong to." },
+      { title: "Daily logs and photos", body: "Who was there, what got done, what held it up. Share a day or keep it private." },
       { title: "Decisions that block work", body: "Grout colors and fixtures, with due dates and nudges." },
     ],
   },
@@ -40,7 +40,7 @@ export const features: Feature[] = [
       { title: "Numbered automatically", body: "CO-1, CO-2, CO-3, in order." },
       { title: "Price and schedule together", body: "New agreed total and finish date before they decide." },
       { title: "Timestamped history", body: "When it was sent, and when it was approved or declined." },
-      { title: "Nudges", body: "Copy the link in one click to remind a client about a waiting decision." },
+      { title: "Selections with allowances", body: "Clients pick a finish. If it costs more than you allowed, the difference becomes a change to approve." },
     ],
   },
   {
@@ -51,7 +51,7 @@ export const features: Feature[] = [
     points: [
       { title: "Source on every line", body: "\u201cQuote §3\u201d or \u201cCO-1 · Oct 14\u201d." },
       { title: "Reconciliation check", body: "A green match or a red mismatch, before the client sees it." },
-      { title: "Payments received", body: "Deposit and milestones subtracted, balance due shown." },
+      { title: "Progress invoices", body: "Bill the deposit and each milestone from the approved quote. The final bill asks for the rest." },
       { title: "How we got here", body: "A dated trail of every approval, attached to the bill." },
     ],
   },
@@ -62,7 +62,7 @@ export const features: Feature[] = [
     lead: "Your client opens the same private page from the first quote to the final walkthrough, on any phone or computer.",
     points: [
       { title: "Now, next and to decide", body: "The current phase, what's coming and anything waiting on them." },
-      { title: "What's included", body: "The approved quote by section." },
+      { title: "What's included", body: "The approved quote by section, plus the files you share." },
       { title: "Their total", body: "Original quote plus every approved change." },
       { title: "Every change, and when", body: "The same history you see." },
     ],
@@ -76,7 +76,7 @@ export const features: Feature[] = [
       { title: "Receipts", body: "Vendor, date and amount, attached to the job." },
       { title: "Projected margin", body: "Spent to date against the agreed total." },
       { title: "Internal notes", body: "\u201cMaria works from home Tue/Thu, keep saw work to mornings.\u201d" },
-      { title: "Roles on Enterprise", body: "Subs see their scope, not your costs." },
+      { title: "Budget and actual", body: "What each quote section sold for, what you planned and what you've spent." },
     ],
   },
 ];

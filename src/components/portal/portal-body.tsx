@@ -9,7 +9,10 @@ import { ClientTimeline } from "./client-timeline";
 import { fmtDay, fmtStampDay } from "@/lib/dates";
 import { cents } from "@/lib/money";
 import type { Portal } from "@/server/queries/portal";
-import { ApproveQuoteButton, ChangeButtons, ChoiceButtons } from "./portal-actions";
+import { FileList } from "@/components/app/job/file-list";
+import { LogEntry } from "@/components/app/job/money";
+import { dayInZone, todayString } from "@/lib/dates";
+import { ApproveQuoteButton, ChangeButtons, ChoiceButtons, PickButtons } from "./portal-actions";
 
 /** Titles of the open questions holding up each phase. */
 function blockers(decisions: { blocksPhaseId: string | null; title: string }[]) {
@@ -25,7 +28,11 @@ export function PortalBody({ p, token, preview }: { p: Portal; token: string; pr
   const awaitingQuote = quote && ["sent", "viewed"].includes(quote.status);
   const pending = p.changes.filter((c) => c.status === "pending");
   const questions = readPrefs(p.org.prefs).decisions ? p.openDecisions : [];
-  const toDecide = pending.length + questions.length + (awaitingQuote ? 1 : 0);
+  const picks = p.openSelections;
+  const toDecide = pending.length + picks.length + questions.length + (awaitingQuote ? 1 : 0);
+  // Unpaid invoices move onto the final bill once it is out, so the client is only asked once.
+  const invoices = p.progressInvoices.filter((i) => i.status !== "rolled");
+  const open = invoices.filter((i) => i.status === "sent").reduce((a, i) => a + i.amountCents, 0);
   const shifted = totals.days;
   const headline = project.clientHeadline || (p.current ? `${p.current.name} is underway.` : approved ? "Your quote is approved. Work starts soon." : awaitingQuote ? "Your quote is ready to review." : "Your project is being set up.");
 
@@ -69,6 +76,17 @@ export function PortalBody({ p, token, preview }: { p: Portal; token: string; pr
       {pending.map((c) => (
         <ChangeCard key={c.id} change={c} agreed={totals.agreed} actions={preview ? undefined : <ChangeButtons token={token} id={c.id} newTotal={cents(totals.agreed + c.amountCents)} />} />
       ))}
+      {picks.map((x) => (
+        <div key={x.id} className="card change">
+          <div className="row">
+            <span className="badge badge--wait">{x.dueOn ? `Pick by ${fmtDay(x.dueOn)}` : "Your pick"}</span>
+            <span className="spacer" />
+            <span className="t-caption muted">{cents(x.allowanceCents)} allowance in your quote</span>
+          </div>
+          <div><div className="t-heading">{x.title}</div>{x.detail && <div className="t-label muted" style={{ marginTop: 2 }}>{x.detail}</div>}</div>
+          <PickButtons token={token} id={x.id} preview={preview} options={x.options.map((o) => ({ id: o.id, name: o.name, price: cents(o.priceCents), difference: o.priceCents === x.allowanceCents ? null : cents(o.priceCents - x.allowanceCents, { sign: true }) }))} />
+        </div>
+      ))}
       {questions.map((d) => {
         const blocks = p.phases.find((ph) => ph.id === d.blocksPhaseId);
         return (
@@ -106,12 +124,50 @@ export function PortalBody({ p, token, preview }: { p: Portal; token: string; pr
               ))}
             </div>
           )}
+          {p.logs.length > 0 && (
+            <div className="card">
+              <div className="panel__head"><h3>From the site</h3><span className="spacer" /><span className="t-caption muted">Daily log</span></div>
+              <div className="logs">
+                {p.logs.slice(0, 5).map((l) => (
+                  <LogEntry key={l.id} log={{ ...l, shared: undefined, author: null }}>
+                    {p.org.portalShowPhotos && p.photos.some((x) => dayInZone(x.takenAt ?? x.createdAt) === l.day) && (
+                      <div className="log__photos">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        {p.photos.filter((x) => dayInZone(x.takenAt ?? x.createdAt) === l.day).slice(0, 6).map((x) => <img key={x.id} src={`/api/photos/${x.id}?t=${token}`} alt={x.caption ?? "Site photo"} loading="lazy" />)}
+                      </div>
+                    )}
+                  </LogEntry>
+                ))}
+              </div>
+            </div>
+          )}
           {p.org.portalShowPhotos && readPrefs(p.org.prefs).photos && <div className="card">
             <div className="panel__head"><h3>Photos</h3><span className="spacer" /><span className="t-caption muted">{p.photos.length} from site</span></div>
             <div className="panel__body"><PhotoGrid photos={p.photos} phases={new Map(p.phases.map((ph) => [ph.id, ph.name]))} token={token} limit={8} empty="Photos from site show up here." /></div>
           </div>}
         </div>
         <div className="stack" style={{ gap: 12 }}>
+          {invoices.length > 0 && (
+            <div className="card">
+              <div className="panel__head"><h3>Invoices</h3><span className="spacer" />{open > 0 && <span className="badge badge--wait">{cents(open)} to pay</span>}</div>
+              <div className="ledger">
+                {invoices.map((i) => (
+                  <div key={i.id} className="ledger__row">
+                    <span className="truncate">{i.label}<span className="t-caption muted" style={{ display: "block" }}>{i.number} · {i.status === "paid" ? `paid ${fmtStampDay(i.paidAt)}` : i.dueOn && i.dueOn < todayString() ? `was due ${fmtDay(i.dueOn)}` : `due ${fmtDay(i.dueOn)}`}</span></span>
+                    <span className={`badge ${i.status === "paid" ? "badge--good" : "badge--wait"}`}>{i.status === "paid" ? "Paid" : "To pay"}</span>
+                    <b>{cents(i.amountCents)}</b>
+                  </div>
+                ))}
+              </div>
+              {open > 0 && <p className="next__clear">Pay {p.org.name} the way you usually do. They&apos;ll mark it paid here.</p>}
+            </div>
+          )}
+          {p.files.length > 0 && (
+            <div className="card">
+              <div className="panel__head"><h3>Files</h3></div>
+              <div className="panel__body"><FileList files={p.files.map((f) => ({ ...f, shared: undefined }))} token={token} /></div>
+            </div>
+          )}
           {p.invoice && p.invoice.status !== "draft" && <PortalBill invoice={p.invoice} payments={p.payments} />}
           {approved && (
             <div className="card">
