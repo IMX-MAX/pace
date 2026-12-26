@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { savePreferences } from "@/app/actions/settings";
+import { Appearance } from "@/components/settings/appearance";
 import { SettingsForm } from "@/components/settings/settings-form";
 import { PREFS, readPrefs } from "@/content/preferences";
 import { requireMember } from "@/server/session";
@@ -10,6 +11,8 @@ export default async function PreferenceSettings() {
   const { org } = await requireMember();
   const prefs = readPrefs(org.prefs);
   return (
+    <>
+    <Appearance />
     <SettingsForm action={savePreferences} title="Preferences" description="Turn off what your team doesn't use. Switching a feature off hides it; nothing is deleted.">
       <div className="field">
         <span className="field__label" id="tl-tax">Tax</span>
@@ -32,5 +35,6 @@ export default async function PreferenceSettings() {
         </fieldset>
       </div>
     </SettingsForm>
+    </>
   );
 }

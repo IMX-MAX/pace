@@ -10,7 +10,7 @@ import { Segmented } from "@/components/ui/segmented";
 import { useRunAction } from "@/components/ui/use-run-action";
 import { addDays, daysBetween, fmtDay, toDay, todayString } from "@/lib/dates";
 import { daysLate, lateLabel } from "@/lib/health";
-import { IconCircleCheckFilled, IconCircleDashed, IconCircleDot, IconEdit, IconPlus, IconTarget, IconTrash, IconChevronLeft, IconChevronRight, IconArrowRight, IconChevronDown } from "@/lib/icons";
+import { IconCircleCheckFilled, IconCircleDashed, IconCircleDot, IconEdit, IconPlus, IconTarget, IconTrash, IconChevronLeft, IconChevronRight, IconArrowRight, IconChevronDown, IconX } from "@/lib/icons";
 
 export type BoardPhase = { id: string; name: string; startsOn: string | null; endsOn: string | null; status: PhaseStatus; waiting?: string };
 /** `live` marks a job in progress, the only kind whose phases can run late. */
@@ -444,8 +444,11 @@ function PhaseSheet({ title, sub, at, initial, suggest = [], submit, onDates, on
   return createPortal(
     <form className="sb-sheet" style={place} onSubmit={(e) => (e.preventDefault(), void go())} aria-label={title}>
       <div className="sb-sheet__head">
-        <b>{title}</b>
-        <span className="t-caption muted">{[sub, `${days} day${days === 1 ? "" : "s"}`].filter(Boolean).join(" · ")}</span>
+        <div style={{ minWidth: 0 }}>
+          <b>{title}</b>
+          <span className="t-caption muted truncate">{[sub, `${days} day${days === 1 ? "" : "s"}`].filter(Boolean).join(" · ")}</span>
+        </div>
+        <button type="button" className="icon-btn" aria-label="Close" onClick={onCancel}><IconX className="ti" size={16} aria-hidden /></button>
       </div>
       <input ref={input} className="input" value={v.name} onChange={(e) => setV((x) => ({ ...x, name: e.target.value }))} placeholder="Phase name, e.g. Tile" maxLength={80} aria-label="Phase name" />
       {suggest.length > 0 && (

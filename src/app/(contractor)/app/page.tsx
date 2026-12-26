@@ -2,14 +2,13 @@ import { EmptyArt } from "@/components/art/empty-art";
 import { IconArrowRight, IconCircleCheckFilled, IconFileDollarFilled, IconHomeFilled, IconHourglassFilled, IconPlus } from "@/lib/icons";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CopyLink } from "@/components/app/copy-link";
 import { DashHero } from "@/components/app/dashboard/hero";
 import { JobCards } from "@/components/app/dashboard/job-cards";
 import type { JobCard } from "@/components/app/dashboard/types";
-import { ChangeBadge, QuoteBadge } from "@/components/app/status-badge";
+import { WorkQueue } from "@/components/app/dashboard/work-queue";
 import { Page, Topbar } from "@/components/app/topbar";
 import { daysLate, lateLabel, worstLate } from "@/lib/health";
-import { APP_TIME_ZONE, fmtDay, fmtStamp, greeting, relativeDays, todayString } from "@/lib/dates";
+import { APP_TIME_ZONE, fmtDay, fmtStampDay, greeting, relativeDays, todayString } from "@/lib/dates";
 import { cents, dollars } from "@/lib/money";
 import { clientFirstName, type Job, jobLabel, loadArchived, loadOrg } from "@/server/queries/org";
 import { requireMember } from "@/server/session";
@@ -39,10 +38,12 @@ export default async function DashboardPage() {
   const blockers = jobs.flatMap(waitingOn).sort((a, b) => a.since.getTime() - b.since.getTime());
   const extras = jobs.flatMap((j) => j.totals.approved.filter((c) => c.decidedAt && c.decidedAt.toISOString().slice(0, 7) === month));
   const finishing = active.filter((j) => j.project.finishesOn?.startsWith(month)).length;
+  const unpaid = jobs.flatMap((j) => j.unpaid);
+  const overdue = unpaid.filter((i) => i.dueOn && i.dueOn < today).length;
   const recent = jobs
     .flatMap((j) => j.changes.filter((c) => c.status !== "withdrawn").map((c) => ({ c, j })))
     .sort((a, b) => (b.c.decidedAt ?? b.c.sentAt).getTime() - (a.c.decidedAt ?? a.c.sentAt).getTime())
-    .slice(0, 6);
+    .slice(0, 5);
 
   const lateOn = (j: Job) => (j.project.status === "active" ? worstLate(j.phases, today) : undefined);
   /* Things only the contractor can clear: overdue invoices, to-dos that are due, overdue phases, unsent quotes and finished jobs still marked open. */
@@ -108,111 +109,73 @@ export default async function DashboardPage() {
           </div>
         ) : (
           <>
-            <section className="dash-section">
-              <div className="dash-section__head">
-                <h2 className="t-heading">Waiting on clients</h2>
-                {blockers.length > 0 && <span className="badge badge--outline num">{blockers.length}</span>}
+            <div className="facts rise">
+              <Link className="facts__cell" href="/app/schedule">
+                <span className="facts__label">Active jobs</span>
+                <b className="facts__value num">{active.length}</b>
+                <span className="facts__note">{finishing ? `${finishing} finishing this month` : "none finishing this month"}</span>
+              </Link>
+              <Link className="facts__cell" href="/app/quotes">
+                <span className="facts__label">Out for approval</span>
+                <b className="facts__value num">{dollars(awaiting.reduce((a, j) => a + (j.quote?.total ?? 0), 0))}</b>
+                <span className="facts__note">{plural(awaiting.length, "quote")}</span>
+              </Link>
+              <div className="facts__cell">
+                <span className="facts__label">Invoices unpaid</span>
+                <b className="facts__value num">{dollars(unpaid.reduce((a, i) => a + i.amountCents, 0))}</b>
+                <span className="facts__note" data-tone={overdue ? "danger" : undefined}>{overdue ? `${overdue} overdue` : unpaid.length ? plural(unpaid.length, "invoice") : "all paid up"}</span>
               </div>
-              {blockers.length === 0 ? (
-                <div className="card dash-clear rise">
-                  <IconCircleCheckFilled className="ti" size={16} aria-hidden />
-                  Nothing is waiting on clients. Every job can keep moving.
-                </div>
-              ) : (
-                <div className="waitcards">
-                  {blockers.map((b, i) => (
-                    <div key={b.key} className="card waitcard" style={{ "--i": i } as React.CSSProperties}>
-                      <div className="waitcard__top">
-                        <span className="waitcard__job">{jobLabel(b.job)}</span>
-                        <span className="spacer" />
-                        <IconHourglassFilled className="ti" size={12} aria-hidden />
-                        {relativeDays(b.since)}
-                      </div>
-                      <div style={{ minWidth: 0 }}>
-                        <div className="waitcard__title truncate">{b.title}</div>
-                        <div className="waitcard__detail truncate">{b.detail}</div>
-                      </div>
-                      <div className="waitcard__foot">
-                        <CopyLink token={b.job.project.clientLinkToken} className="btn btn--outline btn--sm" label="Nudge" showIcon={false} toastText={`Link copied. Send it to ${clientFirstName(b.job)} as a reminder`} />
-                        <Link href={`/app/projects/${b.job.project.id}?tab=changes`} className="btn btn--ghost btn--sm" style={{ textDecoration: "none" }}>Open</Link>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </section>
+              <div className="facts__cell">
+                <span className="facts__label">Extras this month</span>
+                <b className="facts__value num">{dollars(extras.reduce((a, c) => a + c.amountCents, 0), { sign: true })}</b>
+                <span className="facts__note">{plural(extras.length, "approved change")}</span>
+              </div>
+            </div>
 
-            {todos.length > 0 && (
-              <section className="dash-section">
-                <div className="dash-section__head"><h2 className="t-heading">Your to-do</h2><span className="badge badge--outline num">{todos.length}</span></div>
-                <div className="card dash-feed rise">
-                  {todos.slice(0, 6).map((t, i) => (
-                    <Link key={t.key} href={t.href} className="feed todo" style={{ "--i": i } as React.CSSProperties}>
-                      <span className="todo__ring" aria-hidden />
-                      <div className="feed__text">
-                        <div className="truncate"><b>{t.title}</b></div>
-                        <div className="t-caption muted truncate">{jobLabel(t.job)}</div>
-                      </div>
-                      <span className="todo__go">{t.action} <IconArrowRight className="ti" size={12} aria-hidden /></span>
+            <div className="dash-grid">
+              <div className="dash-col">
+                <WorkQueue
+                  yours={todos.map((t) => ({ key: t.key, title: t.title, detail: jobLabel(t.job), href: t.href, action: t.action }))}
+                  theirs={blockers.map((b) => ({ key: b.key, title: b.title, detail: `${jobLabel(b.job)} · ${b.detail}`, since: relativeDays(b.since), href: `/app/projects/${b.job.project.id}?tab=changes`, token: b.job.project.clientLinkToken, first: clientFirstName(b.job) }))}
+                />
+                <JobCards jobs={cards} />
+              </div>
+              <div className="dash-col">
+                <section className="card dash-panel rise">
+                  <header className="dash-panel__head">
+                    <h2>Quotes awaiting approval</h2>
+                    <span className="spacer" />
+                    <Link href="/app/quotes">All quotes</Link>
+                  </header>
+                  {awaiting.length === 0 && <p className="dash-panel__clear">No quotes out right now.</p>}
+                  {awaiting.slice(0, 5).map((j) => (
+                    <Link key={j.project.id} href={`/app/projects/${j.project.id}/quote`} className="dash-row">
+                      <span className="dash-row__text">
+                        <b className="truncate">{j.project.name}</b>
+                        <span className="truncate">{j.client?.name} · sent {j.quote?.sentAt ? relativeDays(j.quote.sentAt) : "–"}</span>
+                      </span>
+                      <span className="dash-row__end">
+                        <b className="num">{dollars(j.quote!.total)}</b>
+                        <span>{j.quote!.status === "viewed" ? "Viewed" : "Not opened"}</span>
+                      </span>
                     </Link>
                   ))}
-                </div>
-              </section>
-            )}
-
-            <JobCards jobs={cards} />
-
-            <div className="dash-bottom">
-              <section className="dash-section">
-                <div className="dash-section__head"><h2 className="t-heading">Activity</h2></div>
-                <div className="card dash-feed rise">
-                  {recent.length === 0 ? (
-                    <div className="feed"><span className="t-label muted">Change orders show up here once you send one.</span></div>
-                  ) : (
-                    recent.map(({ c, j }) => (
-                      <Link key={c.id} href={`/app/projects/${j.project.id}?tab=changes`} className="feed">
-                        <span className="feed__icon"><span className="mono" style={{ fontSize: 10 }}>CO</span></span>
-                        <div className="feed__text">
-                          <div className="truncate"><b>{c.title}</b></div>
-                          <div className="t-caption muted truncate">{jobLabel(j)} · {fmtStamp(c.decidedAt ?? c.sentAt)}</div>
-                        </div>
-                        <ChangeBadge status={c.status} />
-                        <span className="num">{cents(c.amountCents, { sign: true })}</span>
-                      </Link>
-                    ))
-                  )}
-                </div>
-              </section>
-
-              <div style={{ display: "grid", gap: 10, alignContent: "start" }}>
-                <section className="dash-section" style={{ marginTop: 0 }}>
-                  <div className="dash-section__head">
-                    <h2 className="t-heading">Quotes awaiting approval</h2>
-                    <span className="spacer" />
-                    <Link href="/app/quotes">All quotes <IconArrowRight className="ti" size={12} aria-hidden /></Link>
-                  </div>
-                  <div className="card dash-feed rise">
-                    {awaiting.length === 0 && <div className="feed"><span className="t-label muted">No quotes out right now.</span></div>}
-                    {awaiting.map((j) => (
-                      <Link key={j.project.id} href={`/app/projects/${j.project.id}/quote`} className="feed">
-                        <span className="feed__icon"><IconFileDollarFilled className="ti" size={14} aria-hidden /></span>
-                        <div className="feed__text">
-                          <div className="truncate"><b>{j.project.name}</b></div>
-                          <div className="t-caption muted truncate">{j.client?.name} · sent {j.quote?.sentAt ? relativeDays(j.quote.sentAt) : "—"}</div>
-                        </div>
-                        <QuoteBadge status={j.quote!.status} />
-                        <span className="num">{dollars(j.quote!.total)}</span>
-                      </Link>
-                    ))}
-                  </div>
                 </section>
-                <section className="dash-section" style={{ marginTop: 0 }}>
-                  <div className="dash-section__head"><h2 className="t-heading">This month</h2></div>
-                  <div className="card month rise">
-                    <Link href="/app/schedule" className="month__row"><span>Active jobs</span><b>{active.length}</b><span>{finishing} finishing</span></Link>
-                    <Link href="/app/quotes" className="month__row"><span>Out for signature</span><b>{dollars(awaiting.reduce((a, j) => a + (j.quote?.total ?? 0), 0))}</b><span>{plural(awaiting.length, "quote")}</span></Link>
-                    <div className="month__row"><span>Approved extras</span><b>{dollars(extras.reduce((a, c) => a + c.amountCents, 0), { sign: true })}</b><span>{plural(extras.length, "change")}</span></div>
-                  </div>
+                <section className="card dash-panel rise">
+                  <header className="dash-panel__head"><h2>Recent changes</h2></header>
+                  {recent.length === 0 && <p className="dash-panel__clear">Changes show up here once you send one.</p>}
+                  {recent.map(({ c, j }) => (
+                    <Link key={c.id} href={`/app/projects/${j.project.id}?tab=changes`} className="dash-row">
+                      <span className="dash-row__text">
+                        <b className="truncate">{c.title}</b>
+                        <span className="truncate">{jobLabel(j)} · {fmtStampDay(c.decidedAt ?? c.sentAt)}</span>
+                      </span>
+                      <span className="dash-row__end">
+                        <b className="num">{cents(c.amountCents, { sign: true })}</b>
+                        <span>{c.status === "approved" ? "Approved" : c.status === "declined" ? "Declined" : "Awaiting client"}</span>
+                      </span>
+                    </Link>
+                  ))}
                 </section>
               </div>
             </div>

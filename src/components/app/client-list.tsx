@@ -1,68 +1,89 @@
 "use client";
 
 import { EmptyArt } from "@/components/art/empty-art";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { type ClientInput, createClient, deleteClients, updateClient } from "@/app/actions/clients";
-import { ContextTarget, type MenuAction, type MenuEntry } from "@/components/ui/context-menu";
-import { SelectionArea, SelectionBar, useSelection } from "@/components/ui/selection";
+import type { MenuAction, MenuEntry } from "@/components/ui/context-menu";
 import { SidePanel } from "@/components/ui/side-panel";
 import { useToast } from "@/components/ui/toast";
 import { useRunAction } from "@/components/ui/use-run-action";
-import { Segmented } from "@/components/ui/segmented";
 import { copyText } from "@/lib/clipboard";
-import { cents } from "@/lib/money";
-import { IconArrowRight, IconCopy, IconEdit, IconMail, IconPlus, IconSearch, IconTrash, IconUserPlus } from "@/lib/icons";
+import { IconArrowRight, IconCopy, IconEdit, IconMail, IconPlus, IconTrash, IconUserPlus, IconUsers } from "@/lib/icons";
 import { Field, FormDialog } from "./form-dialog";
+import { type Choice, type Column, DataGrid } from "./grid/data-grid";
 
-export type ClientRow = { id: string; name: string; email: string | null; phone: string | null; since: string; jobs: number; waiting?: number; openCents?: number };
-type Sort = "name" | "recent" | "jobs";
+export type ClientRow = { id: string; name: string; email: string | null; phone: string | null; since: string; jobs: number; open?: boolean; waiting?: number; openCents?: number };
+const STATE: Choice[] = [
+  { value: "waiting", label: "Waiting on them", tone: "wait" },
+  { value: "open", label: "Open job", tone: "go" },
+  { value: "none", label: "No open job", tone: "plain" },
+];
+const stateOf = (c: ClientRow) => (c.waiting ? "waiting" : c.open ? "open" : "none");
+const input = (c: ClientRow): ClientInput => ({ name: c.name, email: c.email ?? "", phone: c.phone ?? "" });
 
-const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
-
-/** Clients with right-click actions, drag to select and bulk email/remove. */
+/** Every client in one table. Email and phone are edited right in their cells. */
 export function ClientList({ clients }: { clients: ClientRow[] }) {
   const [editing, setEditing] = useState<ClientRow | null>(null);
   const [open, setOpen] = useState(false);
-  const [q, setQ] = useState("");
-  const [sort, setSort] = useState<Sort>("name");
   const router = useRouter();
-  const needle = q.trim().toLowerCase();
-  const shown = clients
-    .filter((c) => !needle || [c.name, c.email, c.phone].some((v) => v?.toLowerCase().includes(needle)))
-    .sort((a, b) => (sort === "jobs" ? b.jobs - a.jobs : sort === "recent" ? clients.indexOf(b) - clients.indexOf(a) : a.name.localeCompare(b.name)));
+  const run = useRunAction();
+  const menu = useClientMenu((c) => (setEditing(c), setOpen(true)));
+  const close = useCallback(() => setOpen(false), []);
+  const columns = useMemo<Column<ClientRow>[]>(
+    () => [
+      { key: "name", label: "Client", type: "text", width: 220, value: (c) => c.name },
+      { key: "state", label: "Status", type: "choice", width: 160, value: stateOf, choices: STATE },
+      { key: "email", label: "Email", type: "email", width: 215, value: (c) => c.email, edit: (c, email) => run(() => updateClient(c.id, { ...input(c), email })) },
+      { key: "phone", label: "Phone", type: "phone", width: 140, value: (c) => c.phone, edit: (c, phone) => run(() => updateClient(c.id, { ...input(c), phone })) },
+      { key: "jobs", label: "Jobs", type: "number", width: 86, value: (c) => c.jobs, total: (l) => String(l.reduce((a, c) => a + c.jobs, 0)) },
+      { key: "openCents", label: "Open work", type: "money", width: 130, value: (c) => c.openCents ?? 0 },
+      { key: "since", label: "Client since", type: "date", width: 140, value: (c) => c.since },
+    ],
+    [run],
+  );
   return (
     <>
-    <div className="list-tools">
-      <label className="list-search">
-        <IconSearch className="ti" size={15} aria-hidden />
-        <input className="input" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find by name, email or phone" aria-label="Search clients" />
-      </label>
-      <Segmented label="Sort by" value={sort} onChange={setSort} options={[{ value: "name", label: "A–Z" }, { value: "recent", label: "Newest" }, { value: "jobs", label: "Most jobs" }]} />
-      <span className="spacer" />
-      <FormDialog
-        trigger={<><IconUserPlus className="ti" size={15} aria-hidden />New client</>}
-        triggerClassName="btn btn--primary btn--sm"
-        title="New client"
-        submitLabel="Add client"
-        action={createClient}
-        onDone={(r) => r.ok && router.push(`/app/clients/${(r.data as { id: string }).id}`)}
-      >
-        <Field label="Name"><input className="input" name="name" required maxLength={80} autoComplete="off" /></Field>
-        <Field label="Email"><input className="input" name="email" type="email" maxLength={254} autoComplete="off" /></Field>
-        <Field label="Phone"><input className="input" name="phone" type="tel" maxLength={40} autoComplete="off" /></Field>
-      </FormDialog>
-    </div>
-    <SelectionArea className="card card--stack rise" as="section">
-      {clients.length === 0 && <div className="empty"><EmptyArt scene="street" /><p>Add a client here, or while creating a job.</p></div>}
-      {clients.length > 0 && shown.length === 0 && <div className="panel__body t-label muted">No client matches “{q}”.</div>}
-      <Rows clients={shown} onEdit={(c) => (setEditing(c), setOpen(true))} />
-      <Bar clients={clients} />
-      <SidePanel open={open} onClose={() => setOpen(false)} title="Edit client" sub={editing?.name}>
-        {editing && <ClientForm key={editing.id + String(open)} client={editing} onDone={() => setOpen(false)} />}
+      <DataGrid
+        id="clients"
+        icon={IconUsers}
+        title="Clients"
+        noun={["client", "clients"]}
+        rows={clients}
+        rowId={(c) => c.id}
+        columns={columns}
+        href={(c) => `/app/clients/${c.id}`}
+        sortBy={{ key: "name", down: false }}
+        menu={menu}
+        bulk={(sel) => menu(sel[0], sel).filter((e): e is MenuAction => typeof e === "object" && "label" in e && !e.label.startsWith("New job") && !e.label.startsWith("Edit"))}
+        add={{
+          label: "New client",
+          placeholder: "Name, then Enter",
+          run: (name) => {
+            const form = new FormData();
+            form.set("name", name);
+            return run(() => createClient(null, form));
+          },
+        }}
+        action={
+          <FormDialog
+            trigger={<><IconUserPlus className="ti" size={15} aria-hidden /><span>New client</span></>}
+            triggerClassName="btn btn--primary btn--sm work__go"
+            title="New client"
+            submitLabel="Add client"
+            action={createClient}
+            onDone={(r) => r.ok && router.push(`/app/clients/${(r.data as { id: string }).id}`)}
+          >
+            <Field label="Name"><input className="input" name="name" required maxLength={80} autoComplete="off" /></Field>
+            <Field label="Email"><input className="input" name="email" type="email" maxLength={254} autoComplete="off" /></Field>
+            <Field label="Phone"><input className="input" name="phone" type="tel" maxLength={40} autoComplete="off" /></Field>
+          </FormDialog>
+        }
+        empty={<><EmptyArt scene="street" /><p>Add a client here, or while creating a job.</p></>}
+      />
+      <SidePanel open={open} onClose={close} title="Edit client" sub={editing?.name}>
+        {editing && <ClientForm key={editing.id + String(open)} client={editing} onDone={close} />}
       </SidePanel>
-    </SelectionArea>
     </>
   );
 }
@@ -76,7 +97,7 @@ function useClientMenu(onEdit: (c: ClientRow) => void) {
     return run(() => deleteClients(list.map((c) => c.id)), {
       confirm: {
         title: list.length > 1 ? `Remove ${list.length} clients?` : `Remove ${list[0].name}?`,
-        body: jobs ? `Their ${jobs} job${jobs === 1 ? "" : "s"} stay, with no client attached. Client links keep working.` : "They have no jobs. This can't be undone.",
+        body: jobs ? `${jobs === 1 ? "Their job stays" : `Their ${jobs} jobs stay`}, with no client attached. Client links keep working.` : "They have no jobs. This can't be undone.",
         confirmLabel: "Remove",
         tone: "danger",
       },
@@ -100,56 +121,6 @@ function useClientMenu(onEdit: (c: ClientRow) => void) {
       { label: "Remove client", icon: IconTrash, danger: true, onSelect: remove([c]) },
     ];
   };
-}
-
-function Rows({ clients, onEdit }: { clients: ClientRow[]; onEdit: (c: ClientRow) => void }) {
-  const { has, selected } = useSelection();
-  const menu = useClientMenu(onEdit);
-  const router = useRouter();
-  return (
-    <div className="view-swap">
-      {clients.map((c, i) => (
-        <ContextTarget key={c.id} items={() => menu(c, clients.filter((x) => selected.includes(x.id)))}>
-          <div className="list-row client-row" data-select-id={c.id} data-selected={has(c.id) ? "" : undefined} style={{ gridTemplateColumns: "32px minmax(0,1fr) auto auto", "--i": i } as React.CSSProperties}
-            onClick={(e) => {
-              // The whole row opens the client; its own buttons and links keep their jobs.
-              if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || (e.target as HTMLElement).closest("a, button")) return;
-              router.push(`/app/clients/${c.id}`);
-            }}
-          >
-            <span className="avatar">{initials(c.name)}</span>
-            <div style={{ minWidth: 0 }}>
-              <Link href={`/app/clients/${c.id}`} draggable={false} className="truncate client-row__name">{c.name}</Link>
-              <div className="t-caption muted truncate">{[c.email, c.phone, `since ${c.since}`].filter(Boolean).join(" · ")}</div>
-            </div>
-            <span className="row" style={{ gap: 6 }}>
-              {Boolean(c.waiting) && <span className="badge badge--wait hide-sm">Waiting</span>}
-              {Boolean(c.openCents) && <span className="num t-caption hide-sm">{cents(c.openCents!)}</span>}
-              <span className="badge badge--outline">{c.jobs} job{c.jobs === 1 ? "" : "s"}</span>
-            </span>
-            <span className="row" style={{ gap: 4 }} data-no-marquee>
-              <button type="button" className="icon-btn" aria-label={`Edit ${c.name}`} data-tip="Edit" onClick={() => onEdit(c)}><IconEdit className="ti" size={14} aria-hidden /></button>
-              <Link className="btn btn--outline btn--sm" href={`/app/projects/new?client=${c.id}`}><IconPlus className="ti" size={14} aria-hidden />New job</Link>
-            </span>
-          </div>
-        </ContextTarget>
-      ))}
-    </div>
-  );
-}
-
-function Bar({ clients }: { clients: ClientRow[] }) {
-  const menu = useClientMenu(() => {});
-  return (
-    <SelectionBar
-      noun={["client", "clients"]}
-      actions={(ids) => {
-        const sel = clients.filter((c) => ids.includes(c.id));
-        if (!sel.length) return [];
-        return menu(sel[0], sel.length > 1 ? sel : sel).filter((e): e is MenuAction => typeof e === "object" && "label" in e && !e.label.startsWith("New job") && !e.label.startsWith("Edit"));
-      }}
-    />
-  );
 }
 
 export function ClientForm({ client, onDone }: { client: ClientRow; onDone: () => void }) {

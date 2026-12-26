@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IconBuildingWarehouse, IconChevronRight, IconReceipt, IconLink, IconPalette, IconSettings, IconUserCircle, IconUsers } from "@/lib/icons";
+import { useEffect, useRef } from "react";
+import { IconBuildingWarehouse, IconReceipt, IconLink, IconPalette, IconSettings, IconUserCircle, IconUsers } from "@/lib/icons";
 
 const GROUPS = [
   {
@@ -18,7 +19,7 @@ const GROUPS = [
     title: "People and plan",
     items: [
       { href: "team", label: "Team", icon: IconUsers },
-      { href: "billing", label: "Billing", icon: IconReceipt },
+      { href: "billing", label: "Billing and usage", icon: IconReceipt },
     ],
   },
   { title: "Personal", items: [{ href: "account", label: "Account", icon: IconUserCircle }] },
@@ -31,8 +32,15 @@ const useIsOn = () => {
 
 export function SettingsNav() {
   const isOn = useIsOn();
+  const path = usePathname();
+  const nav = useRef<HTMLElement>(null);
+  // On a phone the pages are a row of tabs, so bring the open one into view.
+  useEffect(() => {
+    void nav.current?.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [path]);
   return (
-    <nav className="settings-nav" aria-label="Settings">
+    <nav ref={nav} className="settings-nav" aria-label="Settings">
+      <h1>Settings</h1>
       {GROUPS.map((g) => (
         <div key={g.title} className="settings-nav__group" role="group" aria-label={g.title}>
           <span className="sgroup-label" aria-hidden>{g.title}</span>
@@ -45,22 +53,5 @@ export function SettingsNav() {
         </div>
       ))}
     </nav>
-  );
-}
-
-/** Where you are, in the top bar. */
-export function SettingsCrumb() {
-  const isOn = useIsOn();
-  const here = GROUPS.flatMap((g) => g.items.map((i) => ({ ...i }))).find((i) => isOn(i.href));
-  return (
-    <span className="tpill crumb">
-      <span className="muted">Settings</span>
-      {here && (
-        <>
-          <IconChevronRight className="ti" size={14} aria-hidden />
-          {here.label}
-        </>
-      )}
-    </span>
   );
 }

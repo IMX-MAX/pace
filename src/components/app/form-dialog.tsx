@@ -1,6 +1,6 @@
 "use client";
 
-import { IconAlertCircleFilled } from "@/lib/icons";
+import { IconAlertCircleFilled, IconX } from "@/lib/icons";
 import { Fragment, type ReactNode, useActionState, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useToast } from "@/components/ui/toast";
@@ -64,9 +64,15 @@ export function FormDialog({ trigger, triggerClassName = "tpill", title, descrip
           <>
             <div className="scrim" data-open={open ? "" : undefined} onClick={() => setOpen(false)} />
             <div ref={dialog} className="dialog" role="dialog" aria-modal="true" aria-labelledby={titleId} data-open={open ? "" : undefined} style={{ maxWidth: width }} inert={!open}>
-              <h3 id={titleId}>{title}</h3>
-              {description && <p>{description}</p>}
-              <form action={formAction} onSubmit={submitWith(formAction)} className="stack form-stack">
+              <header className="dialog__head">
+                <h3 id={titleId}>{title}</h3>
+                <button type="button" className="icon-btn" aria-label="Close" onClick={() => setOpen(false)}>
+                  <IconX className="ti" size={16} aria-hidden />
+                </button>
+                {description && <p>{description}</p>}
+              </header>
+              <form action={formAction} onSubmit={submitWith(formAction)} className="dialog__form">
+                <div className="dialog__body stack form-stack">
                 {hidden && Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
                 <Fragment key={round}>{children}</Fragment>
                 {state && !state.ok && (
@@ -75,6 +81,7 @@ export function FormDialog({ trigger, triggerClassName = "tpill", title, descrip
                     <span>{state.error}</span>
                   </div>
                 )}
+                </div>
                 <div className="dialog__footer">
                   <button type="button" className="btn btn--outline" onClick={() => setOpen(false)}>
                     Cancel

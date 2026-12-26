@@ -10,7 +10,6 @@
   .app .page > :nth-child(2), .client__page > :nth-child(2) { animation-delay: 45ms; }
   .app .page > :nth-child(3), .client__page > :nth-child(3) { animation-delay: 90ms; }
   .app .page > :nth-child(n+4), .client__page > :nth-child(n+4) { animation-delay: 135ms; }
-  .app .dash-section, .app .dash-bottom { animation: charm-up var(--dur-spring-rise) var(--spring-rise) backwards; animation-delay: 80ms; }
 
   /* A job opens left to right along its numbers, and its drawing comes up behind them. */
   .facts__cell { animation: charm-up 420ms var(--spring-rise) backwards; }
@@ -26,12 +25,12 @@
   .tick__box:active { scale: 0.82; }
 
   /* Rows deal themselves in. */
-  .app :is(.dash-feed, .history, .card--stack) > :is(.feed, .list-row, .history__row, .qline):nth-child(-n+10) { animation: charm-row 320ms var(--ease-out) backwards; }
-  .app :is(.dash-feed, .history, .card--stack) > :nth-child(2) { animation-delay: 30ms; }
-  .app :is(.dash-feed, .history, .card--stack) > :nth-child(3) { animation-delay: 60ms; }
-  .app :is(.dash-feed, .history, .card--stack) > :nth-child(4) { animation-delay: 90ms; }
-  .app :is(.dash-feed, .history, .card--stack) > :nth-child(5) { animation-delay: 120ms; }
-  .app :is(.dash-feed, .history, .card--stack) > :nth-child(n+6) { animation-delay: 150ms; }
+  .app :is(.dash-panel .view-swap, .history, .card--stack) > :is(.dash-row, .list-row, .history__row, .qline):nth-child(-n+10) { animation: charm-row 320ms var(--ease-out) backwards; }
+  .app :is(.dash-panel .view-swap, .history, .card--stack) > :nth-child(2) { animation-delay: 30ms; }
+  .app :is(.dash-panel .view-swap, .history, .card--stack) > :nth-child(3) { animation-delay: 60ms; }
+  .app :is(.dash-panel .view-swap, .history, .card--stack) > :nth-child(4) { animation-delay: 90ms; }
+  .app :is(.dash-panel .view-swap, .history, .card--stack) > :nth-child(5) { animation-delay: 120ms; }
+  .app :is(.dash-panel .view-swap, .history, .card--stack) > :nth-child(n+6) { animation-delay: 150ms; }
 
   /* Buttons give under a press. */
   :is(.app, .client) :is(.btn, .tpill, .squish, .chip, .status-pill, .pick, .tpl):not(:disabled):active { scale: 0.96; transition-duration: 70ms; }
@@ -40,23 +39,23 @@
   .icon-btn:not(:disabled):active { scale: 0.88; }
 
   /* Cards you can open lift to meet the pointer. */
-  .app :is(.jobcard, .waitcard, .pick, .tpl) { transition: translate 260ms var(--spring-swap), box-shadow 260ms var(--ease-out), background-color var(--dur-hover), scale 160ms var(--ease-out); }
+  .app :is(.pick, .tpl) { transition: translate 260ms var(--spring-swap), box-shadow 260ms var(--ease-out), background-color var(--dur-hover), scale 160ms var(--ease-out); }
   @media (hover: hover) {
-    .app :is(.jobcard:not(.jobcard--new), .waitcard, .pick, .tpl):hover { translate: 0 -3px; box-shadow: 0 0 0 1px var(--border), 0 10px 24px -14px rgb(0 0 0 / 0.35); }
+    .app :is(.pick, .tpl):hover { translate: 0 -3px; box-shadow: 0 0 0 1px var(--border), 0 10px 24px -14px rgb(0 0 0 / 0.35); }
     .app :is(.project__icon, .avatar) { transition: rotate 320ms var(--spring-bounce), scale 320ms var(--spring-bounce); }
-    .app :is(.jobcard, .client-row, .client-job, .pick):hover :is(.project__icon, .avatar) { rotate: -6deg; scale: 1.08; }
+    .app :is(.jobrow, .client-job, .pick):hover :is(.project__icon, .avatar) { rotate: -6deg; scale: 1.08; }
     .srow > .ti, .srow__icon, .starter__foot .ti, .mobile-nav__tab .ti { transition: rotate 300ms var(--spring-bounce), scale 300ms var(--spring-bounce); }
     .srow:hover > .ti, .srow:hover .srow__icon, .starter__foot a:hover .ti { rotate: -8deg; scale: 1.14; }
-    .app :is(.squish, .starter__go, .jobcard--new) .ti { transition: rotate 360ms var(--spring-bounce); }
-    .app :is(.squish, .starter__go, .jobcard--new):hover .ti { rotate: 90deg; }
+    .app :is(.squish, .starter__go, .dash-panel__more) .ti { transition: rotate 360ms var(--spring-bounce); }
+    .app :is(.squish, .starter__go, .dash-panel__more):hover .ti { rotate: 90deg; }
     .bell__btn:hover .ti { animation: charm-ring 700ms ease; transform-origin: 50% 2px; }
     .list-row .ti, .feed .ti { transition: translate 240ms var(--spring-swap); }
   }
 
   /* Numbers, bars and badges settle into place. */
-  .app :is(.meter, .jobcard__meter) > span, .app .meter > span, .client .meter > span { animation: charm-fill 800ms var(--ease-glide) backwards; transform-origin: left; }
+  .app :is(.meter, .jobrow__pct .meter) > span, .app .meter > span, .client .meter > span { animation: charm-fill 800ms var(--ease-glide) backwards; transform-origin: left; }
   .app .badge, .client .badge { animation: charm-pop 420ms var(--spring-bounce) backwards; animation-delay: 160ms; }
-  .kpi b, .stat b, .t-metric, .month__row b { animation: charm-up 460ms var(--spring-rise) backwards; animation-delay: 110ms; }
+  .kpi b, .stat b, .t-metric { animation: charm-up 460ms var(--spring-rise) backwards; animation-delay: 110ms; }
   .srow__dot--wait { animation: charm-breathe 2.4s ease-in-out infinite; }
 
   /* Schedule: bars draw out from their start date; late ones glow once. */

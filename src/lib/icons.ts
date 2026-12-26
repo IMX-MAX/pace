@@ -16,6 +16,6 @@ export {
   IconRefresh, IconRotate as IconRestart, IconRuler, IconRuler2, IconSearch, IconSelector, IconSend, IconSend2, IconArrowUp, IconMessageCircle, IconTypography, IconH1, IconH2, IconH3, IconQuote, IconSeparatorHorizontal, IconList, IconListNumbers, IconListCheck, IconCode, IconTable, IconGripVertical,
   IconSendFilled, IconSettings, IconSofa, IconSquare, IconStairs, IconSunFilled, IconTarget, IconTemplate,
   IconTimeline, IconTool, IconTools, IconToolsKitchen2, IconTrash, IconTrees, IconTruck, IconUserCircle, IconUserPlus,
-  IconUsers, IconWall, IconWindow, IconWorld, IconX, IconZoomIn, IconZoomOut,
+  IconUsers, IconArrowDown, IconArrowsSort, IconColumns3, IconCurrencyDollar, IconFilter, IconHash, IconLayoutRows, IconPercentage, IconWall, IconWindow, IconWorld, IconX, IconZoomIn, IconZoomOut,
 } from "@tabler/icons-react";
 export type { Icon } from "@tabler/icons-react";

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PaceLogo } from "@/components/brand/pace-logo";
-import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { navItems } from "@/content/site";
 import { MobileMenu } from "./mobile-menu";
 import { NavMenu } from "./nav-menu";
@@ -49,7 +48,6 @@ export function SiteNav() {
           )}
         </nav>
         <div className="mast__acts">
-          <ThemeToggle className="mast__icon" />
           <Link href="/sign-in" className="mast__in">
             Sign in
           </Link>

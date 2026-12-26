@@ -13,11 +13,8 @@
 /* Pictures for places with nothing in them yet. They run to the card's edges and fade out above the words. */
 .empty-art { align-self: stretch; height: 168px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
 .empty > .empty-art { margin: -18px -16px 0; }
-.jobcards-empty > .empty-art { margin: -18px -16px 8px; }
 .pgrid-empty > .empty-art { width: 100%; border-radius: 6px; }
 .thread__empty > .empty-art { width: min(300px, 100%); height: 120px; justify-self: center; margin-bottom: 8px; }
-/* The company name sits on the dashboard art, so it carries its own patch of paper. */
-.app .main:has(.dash-hero) .topbar > span.tpill:first-child { height: 30px; padding: 0 10px; background: var(--background); box-shadow: 0 0 0 1px var(--border); }
 
 /* -- Rail: a shade under the page, and the place you are in is a chalk tab --- */
 .app .sidebar { padding: 16px 12px 10px; gap: 8px; background: #e6e6e1; }
@@ -46,14 +43,13 @@
 .branch a[aria-current]::after { content: ""; position: absolute; left: 10px; top: 13px; width: 6px; height: 6px; border-radius: 50%; corner-shape: round; background: #ff391a; }
 
 /* -- Labels: Menlo, as on the record --------------------------------------- */
-:is(.app, .client-portal) :is(.qline--head, .qedit--head, .stat span, .insp-label, .cmdk__group, .month__row span:last-child, .receipt-items__head, .datepick__dow, .kpi__top),
+:is(.app, .client-portal) :is(.qline--head, .qedit--head, .stat span, .insp-label, .cmdk__group, .receipt-items__head, .datepick__dow, .kpi__top),
 :is(.app, .client-portal) .table th {
   font: 400 11.5px/1.4 var(--font-mono);
   letter-spacing: 0;
   text-transform: uppercase;
   color: var(--muted-foreground);
 }
-.app .month__row span:last-child { font-size: 11px; }
 .source, .badge--outline { font-family: var(--font-mono); letter-spacing: 0; }
 .badge--outline { font-size: 11px; font-weight: 400; }
 
@@ -65,9 +61,6 @@
 .app .page h1.t-title { font-size: 36px; line-height: 1.12; }
 .auth-shell h1.t-title, .nf h1 { font-size: 30px; line-height: 1.14; letter-spacing: -0.045em; font-weight: 500; }
 .t-metric { font-size: 32px; line-height: 1.1; font-weight: 500; letter-spacing: -0.05em; }
-.app .dash-section__head .t-heading { font-size: 21px; letter-spacing: -0.04em; }
-.app .dash-section { margin-top: 36px; gap: 12px; }
-.app .dash-bottom .dash-section { margin-top: 0; }
 :is(.app, .client-portal) :is(.panel__head, .settings-card__head) h3 { font-size: 18px; line-height: 1.25; font-weight: 500; letter-spacing: -0.035em; }
 :is(.app, .client-portal) .panel__head { padding: 16px 18px 0; }
 :is(.app, .client-portal) .card--stack > .panel__head { padding-bottom: 14px; }
@@ -147,8 +140,6 @@
 .starter__foot .starter__go, .starter__foot .starter__go:hover { margin-left: auto; background: #ff391a; color: #191918; font-weight: 500; }
 .starter__foot .starter__go:hover { background: #ff5338; }
 .starter :is(a, button):focus-visible, .branch a:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-.jobcard__title, .waitcard__title { font-size: 17px; letter-spacing: -0.03em; }
-.waitcard__job { border-radius: 4px; }
 
 /* -- Records ---------------------------------------------------------------- */
 .bline--due { grid-template-columns: minmax(0, 1fr) auto auto; }
@@ -160,20 +151,6 @@
 .toast { border-radius: 6px; background: #191918; color: #f2f2ef; box-shadow: 0 0 0 1px #3a3a36, var(--shadow-float); }
 .toast .toast__err { color: #ff8a7d; }
 
-/* -- Settings: sections on the page itself, split by rules, not boxed ---------- */
-.settings-shell { grid-template-columns: 208px minmax(0, 660px); gap: clamp(32px, 6vw, 88px); }
-.settings-nav { gap: 0; }
-.settings-nav__group { display: grid; gap: 2px; padding-bottom: 12px; }
-.settings-nav__group + .settings-nav__group { padding-top: 6px; border-top: 1px solid var(--border); }
-.settings-nav__item { height: 36px; border-radius: 6px; font-size: 15px; letter-spacing: -0.02em; color: var(--foreground); }
-.settings-nav__item[aria-current="page"], .settings-nav__item[aria-current="page"]:hover { background: var(--card); }
-.settings-body { gap: 0 !important; }
-.settings-body > .card { border: 0; border-radius: 0; background: none; box-shadow: none; padding-block: 0 36px; }
-.settings-body > .card + .card { padding-top: 32px; border-top: 1px solid var(--border); }
-.settings-body > .card :is(.panel__head, .panel__body, .settings-card__head, .settings-card__body, .settings-card__foot) { padding-inline: 0; }
-.settings-body > .card :is(.panel__head, .settings-card__head) h3 { font-size: 23px; letter-spacing: -0.045em; }
-.settings-body .settings-card__foot { border-top: 0; }
-.crumb { gap: 6px; }
 
 /* -- Client link ------------------------------------------------------------- */
 .client__bar { height: 64px; border-bottom: 1px solid var(--border); background: var(--background); backdrop-filter: none; -webkit-backdrop-filter: none; }
@@ -207,9 +184,6 @@
   .mobile-nav__tab[data-primary] .ti { border-radius: 4px; }
   .app .dash-hero { padding: 92px 16px 44px; }
   .app .dash-hero + .page { padding-top: 8px; }
-  .settings-shell { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .settings-nav__group { display: contents; }
-  .settings-nav .sgroup-label { display: none; }
 }
 @media (max-width: 560px) {
   .starter__search { height: 56px; padding: 0 14px; font-size: 15px; }
@@ -312,8 +286,6 @@
 .todo__go .ti { transition: translate 200ms var(--ease-out); }
 .todo:hover .todo__go { color: var(--foreground); }
 .todo:hover .todo__go .ti { translate: 3px 0; }
-a.month__row { color: inherit; text-decoration: none; transition: background-color var(--dur-hover); }
-a.month__row:hover { background: var(--accent); }
 .head-link { color: inherit; text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px; }
 .head-link:hover { color: var(--foreground); text-decoration-color: currentColor; }
 @media (max-width: 860px) { .app .hide-sm { display: none; } }

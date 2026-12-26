@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { DitherScene } from "@/components/art/dither-scene";
 import { TileWall } from "@/components/art/tile-wall";
 import { footerColumns } from "@/content/site";
@@ -45,6 +46,7 @@ export function SiteFooter() {
       </div>
       <p className="wrap close__base mono">
         <span>© 2026 Pace Labs Inc.</span>
+        <ThemeToggle />
         <span className="close__made">
           Made in Toronto, Canada
           <DitherScene scene="flag" cell={1} />

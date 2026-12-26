@@ -11,6 +11,7 @@ import {
 } from "@/lib/icons";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { DitherScene } from "@/components/art/dither-scene";
 import { PaceLogo } from "@/components/brand/pace-logo";
 import { ContextTarget } from "@/components/ui/context-menu";
@@ -98,8 +99,13 @@ export function Sidebar({ orgName, userName, email, jobs, openQuotes, logo, bell
 /** The open job's sections, hung off its row. */
 function JobSections({ id, hide }: { id: string; hide: ProjectTab[] }) {
   const tab = useSearchParams().get("tab") ?? DEFAULT_TAB;
+  const list = useRef<HTMLSpanElement>(null);
+  // In a long list of jobs, the open one's sections would otherwise start below the fold.
+  useEffect(() => {
+    void list.current?.scrollIntoView({ block: "nearest" });
+  }, []);
   return (
-    <span className="branch">
+    <span className="branch" ref={list}>
       {PROJECT_TABS.filter((t) => !hide.includes(t.value)).map((t) => (
         <Link key={t.value} href={`/app/projects/${id}?tab=${t.value}`} replace scroll={false} aria-current={t.value === tab ? "true" : undefined}>
           {t.label}

@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { createPortal } from "react-dom";
 import { signOut } from "@/app/actions/auth";
-import { IconLogout, IconMoonFilled, IconSettings, IconUsers, IconSelector, IconCommand } from "@/lib/icons";
-import { toggleTheme } from "@/lib/theme";
+import { IconLogout, IconSettings, IconUsers, IconSelector, IconCommand } from "@/lib/icons";
 import { useFocusInside, usePopover } from "@/lib/use-popover";
 import { openSearch } from "./command-palette";
 
@@ -16,7 +15,7 @@ const initials = (name: string) =>
     .slice(0, 2)
     .toUpperCase();
 
-/** The badge at the foot of the sidebar; opens settings, theme and sign out. */
+/** The badge at the foot of the sidebar; opens settings, team and sign out. */
 export function ProfileMenu({ userName, orgName, email }: { userName: string; orgName: string; email: string }) {
   const { open, setOpen, trigger, menu, pos, mounted } = usePopover(232);
   useFocusInside(menu, open, ".menu__item");
@@ -52,11 +51,6 @@ export function ProfileMenu({ userName, orgName, email }: { userName: string; or
               <IconCommand className="ti" size={16} aria-hidden />
               Search
               <span className="kbd">Ctrl K</span>
-            </button>
-            <button role="menuitem" type="button" className="menu__item" onClick={toggleTheme}>
-              <IconMoonFilled className="ti" size={16} aria-hidden />
-              <span className="dark:hidden">Dark mode</span>
-              <span className="hidden dark:inline">Light mode</span>
             </button>
             <div className="menu__sep" />
             <form action={signOut}>

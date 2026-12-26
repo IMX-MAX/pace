@@ -48,7 +48,6 @@ export async function PortalView({ params }: { params: Promise<{ token: string }
           <div className="t-caption muted truncate">{[style.brandTagline || p.project.address, p.client && `for ${p.client.name}`].filter(Boolean).join(" · ")}</div>
         </div>
         <span className="spacer" />
-        <ThemeToggle className="tpill" />
         {prefs.messages && <PortalChat token={token} items={p.thread} live={p.live} contractorFirst={contractorFirst} preview={preview} />}
       </div>
       <div className="client__page">
@@ -75,6 +74,7 @@ export async function PortalView({ params }: { params: Promise<{ token: string }
           <IconLockFilled className="ti" size={12} aria-hidden />
           <span className="t-caption">Shared record by</span>
           <span className="pace-lockup" style={{ color: "var(--foreground-soft)", height: 16 }}><PaceLogo /></span>
+          <ThemeToggle />
         </div>
       </div>
     </BrandClientFrame>

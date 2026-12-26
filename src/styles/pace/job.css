@@ -237,8 +237,8 @@ a.facts__cell:hover { background: var(--background); }
 .asst__msg { display: grid; gap: 10px; }
 .asst__msg > p { margin: 0; font-size: 15px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
 .asst__msg[data-from="you"] { align-self: flex-end; max-width: 85%; padding: 9px 13px; border-radius: 8px; background: var(--foreground); color: var(--background); }
-.asst__box { display: grid; gap: 8px; margin: 0 10px 10px; padding: 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); }
-.asst__box:focus-within { border-color: var(--foreground); }
+.asst__box { display: grid; gap: 8px; margin: 0 10px 10px; padding: 10px; border-radius: 8px; background: var(--card); }
+
 .asst__about { display: inline-flex; align-items: center; gap: 7px; justify-self: start; max-width: 100%; height: 28px; padding: 0 10px; border-radius: 5px; background: var(--background); font-size: 13px; }
 .asst__about .icon-btn { width: 20px; height: 20px; margin-right: -5px; }
 .asst__box textarea { width: 100%; resize: none; padding: 2px 4px; border: 0; outline: 0; background: none; color: inherit; font: inherit; font-size: 16px; line-height: 1.4; letter-spacing: -0.02em; }

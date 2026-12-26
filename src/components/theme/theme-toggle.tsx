@@ -1,13 +1,13 @@
 "use client";
 
-import { IconMoonFilled, IconSunFilled } from "@/lib/icons";
 import { toggleTheme } from "@/lib/theme";
 
-export function ThemeToggle({ className = "icon-btn" }: { className?: string }) {
+/** A quiet text link for page feet. In the app the choice lives in Settings, under Preferences. */
+export function ThemeToggle() {
   return (
-    <button type="button" className={className} onClick={toggleTheme} aria-label="Toggle light and dark mode">
-      <IconMoonFilled className="ti dark:hidden" size={16} aria-hidden />
-      <IconSunFilled className="ti hidden dark:block" size={16} aria-hidden />
+    <button type="button" className="theme-link" onClick={toggleTheme}>
+      <span className="dark:hidden">Dark mode</span>
+      <span className="hidden dark:inline">Light mode</span>
     </button>
   );
 }

@@ -1,0 +1,68 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import type { MenuEntry } from "@/components/ui/context-menu";
+import { EmptyArt } from "@/components/art/empty-art";
+import { useToast } from "@/components/ui/toast";
+import { copyText } from "@/lib/clipboard";
+import { IconArrowRight, IconFileDollar, IconLink, IconPlus } from "@/lib/icons";
+import { type Choice, type Column, DataGrid } from "./grid/data-grid";
+
+export type QuoteRow = { id: string; jobId: string; token: string; job: string; number: string; client: string; status: string; sent: string | null; opened: string | null; approved: string | null; total: number };
+
+const STATUS: Choice[] = [
+  { value: "viewed", label: "Viewed", tone: "go" },
+  { value: "sent", label: "Not opened", tone: "wait" },
+  { value: "draft", label: "Draft", tone: "plain" },
+  { value: "approved", label: "Approved", tone: "good" },
+  { value: "declined", label: "Declined", tone: "bad" },
+];
+
+const COLUMNS: Column<QuoteRow>[] = [
+  { key: "job", label: "Job", type: "text", width: 270, value: (q) => q.job, note: (q) => q.number },
+  { key: "client", label: "Client", type: "text", width: 180, value: (q) => q.client },
+  { key: "status", label: "Status", type: "choice", width: 150, value: (q) => q.status, choices: STATUS },
+  { key: "total", label: "Total", type: "money", width: 150, value: (q) => q.total },
+  { key: "sent", label: "Sent", type: "date", width: 120, value: (q) => q.sent },
+  { key: "opened", label: "Opened", type: "date", width: 120, value: (q) => q.opened },
+  { key: "approved", label: "Approved", type: "date", width: 130, value: (q) => q.approved },
+  { key: "number", label: "Number", type: "text", width: 120, value: (q) => q.number, hidden: true },
+];
+
+/** An approved quote is settled, so it opens the job; any other opens the editor. */
+const open = (q: QuoteRow) => (q.status === "approved" ? `/app/projects/${q.jobId}` : `/app/projects/${q.jobId}/quote`);
+
+export function QuoteList({ quotes }: { quotes: QuoteRow[] }) {
+  const router = useRouter();
+  const toast = useToast();
+  const menu = (q: QuoteRow): MenuEntry[] => [
+    { group: `${q.number} · ${q.job}` },
+    { label: "Open quote", icon: IconFileDollar, onSelect: () => router.push(`/app/projects/${q.jobId}/quote`) },
+    { label: "Open job", icon: IconArrowRight, onSelect: () => router.push(`/app/projects/${q.jobId}`) },
+    { label: "Copy client link", icon: IconLink, onSelect: async () => toast((await copyText(`${location.origin}/p/${q.token}`)) ? "Link copied" : "Couldn't copy") },
+  ];
+  return (
+    <DataGrid
+      id="quotes"
+      icon={IconFileDollar}
+      title="Quotes"
+      noun={["quote", "quotes"]}
+      rows={quotes}
+      rowId={(q) => q.id}
+      columns={COLUMNS}
+      href={open}
+      groupBy="status"
+      menu={menu}
+      bulk={(sel) => [
+        {
+          label: sel.length > 1 ? `Copy ${sel.length} client links` : "Copy client link",
+          icon: IconLink,
+          onSelect: async () => toast((await copyText(sel.map((q) => `${q.job}: ${location.origin}/p/${q.token}`).join("\n"))) ? "Copied" : "Couldn't copy"),
+        },
+      ]}
+      action={<Link className="btn btn--primary btn--sm work__go" href="/app/projects/new"><IconPlus className="ti" size={15} aria-hidden /><span>New job</span></Link>}
+      empty={<><EmptyArt scene="street" /><p>No quotes yet. Create a job to start one.</p><Link className="btn btn--primary" href="/app/projects/new">New job</Link></>}
+    />
+  );
+}

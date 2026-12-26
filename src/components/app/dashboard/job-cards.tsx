@@ -27,10 +27,10 @@ const EMPTY: Record<View, string> = {
   archived: "Archived jobs land here. Restore one any time.",
 };
 
-/** Wide enough for the inspector to sit beside the cards; narrower screens open the job itself. */
+/** Wide enough for the inspector to sit beside the list; narrower screens open the job itself. */
 const canInspect = () => window.matchMedia("(min-width: 900px) and (hover: hover)").matches;
 
-/** Job cards by status. Click for a quick look, double-click or Enter to open, drag to select, right-click for actions. */
+/** Jobs by status, one line each. Click for a quick look, double-click or Enter to open, drag to select, right-click for actions. */
 export function JobCards({ jobs }: { jobs: JobCard[] }) {
   const counts = useMemo(() => Object.fromEntries((Object.keys(VIEW) as View[]).map((v) => [v, jobs.filter((j) => VIEW[v](j.status)).length])) as Record<View, number>, [jobs]);
   const [view, setView] = useState<View>("open");
@@ -40,9 +40,9 @@ export function JobCards({ jobs }: { jobs: JobCard[] }) {
   const current = jobs.find((j) => j.id === inspecting) ?? null;
 
   return (
-    <section className="dash-section">
-      <div className="dash-section__head">
-        <h2 className="t-heading">Jobs</h2>
+    <section className="card dash-panel rise">
+      <header className="dash-panel__head">
+        <h2>Jobs</h2>
         <span className="spacer" />
         <Segmented
           label="Show jobs"
@@ -54,7 +54,7 @@ export function JobCards({ jobs }: { jobs: JobCard[] }) {
             { value: "archived", label: `Archived ${counts.archived}` },
           ]}
         />
-      </div>
+      </header>
       <SelectionArea className="jobcards-area">
         <Cards key={view} jobs={shown} all={jobs} empty={EMPTY[view]} inspecting={inspecting} onInspect={setInspecting} />
         <Bar jobs={jobs} />
@@ -70,18 +70,18 @@ function Cards({ jobs, all, empty, inspecting, onInspect }: { jobs: JobCard[]; a
   const router = useRouter();
   if (!jobs.length)
     return (
-      <div className="card jobcards-empty view-swap">
+      <div className="jobcards-empty view-swap">
         <EmptyArt scene="site" />
         <span className="t-label muted">{empty}</span>
       </div>
     );
   return (
-    <div className="jobcards view-swap">
+    <div className="view-swap">
       {jobs.map((j, i) => (
         <ContextTarget key={j.id} items={() => menu(j, all.filter((x) => selected.includes(x.id)))}>
           <Link
             href={`/app/projects/${j.id}`}
-            className="card jobcard"
+            className="jobrow"
             data-select-id={j.id}
             data-selected={has(j.id) ? "" : undefined}
             aria-current={inspecting === j.id ? "true" : undefined}
@@ -98,28 +98,25 @@ function Cards({ jobs, all, empty, inspecting, onInspect }: { jobs: JobCard[]; a
               router.push(`/app/projects/${j.id}`);
             }}
           >
-            <div className="jobcard__top">
-              <span className="project__icon project__icon--mono" data-color={j.color ?? undefined}><StoredIcon name={j.icon} fallback={IconHomeFilled} /></span>
-              <span className="spacer" />
-              <JobBadge waiting={j.waiting.length} status={j.status} late={j.late} />
-            </div>
-            <div style={{ minWidth: 0 }}>
-              <div className="jobcard__title truncate">{j.name}</div>
-              <div className="t-caption muted truncate">{j.client}</div>
-            </div>
-            <div className="jobcard__now">
-              <span className="truncate"><b>{j.now}</b></span>
-              <span className="t-caption muted truncate">{j.next}</span>
-            </div>
-            <div className="jobcard__meter">
-              <div className="meter meter--primary"><span style={{ width: `${j.progress}%` }} /></div>
-              <span className="t-caption muted num">{j.progress}%</span>
-            </div>
+            <span className="project__icon project__icon--mono" data-color={j.color ?? undefined}><StoredIcon name={j.icon} fallback={IconHomeFilled} /></span>
+            <span className="dash-row__text">
+              <b className="truncate">{j.name}</b>
+              <span className="truncate">{j.client}</span>
+            </span>
+            <span className="dash-row__text jobrow__now">
+              <b className="truncate">{j.now}</b>
+              <span className="truncate">{j.next}</span>
+            </span>
+            <span className="jobrow__pct num">
+              {j.progress}%
+              <span className="meter meter--primary" aria-hidden><span style={{ width: `${j.progress}%` }} /></span>
+            </span>
+            <span className="jobrow__state"><JobBadge waiting={j.waiting.length} status={j.status} late={j.late} /></span>
           </Link>
         </ContextTarget>
       ))}
-      <Link href="/app/projects/new" className="jobcard jobcard--new" style={{ "--i": jobs.length } as React.CSSProperties}>
-        <IconPlus className="ti" size={18} aria-hidden />
+      <Link href="/app/projects/new" className="dash-panel__more">
+        <IconPlus className="ti" size={15} aria-hidden />
         New job
       </Link>
     </div>

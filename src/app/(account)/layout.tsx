@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { PaceLogo } from "@/components/brand/pace-logo";
 import { TileWall } from "@/components/art/tile-wall";
-import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 export default function AccountLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -11,7 +10,6 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
           <Link href="/" aria-label="Pace home">
             <PaceLogo title="" />
           </Link>
-          <ThemeToggle className="mast__icon" />
         </header>
         <main className="door__form">{children}</main>
         <p className="door__legal">

@@ -1,9 +1,11 @@
 "use client";
 
-import { createContext, type ReactNode, useCallback, useContext, useEffect, useId, useRef, useState } from "react";
+import { createContext, createElement, type ReactNode, useCallback, useContext, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { IconAlertTriangleFilled, IconQuestionMark, IconSendFilled } from "@/lib/icons";
 
 export type ConfirmOptions = { title: string; body?: string; confirmLabel?: string; tone?: "default" | "good" | "danger" };
+const MARK = { default: IconQuestionMark, good: IconSendFilled, danger: IconAlertTriangleFilled };
 type Pending = ConfirmOptions & { resolve: (ok: boolean) => void };
 
 const ConfirmContext = createContext<(o: ConfirmOptions) => Promise<boolean>>(async () => true);
@@ -52,8 +54,13 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
           <>
             <div className="scrim" data-open={open ? "" : undefined} onClick={() => close(false)} />
             <div className="dialog dialog--confirm" role="alertdialog" aria-modal="true" aria-labelledby={titleId} data-open={open ? "" : undefined} inert={!open}>
-              <h3 id={titleId}>{pending.title}</h3>
-              {pending.body && <p>{pending.body}</p>}
+              <div className="dialog__ask">
+                <span className="dialog__mark" data-tone={tone} aria-hidden>{createElement(MARK[tone], { className: "ti", size: 18 })}</span>
+                <div>
+                  <h3 id={titleId}>{pending.title}</h3>
+                  {pending.body && <p>{pending.body}</p>}
+                </div>
+              </div>
               <div className="dialog__footer">
                 <button type="button" className="btn btn--outline" onClick={() => close(false)}>Cancel</button>
                 <button ref={okBtn} type="button" className={okClass} onClick={() => close(true)}>{pending.confirmLabel ?? "Confirm"}</button>
