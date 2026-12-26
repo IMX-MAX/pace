@@ -335,7 +335,6 @@ a.dash-row:hover, .jobrow:hover { background: color-mix(in srgb, var(--card), va
 }
 @media (hover: none) { tbody .grid__tick { opacity: 1; } .grid__no > span { visibility: hidden; } .grid__edit[data-blank] { color: var(--muted-foreground); } }
 @media (prefers-reduced-motion: no-preference) {
-  .dialog { translate: -50% 14px; filter: none; }
   .dgrid tbody tr[data-select-id] td { transition: background-color var(--dur-hover); }
 }
 .app .sidebar .srow { flex: none; }

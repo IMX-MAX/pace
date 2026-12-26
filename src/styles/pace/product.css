@@ -273,7 +273,7 @@
 .client-head__actions .btn { text-decoration: none; }
 .avatar--lg { width: 52px; height: 52px; flex: none; font-size: 17px; }
 .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
-.kpis .kpi { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; animation: w-rise-fade var(--dur-rise) var(--ease-out) both; animation-delay: calc(var(--i, 0) * 50ms); }
+.kpis .kpi { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; }
 .kpis .kpi span { font-size: 12.5px; color: var(--muted-foreground); }
 .kpis .kpi b { font-size: 26px; font-weight: 500; letter-spacing: -0.04em; }
 .list-row.client-job { display: flex; align-items: center; gap: 12px; }
@@ -283,7 +283,6 @@
 @media (max-width: 860px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .list-row.client-job { flex-wrap: wrap; } .client-job__total { min-width: 0; } }
 
 /* -- To-do ------------------------------------------------------------------- */
-.todo { animation: w-rise-fade var(--dur-rise) var(--ease-out) both; animation-delay: calc(var(--i, 0) * 45ms); }
 .todo__ring { width: 14px; height: 14px; flex: none; border-radius: 50%; corner-shape: round; box-shadow: inset 0 0 0 1.5px var(--series-4); transition: background-color var(--dur-hover), scale 200ms var(--spring-swap); }
 .todo:hover .todo__ring { background: color-mix(in oklab, var(--series-4) 28%, transparent); scale: 1.15; }
 .todo__go { display: inline-flex; align-items: center; gap: 4px; flex: none; font-size: 12.5px; color: var(--muted-foreground); }

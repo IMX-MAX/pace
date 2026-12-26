@@ -18,7 +18,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     const allowed = token ? token === row.token : (await getMembership())?.org?.id === row.orgId;
     if (!allowed) return new Response("Not found", { status: 404 });
     return new Response(new Uint8Array(row.data), {
-      headers: { "Content-Type": row.type ?? "image/jpeg", "Cache-Control": "private, max-age=86400, immutable" },
+      headers: { "Content-Type": row.type ?? "image/jpeg", "Cache-Control": "private, max-age=86400, immutable", "X-Content-Type-Options": "nosniff" },
     });
   } catch (error) {
     console.error("[photos] read failed", error);

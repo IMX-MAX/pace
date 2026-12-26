@@ -1,9 +1,12 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { and, asc, eq } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { completeJson } from "@/server/ai/mistral";
-import { checkAllowance, recordUse } from "@/server/ai/usage";
+import { metered } from "@/server/ai/usage";
+import { todayString } from "@/lib/dates";
+import { MAX_CENTS } from "@/lib/money";
 import { type ActionResult, attempt, UserError } from "@/server/result";
 import { refreshRecord } from "@/server/revalidate";
 import { memberForAction, projectForAction } from "@/server/session";
@@ -31,17 +34,15 @@ export async function scanReceipt(form: FormData): Promise<ActionResult<ReceiptD
     const { org } = await projectForAction(String(form.get("projectId") ?? ""));
     const f = readImage(form);
     if (!f) throw new UserError("Pick a photo of the receipt.");
-    await checkAllowance(org.id);
     const file = `data:${f.type};base64,${Buffer.from(await f.arrayBuffer()).toString("base64")}`;
-    const { data: raw } = await completeJson([
+    const { data: raw } = await metered(org.id, "receipt", () => completeJson([
       {
         role: "system",
         content:
           'You read renovation-contractor receipts into JSON. Reply with only: {"vendor": string, "date": "YYYY-MM-DD" or "", "kind": one of "materials","labour","subcontractor","permit","other", "items": [{"description": string, "quantity": number, "unit_price": number}], "tax": number, "total": number}. Prices are in dollars as numbers. Combine all taxes into "tax". Skip payment, change and loyalty lines. If unsure about a field, use "" or 0. Copy what is printed; never work out or invent a line.',
       },
       { role: "user", content: [f.type === "application/pdf" ? { type: "document_url", document_url: file } : { type: "image_url", image_url: file }] },
-    ]);
-    await recordUse(org.id, "receipt");
+    ]));
     const cents = (v: unknown) => int(Number(v) * 100);
     const items = (Array.isArray(raw.items) ? raw.items : [])
       .slice(0, 100)
@@ -75,7 +76,7 @@ function validate(d: ReceiptDraft) {
   const taxCents = Math.max(0, int(d.taxCents));
   const totalCents = items.length ? subtotal + taxCents : int(d.totalCents);
   if (totalCents <= 0) throw new UserError("Add an item or enter the total.");
-  if (totalCents > 1e10) throw new UserError("That total looks too large.");
+  if (totalCents > MAX_CENTS) throw new UserError("That total looks too large.");
   return { items, subtotalCents: items.length ? subtotal : totalCents - taxCents, taxCents, totalCents, vendor: String(d.vendor ?? "").trim().slice(0, 80) || null, note: String(d.note ?? "").trim().slice(0, 400) || null };
 }
 
@@ -98,24 +99,27 @@ export async function saveReceipt(form: FormData): Promise<ActionResult<{ id: st
       const db = getDb();
       const purchasedOn = draft.purchasedOn || null;
       const fields = { kind: draft.kind, vendor: v.vendor, purchasedOn, subtotalCents: v.subtotalCents, taxCents: v.taxCents, totalCents: v.totalCents, note: v.note };
-      let id = draft.id;
-      if (id) {
+      const id = draft.id || randomUUID();
+      const items = v.items.map((i, n) => ({ receiptId: id, position: n, description: i.description, quantity: String(i.quantity), unitPriceCents: i.unitCents, totalCents: Math.round(i.quantity * i.unitCents) }));
+      const addItems = items.length ? [db.insert(schema.receiptItems).values(items)] : [];
+      // One write, so a receipt never ends up without its items or its cost.
+      if (draft.id) {
         const [own] = await db.select({ id: schema.receipts.id }).from(schema.receipts).where(and(eq(schema.receipts.id, id), eq(schema.receipts.projectId, project.id))).limit(1);
         if (!own) throw new UserError("That receipt was deleted.");
         await db.batch([
           db.update(schema.receipts).set({ ...fields, ...img, ...ocrText }).where(eq(schema.receipts.id, id)),
           db.delete(schema.receiptItems).where(eq(schema.receiptItems.receiptId, id)),
-          db.update(schema.jobCosts).set({ kind: draft.kind, vendor: v.vendor, amountCents: v.totalCents, incurredOn: purchasedOn, note: v.note }).where(eq(schema.jobCosts.receiptId, id)),
+          db.update(schema.jobCosts).set({ kind: draft.kind, vendor: v.vendor, amountCents: v.totalCents, ...(purchasedOn ? { incurredOn: purchasedOn } : {}), note: v.note }).where(eq(schema.jobCosts.receiptId, id)),
+          ...addItems,
         ]);
-      } else {
-        const [row] = await db.insert(schema.receipts).values({ projectId: project.id, ...fields, ...img, ...ocrText }).returning({ id: schema.receipts.id });
-        id = row.id;
-        await db.insert(schema.jobCosts).values({ projectId: project.id, receiptId: id, kind: draft.kind, vendor: v.vendor, amountCents: v.totalCents, incurredOn: purchasedOn ?? new Date().toISOString().slice(0, 10), note: v.note });
-      }
-      if (v.items.length)
-        await db.insert(schema.receiptItems).values(v.items.map((i, n) => ({ receiptId: id!, position: n, description: i.description, quantity: String(i.quantity), unitPriceCents: i.unitCents, totalCents: Math.round(i.quantity * i.unitCents) })));
+      } else
+        await db.batch([
+          db.insert(schema.receipts).values({ id, projectId: project.id, ...fields, ...img, ...ocrText }),
+          db.insert(schema.jobCosts).values({ projectId: project.id, receiptId: id, kind: draft.kind, vendor: v.vendor, amountCents: v.totalCents, incurredOn: purchasedOn ?? todayString(), note: v.note }),
+          ...addItems,
+        ]);
       refreshRecord();
-      return { id: id! };
+      return { id };
     },
     "Receipt saved. Only you can see it",
   );

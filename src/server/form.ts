@@ -1,5 +1,5 @@
 import { isIconKey } from "@/content/icons";
-import { parseCents } from "@/lib/money";
+import { MAX_CENTS, parseCents } from "@/lib/money";
 import { UserError } from "./result";
 
 type TextOpts = { label: string; required?: boolean; max?: number };
@@ -22,7 +22,7 @@ export function money(form: FormData, name: string, { label, allowNegative = fal
   const value = parseCents(String(form.get(name) ?? ""));
   if (value === null) throw new UserError(`${capital(label)} needs to be a dollar amount.`);
   if (!allowNegative && value < 0) throw new UserError(`${capital(label)} can't be negative.`);
-  if (Math.abs(value) > 100_000_000_00) throw new UserError(`${capital(label)} looks too large.`);
+  if (Math.abs(value) > MAX_CENTS) throw new UserError(`${capital(label)} looks too large.`);
   return value;
 }
 

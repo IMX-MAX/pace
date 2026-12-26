@@ -21,13 +21,18 @@ export async function postPhoto(_prev: ActionResult | null, form: FormData): Pro
       if (!TYPES.includes(file.type)) throw new UserError("Photos need to be JPEG, PNG or WebP.");
       if (file.size > MAX_BYTES) throw new UserError("That photo is over 3 MB, even after resizing. Try a smaller one.");
       const phaseId = uuid(form, "phaseId");
+      if (phaseId) {
+        const [phase] = await getDb().select({ id: schema.phases.id }).from(schema.phases).where(and(eq(schema.phases.id, phaseId), eq(schema.phases.projectId, project.id))).limit(1);
+        if (!phase) throw new UserError("That phase isn't on this job anymore.");
+      }
+      const takenAt = new Date(file.lastModified || Date.now());
       await getDb().insert(schema.photos).values({
         projectId: project.id,
         phaseId,
         caption: text(form, "caption", { label: "the caption", max: 120 }),
         contentType: file.type,
         data: Buffer.from(await file.arrayBuffer()),
-        takenAt: new Date(file.lastModified || Date.now()),
+        takenAt: Number.isNaN(takenAt.getTime()) || takenAt > new Date() ? new Date() : takenAt,
       });
       refreshRecord(project.clientLinkToken);
     },

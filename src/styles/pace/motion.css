@@ -1,79 +1,82 @@
 /* ==========================================================================
-   Small touches. Every one is quick, none blocks input, and all of it sits
-   behind prefers-reduced-motion. Entrances fill backwards only, so nothing is
-   left holding a transform once it has arrived.
+   How the app moves. One rule per kind of thing, and nothing stacks:
+   - A page, tab or panel arrives once, as a whole. What's inside it doesn't
+     animate again, so switching tabs or a live update never replays a show.
+   - Things you open come from where you opened them, and leave faster.
+   - Hovers and presses are felt, not watched. No bounce, blur, spin or pulse.
+   Entrances fill backwards only, so nothing is left holding a transform.
    ========================================================================== */
 
-@media (prefers-reduced-motion: no-preference) {
-  /* Pages arrive top to bottom. */
-  .app .page > :not(.rise), .client__page > :not(.rise) { animation: charm-up var(--dur-spring-rise) var(--spring-rise) backwards; }
-  .app .page > :nth-child(2), .client__page > :nth-child(2) { animation-delay: 45ms; }
-  .app .page > :nth-child(3), .client__page > :nth-child(3) { animation-delay: 90ms; }
-  .app .page > :nth-child(n+4), .client__page > :nth-child(n+4) { animation-delay: 135ms; }
-
-  /* A job opens left to right along its numbers, and its drawing comes up behind them. */
-  .facts__cell { animation: charm-up 420ms var(--spring-rise) backwards; }
-  .facts__cell:nth-child(2) { animation-delay: 40ms; }
-  .facts__cell:nth-child(3) { animation-delay: 80ms; }
-  .facts__cell:nth-child(4) { animation-delay: 120ms; }
-  .facts__cell:nth-child(5) { animation-delay: 160ms; }
-  :is(.facts__bar, .budget__bar) i { animation: charm-fill 800ms var(--ease-glide) backwards; transform-origin: left; }
-  .lead-art { animation: charm-fade 900ms ease backwards; }
-  .tick, .invs__row, .next__row, .log, .files li { animation: charm-row 320ms var(--ease-out) backwards; }
-  .tick[data-done] .tick__box svg { animation: charm-pop 360ms var(--spring-bounce); }
-  .tick__box { transition: background-color var(--dur-hover), box-shadow var(--dur-hover), scale 240ms var(--spring-swap); }
-  .tick__box:active { scale: 0.82; }
-
-  /* Rows deal themselves in. */
-  .app :is(.dash-panel .view-swap, .history, .card--stack) > :is(.dash-row, .list-row, .history__row, .qline):nth-child(-n+10) { animation: charm-row 320ms var(--ease-out) backwards; }
-  .app :is(.dash-panel .view-swap, .history, .card--stack) > :nth-child(2) { animation-delay: 30ms; }
-  .app :is(.dash-panel .view-swap, .history, .card--stack) > :nth-child(3) { animation-delay: 60ms; }
-  .app :is(.dash-panel .view-swap, .history, .card--stack) > :nth-child(4) { animation-delay: 90ms; }
-  .app :is(.dash-panel .view-swap, .history, .card--stack) > :nth-child(5) { animation-delay: 120ms; }
-  .app :is(.dash-panel .view-swap, .history, .card--stack) > :nth-child(n+6) { animation-delay: 150ms; }
-
-  /* Buttons give under a press. */
-  :is(.app, .client) :is(.btn, .tpill, .squish, .chip, .status-pill, .pick, .tpl):not(:disabled):active { scale: 0.96; transition-duration: 70ms; }
-  :is(.app, .client) :is(.btn, .tpill, .chip, .status-pill, .pick, .tpl) { transition: background-color var(--dur-hover), color var(--dur-hover), box-shadow var(--dur-hover), scale 240ms var(--spring-swap), translate 240ms var(--spring-swap); }
-  .icon-btn { transition: background-color var(--dur-hover), color var(--dur-hover), scale 240ms var(--spring-swap); }
-  .icon-btn:not(:disabled):active { scale: 0.88; }
-
-  /* Cards you can open lift to meet the pointer. */
-  .app :is(.pick, .tpl) { transition: translate 260ms var(--spring-swap), box-shadow 260ms var(--ease-out), background-color var(--dur-hover), scale 160ms var(--ease-out); }
-  @media (hover: hover) {
-    .app :is(.pick, .tpl):hover { translate: 0 -3px; box-shadow: 0 0 0 1px var(--border), 0 10px 24px -14px rgb(0 0 0 / 0.35); }
-    .app :is(.project__icon, .avatar) { transition: rotate 320ms var(--spring-bounce), scale 320ms var(--spring-bounce); }
-    .app :is(.jobrow, .client-job, .pick):hover :is(.project__icon, .avatar) { rotate: -6deg; scale: 1.08; }
-    .srow > .ti, .srow__icon, .starter__foot .ti, .mobile-nav__tab .ti { transition: rotate 300ms var(--spring-bounce), scale 300ms var(--spring-bounce); }
-    .srow:hover > .ti, .srow:hover .srow__icon, .starter__foot a:hover .ti { rotate: -8deg; scale: 1.14; }
-    .app :is(.squish, .starter__go, .dash-panel__more) .ti { transition: rotate 360ms var(--spring-bounce); }
-    .app :is(.squish, .starter__go, .dash-panel__more):hover .ti { rotate: 90deg; }
-    .bell__btn:hover .ti { animation: charm-ring 700ms ease; transform-origin: 50% 2px; }
-    .list-row .ti, .feed .ti { transition: translate 240ms var(--spring-swap); }
-  }
-
-  /* Numbers, bars and badges settle into place. */
-  .app :is(.meter, .jobrow__pct .meter) > span, .app .meter > span, .client .meter > span { animation: charm-fill 800ms var(--ease-glide) backwards; transform-origin: left; }
-  .app .badge, .client .badge { animation: charm-pop 420ms var(--spring-bounce) backwards; animation-delay: 160ms; }
-  .kpi b, .stat b, .t-metric { animation: charm-up 460ms var(--spring-rise) backwards; animation-delay: 110ms; }
-  .srow__dot--wait { animation: charm-breathe 2.4s ease-in-out infinite; }
-
-  /* Schedule: bars draw out from their start date; late ones glow once. */
-  .sb-bar:not(.sb-bar--draft):not([data-drag]) { animation: charm-draw 460ms var(--ease-glide) backwards; transform-origin: left; transition: left 260ms var(--ease-glide), width 260ms var(--ease-glide), background-color var(--dur-hover), scale 160ms var(--ease-out); }
-  .sb[data-editable] .sb-bar:active { transition: none; }
-  .sb__lane:nth-child(2) .sb-bar { animation-delay: 40ms; }
-  .sb__lane:nth-child(3) .sb-bar { animation-delay: 80ms; }
-  .sb__lane:nth-child(n+4) .sb-bar { animation-delay: 120ms; }
-  .sb__today::before { content: ""; position: absolute; top: -3px; left: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--pace, #ff391a); animation: charm-breathe 2.4s ease-in-out infinite; }
-  .sb__fold .ti { transition: rotate 200ms var(--ease-out); }
-
+/* Dialogs and menus sit outside .app, so the timing is set on the root whenever
+   the app or a client link is open. The landing page keeps its own. */
+:root:has(.app.pace, .client-portal.pace) {
+  --m-in: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --m-out: cubic-bezier(0.4, 0, 1, 1);
+  --ease-glide: var(--m-in);
+  --spring-rise: var(--m-in); --spring-flip: var(--m-in); --spring-swap: var(--m-in); --spring-bounce: var(--m-in);
+  --dur-spring-rise: 200ms; --dur-spring-flip: 160ms; --dur-spring-swap: 180ms; --dur-spring-bounce: 180ms;
+  --dur-hover: 120ms; --dur-menu: 120ms; --dur-dialog: 180ms; --dur-rise: 200ms; --dur-glide: 240ms;
 }
 
-@keyframes charm-fade { from { opacity: 0; } }
-@keyframes charm-up { from { opacity: 0; translate: 0 10px; } }
-@keyframes charm-row { from { opacity: 0; translate: -6px 0; } }
-@keyframes charm-pop { from { opacity: 0; scale: 0.7; } }
-@keyframes charm-fill { from { scale: 0 1; } }
-@keyframes charm-draw { from { opacity: 0; scale: 0.2 1; } }
-@keyframes charm-breathe { 50% { opacity: 0.45; scale: 0.82; } }
-@keyframes charm-ring { 15% { rotate: 16deg; } 30% { rotate: -13deg; } 45% { rotate: 9deg; } 60% { rotate: -5deg; } 75% { rotate: 2deg; } }
+/* The page is the entrance, so its parts hold still. */
+.app.pace :is(.rise, .pane-rise), .client-portal.pace .rise { animation: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* -- Pages and tabs ------------------------------------------------------- */
+  .app.pace .main__scroll > *, .client-portal.pace .client__page { animation: m-rise 220ms var(--m-in) backwards; }
+  .app.pace .tabs-panel:not([hidden]), .wizard__step:not([hidden]) { animation: m-rise 180ms var(--m-in) backwards; }
+  .app.pace .view-swap > * { animation: m-fade 160ms var(--ease-out) backwards; }
+  /* A page that loads quickly never flashes its placeholder. */
+  .app .skel, .client .skel { animation: m-fade 200ms 140ms var(--ease-out) backwards, w-pulse 1.1s 340ms ease-in-out infinite alternate; }
+
+  /* -- Hovers and presses --------------------------------------------------- */
+  :root:has(.app.pace, .client-portal.pace) :is(.btn, .tpill, .squish, .chip, .status-pill, .pick, .tpl, .icon-btn, .picks__opt, .choice button) {
+    transition: background-color var(--dur-hover) var(--ease-out), color var(--dur-hover) var(--ease-out), box-shadow var(--dur-hover) var(--ease-out), border-color var(--dur-hover) var(--ease-out), opacity var(--dur-hover) var(--ease-out), scale 140ms var(--m-in);
+  }
+  :root:has(.app.pace, .client-portal.pace) :is(.btn, .tpill, .squish, .chip, .status-pill, .icon-btn, .choice button, .icon-pick__btn, .talk__mic, .asst-btn):not(:disabled):active { scale: 0.97; }
+  :root:has(.app.pace, .client-portal.pace) :is(.pick, .tpl, .picks__opt, .project, .recent, .ptile):not(:disabled):active { scale: 0.99; }
+
+  /* -- To-dos: only the box you tap reacts ---------------------------------- */
+  .tick__box { transition: background-color var(--dur-hover), box-shadow var(--dur-hover), color var(--dur-hover), scale 140ms var(--m-in); }
+  .tick__box:active { scale: 0.9; }
+
+  /* -- Schedule: bars glide to where they're dropped, never while dragging --- */
+  .sb-bar { transition: left 200ms var(--ease-glide), width 200ms var(--ease-glide), background-color var(--dur-hover), box-shadow var(--dur-hover); }
+  .sb-bar[data-drag], .sb-bar--draft { transition: none; }
+  .sb__fold .ti { transition: rotate 160ms var(--ease-out); }
+
+  /* -- Menus: the exit is the quicker half ---------------------------------- */
+  .menu { scale: 0.97; transition: opacity 90ms var(--m-out), scale 90ms var(--m-out), visibility 0s 90ms; }
+  .menu[data-open] { scale: 1; transition: opacity 120ms var(--ease-out), scale 140ms var(--m-in), visibility 0s; }
+
+  /* -- Dialogs -------------------------------------------------------------- */
+  .scrim { transition: opacity 120ms var(--m-out), visibility 0s 120ms; }
+  .scrim[data-open] { transition: opacity 180ms var(--ease-out), visibility 0s; }
+  .dialog { translate: -50% 6px; scale: 0.985; transition: opacity 120ms var(--m-out), scale 120ms var(--m-out), translate 120ms var(--m-out), visibility 0s 120ms; }
+  .dialog[data-open] { translate: -50% 0; scale: 1; transition: opacity 160ms var(--ease-out), scale 200ms var(--m-in), translate 200ms var(--m-in), visibility 0s; }
+
+  /* -- Panels that slide or open in place ------------------------------------ */
+  .side-panel { animation: m-slide 280ms var(--m-in) backwards; }
+  .side-panel__scrim { animation: m-fade 200ms var(--ease-out) backwards; }
+  .side-panel-root[data-leaving] .side-panel { animation: m-slide-out 200ms var(--m-out) forwards; }
+  .side-panel-root[data-leaving] .side-panel__scrim { animation: m-fade-out 200ms var(--ease-out) forwards; }
+  .chat-pop, .sb-sheet { animation: m-pop 180ms var(--m-in) backwards; }
+  .asst { translate: 0 8px; scale: 0.985; transform-origin: 100% 100%; transition: opacity 120ms var(--m-out), translate 120ms var(--m-out), scale 120ms var(--m-out), visibility 0s 120ms; }
+  .asst[data-open] { translate: 0 0; scale: 1; transition: opacity 160ms var(--ease-out), translate 200ms var(--m-in), scale 200ms var(--m-in), visibility 0s; }
+
+  /* -- What just arrived because of you -------------------------------------- */
+  .asst__msg, .talk-row, .receipt-items__row, .field[data-error]::after, [data-error-host][data-error]::after { animation: m-rise 180ms var(--m-in) backwards; }
+}
+
+/* Without motion, dialogs still fade so it's clear something opened. */
+@media (prefers-reduced-motion: reduce) {
+  .dialog, .dialog[data-open] { scale: 1; translate: -50% 0; }
+  .menu, .menu[data-open], .asst, .asst[data-open] { scale: 1; translate: none; }
+}
+
+@keyframes m-fade { from { opacity: 0; } }
+@keyframes m-fade-out { to { opacity: 0; } }
+@keyframes m-rise { from { opacity: 0; translate: 0 4px; } }
+@keyframes m-pop { from { opacity: 0; scale: 0.98; translate: 0 6px; } }
+@keyframes m-slide { from { translate: calc(100% + 16px) 0; } }
+@keyframes m-slide-out { to { translate: calc(100% + 16px) 0; } }

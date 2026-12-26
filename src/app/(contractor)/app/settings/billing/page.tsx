@@ -32,6 +32,7 @@ export default async function BillingSettings() {
     { label: "Assistant", used: plural(ai.assistant, "question"), note: "Questions answered and changes drafted for your approval" },
     { label: "Voice quotes", used: plural(ai.voice, "minute"), note: "Walkthroughs turned into quote lines" },
     { label: "Receipt scans", used: plural(ai.receipt, "receipt"), note: "Photos and PDFs read into costs" },
+    { label: "Job banners", used: plural(ai.art, "drawing"), note: "The artwork at the top of each job" },
   ];
   const plan = starterPlan;
   const used = Number(n);
@@ -75,7 +76,7 @@ export default async function BillingSettings() {
         <div className="panel__head">
           <div>
             <h3>AI usage</h3>
-            <p>{connected ? `${MONTHLY_AI.toLocaleString("en-CA")} uses a month are included for the whole workspace. A question, a minute of talking or a receipt each count as one.` : "The assistant, voice quotes and receipt scans aren't connected yet, so nothing counts here for now."}</p>
+            <p>{connected ? `${MONTHLY_AI.toLocaleString("en-CA")} uses a month are included for the whole workspace. A question, a minute of talking, a receipt or a job banner each count as one.` : "The assistant, voice quotes and receipt scans aren't connected yet, so nothing counts here for now."}</p>
           </div>
         </div>
         <div className="bill-row">

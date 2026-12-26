@@ -14,7 +14,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
       .where(eq(schema.receipts.id, id))
       .limit(1);
     if (!row?.data || (await getMembership())?.org?.id !== row.orgId) return new Response("Not found", { status: 404 });
-    return new Response(new Uint8Array(row.data), { headers: { "Content-Type": row.type ?? "image/jpeg", "Cache-Control": "private, no-store", "Content-Security-Policy": "sandbox" } });
+    return new Response(new Uint8Array(row.data), { headers: { "Content-Type": row.type ?? "image/jpeg", "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "sandbox" } });
   } catch (error) {
     console.error("[receipts] read failed", error);
     return new Response("Couldn't load this receipt", { status: 500 });

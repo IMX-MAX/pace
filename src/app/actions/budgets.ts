@@ -2,7 +2,7 @@
 
 import { and, eq } from "drizzle-orm";
 import { getDb, schema } from "@/db";
-import { parseCents } from "@/lib/money";
+import { MAX_CENTS, parseCents } from "@/lib/money";
 import { type ActionResult, attempt, UserError } from "@/server/result";
 import { refreshRecord } from "@/server/revalidate";
 import { memberForAction, projectForAction } from "@/server/session";
@@ -30,7 +30,7 @@ export async function saveBudgets(_prev: ActionResult | null, form: FormData): P
         const raw = String(form.get(`budget-${s.id}`) ?? "").trim();
         if (!raw) return [];
         const amountCents = parseCents(raw);
-        if (amountCents === null || amountCents < 0 || amountCents > 100_000_000_00) throw new UserError("Each budget needs to be a dollar amount.");
+        if (amountCents === null || amountCents < 0 || amountCents > MAX_CENTS) throw new UserError("Each budget needs to be a dollar amount.");
         return [{ projectId: project.id, sectionId: s.id, amountCents }];
       });
       const db = getDb();

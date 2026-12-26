@@ -59,7 +59,6 @@
 /* -- Inline validation (FormGuard) ---------------------------------------- */
 .field[data-error]::after, [data-error-host][data-error]::after {
   content: attr(data-error); font-size: 12px; font-weight: 500; color: var(--destructive);
-  animation: w-rise-fade var(--dur-rise) var(--ease-out) both, w-rise-y var(--dur-spring-rise) var(--spring-rise) both;
 }
 [data-error-host][data-error] { flex-wrap: wrap; }
 [data-error-host][data-error]::after { flex-basis: 100%; order: 9; }
@@ -90,5 +89,4 @@ input::-ms-reveal, input::-ms-clear { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .datepick__day, .stepper__btn, [data-tip]::after { transition: none; }
-  .field[data-error]::after, [data-error-host][data-error]::after { animation: none; }
 }

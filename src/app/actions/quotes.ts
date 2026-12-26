@@ -5,7 +5,7 @@ import { and, eq } from "drizzle-orm";
 import { after } from "next/server";
 import { getDb, schema } from "@/db";
 import { isIconKey } from "@/content/icons";
-import { cents, lineTotal } from "@/lib/money";
+import { cents, lineTotal, MAX_CENTS } from "@/lib/money";
 import { sendClientPortalEmail, syncContractor } from "@/server/email";
 import { notify } from "@/server/notify";
 import { loadQuote } from "@/server/queries/project";
@@ -44,6 +44,7 @@ function validate(draft: QuoteDraft) {
   if (draft.sections.length > 40) throw new UserError("Quotes can have up to 40 sections.");
   if (!Number.isInteger(draft.taxRateBps) || draft.taxRateBps < 0 || draft.taxRateBps > 3000) throw new UserError("Tax needs to be between 0% and 30%.");
   let lines = 0;
+  let subtotal = 0;
   draft.sections.forEach((s, si) => {
     if (!s.title?.trim()) throw new UserError(`Section ${si + 1} needs a name.`);
     if (s.title.length > 80) throw new UserError(`"${s.title.slice(0, 20)}…" is too long for a section name.`);
@@ -54,9 +55,12 @@ function validate(draft: QuoteDraft) {
       if (!Number.isFinite(i.quantity) || i.quantity < 0 || i.quantity > 1_000_000) throw new UserError(`Check the quantity on "${i.description}".`);
       if (!Number.isInteger(i.unitPriceCents) || i.unitPriceCents < 0 || i.unitPriceCents > 1_000_000_00) throw new UserError(`Check the unit price on "${i.description}".`);
       if (i.unit && i.unit.length > 16) throw new UserError(`Units are 16 characters max ("${i.unit}").`);
+      subtotal += lineTotal(i.quantity, i.unitPriceCents);
     });
   });
   if (lines > 300) throw new UserError("Quotes can have up to 300 lines.");
+  // Leaves room for tax.
+  if (subtotal > MAX_CENTS / 1.3) throw new UserError("That total looks too large. Check the quantities and prices.");
 }
 
 /** Saves the whole quote at once, so the stored version always matches what was on screen. */
@@ -78,6 +82,8 @@ export async function saveQuote(quoteId: string, draft: QuoteDraft): Promise<Act
         unitPriceCents: i.unitPriceCents,
       })),
     );
+    // The client can already see a quote that went out, so its payments have to follow the new price.
+    const live = quote.status === "sent" || quote.status === "viewed";
     await db.batch([
       db.delete(schema.quoteSections).where(eq(schema.quoteSections.quoteId, quoteId)),
       db.insert(schema.quoteSections).values(sections),
@@ -86,6 +92,7 @@ export async function saveQuote(quoteId: string, draft: QuoteDraft): Promise<Act
         .update(schema.quotes)
         .set({ taxRateBps, showUnitPrices: draft.showUnitPrices, allowLinkApproval: draft.allowLinkApproval, updatedAt: new Date() })
         .where(eq(schema.quotes.id, quote.id)),
+      ...(live ? sending(quoteId, items, taxRateBps) : []),
     ]);
     refreshRecord(project.clientLinkToken);
     return { savedAt: new Date().toISOString() };

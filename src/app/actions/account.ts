@@ -15,7 +15,7 @@ import { memberForAction } from "@/server/session";
  */
 export async function deleteAccount(confirm: string): Promise<ActionResult> {
   const result = await attempt("deleteAccount", async () => {
-    const { org, member } = await memberForAction();
+    const { org, member } = await memberForAction({ read: true });
     if (confirm.trim().toLowerCase() !== "delete") throw new UserError("Type delete to confirm.");
     const db = getDb();
     const others = await db.select({ id: schema.members.id, role: schema.members.role }).from(schema.members).where(and(eq(schema.members.organizationId, org.id), ne(schema.members.id, member.id)));

@@ -102,7 +102,9 @@ function JobSections({ id, hide }: { id: string; hide: ProjectTab[] }) {
   const list = useRef<HTMLSpanElement>(null);
   // In a long list of jobs, the open one's sections would otherwise start below the fold.
   useEffect(() => {
-    void list.current?.scrollIntoView({ block: "nearest" });
+    // Brings the open job into view without pushing the main links out of it.
+    const row = list.current?.previousElementSibling ?? list.current;
+    void row?.scrollIntoView({ block: "nearest" });
   }, []);
   return (
     <span className="branch" ref={list}>

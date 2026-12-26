@@ -5,6 +5,7 @@ import { after } from "next/server";
 import { auth } from "@/lib/auth/server";
 import { syncContractor } from "@/server/email";
 import { requiredText } from "@/server/form";
+import { limit, visitorIp } from "@/server/limit";
 import { type ActionResult, attempt, UserError } from "@/server/result";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -21,6 +22,7 @@ export async function signUp(_prev: ActionResult | null, form: FormData): Promis
   const result = await attempt("signUp", async () => {
     const name = requiredText(form, "name", { label: "your name", max: 80 });
     const creds = credentials(form);
+    limit(`sign-up:${await visitorIp()}`, 20, 60);
     const { data, error } = await auth.signUp.email({ ...creds, name });
     if (error) throw new UserError(error.message || "We couldn't create that account.");
     after(() => syncContractor({ userId: data?.user?.id, email: creds.email, name, source: "sign_up", eventName: "account_created", contactProperties: { hasWorkspace: false } }));
@@ -31,7 +33,9 @@ export async function signUp(_prev: ActionResult | null, form: FormData): Promis
 
 export async function signIn(_prev: ActionResult | null, form: FormData): Promise<ActionResult> {
   const result = await attempt("signIn", async () => {
-    const { error } = await auth.signIn.email(credentials(form));
+    const creds = credentials(form);
+    limit(`sign-in:${await visitorIp()}:${creds.email}`, 10, 10, "Too many tries. Wait a few minutes, then sign in again.");
+    const { error } = await auth.signIn.email(creds);
     if (error) throw new UserError(error.status === 401 ? "That email and password don't match." : error.message || "We couldn't sign you in.");
   });
   if (result.ok) redirect("/app");

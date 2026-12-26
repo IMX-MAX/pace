@@ -155,7 +155,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
               <IconEye className="ti" size={16} aria-hidden />Preview
             </Link>
             <CopyLink token={project.clientLinkToken} />
-            {approved && <SendChangeDialog projectId={id} clientFirst={first} />}
+            {approved && !finalOut && <SendChangeDialog projectId={id} clientFirst={first} />}
           </>
         }
       >
@@ -292,7 +292,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                     <ChangeCard key={c.id} change={c} agreed={totals.agreed} actions={<><WithdrawChange id={c.id} /><NudgeButton projectId={project.id} token={project.clientLinkToken} first={first} reason="change" /></>} />
                   ))}
                   {approved && pending.length === 0 && <div className="card card__pad t-label muted">No changes waiting on {first}.</div>}
-                  <SelectionsCard taxed={taxed} selections={r.selections} changes={r.changes} approved={approved} projectId={id} first={first} />
+                  <SelectionsCard settled={Boolean(finalOut)} taxed={taxed} selections={r.selections} changes={r.changes} approved={approved} projectId={id} first={first} />
                   {prefs.decisions && <div className="card">
                     <div className="panel__head" style={{ paddingBottom: 4 }}>
                       <h3>Questions</h3><span className="spacer" />

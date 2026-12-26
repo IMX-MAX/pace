@@ -5,6 +5,7 @@ import { getDb, schema } from "@/db";
 import { cents } from "@/lib/money";
 import { sendClientPortalEmail } from "@/server/email";
 import { int, money, pickIcon, requiredText, text } from "@/server/form";
+import { refuseAfterFinalBill } from "@/server/final-bill";
 import { type ActionResult, attempt, UserError } from "@/server/result";
 import { refreshRecord } from "@/server/revalidate";
 import { reopenSelection } from "@/server/selections";
@@ -21,6 +22,7 @@ export async function sendChange(_prev: ActionResult | null, form: FormData): Pr
       .where(and(eq(schema.quotes.projectId, project.id), eq(schema.quotes.status, "approved")))
       .limit(1);
     if (!approved) throw new UserError("Changes start once the client approves the quote. Until then, edit the quote itself.");
+    await refuseAfterFinalBill(project.id);
     const values = {
       projectId: project.id,
       title: requiredText(form, "title", { label: "what's changing", max: 120 }),

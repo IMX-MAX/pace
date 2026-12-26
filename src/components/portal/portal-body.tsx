@@ -71,7 +71,7 @@ export function PortalBody({ p, token, preview }: { p: Portal; token: string; pr
           <div className="change__facts">
             {quote.milestones.map((m) => <div key={m.id} className="stat"><b className="num">{cents(m.amountCents)}</b><span>{m.label.toLowerCase()}</span></div>)}
           </div>
-          {quote.allowLinkApproval && !preview && <div className="change__actions"><ApproveQuoteButton token={token} quoteId={quote.id} total={cents(quote.total)} /></div>}
+          {quote.allowLinkApproval && !preview && <div className="change__actions"><ApproveQuoteButton token={token} quoteId={quote.id} total={quote.total} /></div>}
           {!quote.allowLinkApproval && <div className="t-caption muted">Your contractor will confirm approval with you directly.</div>}
         </div>
       )}

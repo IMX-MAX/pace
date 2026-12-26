@@ -1,3 +1,6 @@
+/** $20 million: the most one amount can be, inside what the database can hold. */
+export const MAX_CENTS = 2_000_000_000;
+
 /** Money is integer cents everywhere. These helpers only format and parse. */
 export function cents(value: number, { sign = false, exact = false } = {}): string {
   const prefix = sign && value > 0 ? "+" : value < 0 ? "−" : "";

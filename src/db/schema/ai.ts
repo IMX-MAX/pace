@@ -10,7 +10,7 @@ export const aiUsage = pgTable(
     organizationId: uuid("organization_id")
       .notNull()
       .references(() => organizations.id, { onDelete: "cascade" }),
-    kind: text("kind", { enum: ["assistant", "voice", "receipt"] }).notNull(),
+    kind: text("kind", { enum: ["assistant", "voice", "receipt", "art"] }).notNull(),
     units: integer("units").notNull().default(1),
     createdAt: createdAt(),
   },

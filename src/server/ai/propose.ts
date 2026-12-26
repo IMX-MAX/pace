@@ -89,6 +89,7 @@ export function toProposal(tool: string, a: Args, jobs: Job[], opts: { messages:
     case "send_change_order": {
       const { job } = findJob(jobs, a.job);
       if (job.quote?.status !== "approved") throw new UserError("Changes start once the client approves the quote. Until then, edit the quote itself.");
+      if (job.finalBill) throw new UserError("The final bill is already out, so the total can't change anymore.");
       const title = need(text(a.title, 120), "what the work is");
       const details = text(a.details, 600);
       const price = Math.round(Number(a.price) * 100);

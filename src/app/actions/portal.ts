@@ -4,12 +4,17 @@ import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { addDays } from "@/lib/dates";
 import { type ActionResult, attempt, UserError } from "@/server/result";
+import { refuseAfterFinalBill } from "@/server/final-bill";
+import { loadQuote } from "@/server/queries/project";
+import { getMembership } from "@/server/session";
 import { notify } from "@/server/notify";
 import { refreshRecord } from "@/server/revalidate";
 import { reopenSelection } from "@/server/selections";
 import { cents } from "@/lib/money";
 
 /* The client link has no account: the unguessable token is the credential, checked on every call. */
+
+const SETTLED = "The final bill is already out, so the total can't change from here. Ask your contractor.";
 
 async function projectByToken(token: string) {
   if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) throw new UserError("This link isn't valid anymore. Ask your contractor for a new one.");
@@ -18,19 +23,32 @@ async function projectByToken(token: string) {
   return project;
 }
 
-export async function approveQuote(token: string, quoteId: string): Promise<ActionResult> {
+/** Answers have to be the client's own, so someone signed in to this company can look but not decide. */
+async function decidingProject(token: string) {
+  const project = await projectByToken(token);
+  if ((await getMembership().catch(() => null))?.org?.id === project.organizationId) throw new UserError("You're signed in as the contractor. Only your client can answer from this link.");
+  return project;
+}
+
+/** `total` is the price on the client's screen. If the quote changed since, they get to read it again first. */
+export async function approveQuote(token: string, quoteId: string, total: number): Promise<ActionResult> {
   return attempt(
     "approveQuote",
     async () => {
-      const project = await projectByToken(token);
+      const project = await decidingProject(token);
       const db = getDb();
+      const shown = await loadQuote(project.id);
+      if (shown?.id === quoteId && shown.total !== total) {
+        refreshRecord(token);
+        throw new UserError(`The price changed to ${cents(shown.total)} while you were reading. Look it over, then approve.`);
+      }
       const [quote] = await db
         .update(schema.quotes)
         .set({ status: "approved", approvedAt: new Date() })
         .where(and(eq(schema.quotes.id, quoteId), eq(schema.quotes.projectId, project.id), eq(schema.quotes.allowLinkApproval, true), inArray(schema.quotes.status, ["sent", "viewed"])))
         .returning({ id: schema.quotes.id });
       if (!quote) throw new UserError("This quote can't be approved from here. It may have changed; refresh to see the latest.");
-      await db.update(schema.projects).set({ status: "active" }).where(eq(schema.projects.id, project.id));
+      await db.update(schema.projects).set({ status: "active" }).where(and(eq(schema.projects.id, project.id), eq(schema.projects.status, "quoting")));
       await notify(project, "quote_approved", `Quote approved for ${project.name}`, "quote", undefined, { email: true });
       refreshRecord(token);
     },
@@ -43,7 +61,8 @@ export async function decideChange(token: string, changeId: string, decision: "a
     "decideChange",
     async () => {
       if (decision !== "approved" && decision !== "declined") throw new UserError("Pick approve or decline.");
-      const project = await projectByToken(token);
+      const project = await decidingProject(token);
+      if (decision === "approved") await refuseAfterFinalBill(project.id, SETTLED);
       const db = getDb();
       const [change] = await db
         .update(schema.changeOrders)
@@ -66,7 +85,7 @@ export async function answerDecision(token: string, decisionId: string, choice: 
   return attempt(
     "answerDecision",
     async () => {
-      const project = await projectByToken(token);
+      const project = await decidingProject(token);
       const db = getDb();
       const [decision] = await db.select().from(schema.decisions).where(and(eq(schema.decisions.id, decisionId), eq(schema.decisions.projectId, project.id))).limit(1);
       if (!decision) throw new UserError("This question was withdrawn. Refresh to see the latest.");
@@ -87,7 +106,7 @@ export async function answerDecision(token: string, decisionId: string, choice: 
 /** Saves a pick. When it costs more or less than the allowance, the difference goes out as a change the client still has to approve. */
 export async function pickSelection(token: string, selectionId: string, optionId: string): Promise<ActionResult<{ difference: number }>> {
   return attempt("pickSelection", async () => {
-    const project = await projectByToken(token);
+    const project = await decidingProject(token);
     const db = getDb();
     const s = schema.selections;
     const o = schema.selectionOptions;
@@ -98,9 +117,10 @@ export async function pickSelection(token: string, selectionId: string, optionId
       .where(and(eq(s.id, selectionId), eq(s.projectId, project.id)))
       .limit(1);
     if (!row) throw new UserError("This selection was withdrawn. Refresh to see the latest.");
+    const difference = row.option.priceCents - row.selection.allowanceCents;
+    if (difference) await refuseAfterFinalBill(project.id, SETTLED);
     const [saved] = await db.update(s).set({ chosenOptionId: optionId, decidedAt: new Date() }).where(and(eq(s.id, selectionId), isNull(s.decidedAt))).returning({ id: s.id });
     if (!saved) throw new UserError("You already picked this one.");
-    const difference = row.option.priceCents - row.selection.allowanceCents;
     if (difference) {
       const co = schema.changeOrders;
       const insert = () =>

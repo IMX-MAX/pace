@@ -1,12 +1,13 @@
 "use server";
 
 import { randomBytes } from "node:crypto";
-import { and, eq, ne } from "drizzle-orm";
+import { and, eq, isNull, ne } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { getDb, schema } from "@/db";
 import { appOrigin, sendTeamInvite, syncContractor } from "@/server/email";
+import { limit } from "@/server/limit";
 import { type ActionResult, attempt, UserError } from "@/server/result";
 import { refreshRecord } from "@/server/revalidate";
 import { adminForAction, getMembership } from "@/server/session";
@@ -33,6 +34,7 @@ export async function inviteMember(email: string, role: Role): Promise<InviteRes
     const db = getDb();
     const [already] = await db.select({ id: schema.members.id }).from(schema.members).where(and(eq(schema.members.organizationId, m.org.id), eq(schema.members.email, to))).limit(1);
     if (already) throw new UserError("They're already on your team.");
+    limit(`invite:${m.org.id}`, 30, 60);
     const token = randomBytes(24).toString("base64url");
     const expiresAt = new Date(Date.now() + DAYS * 864e5);
     await db
@@ -101,7 +103,7 @@ export async function removeMember(memberId: string): Promise<ActionResult> {
 /** Remembers an invite across sign-up so onboarding can send the new account back to accept it. */
 export async function rememberInvite(token: string, to: "sign-up" | "sign-in") {
   if (/^[A-Za-z0-9_-]{20,64}$/.test(token)) (await cookies()).set(INVITE_COOKIE, token, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: DAYS * 86400, path: "/" });
-  redirect(`/${to}`);
+  redirect(to === "sign-in" ? "/sign-in" : "/sign-up");
 }
 
 export async function pendingInviteToken(): Promise<string | null> {
@@ -123,10 +125,16 @@ export async function acceptInvite(token: string): Promise<ActionResult> {
       .where(eq(schema.organizations.id, inv.organizationId))
       .limit(1);
     const memberName = m.user.name || m.user.email.split("@")[0];
-    await db.batch([
-      db.insert(schema.members).values({ organizationId: inv.organizationId, userId: m.user.id, name: memberName, email: m.user.email.toLowerCase(), role: inv.role }),
-      db.update(schema.invitations).set({ acceptedAt: new Date() }).where(eq(schema.invitations.id, inv.id)),
-    ]);
+    // Taken first, so one link opened by two people at once lets only one of them in.
+    const mine = eq(schema.invitations.id, inv.id);
+    const [taken] = await db.update(schema.invitations).set({ acceptedAt: new Date() }).where(and(mine, eq(schema.invitations.token, token), isNull(schema.invitations.acceptedAt))).returning({ id: schema.invitations.id });
+    if (!taken) throw new UserError("That invitation was already used or cancelled.");
+    try {
+      await db.insert(schema.members).values({ organizationId: inv.organizationId, userId: m.user.id, name: memberName, email: m.user.email.toLowerCase(), role: inv.role });
+    } catch (error) {
+      await db.update(schema.invitations).set({ acceptedAt: null }).where(mine);
+      throw error;
+    }
     (await cookies()).delete(INVITE_COOKIE);
     after(() =>
       syncContractor({

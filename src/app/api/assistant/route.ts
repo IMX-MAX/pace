@@ -5,7 +5,7 @@ import { type ChatMessage, complete } from "@/server/ai/mistral";
 import { findJob, PROPOSE_TOOLS, READ_TOOL, toProposal } from "@/server/ai/propose";
 import { jobRef, jobsText, jobText } from "@/server/ai/record";
 import { answer, sameSite } from "@/server/ai/request";
-import { checkAllowance, recordUse } from "@/server/ai/usage";
+import { metered } from "@/server/ai/usage";
 import { loadOrg } from "@/server/queries/org";
 import { UserError } from "@/server/result";
 import { memberForAction } from "@/server/session";
@@ -38,7 +38,6 @@ export async function POST(req: Request) {
     const body = (await req.json().catch(() => null)) as { turns?: AssistantTurn[]; jobId?: string | null } | null;
     const turns = (Array.isArray(body?.turns) ? body.turns : []).slice(-16).map((t) => ({ from: t?.from === "pace" ? "pace" : "you", text: String(t?.text ?? "").trim().slice(0, 4000) })).filter((t) => t.text);
     if (turns.at(-1)?.from !== "you") throw new UserError("Ask something first.");
-    await checkAllowance(org.id);
 
     const prefs = readPrefs(org.prefs);
     const jobs = await loadOrg(org.id);
@@ -52,38 +51,39 @@ export async function POST(req: Request) {
     const tools = [READ_TOOL, ...(canChange ? PROPOSE_TOOLS : [])];
     const proposals: Proposal[] = [];
     let text = "";
-    for (let round = 0; round < ROUNDS; round++) {
-      // The last round has to be words, so it gets no tools.
-      const out = await complete(messages, { tools: round < ROUNDS - 1 ? tools : [] });
-      text = out.text;
-      if (!out.calls.length) break;
-      messages.push({ role: "assistant", content: out.message.content ?? "", tool_calls: out.calls });
-      let failed = false;
-      let read = false;
-      for (const call of out.calls) {
-        let result: string;
-        try {
-          const args = JSON.parse(call.function.arguments || "{}") as Record<string, unknown>;
-          if (call.function.name === "read_job") {
-            const { job, ref } = findJob(jobs, args.job);
-            result = await jobText(job, ref, prefs);
-            read = true;
-          } else {
-            if (!canChange) throw new UserError("This person has view-only access.");
-            proposals.push(toProposal(call.function.name, args, jobs, { messages: prefs.messages }));
-            result = "Shown to them as a card, waiting for approval. Not done yet.";
+    await metered(org.id, "assistant", async () => {
+      for (let round = 0; round < ROUNDS; round++) {
+        // The last round has to be words, so it gets no tools.
+        const out = await complete(messages, { tools: round < ROUNDS - 1 ? tools : [] });
+        text = out.text;
+        if (!out.calls.length) break;
+        messages.push({ role: "assistant", content: out.message.content ?? "", tool_calls: out.calls });
+        let failed = false;
+        let read = false;
+        for (const call of out.calls) {
+          let result: string;
+          try {
+            const args = JSON.parse(call.function.arguments || "{}") as Record<string, unknown>;
+            if (call.function.name === "read_job") {
+              const { job, ref } = findJob(jobs, args.job);
+              result = await jobText(job, ref, prefs);
+              read = true;
+            } else {
+              if (!canChange) throw new UserError("This person has view-only access.");
+              proposals.push(toProposal(call.function.name, args, jobs, { messages: prefs.messages }));
+              result = "Shown to them as a card, waiting for approval. Not done yet.";
+            }
+          } catch (e) {
+            if (!(e instanceof UserError) && !(e instanceof SyntaxError)) throw e;
+            failed = true;
+            result = `That didn't work: ${e instanceof UserError ? e.message : "the details weren't readable."}`;
           }
-        } catch (e) {
-          if (!(e instanceof UserError) && !(e instanceof SyntaxError)) throw e;
-          failed = true;
-          result = `That didn't work: ${e instanceof UserError ? e.message : "the details weren't readable."}`;
+          messages.push({ role: "tool", tool_call_id: call.id, name: call.function.name, content: result });
         }
-        messages.push({ role: "tool", tool_call_id: call.id, name: call.function.name, content: result });
+        // Words and cards in one go need no second trip.
+        if (text && proposals.length && !failed && !read) break;
       }
-      // Words and cards in one go need no second trip.
-      if (text && proposals.length && !failed && !read) break;
-    }
-    await recordUse(org.id, "assistant");
+    });
     return { text: text || (proposals.length ? "Here's what I'd do. Nothing happens until you approve it." : "I couldn't find an answer to that. Try asking another way."), proposals };
   });
 }

@@ -5,7 +5,7 @@ import { APP_TIME_ZONE } from "@/lib/dates";
 import { UserError } from "@/server/result";
 
 export type AiKind = (typeof schema.aiUsage.$inferSelect)["kind"];
-/** What each workspace can use in a month: a question, a minute of talking or a receipt each count as one. */
+/** What each workspace can use in a month: a question, a minute of talking, a receipt or a job banner each count as one. */
 export const MONTHLY_AI = 1000;
 const PER_MINUTE = 15;
 
@@ -14,21 +14,41 @@ const monthStart = sql`date_trunc('month', now() at time zone ${APP_TIME_ZONE}) 
 
 export async function loadAiUsage(orgId: string) {
   const rows = await getDb()
-    .select({ kind: aiUsage.kind, units: sql<number>`sum(${aiUsage.units})::int`, lately: sql<number>`(count(*) filter (where ${aiUsage.createdAt} > now() - interval '1 minute'))::int` })
+    .select({ kind: aiUsage.kind, units: sql<number>`sum(${aiUsage.units})::int` })
     .from(aiUsage)
     .where(and(eq(aiUsage.organizationId, orgId), gte(aiUsage.createdAt, monthStart)))
     .groupBy(aiUsage.kind);
   const of = (k: AiKind) => Number(rows.find((r) => r.kind === k)?.units ?? 0);
-  return { assistant: of("assistant"), voice: of("voice"), receipt: of("receipt"), total: rows.reduce((a, r) => a + Number(r.units), 0), lately: rows.reduce((a, r) => a + Number(r.lately), 0) };
+  return { assistant: of("assistant"), voice: of("voice"), receipt: of("receipt"), art: of("art"), total: rows.reduce((a, r) => a + Number(r.units), 0) };
 }
 
-/** Call before asking the model anything. */
-export async function checkAllowance(orgId: string) {
-  const used = await loadAiUsage(orgId);
-  if (used.total >= MONTHLY_AI) throw new UserError("Your workspace has used this month's AI allowance. It starts fresh on the 1st.");
-  if (used.lately >= PER_MINUTE) throw new UserError("That's a lot at once. Give it a minute, then try again.");
-}
+const SPENT = "Your workspace has used this month's AI allowance. It starts fresh on the 1st.";
 
-export async function recordUse(orgId: string, kind: AiKind, units = 1) {
-  await getDb().insert(aiUsage).values({ organizationId: orgId, kind, units: Math.max(1, Math.ceil(units)) });
+/**
+ * Runs one use of the AI against the workspace's allowance. The use is taken before the model is asked, one request at a time
+ * per workspace, so asking many times at once can't get past it. A use that fails costs nothing but still counts toward the pace.
+ * `work` can say what it really took once it knows, like the minutes in a recording.
+ */
+export async function metered<T>(orgId: string, kind: AiKind, work: (took: (units: number) => void) => Promise<T>): Promise<T> {
+  const db = getDb();
+  const [, taken] = await db.batch([
+    db.execute(sql`select pg_advisory_xact_lock(hashtext(${`ai:${orgId}`}))`),
+    db.execute<{ id: string }>(sql`
+      insert into ai_usage (organization_id, kind, units)
+      select ${orgId}::uuid, ${kind}, 1
+      where (select coalesce(sum(units), 0) from ai_usage where organization_id = ${orgId}::uuid and created_at >= ${monthStart}) < ${MONTHLY_AI}
+        and (select count(*) from ai_usage where organization_id = ${orgId}::uuid and created_at > now() - interval '1 minute') < ${PER_MINUTE}
+      returning id`),
+  ]);
+  const id = taken.rows[0]?.id;
+  if (!id) throw new UserError((await loadAiUsage(orgId)).total >= MONTHLY_AI ? SPENT : "That's a lot at once. Give it a minute, then try again.");
+  let units = 1;
+  try {
+    return await work((n) => (units = Math.max(1, Math.ceil(n))));
+  } catch (error) {
+    units = 0;
+    throw error;
+  } finally {
+    if (units !== 1) await db.update(aiUsage).set({ units }).where(eq(aiUsage.id, id)).catch((e: unknown) => console.error("[ai] usage", e));
+  }
 }

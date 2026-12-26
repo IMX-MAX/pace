@@ -1,6 +1,7 @@
 "use server";
 
-import { and, eq, isNull } from "drizzle-orm";
+import { and, count, eq, gt, isNull } from "drizzle-orm";
+import { readPrefs } from "@/content/preferences";
 import { getDb, schema } from "@/db";
 import { notify } from "@/server/notify";
 import { type ActionResult, attempt, UserError } from "@/server/result";
@@ -31,6 +32,11 @@ export async function sendClientMessage(token: string, body: string): Promise<Ac
     const [project] = await db.select().from(schema.projects).where(eq(schema.projects.clientLinkToken, token)).limit(1);
     if (!project) throw new UserError("This link isn't valid anymore.");
     const text = clean(body);
+    const [org] = await db.select({ prefs: schema.organizations.prefs }).from(schema.organizations).where(eq(schema.organizations.id, project.organizationId)).limit(1);
+    if (!readPrefs(org?.prefs).messages) throw new UserError("Messages are turned off here. Call or email your contractor instead.");
+    const m = schema.messages;
+    const [{ n }] = await db.select({ n: count() }).from(m).where(and(eq(m.projectId, project.id), eq(m.author, "client"), gt(m.createdAt, new Date(Date.now() - 600_000))));
+    if (Number(n) >= 30) throw new UserError("That's a lot of messages at once. Wait a few minutes, then try again.");
     await db.insert(schema.messages).values({ projectId: project.id, author: "client", body: text });
     await notify(project, "message", `New message on ${project.name}: ${text.slice(0, 80)}`, "messages", (count) => `${count} new messages on ${project.name}`, { email: true });
     refreshRecord(token);

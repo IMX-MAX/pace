@@ -1,4 +1,4 @@
-/** Each contractor page rises in on navigation, as in the design guide. */
+/** Restarts on navigation, so every contractor page makes its own entrance. The movement is in motion.css. */
 export default function Template({ children }: { children: React.ReactNode }) {
-  return <div className="pane-rise page-pane">{children}</div>;
+  return <div className="page-pane">{children}</div>;
 }

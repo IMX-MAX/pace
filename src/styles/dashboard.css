@@ -18,5 +18,3 @@
 .main:has(> .inspector) { position: relative; }
 @media (max-width: 899px) { .job-insp { display: none; } }
 @media (prefers-reduced-transparency: reduce) { .job-insp { background: var(--popover); backdrop-filter: none; -webkit-backdrop-filter: none; } }
-.main:has(> .job-insp) .main__scroll { transition: margin-right 360ms var(--ease-out); }
-@media (prefers-reduced-motion: reduce) { .main:has(> .job-insp) .main__scroll { transition: none; } }

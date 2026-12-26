@@ -32,13 +32,12 @@
 .ptile {
   position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; padding: 0; border: 0; overflow: hidden; cursor: zoom-in;
   border-radius: var(--radius); background: var(--well); box-shadow: inset 0 0 0 1px var(--border);
-  animation: w-pane-rise var(--dur-spring-rise) var(--spring-rise) both; animation-delay: calc(var(--i, 0) * 30ms);
   transition: scale 160ms var(--ease-out); outline: none;
 }
 .ptile:active { scale: 0.97; }
 .ptile:focus-visible { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--pace, #ff391a); }
 .ptile img { width: 100%; height: 100%; object-fit: cover; display: block; transition: scale 400ms var(--ease-glide); }
-.ptile:hover img { scale: 1.04; }
+.ptile:hover img { scale: 1.02; }
 .ptile__shade { position: absolute; inset: 0; background: linear-gradient(to top, rgb(0 0 0 / 0.55), transparent 55%); opacity: 0.85; transition: opacity var(--dur-hover) var(--ease-out); }
 .ptile:hover .ptile__shade { opacity: 1; }
 .ptile__cap { position: absolute; left: 10px; right: 10px; bottom: 8px; text-align: left; font-size: 12.5px; font-weight: 500; color: #fff; text-shadow: 0 1px 2px rgb(0 0 0 / 0.35); }
@@ -68,7 +67,7 @@
 .lightbox__stage { position: relative; display: grid; place-items: center; padding: 0 72px 32px; overflow: hidden; touch-action: pan-y; }
 .lightbox__img {
   max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; cursor: zoom-in; user-select: none;
-  animation: lb-in 320ms var(--spring-rise) both; transition: scale 320ms var(--ease-glide);
+  animation: lb-in 180ms var(--ease-out) both; transition: scale 320ms var(--ease-glide);
 }
 .lightbox__img[data-zoom] { scale: 2.2; cursor: zoom-out; border-radius: 0; }
 .lightbox__nav { position: absolute; top: 50%; translate: 0 -50%; width: 44px; height: 44px; }
@@ -78,8 +77,8 @@
 .lightbox[data-leaving] .lightbox__img { animation: lb-img-out 180ms var(--ease-out) both; }
 @keyframes lb-fade { from { opacity: 0; } }
 @keyframes lb-out { to { opacity: 0; } }
-@keyframes lb-in { from { opacity: 0; scale: 0.94; } }
-@keyframes lb-img-out { to { opacity: 0; scale: 0.96; } }
+@keyframes lb-in { from { opacity: 0; scale: 0.98; } }
+@keyframes lb-img-out { to { opacity: 0; scale: 0.98; } }
 @media (max-width: 640px) {
   .lightbox__stage { padding: 0 0 24px; }
   .lightbox__nav { width: 36px; height: 36px; background: rgb(0 0 0 / 0.4); }

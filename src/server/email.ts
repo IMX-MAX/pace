@@ -1,4 +1,5 @@
 import "server-only";
+import { allow } from "@/server/limit";
 import { siteUrl } from "@/lib/site-url";
 import { deleteContact, type LoopsMailingLists, type LoopsPropValue, loopsReady, sendEvent, sendTransactional, splitName, upsertContact } from "./loops";
 
@@ -139,6 +140,8 @@ export async function sendClientPortalEmail({
 }): Promise<boolean> {
   const email = to?.trim();
   if (!email) return false;
+  // Past this the client still sees everything on their link; it just stops filling their inbox.
+  if (!allow(`client-email:${token}`, 20, 60)) return false;
   const labels = PORTAL_LABELS[kind];
   return sendTransactional({
     transactionalId: portalTemplateId(kind),

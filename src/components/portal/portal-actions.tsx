@@ -4,6 +4,7 @@ import { IconCheck, IconX } from "@/lib/icons";
 import { useEffect, useState, useTransition } from "react";
 import { answerDecision, approveQuote, decideChange, markQuoteViewed, pickSelection } from "@/app/actions/portal";
 import { ActionButton } from "@/components/app/action-button";
+import { cents } from "@/lib/money";
 import { useToast } from "@/components/ui/toast";
 
 export function ChangeButtons({ token, id, newTotal }: { token: string; id: string; newTotal: string }) {
@@ -19,9 +20,9 @@ export function ChangeButtons({ token, id, newTotal }: { token: string; id: stri
   );
 }
 
-export function ApproveQuoteButton({ token, quoteId, total }: { token: string; quoteId: string; total: string }) {
+export function ApproveQuoteButton({ token, quoteId, total }: { token: string; quoteId: string; total: number }) {
   return (
-    <ActionButton run={() => approveQuote(token, quoteId)} className="btn btn--good" pendingLabel="Approving…" confirm={{ title: `Approve this quote for ${total}?`, body: "Your contractor will schedule the work. After this, the total only changes through changes you approve.", confirmLabel: "Approve quote", tone: "good" }} success="Quote approved. Your contractor will schedule the work">
+    <ActionButton run={() => approveQuote(token, quoteId, total)} className="btn btn--good" pendingLabel="Approving…" confirm={{ title: `Approve this quote for ${cents(total)}?`, body: "Your contractor will schedule the work. After this, the total only changes through changes you approve.", confirmLabel: "Approve quote", tone: "good" }} success="Quote approved. Your contractor will schedule the work">
       <IconCheck className="ti" size={16} aria-hidden />Approve quote
     </ActionButton>
   );
