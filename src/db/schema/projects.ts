@@ -1,7 +1,8 @@
-import { customType, date, index, integer, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { customType, date, index, integer, jsonb, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
 import { createdAt, id, updatedAt } from "./_shared";
+import type { JobArt } from "@/lib/job-art";
 import { clients, members, organizations } from "./organizations";
 
 export const projectStatus = pgEnum("project_status", ["quoting", "active", "complete", "archived"]);
@@ -26,6 +27,8 @@ export const projects = pgTable(
     icon: text("icon"),
     /** Tint for the job's icon, from the swatch palette or a hex. */
     color: text("color"),
+    /** What the job's banner shows, composed from its name and quote. */
+    art: jsonb("art").$type<JobArt>(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

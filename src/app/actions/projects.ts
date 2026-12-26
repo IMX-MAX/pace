@@ -11,8 +11,24 @@ import { getDb, schema } from "@/db";
 import { quoteLines } from "@/server/ai/propose";
 import { day, pickIcon, requiredText, text } from "@/server/form";
 import { type ActionResult, attempt, UserError } from "@/server/result";
+import { after } from "next/server";
+import { composeArt } from "@/server/ai/art";
+import { aiReady } from "@/server/ai/mistral";
+import { checkAllowance } from "@/server/ai/usage";
 import { refreshRecord } from "@/server/revalidate";
 import { memberForAction, projectForAction } from "@/server/session";
+
+/** A new job's banner. If this fails, its page asks again when it's first opened. */
+async function drawNewJob(orgId: string, job: { id: string; name: string; address: string | null }) {
+  try {
+    await checkAllowance(orgId);
+    const art = await composeArt(job);
+    if (!art) return;
+    await getDb().update(schema.projects).set({ art }).where(eq(schema.projects.id, job.id));
+  } catch (e) {
+    console.error("[art]", e);
+  }
+}
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -101,6 +117,9 @@ export async function startJob(form: FormData): Promise<ActionResult<{ id: strin
       ...(items.length ? [db.insert(schema.quoteLineItems).values(items)] : []),
     ];
     await db.batch(writes as [BatchItem<"pg">, ...BatchItem<"pg">[]]);
+    // Drawn after the answer goes back, so making a job is never slower for it.
+    const made = { id: projectId, name, address: text(form, "address", { label: "the address", max: 160 }) };
+    if (aiReady()) after(() => drawNewJob(org.id, made));
     refreshRecord();
     return { id: projectId };
   });

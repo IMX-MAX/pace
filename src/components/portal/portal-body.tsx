@@ -8,6 +8,7 @@ import { PortalBill } from "./portal-bill";
 import { ClientTimeline } from "./client-timeline";
 import { fmtDay, fmtStampDay } from "@/lib/dates";
 import { cents } from "@/lib/money";
+import { artOf } from "@/lib/job-art";
 import type { Portal } from "@/server/queries/portal";
 import { FileList } from "@/components/app/job/file-list";
 import { LogEntry } from "@/components/app/job/money";
@@ -39,7 +40,7 @@ export function PortalBody({ p, token, preview }: { p: Portal; token: string; pr
   return (
     <>
       <section className="card client__hero rise">
-        <div className="client__scene" aria-hidden><DitherScene scene="rooftops" /></div>
+        <div className="client__scene" aria-hidden><DitherScene scene={artOf(project)} /></div>
         <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>
           <span className="t-caption muted">{project.name}</span>
         </div>

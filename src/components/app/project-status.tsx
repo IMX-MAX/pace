@@ -1,9 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useContextMenu } from "@/components/ui/context-menu";
+import { drawJobArt } from "@/app/actions/art";
+import { type MenuEntry, useContextMenu } from "@/components/ui/context-menu";
+import { useRunAction } from "@/components/ui/use-run-action";
 import { STATUS_LABEL } from "@/content/project-status";
-import { IconChevronDown, IconCircleCheckFilled, IconCircleDashed, IconCircleDot, IconArchive, IconEdit, IconMenuDots } from "@/lib/icons";
+import { IconChevronDown, IconCircleCheckFilled, IconCircleDashed, IconCircleDot, IconArchive, IconEdit, IconMenuDots, IconPhoto } from "@/lib/icons";
 import { useJobEditor } from "./job-editor";
 import { type JobMenuPart, type MenuJob, useJobMenu } from "./job-menu";
 
@@ -14,11 +16,14 @@ function useOpenBelow(job: MenuJob, part: JobMenuPart) {
   const open = useContextMenu();
   const menu = useJobMenu();
   const router = useRouter();
+  const run = useRunAction();
+  // Only the "more" menu offers a new drawing.
+  const redraw: MenuEntry[] = part === "actions" ? [{ label: "Redraw banner", icon: IconPhoto, onSelect: () => run(() => drawJobArt(job.id, true)) }] : [];
   return (e: React.MouseEvent<HTMLButtonElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     open(
       { clientX: r.left, clientY: r.bottom + 6 },
-      menu(job, [], part).map((x) => (typeof x === "object" && "label" in x && x.danger ? { ...x, onSelect: async () => (await x.onSelect?.()) && router.push("/app") } : x)),
+      [...redraw, ...menu(job, [], part).map((x) => (typeof x === "object" && "label" in x && x.danger ? { ...x, onSelect: async () => (await x.onSelect?.()) && router.push("/app") } : x))],
     );
   };
 }

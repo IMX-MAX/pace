@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import type { JobArt } from "@/lib/job-art";
+import { drawJob } from "./job-scenes";
 import { type SceneName, scenes } from "./scenes";
 
 /* 8x8 ordered dither. One cell is two CSS pixels, so greys break into the dots and crosshatch
@@ -26,7 +28,8 @@ const CELL = 2;
 const FRAME_MS = 140;
 
 type DitherSceneProps = {
-  scene: SceneName;
+  /** One of the set drawings, or a job's own. */
+  scene: SceneName | JobArt;
   className?: string;
   /** An ellipse of clear paper for content to sit in: centre x, y and radii, as shares of the box. */
   clear?: [number, number, number, number];
@@ -38,6 +41,8 @@ type DitherSceneProps = {
 export function DitherScene({ scene, className = "", clear, cell = CELL }: DitherSceneProps) {
   const ref = useRef<HTMLCanvasElement>(null);
   const hole = clear?.join(" ") ?? "";
+  // A string, so a new object with the same drawing in it doesn't restart the canvas.
+  const what = typeof scene === "string" ? scene : JSON.stringify(scene);
 
   useEffect(() => {
     const canvas = ref.current;
@@ -56,7 +61,8 @@ export function DitherScene({ scene, className = "", clear, cell = CELL }: Dithe
       if (!w || !h) return;
       pen.fillStyle = "#fff";
       pen.fillRect(0, 0, w, h);
-      scenes[scene](pen, w, h, t);
+      if (what.startsWith("{")) drawJob(pen, w, h, t, JSON.parse(what) as JobArt);
+      else scenes[what as SceneName](pen, w, h, t);
       const grey = pen.getImageData(0, 0, w, h).data;
       const img = out.createImageData(w, h);
       const px = new Uint32Array(img.data.buffer);
@@ -123,7 +129,7 @@ export function DitherScene({ scene, className = "", clear, cell = CELL }: Dithe
       document.removeEventListener("visibilitychange", run);
       still.removeEventListener("change", run);
     };
-  }, [scene, hole, cell]);
+  }, [what, hole, cell]);
 
   return <canvas ref={ref} className={`dither ${className}`} aria-hidden />;
 }

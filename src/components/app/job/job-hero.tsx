@@ -2,15 +2,16 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { DitherScene } from "@/components/art/dither-scene";
 import type { SceneName } from "@/components/art/scenes";
+import type { JobArt } from "@/lib/job-art";
 
 export type Fact = { label: string; value: ReactNode; note: ReactNode; bar?: number; tone?: "good" | "wait" | "danger"; href?: string; lock?: ReactNode };
 
-type JobHeroProps = { scene: SceneName; icon: ReactNode; title: ReactNode; sub: ReactNode; tools?: ReactNode; badges?: ReactNode; facts: Fact[] };
+type JobHeroProps = { scene: SceneName | JobArt; icon: ReactNode; title: ReactNode; sub: ReactNode; tools?: ReactNode; badges?: ReactNode; facts: Fact[] };
 
 /** The top of a job: what it is, then the numbers that matter. Each number opens the tab behind it. */
 export function JobHero({ scene, icon, title, sub, tools, badges, facts }: JobHeroProps) {
   return (
-    <header className="job-hero rise">
+    <header className={`job-hero rise ${typeof scene === "string" ? "" : "job-hero--own"}`}>
       <div className="lead-art" aria-hidden>
         <DitherScene scene={scene} />
       </div>

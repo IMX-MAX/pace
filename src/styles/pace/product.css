@@ -159,7 +159,7 @@
 .client__mark { border-radius: 6px; background: var(--foreground); color: var(--background); }
 .client__hero { position: relative; isolation: isolate; padding: clamp(20px, 3.4vw, 40px); gap: 20px; overflow: hidden; }
 /* A strip of street above the greeting. The headline starts below it. */
-.client__scene { height: clamp(84px, 13vw, 132px); margin: calc(-1 * clamp(20px, 3.4vw, 40px)) calc(-1 * clamp(20px, 3.4vw, 40px)) 0; border-bottom: 1px solid var(--border); background: var(--background); }
+.client__scene { height: clamp(110px, 18vw, 180px); margin: calc(-1 * clamp(20px, 3.4vw, 40px)) calc(-1 * clamp(20px, 3.4vw, 40px)) 0; border-bottom: 1px solid var(--border); background: var(--background); }
 .client__hero h1 { font-size: clamp(30px, 4.6vw, 48px); line-height: 1.08; letter-spacing: -0.05em; font-weight: 500; text-wrap: balance; }
 .client:not([data-branded]) .client__welcome { background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); }
 .stat { border-radius: 6px; }

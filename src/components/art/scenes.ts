@@ -2,18 +2,18 @@
    from the height, so a scene keeps its proportions in a short strip or a tall panel. */
 
 export type SceneName = "street" | "site" | "valley" | "rooftops" | "prints" | "flag" | "orb";
-type Ctx = CanvasRenderingContext2D;
+export type Ctx = CanvasRenderingContext2D;
 
-const ink = (a: number) => `rgba(0,0,0,${a})`;
-const paper = (a: number) => `rgba(255,255,255,${a})`;
+export const ink = (a: number) => `rgba(0,0,0,${a})`;
+export const paper = (a: number) => `rgba(255,255,255,${a})`;
 
 /** The same "random" number for the same place, so a scene never jumps between frames. */
-function pick(n: number) {
+export function pick(n: number) {
   const x = Math.sin(n * 127.1 + 11.7) * 43758.5453;
   return x - Math.floor(x);
 }
 
-function shape(c: Ctx, fill: string, pts: [number, number][]) {
+export function shape(c: Ctx, fill: string, pts: [number, number][]) {
   c.fillStyle = fill;
   c.beginPath();
   pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
@@ -21,7 +21,7 @@ function shape(c: Ctx, fill: string, pts: [number, number][]) {
   c.fill();
 }
 
-function line(c: Ctx, a: number, w: number, pts: [number, number][]) {
+export function line(c: Ctx, a: number, w: number, pts: [number, number][]) {
   c.strokeStyle = ink(a);
   c.lineWidth = w;
   c.beginPath();
@@ -29,7 +29,7 @@ function line(c: Ctx, a: number, w: number, pts: [number, number][]) {
   c.stroke();
 }
 
-function sky(c: Ctx, w: number, h: number, sunX: number, sunY: number, t: number) {
+export function sky(c: Ctx, w: number, h: number, sunX: number, sunY: number, t: number) {
   const g = c.createRadialGradient(sunX, sunY, h * 0.08, sunX, sunY, Math.max(w * 0.55, h));
   g.addColorStop(0, ink(0));
   g.addColorStop(0.35, ink(0.05));
@@ -51,7 +51,7 @@ function sky(c: Ctx, w: number, h: number, sunX: number, sunY: number, t: number
   }
 }
 
-function hills(c: Ctx, w: number, h: number, base: number, rise: number, a: number, seed: number) {
+export function hills(c: Ctx, w: number, h: number, base: number, rise: number, a: number, seed: number) {
   const pts: [number, number][] = [[0, h]];
   for (let x = 0; x <= w + 4; x += 4) {
     const u = x / h;
@@ -62,7 +62,7 @@ function hills(c: Ctx, w: number, h: number, base: number, rise: number, a: numb
   shape(c, ink(a), pts);
 }
 
-function tree(c: Ctx, x: number, y: number, s: number, a: number) {
+export function tree(c: Ctx, x: number, y: number, s: number, a: number) {
   c.fillStyle = ink(a);
   c.fillRect(x - s * 0.04, y - s * 0.4, s * 0.08, s * 0.4);
   for (let i = 0; i < 4; i++) {
@@ -72,7 +72,7 @@ function tree(c: Ctx, x: number, y: number, s: number, a: number) {
   }
 }
 
-function house(c: Ctx, x: number, y: number, s: number, seed: number, t: number) {
+export function house(c: Ctx, x: number, y: number, s: number, seed: number, t: number) {
   const wide = s * (0.95 + pick(seed) * 0.45);
   const tall = s * (0.5 + pick(seed + 3) * 0.24);
   const roof = s * (0.34 + pick(seed + 5) * 0.12);
@@ -106,7 +106,7 @@ function house(c: Ctx, x: number, y: number, s: number, seed: number, t: number)
 }
 
 /** A house still in framing: studs, plates and open rafters. */
-function framing(c: Ctx, x: number, y: number, s: number) {
+export function framing(c: Ctx, x: number, y: number, s: number) {
   const w = Math.max(1, s * 0.022);
   const wide = s * 1.7;
   for (let f = 0; f < 2; f++) {
@@ -126,7 +126,7 @@ function framing(c: Ctx, x: number, y: number, s: number) {
   line(c, 0.4, w, [[x, y], [x + wide * 0.2, y - s * 0.46]]);
 }
 
-function crane(c: Ctx, x: number, y: number, s: number, t: number) {
+export function crane(c: Ctx, x: number, y: number, s: number, t: number) {
   const w = Math.max(1, s * 0.011);
   const m = s * 0.032;
   const top = y - s;
@@ -158,7 +158,7 @@ function crane(c: Ctx, x: number, y: number, s: number, t: number) {
   c.fillRect(trolley - s * 0.1, top + drop + s * 0.05, s * 0.2, s * 0.026);
 }
 
-function road(c: Ctx, w: number, h: number, top: number, at: number, t: number) {
+export function road(c: Ctx, w: number, h: number, top: number, at: number, t: number) {
   shape(c, paper(0.62), [[at - h * 0.03, top], [at + h * 0.03, top], [at + h * 0.62, h], [at - h * 0.34, h]]);
   for (let i = 0; i < 26; i++) {
     const y = top + (h - top) * pick(i + 60);

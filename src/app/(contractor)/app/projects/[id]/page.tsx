@@ -9,7 +9,10 @@ import { History } from "@/components/app/history";
 import { FileDrop, FileTools } from "@/components/app/job/file-drop";
 import { FileList } from "@/components/app/job/file-list";
 import { BillCustomDialog, BillMilestone, BudgetDialog, CostSection, InvoiceActions, LogDialog, LogTools } from "@/components/app/job/job-dialogs";
+import { DrawArt } from "@/components/app/job/draw-art";
 import { JobHero } from "@/components/app/job/job-hero";
+import { artOf } from "@/lib/job-art";
+import { aiReady } from "@/server/ai/mistral";
 import { BudgetTable, InvoiceRows, LogEntry, NextSteps, type InvoiceRow, type Step } from "@/components/app/job/money";
 import { SelectionsCard } from "@/components/app/job/selections-card";
 import { TodoList } from "@/components/app/job/todo-list";
@@ -46,10 +49,9 @@ import { AddReceiptButton, OpenReceipt } from "@/components/app/receipts/receipt
 export const metadata: Metadata = { title: "Job", robots: { index: false } };
 
 const COST_LABEL = { materials: "Materials", labour: "Labour", subcontractor: "Subcontractors", permit: "Permits", other: "Other" } as const;
-const SCENE = { quoting: "valley", active: "site", complete: "street", archived: "street" } as const;
 
 export default async function ProjectPage({ params }: { params: Promise<{ id: string }> }) {
-  const [{ id }, { org }] = await Promise.all([params, requireMember()]);
+  const [{ id }, { org, member }] = await Promise.all([params, requireMember()]);
   if (!(await projectInOrg(org.id, id))) notFound();
   const [r, priv, thread, live, logs, files, team] = await Promise.all([
     loadSharedRecord(id),
@@ -135,6 +137,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
 
   return (
     <>
+      {!project.art && member.role !== "viewer" && aiReady() && <DrawArt projectId={id} />}
       <Topbar
         actions={
           <>
@@ -160,7 +163,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
       <Page
         lead={
           <JobHero
-            scene={SCENE[project.status]}
+            scene={artOf(project)}
             icon={<span className="project__icon project__icon--mono" data-color={project.color ?? undefined}><RecordIconPicker kind="project" id={project.id} value={project.icon} label="Job icon" /></span>}
             title={<h1>{project.name}</h1>}
             sub={<>{client && <><Link className="head-link" href={`/app/clients/${client.id}`}>{client.name}</Link>{project.address && " · "}</>}{project.address}</>}
