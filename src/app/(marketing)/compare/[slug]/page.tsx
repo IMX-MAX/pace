@@ -64,7 +64,7 @@ export default async function RivalPage({ params }: Props) {
       <section className="band">
         <div className="wrap sources">
           <h2>Where this comes from</h2>
-          <p>Read in {CHECKED}, on annual billing. &ldquo;Not confirmed&rdquo; means we couldn&apos;t find it on their pages. {r.name} is a trademark of its owner and isn&apos;t affiliated with Pace.</p>
+          <p>Checked in {CHECKED}. Prices are for paying yearly. &ldquo;Not confirmed&rdquo; means we couldn&apos;t find it on their pages. {r.name} is a trademark of its owner and isn&apos;t affiliated with Pace.</p>
           <ul>{r.sources.map((s) => <li key={s.href}><a className="link" href={s.href} target="_blank" rel="noreferrer nofollow">{s.label}</a></li>)}</ul>
         </div>
       </section>

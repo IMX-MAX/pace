@@ -315,7 +315,7 @@ export function JobPage({ tab, decision, onTab = () => {}, thread }: JobPageProp
     quote: (
       <section className="card card--stack">
         <div className="panel__head" style={{ paddingBottom: 12 }}>
-          <h3>Itemized quote</h3>
+          <h3>Quote</h3>
           <span className="spacer" />
           <span className="badge badge--good">Approved</span>
           <span className="t-caption muted">

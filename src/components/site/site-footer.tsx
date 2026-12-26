@@ -12,8 +12,8 @@ export function SiteFooter() {
         <DitherScene scene="site" clear={[0.5, 0.46, 0.36, 0.6]} />
       </div>
       <div className="wrap close__call">
-        <h2>Put your next job on record.</h2>
-        <p>Send the first client link before the walkthrough is over. $50 CAD a month for a crew of three, billed annually.</p>
+        <h2>Try Pace on your next job.</h2>
+        <p>Send your client their link the same day you quote the job. $50 CAD a month for a crew of three, paid yearly.</p>
         <div className="close__acts">
           <Link className="action" href="/sign-up">
             Start a project

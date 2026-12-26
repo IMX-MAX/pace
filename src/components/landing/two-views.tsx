@@ -16,7 +16,7 @@ const rows: { name: string; value: string; own?: boolean }[] = [
   { name: "Materials", value: money(of("Materials")), own: true },
   { name: "Labour", value: money(of("Labour")), own: true },
   { name: "Subcontractors", value: money(of("Subcontractors")), own: true },
-  { name: "Projected margin", value: `${money(finalTotal - spent)} · ${Math.round((1 - spent / finalTotal) * 100)}%`, own: true },
+  { name: "Expected profit", value: `${money(finalTotal - spent)} · ${Math.round((1 - spent / finalTotal) * 100)}%`, own: true },
   { name: "Internal note", value: "Order two spare cabinet doors.", own: true },
 ];
 
@@ -62,7 +62,7 @@ export function TwoViews() {
         </tbody>
       </table>
       <p className="mono views__foot" role="status">
-        {hidden ? "What Maria sees. Struck cells are never sent to her link." : "What you see. Costs and notes stay with your crew."}
+        {hidden ? "What Maria sees. She never gets the crossed-out lines." : "What you see. Costs and notes stay with your crew."}
       </p>
     </div>
   );

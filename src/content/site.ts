@@ -12,13 +12,13 @@ import {
 export type NavLink = { href: string; title: string; description: string; icon: Icon };
 
 export const productLinks: NavLink[] = [
-  { href: "/product#quotes", title: "Quotes", description: "Itemized, sectioned and approved from a phone.", icon: IconFileDollarFilled },
-  { href: "/product#voice", title: "Voice quotes + AI", description: "Say the items. Pace writes the lines.", icon: IconMicrophone },
-  { href: "/product#changes", title: "Change orders", description: "Work, price and schedule effect, one tap to approve.", icon: IconClipboardListFilled },
-  { href: "/product#progress", title: "Progress + photos", description: "Phases, schedule and photos clients can see.", icon: IconPhotoFilled },
-  { href: "/product#billing", title: "Invoices + final bills", description: "Bill each payment, then trace every line.", icon: IconFileInvoiceFilled },
-  { href: "/product#portal", title: "Client portal", description: "One private link. No account, ever.", icon: IconDeviceMobileFilled },
-  { href: "/product#costs", title: "Private job costs", description: "Budgets, receipts and margin, only for you.", icon: IconLockFilled },
+  { href: "/product#quotes", title: "Quotes", description: "Priced line by line, approved from a phone.", icon: IconFileDollarFilled },
+  { href: "/product#voice", title: "Quotes by voice", description: "Say the work out loud. Pace writes it up.", icon: IconMicrophone },
+  { href: "/product#changes", title: "Change orders", description: "The work, the price and any extra days. Clients tap to approve.", icon: IconClipboardListFilled },
+  { href: "/product#progress", title: "Progress + photos", description: "Dates and photos your client can see.", icon: IconPhotoFilled },
+  { href: "/product#billing", title: "Invoices + final bills", description: "Bill as you go. Nothing on the last bill is a surprise.", icon: IconFileInvoiceFilled },
+  { href: "/product#portal", title: "Client link", description: "One private page. Nothing for them to sign up for.", icon: IconDeviceMobileFilled },
+  { href: "/product#costs", title: "Private job costs", description: "Budgets, receipts and profit. Only you see them.", icon: IconLockFilled },
 ];
 
 export type NavItem = { href: string; label: string; menu?: { href: string; title: string; description: string }[] };
@@ -30,12 +30,12 @@ export const navItems: NavItem[] = [
     href: "/resources",
     label: "Resources",
     menu: [
-      { href: "/resources", title: "Guides and templates", description: "Pricing changes, payment schedules, walkthroughs." },
+      { href: "/resources", title: "Guides and templates", description: "Pricing extras, getting paid, wrapping up a job." },
       { href: "/blog", title: "Blog", description: "What's new, and how to use it on a real job." },
       { href: "/compare", title: "Compare", description: "Pace next to Buildertrend, JobTread and others." },
-      { href: "/faq", title: "FAQ", description: "Straight answers about links, billing and data." },
-      { href: "/resources/change-order-template", title: "Change order template", description: "The fields every change needs." },
-      { href: "/resources/quote-checklist", title: "Quote checklist", description: "What to settle before you send it." },
+      { href: "/faq", title: "Common questions", description: "Straight answers to common questions." },
+      { href: "/resources/change-order-template", title: "Change order template", description: "What to write down for every change." },
+      { href: "/resources/quote-checklist", title: "Quote checklist", description: "What to check before you send it." },
     ],
   },
   { href: "/pricing", label: "Pricing" },
@@ -48,7 +48,7 @@ export const navLinks: { href: string; label: string; under?: boolean }[] = [
   { href: "/resources", label: "Resources" },
   { href: "/blog", label: "Blog", under: true },
   { href: "/compare", label: "Compare", under: true },
-  { href: "/faq", label: "FAQ", under: true },
+  { href: "/faq", label: "Common questions", under: true },
 ];
 
 export const footerColumns: { title: string; links: { href: string; label: string }[] }[] = [
@@ -57,20 +57,20 @@ export const footerColumns: { title: string; links: { href: string; label: strin
     links: [
       { href: "/product", label: "Overview" },
       { href: "/product#quotes", label: "Quotes" },
-      { href: "/product#voice", label: "Voice quotes" },
+      { href: "/product#voice", label: "Quotes by voice" },
       { href: "/product#changes", label: "Change orders" },
       { href: "/product#billing", label: "Final bills" },
-      { href: "/product#portal", label: "Client portal" },
+      { href: "/product#portal", label: "Client link" },
     ],
   },
   {
     title: "Resources",
     links: [
-      { href: "/resources", label: "All resources" },
+      { href: "/resources", label: "All guides" },
       { href: "/blog", label: "Blog" },
       { href: "/resources/change-order-template", label: "Change order template" },
       { href: "/resources/quote-checklist", label: "Quote checklist" },
-      { href: "/faq", label: "FAQ" },
+      { href: "/faq", label: "Common questions" },
     ],
   },
   {

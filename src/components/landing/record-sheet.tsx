@@ -42,12 +42,12 @@ export function RecordSheet({ chapter, onApprove }: { chapter: number; onApprove
       date: outletChange.date,
       title: `CO-${outletChange.number}`,
       amount: money(outletChange.amount, true),
-      status: approved ? "Approved" : "Awaiting client",
+      status: approved ? "Approved" : "Waiting on client",
       detail: approved ? (
-        <p>{outletChange.title}. Approved by {job.client} at 4:12 pm. The finish date holds.</p>
+        <p>{outletChange.title}. Approved by {job.client} at 4:12 pm. The finish date stays the same.</p>
       ) : (
         <div className="sheet__ask">
-          <p>{outletChange.title}. New agreed total {money(finalTotal)}. The finish date holds.</p>
+          <p>{outletChange.title}. New agreed total {money(finalTotal)}. The finish date stays the same.</p>
           <button type="button" className="action action--small" onClick={onApprove} tabIndex={chapter === 3 ? 0 : -1}>
             Approve
           </button>

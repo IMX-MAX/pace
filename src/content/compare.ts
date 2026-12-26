@@ -19,19 +19,19 @@ export type Rival = {
 };
 
 export const FEATURES = [
-  { key: "link", label: "Clients need no login", pace: true },
-  { key: "quotes", label: "Itemized quotes", pace: true },
+  { key: "link", label: "Clients don't need to sign in", pace: true },
+  { key: "quotes", label: "Line-by-line quotes", pace: true },
   { key: "changes", label: "Change orders clients approve online", pace: true },
-  { key: "selections", label: "Selections with allowances", pace: true },
+  { key: "selections", label: "Clients pick finishes, with allowances", pace: true },
   { key: "logs", label: "Daily logs", pace: true },
-  { key: "costing", label: "Job costing", pace: true },
-  { key: "payments", label: "Online card payments", pace: "Not yet" },
-  { key: "clock", label: "Time tracking", pace: "Not yet" },
-  { key: "unlimited", label: "Unlimited users", pace: "Enterprise" },
+  { key: "costing", label: "Tracks what each job costs you", pace: true },
+  { key: "payments", label: "Clients can pay by card", pace: "Not yet" },
+  { key: "clock", label: "Time clock for your crew", pace: "Not yet" },
+  { key: "unlimited", label: "No limit on people", pace: "Enterprise" },
 ] as const satisfies readonly { key: string; label: string; pace: Mark }[];
 export type FeatureKey = (typeof FEATURES)[number]["key"];
 
-export const PACE = { name: "Pace", price: "$50 CAD", basis: "Three people included, billed annually", users: "3 included" };
+export const PACE = { name: "Pace", price: "$50 CAD", basis: "Three people included, paid yearly", users: "3 included" };
 
 export const rivals: Rival[] = [
   {
@@ -40,10 +40,10 @@ export const rivals: Rival[] = [
     price: "Custom quote",
     basis: "No price on its site. Outside guides disagree, from about US$339 to US$1,099 a month.",
     users: "Unlimited",
-    summary: "Buildertrend runs a whole building company: leads, bids, purchase orders, warranty and accounting links. Pace runs the job and the client side of it, for a crew that doesn't need the rest.",
-    theirs: ["You want bids, purchase orders and warranty claims in one place", "You have a big team, because every user is included", "Clients need to pay by card today"],
-    ours: ["You're a small crew and want to see the price before a sales call", "You want clients to open one link instead of logging in", "You want to send the first quote today"],
-    marks: { link: "Client login", quotes: true, changes: true, selections: true, logs: true, costing: true, payments: true, clock: true, unlimited: true },
+    summary: "Buildertrend runs a whole building company: finding work, bids, purchase orders, warranty and bookkeeping. Pace looks after the job and keeps the client in the loop, for a crew that doesn't need the rest.",
+    theirs: ["You want bids, purchase orders and warranty claims in one place", "You have a big team, because everyone is included", "Clients need to pay by card today"],
+    ours: ["You're a small crew and want to see the price before a sales call", "You want clients to open one link instead of signing in", "You want to send the first quote today"],
+    marks: { link: "Clients sign in", quotes: true, changes: true, selections: true, logs: true, costing: true, payments: true, clock: true, unlimited: true },
     sources: [
       { label: "Buildertrend pricing", href: "https://buildertrend.com/pricing/" },
       { label: "Buildertrend client portal", href: "https://buildertrend.com/communication/construction-client-portal/" },
@@ -56,10 +56,10 @@ export const rivals: Rival[] = [
     slug: "jobtread",
     name: "JobTread",
     price: "US$191",
-    basis: "US$199 base less 20% for annual, plus two people at US$16 each",
+    basis: "US$199, less 20% for paying yearly, plus two people at US$16 each",
     users: "1 included, then per person",
-    summary: "JobTread is a strong estimating and budgeting tool with every feature in one plan. It costs more for a crew of three, and the price grows with each person.",
-    theirs: ["You want deep estimating, vendor portals and purchase orders", "You need card payments and time tracking today"],
+    summary: "JobTread is strong on estimates and budgets, with everything in one plan. It costs more for a crew of three, and the price grows with each person.",
+    theirs: ["You want detailed estimates, supplier logins and purchase orders", "You need card payments and a time clock today"],
     ours: ["Three people should cost one price", "You want your client's page to be the simple part", "You'd rather pay in Canadian dollars"],
     marks: { link: null, quotes: true, changes: true, selections: true, logs: true, costing: true, payments: true, clock: true, unlimited: "Per person" },
     sources: [
@@ -90,8 +90,8 @@ export const rivals: Rival[] = [
     price: "US$299",
     basis: "Pro at US$199 with one person, plus two at US$50 each",
     users: "1 on Pro, 5 on Teams",
-    summary: "Houzz Pro ties project tools to the Houzz marketplace, where homeowners look for contractors. If you don't need the leads, you're paying for them anyway.",
-    theirs: ["You get work from Houzz, or want to", "You want design tools beside your estimates", "You need card payments and time tracking today"],
+    summary: "Houzz Pro comes with a spot on Houzz, where homeowners look for contractors. If you don't need work from there, you're paying for it anyway.",
+    theirs: ["You get work from Houzz, or want to", "You want design tools beside your estimates", "You need card payments and a time clock today"],
     ours: ["Your work comes from referrals", "You'd rather pay monthly than commit to 12 months", "Three people should cost one price"],
     marks: { link: null, quotes: true, changes: true, selections: true, logs: true, costing: true, payments: true, clock: true, unlimited: "Enterprise" },
     sources: [
@@ -107,8 +107,8 @@ export const rivals: Rival[] = [
     basis: "Core at US$29, plus two people at US$29 each",
     users: "1 on Core, then per person",
     summary: "Jobber, a Canadian company too, is built for service calls: book it, do it, bill it. Pace is built for renovations that run for weeks and change along the way.",
-    theirs: ["You run many short visits, like cleaning, lawns or repairs", "You need online booking, card payments and dispatch"],
-    ours: ["Your jobs last weeks and have phases", "Changes and selections move the price mid-job", "The final bill has to trace back to what was agreed"],
+    theirs: ["You run many short visits, like cleaning, lawns or repairs", "You need online booking, card payments and a way to send crews out"],
+    ours: ["Your jobs last weeks, not hours", "The price moves mid-job as clients make changes", "The final bill has to match what was agreed"],
     marks: { link: null, quotes: true, changes: null, selections: null, logs: null, costing: "Grow plan", payments: true, clock: true, unlimited: "Per person" },
     sources: [
       { label: "Jobber pricing", href: "https://www.getjobber.com/pricing/" },

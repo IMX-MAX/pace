@@ -238,7 +238,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
               quote: (
                 <section className="card card--stack">
                   <div className="panel__head" style={{ paddingBottom: 12 }}>
-                    <h3>Itemized quote</h3>
+                    <h3>Quote</h3>
                     <span className="spacer" />
                     {quote && <QuoteBadge status={quote.status} />}
                     {quote && !approved && (

@@ -175,7 +175,7 @@ export function PortalBody({ p, token, preview }: { p: Portal; token: string; pr
           {p.invoice && p.invoice.status !== "draft" && <PortalBill taxNumber={p.org.taxNumber} invoice={p.invoice} payments={p.payments} token={token} />}
           {approved && (
             <div className="card">
-              <div className="panel__head"><h3>Your total</h3><span className="spacer" /><span className="t-caption muted">Final bill traces to this</span></div>
+              <div className="panel__head"><h3>Your total</h3><span className="spacer" /><span className="t-caption muted">Your final bill will match this</span></div>
               <Ledger totals={totals} approvedAt={quote.approvedAt} taxRateBps={quote.taxRateBps} />
             </div>
           )}

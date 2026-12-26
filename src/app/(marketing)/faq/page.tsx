@@ -5,12 +5,12 @@ import { FaqPanel } from "@/components/site/hero-panels";
 import { PageHero } from "@/components/site/page-hero";
 import { faqGroups } from "@/content/faq";
 
-export const metadata: Metadata = { title: "FAQ", description: "Answers about client links, change orders, billing, setup and your data." };
+export const metadata: Metadata = { title: "Common questions", description: "Plain answers about client links, change orders, billing and getting set up." };
 
 export default function FaqPage() {
   return (
     <>
-      <PageHero title="Questions, answered." lead="Everything contractors ask before they send their first client link." panel={<FaqPanel />} />
+      <PageHero title="Common questions." lead="What contractors ask us before they start." panel={<FaqPanel />} />
       <div className="wrap faqpage">
         <nav className="faqpage__toc" aria-label="FAQ topics">
           {faqGroups.map((g) => (

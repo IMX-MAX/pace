@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function ComparePage() {
   return (
     <>
-      <PageHero title="Pace, next to the others." lead="What a crew of three pays, and what each tool does. We mark what we don't have yet, and what we couldn't confirm about them." art={<DitherScene scene="street" />} />
+      <PageHero title="Pace, next to the others." lead="What a crew of three pays, and what each app does. We mark what we don't have yet, and what we couldn't confirm about them." art={<DitherScene scene="street" />} />
       <section className="band">
         <div className="wrap">
           <div className="grid-scroll" tabIndex={0} role="region" aria-label="Comparison table">
@@ -38,13 +38,13 @@ export default function ComparePage() {
               </tbody>
             </table>
           </div>
-          <p className="band__foot mono">Annual billing. Read from each company&apos;s own pages in {CHECKED}. &ldquo;Not confirmed&rdquo; means we couldn&apos;t find it there, not that it&apos;s missing.</p>
+          <p className="band__foot mono">Prices are for paying yearly. Taken from each company&apos;s own pages in {CHECKED}. &ldquo;Not confirmed&rdquo; means we couldn&apos;t find it there, not that it&apos;s missing.</p>
         </div>
       </section>
       <section className="band">
         <div className="wrap">
           <header className="band__head">
-            <h2>One at a time.</h2>
+            <h2>Which one is right for you?</h2>
             <p>When to pick them, and when to pick us.</p>
           </header>
           <ul className="rivals">

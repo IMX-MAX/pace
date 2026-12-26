@@ -207,7 +207,7 @@ export function JobStory() {
             start to finish.
           </h2>
           <p>
-            {job.address}. Keep scrolling and watch its record fill in.
+            {job.address}. Keep scrolling to follow the job.
           </p>
         </div>
 

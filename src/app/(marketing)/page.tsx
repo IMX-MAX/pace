@@ -21,7 +21,7 @@ export default function HomePage() {
         <div className="wrap">
           <header className="band__head">
             <h2>What you keep private stays private.</h2>
-            <p>Receipts, margin and crew notes never reach your client.</p>
+            <p>Your client never sees your receipts, your profit or your crew notes.</p>
           </header>
           <TwoViews />
         </div>
@@ -35,7 +35,7 @@ export default function HomePage() {
           <PricingTiers light={<TileWall wall="card" />} />
           <p className="band__foot band__foot--row">
             <Link href="/pricing" className="link">
-              Compare plans in detail
+              See everything that&apos;s included
             </Link>
             <Link href="/demo" className="link">
               Not sure? Book a free demo
@@ -49,10 +49,10 @@ export default function HomePage() {
       <section className="band band--split" id="faq">
         <div className="wrap">
           <header className="band__head">
-            <h2>Before you send the first link.</h2>
+            <h2>Common questions.</h2>
             <p>
               <Link href="/faq" className="link">
-                Read every question
+                See all questions
               </Link>
             </p>
           </header>

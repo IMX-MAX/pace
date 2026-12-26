@@ -10,11 +10,10 @@ type CardFeedProps = {
   /** Choices after "All". */
   filters: { value: string; label: string }[];
   label: string;
-  aside?: React.ReactNode;
 };
 
 /** A filterable list: the first card runs the full width, the rest sit three across. */
-export function CardFeed({ cards, filters, label, aside }: CardFeedProps) {
+export function CardFeed({ cards, filters, label }: CardFeedProps) {
   const [group, setGroup] = useState("all");
   const shown = cards.filter((c) => group === "all" || c.group === group);
   return (
@@ -27,7 +26,6 @@ export function CardFeed({ cards, filters, label, aside }: CardFeedProps) {
             </button>
           ))}
         </div>
-        {aside}
       </div>
       <div className="listing__grid">
         {shown.map((c, i) => (

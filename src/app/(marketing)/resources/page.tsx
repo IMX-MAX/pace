@@ -6,22 +6,22 @@ import { PageHero } from "@/components/site/page-hero";
 import { kindLabel, resources } from "@/content/resources";
 
 export const metadata: Metadata = {
-  title: "Resources",
-  description: "Free guides, AI tool walkthroughs, templates and checklists for renovation contractors: talk quotes, assistant, change orders and closeouts.",
+  title: "Guides and templates",
+  description: "Free guides, templates and checklists for renovation contractors: quotes, change orders, getting paid and wrapping up.",
 };
 
 export default function ResourcesPage() {
   return (
     <>
       <PageHero
-        title="Run cleaner jobs, quote to walkthrough."
-        lead="Free guides, templates and checklists, plus walkthroughs for Pace's talk quotes, assistant and receipt scanning."
+        title="Guides for smoother jobs."
+        lead="Free guides, templates and checklists, plus how to quote by voice and scan receipts in Pace."
         panel={<ResourcesPanel />}
       />
       <CardFeed
         label="Show resources"
         filters={[
-          { value: "ai", label: "AI tools" },
+          { value: "ai", label: "Time savers" },
           { value: "guide", label: "Guides" },
           { value: "template", label: "Templates" },
           { value: "checklist", label: "Checklists" },

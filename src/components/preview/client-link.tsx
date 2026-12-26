@@ -122,7 +122,7 @@ export function LinkPage({ decision, onDecide }: { decision: Decision; onDecide:
           <div className="panel__head">
             <h3>Your total</h3>
             <span className="spacer" />
-            <span className="t-caption muted">Final bill traces to this</span>
+            <span className="t-caption muted">Your final bill will match this</span>
           </div>
           <Ledger totals={totals} approvedAt={approvedAt} />
         </div>

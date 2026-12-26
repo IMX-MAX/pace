@@ -11,7 +11,7 @@ import { features } from "@/content/product";
 
 export const metadata: Metadata = {
   title: "Product",
-  description: "Quotes, progress, change orders, final bills, a no-account client portal and private job costs in one shared project record.",
+  description: "Quotes, change orders, photos, bills and job costs in one app, with a private link for each client.",
 };
 
 const demos: Record<string, React.ReactNode> = {
@@ -24,8 +24,8 @@ export default function ProductPage() {
   return (
     <>
       <PageHero
-        title="Quote to walkthrough, on one shared record."
-        lead="Pace gives you a real back office and gives your client one calm link. Here is everything it does."
+        title="Everything for the job, from quote to final bill."
+        lead="You run the job from one app. Your client follows along on one link. Here is everything it does."
         panel={<ProductPanel />}
       >
         <Link className="action" href="/sign-up">

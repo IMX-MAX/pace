@@ -6,7 +6,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: { default: "Pace · Every job, on record.", template: "%s · Pace" },
-  description: "The renovation platform for residential contractors.",
+  description: "The renovation app for residential contractors.",
   icons: { icon: "/brand/icon.svg" },
   /* The preview image is src/app/opengraph-image.png, made by scripts/og-card.mjs. */
   openGraph: { type: "website", siteName: "Pace", locale: "en_CA" },

@@ -16,7 +16,7 @@ export function PricingTiers({ light }: { light: React.ReactNode }) {
           Monthly
         </button>
         <button type="button" aria-pressed={billing === "annual"} onClick={() => setBilling("annual")}>
-          Annual, save $120
+          Yearly, save $120
         </button>
       </div>
       <div className="tiers__row">
@@ -30,7 +30,7 @@ export function PricingTiers({ light }: { light: React.ReactNode }) {
             Start a project
           </Link>
         </Tier>
-        <Tier plan={enterprisePlan} price="Custom" note="Priced for your team and workflow" tone="ink">
+        <Tier plan={enterprisePlan} price="Custom" note="Priced to fit your company" tone="ink">
           <Link className="action action--quiet" href="/demo">
             Book a demo
           </Link>

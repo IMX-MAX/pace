@@ -31,7 +31,7 @@ export function SendChangeDialog({ projectId, clientFirst, className = "tpill" }
       trigger={<><IconSend className="ti" size={16} aria-hidden />Send a change</>}
       triggerClassName={className}
       title="Send a change for approval"
-      description={`${clientFirst} sees the work, the price difference and the schedule effect before approving.`}
+      description={`${clientFirst} sees the work, what it costs and any extra days before approving.`}
       submitLabel={`Send to ${clientFirst}`}
       action={sendChange}
       hidden={{ projectId }}
@@ -45,7 +45,7 @@ export function SendChangeDialog({ projectId, clientFirst, className = "tpill" }
       <Field label="Details" hint="Optional. What's included, materials, anything they should know."><textarea className="input" name="description" maxLength={600} /></Field>
       <div className="field-row">
         <Field label="Price difference ($)" hint="Use a minus for a credit."><input className="input num" name="amount" inputMode="decimal" required placeholder="420" /></Field>
-        <Field label="Schedule effect (days)"><Stepper name="days" min={-60} max={120} defaultValue={0} unit="days" aria-label="Schedule effect in days" /></Field>
+        <Field label="Extra days"><Stepper name="days" min={-60} max={120} defaultValue={0} unit="days" aria-label="Extra days" /></Field>
       </div>
     </FormDialog>
   );

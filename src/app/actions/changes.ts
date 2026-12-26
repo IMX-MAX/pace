@@ -27,7 +27,7 @@ export async function sendChange(_prev: ActionResult | null, form: FormData): Pr
       icon: pickIcon(form),
       description: text(form, "description", { label: "the details", max: 600 }),
       amountCents: money(form, "amount", { label: "the price difference", allowNegative: true }),
-      scheduleDays: int(form, "days", { label: "the schedule effect", min: -60, max: 120 }),
+      scheduleDays: int(form, "days", { label: "the extra days", min: -60, max: 120 }),
     };
     const insert = () =>
       db

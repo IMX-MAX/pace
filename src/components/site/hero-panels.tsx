@@ -8,7 +8,7 @@ import { money } from "@/lib/format";
 export function ProductPanel() {
   return (
     <div className="shot real">
-      <div className="app" role="img" aria-label="A job page in Pace, open on its itemized quote, with the agreed total and private job costs beside it.">
+      <div className="app" role="img" aria-label="A job page in Pace, open on its quote, with the agreed total and private job costs beside it.">
         <AppRail tab="quote" waiting={false} />
         <div className="desk__page" aria-hidden inert>
           <JobPage tab="quote" decision="approved" />
@@ -21,7 +21,7 @@ export function ProductPanel() {
 /* Resources: the two pages people copy from most often, already open. */
 export function ResourcesPanel() {
   const open = [
-    { slug: "talk-through-a-quote", action: "See talk quotes" },
+    { slug: "talk-through-a-quote", action: "See how it works" },
     { slug: "change-order-template", action: "Open the template" },
   ];
   return (

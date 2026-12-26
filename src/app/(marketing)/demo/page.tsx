@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { DemoForm } from "@/components/site/demo-form";
 import { PageHero } from "@/components/site/page-hero";
 
-export const metadata: Metadata = { title: "Book a free demo", description: "A 20-minute walkthrough of Pace using one of your own jobs." };
+export const metadata: Metadata = { title: "Book a free demo", description: "We show you Pace in 20 minutes, using one of your own jobs." };
 
-const expect = ["We set up one of your real jobs together", "You see the client link exactly as your client will", "We answer questions about pricing, teams and importing"];
+const expect = ["We set up one of your real jobs together", "You see the client link exactly as your client will", "We answer questions about pricing, your crew and moving your jobs over"];
 
 export default function DemoPage() {
   return (

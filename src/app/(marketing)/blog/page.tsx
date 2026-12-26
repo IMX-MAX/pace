@@ -17,7 +17,7 @@ export default function BlogPage() {
   return (
     <>
       <PageHero
-        title="Notes from the job file."
+        title="News and tips."
         lead="What's new in Pace, and how to use it on a real job."
         before={
           <Link href={`/blog/${pinned.slug}`} className="pinned">
@@ -42,11 +42,6 @@ export default function BlogPage() {
           { value: "announcement", label: "Announcements" },
           { value: "tutorial", label: "Tutorials" },
         ]}
-        aside={
-          <a className="mono listing__rss" href="/blog/rss.xml">
-            RSS
-          </a>
-        }
         cards={posts.map((p, i) => ({
           href: `/blog/${p.slug}`,
           group: p.kind,

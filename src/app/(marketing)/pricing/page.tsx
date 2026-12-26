@@ -9,7 +9,7 @@ import { billingFacts, comparison } from "@/content/pricing";
 
 export const metadata: Metadata = {
   title: "Pricing",
-  description: "The Pace plan is $60 CAD a month, or $50 CAD a month billed annually, for a crew of three. Clients are always free.",
+  description: "The Pace plan is $60 CAD a month, or $50 CAD a month paid yearly, for a crew of three. Clients are always free.",
 };
 
 function Cell({ v }: { v: string | boolean }) {
@@ -25,14 +25,14 @@ function Cell({ v }: { v: string | boolean }) {
 /* Twelve months at each price. Annual costs the same as ten. */
 function YearCard() {
   const years = [
-    { label: "Billed monthly", sum: "$60 × 12", total: "$720", paid: 12 },
-    { label: "Billed annually", sum: "Two months less", total: "$600", paid: 10 },
+    { label: "Paid monthly", sum: "$60 × 12", total: "$720", paid: 12 },
+    { label: "Paid yearly", sum: "Two months less", total: "$600", paid: 10 },
   ];
   const rows = [
     ["Three people on your crew", "Included"],
     ["Every active job", "Included"],
     ["Every client link", "Included"],
-    ["Photos, receipts and exports", "Included"],
+    ["Photos, receipts and downloads", "Included"],
   ];
   return (
     <div className="year">
@@ -71,7 +71,7 @@ function YearCard() {
 export default function PricingPage() {
   return (
     <>
-      <PageHero title="Simple pricing. Clients are always free." lead="One plan for small crews, and a custom plan for builders running many. Every plan includes unlimited jobs and client links. Prices are in Canadian dollars." />
+      <PageHero title="Simple pricing. Clients are always free." lead="One plan for small crews, and a custom plan for bigger companies. Every plan includes unlimited jobs and client links. Prices are in Canadian dollars." />
       <div className="wrap tiers-page">
         <PricingTiers light={<TileWall wall="card" />} />
       </div>
@@ -80,7 +80,7 @@ export default function PricingPage() {
         <div className="wrap">
           <header className="band__head">
             <h2>Compare the plans.</h2>
-            <p>The plan names stay in view while you read down.</p>
+            <p>What you get with each one.</p>
           </header>
           <table className="matrix">
             <thead>
@@ -117,7 +117,7 @@ export default function PricingPage() {
       <section className="band">
         <div className="wrap billing">
           <div>
-            <h2>How billing works.</h2>
+            <h2>How paying works.</h2>
             <dl className="billing__facts">
               {billingFacts.map((f) => (
                 <div key={f.title}>
@@ -134,7 +134,7 @@ export default function PricingPage() {
       <section className="band band--split">
         <div className="wrap">
           <header className="band__head">
-            <h2>Pricing, answered.</h2>
+            <h2>Questions about price.</h2>
           </header>
           <FaqList items={[...faqGroups[3].items, faqGroups[0].items[3], faqGroups[2].items[2]]} openFirst={false} />
         </div>

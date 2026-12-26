@@ -69,13 +69,13 @@ export function ChangeDemo() {
       <div className="demo__pair">
         <div className="demo__form card">
           <h3>Send a change for approval</h3>
-          <p>{client.first} sees the work, the price difference and the schedule effect before approving.</p>
+          <p>{client.first} sees the work, what it costs and any extra days before approving.</p>
           <div className="stack form-stack">
             <Filled label="What's changing" value={typed[0]} />
             <Filled label="Details" value={typed[1]} tall />
             <div className="field-row">
               <Filled label="Price difference ($)" value={typed[2]} />
-              <Filled label="Schedule effect (days)" value="0" />
+              <Filled label="Extra days" value="0" />
             </div>
             <div className="dialog__footer">
               <button type="button" className="btn btn--primary" disabled={stage !== "ready"} onClick={() => setStage("pending")}>
@@ -98,7 +98,7 @@ export function ChangeDemo() {
                 <div className="panel__head">
                   <h3>Your total</h3>
                   <span className="spacer" />
-                  <span className="t-caption muted">Final bill traces to this</span>
+                  <span className="t-caption muted">Your final bill will match this</span>
                 </div>
                 <Ledger totals={totals} approvedAt={approvedAt} />
               </div>

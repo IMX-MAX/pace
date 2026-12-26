@@ -15,7 +15,7 @@ const cards = [
   {
     href: "/product#quotes",
     title: "Quotes",
-    line: "Itemized, and approved from a phone.",
+    line: "Priced line by line, and approved from a phone.",
     shot: (
       <>
         <Row name="Demolition and haul-away" value="$2,850" />
@@ -27,8 +27,8 @@ const cards = [
   },
   {
     href: "/product#voice",
-    title: "Voice quotes",
-    line: "Say the items. Pace writes the lines.",
+    title: "Quotes by voice",
+    line: "Say the work out loud. Pace writes it up.",
     shot: (
       <>
         <div className="fcard__mic" aria-hidden>
@@ -48,11 +48,11 @@ const cards = [
   {
     href: "/product#changes",
     title: "Change orders",
-    line: "Price and schedule effect, one tap to approve.",
+    line: "Clients see the price and any extra days, then tap to approve.",
     shot: (
       <>
         <Row name="Two new kitchen outlets" value="+$320" />
-        <Row name="Finish date" value="Holds" />
+        <Row name="Finish date" value="No change" />
         <Row name="Under-cabinet lights" note="CO-3" value={<span className="fcard__ok">Approved</span>} />
         <Row name="Quartz counters" note="CO-1" value={<span className="fcard__ok">Approved</span>} />
       </>
@@ -77,7 +77,7 @@ const cards = [
   {
     href: "/product#billing",
     title: "Final bills",
-    line: "Every line traces to something agreed.",
+    line: "Every line is something your client already agreed to.",
     shot: (
       <>
         <Row name="Cabinets and counters" note="Quote §3" value="$17,900" />
@@ -90,7 +90,7 @@ const cards = [
   {
     href: "/product#portal",
     title: "Client link",
-    line: "One private page. No account, ever.",
+    line: "One private page. Nothing to sign up for.",
     shot: (
       <>
         <Row name="Hi Maria, the cabinets are in." />

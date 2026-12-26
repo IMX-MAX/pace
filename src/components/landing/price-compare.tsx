@@ -8,15 +8,15 @@ export function PriceCompare() {
     <section className="band" id="compare">
       <div className="wrap">
         <header className="band__head">
-          <h2>What a crew of three pays.</h2>
-          <p>The same three people on each tool, billed annually. Pace is in Canadian dollars. The others price in US dollars, so you&apos;d pay the exchange too.</p>
+          <h2>What three people would pay.</h2>
+          <p>The same three people on each app, paid yearly. Pace is in Canadian dollars. The others charge in US dollars, so you&apos;d pay the exchange too.</p>
         </header>
         <ul className="rivals">
           <li className="rivals__row" data-us="">
             <b>{PACE.name}</b>
             <span className="rivals__price">{PACE.price}<small>a month</small></span>
             <span>{PACE.basis}</span>
-            <Link className="link" href="/compare">See the full grid</Link>
+            <Link className="link" href="/compare">See the full comparison</Link>
           </li>
           {rows.map((r) => (
             <li key={r.slug} className="rivals__row">

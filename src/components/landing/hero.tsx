@@ -7,7 +7,7 @@ export function Hero() {
     <section className="open">
       <TileWall />
       <div className="wrap open__copy">
-        <h1>The renovation platform for residential contractors.</h1>
+        <h1>The renovation app for residential contractors.</h1>
         <p>Quotes, changes and client updates in one place.</p>
         <div className="open__acts">
           <Link className="action" href="/sign-up">
