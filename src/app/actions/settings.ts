@@ -4,7 +4,9 @@ import { and, eq, inArray } from "drizzle-orm";
 import { BRAND_CHOICES, HEX_COLOR, readBrand } from "@/content/branding";
 import { PREFS } from "@/content/preferences";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { getDb, schema } from "@/db";
+import { syncContractor } from "@/server/email";
 import { requiredText, text } from "@/server/form";
 import { type ActionResult, attempt, UserError } from "@/server/result";
 import { adminForAction } from "@/server/session";
@@ -23,15 +25,43 @@ export async function saveCompany(_: unknown, form: FormData): Promise<ActionRes
     if (!Number.isFinite(rate) || rate < 0 || rate > 30) throw new UserError("Tax rate needs to be between 0 and 30%.");
     const email = text(form, "email", { label: "an email", max: 120 });
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new UserError("That email doesn't look right.");
-    await getDb().update(schema.organizations).set({
-      name: requiredText(form, "name", { label: "a company name", max: 80 }),
-      trade: text(form, "trade", { label: "a trade", max: 60 }),
-      city: text(form, "city", { label: "a city", max: 80 }),
+    const name = requiredText(form, "name", { label: "a company name", max: 80 });
+    const trade = text(form, "trade", { label: "a trade", max: 60 });
+    const city = text(form, "city", { label: "a city", max: 80 });
+    const db = getDb();
+    await db.update(schema.organizations).set({
+      name,
+      trade,
+      city,
       phone: text(form, "phone", { label: "a phone number", max: 40 }),
       email,
       website: text(form, "website", { label: "a website", max: 120 }),
       taxRateBps: Math.round(rate * 100),
     }).where(eq(schema.organizations.id, org.id));
+    after(async () => {
+      try {
+        const members = await db
+          .select({ userId: schema.members.userId, email: schema.members.email, name: schema.members.name, role: schema.members.role })
+          .from(schema.members)
+          .where(eq(schema.members.organizationId, org.id));
+        await Promise.allSettled(
+          members.map((m) =>
+            syncContractor({
+              userId: m.userId,
+              email: m.email,
+              name: m.name,
+              orgId: org.id,
+              company: name,
+              trade: trade ?? undefined,
+              city: city ?? undefined,
+              role: m.role,
+            }),
+          ),
+        );
+      } catch (err) {
+        console.error("[loops] saveCompany sync failed", err);
+      }
+    });
     refresh();
   }, "Company details saved");
 }

@@ -35,7 +35,11 @@ export function SendChangeDialog({ projectId, clientFirst, className = "tpill" }
       submitLabel={`Send to ${clientFirst}`}
       action={sendChange}
       hidden={{ projectId }}
-      onDone={(r) => r.ok && toast(`CO-${(r.data as { number: number }).number} sent to ${clientFirst}`)}
+      onDone={(r) => {
+        if (!r.ok) return;
+        const d = r.data as { number: number; emailed?: boolean };
+        toast(`CO-${d.number} ${d.emailed ? "emailed" : "sent"} to ${clientFirst}`);
+      }}
     >
       <Field label="What's changing"><div className="input-with-icon"><IconPicker name="icon" defaultValue="electrical" label="Icon" /><input className="input" name="title" required maxLength={120} placeholder="Two extra island outlets" /></div></Field>
       <Field label="Details" hint="Optional. What's included, materials, anything they should know."><textarea className="input" name="description" maxLength={600} /></Field>

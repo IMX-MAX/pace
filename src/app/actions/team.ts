@@ -4,8 +4,9 @@ import { randomBytes } from "node:crypto";
 import { and, eq, ne } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { getDb, schema } from "@/db";
-import { appOrigin, emailLayout, sendEmail } from "@/server/email";
+import { appOrigin, sendTeamInvite, syncContractor } from "@/server/email";
 import { type ActionResult, attempt, UserError } from "@/server/result";
 import { refreshRecord } from "@/server/revalidate";
 import { adminForAction, getMembership } from "@/server/session";
@@ -39,8 +40,7 @@ export async function inviteMember(email: string, role: Role): Promise<InviteRes
       .values({ organizationId: m.org.id, email: to, role, token, invitedBy: m.member.id, expiresAt })
       .onConflictDoUpdate({ target: [schema.invitations.organizationId, schema.invitations.email], set: { role, token, expiresAt, acceptedAt: null, invitedBy: m.member.id } });
     link = `${appOrigin()}/invite/${token}`;
-    const mail = emailLayout({ heading: `Join ${m.org.name} on Pace`, body: `${m.member.name} invited you to ${m.org.name}'s workspace. You'll see the same jobs, quotes, schedule and client messages as the rest of the team.`, cta: "Accept invitation", href: link, from: m.org.name });
-    emailed = await sendEmail({ to, subject: `${m.member.name} invited you to ${m.org.name} on Pace`, replyTo: m.member.email, ...mail });
+    emailed = await sendTeamInvite({ to, inviterName: m.member.name, inviterEmail: m.member.email, orgName: m.org.name, role, inviteUrl: link });
     refreshRecord();
   }, "Invitation ready");
   return result.ok ? { ...result, message: emailed ? "Invitation emailed" : "Invitation link copied. Send it to them.", link, emailed } : result;
@@ -69,6 +69,18 @@ export async function setMemberRole(memberId: string, role: Role): Promise<Actio
     if (member.role !== "owner" && (target.role === "owner" || role === "owner")) throw new UserError("Only an owner can change who's an owner.");
     if (target.role === "owner" && role !== "owner" && !(await ownersLeft(org.id, target.id))) throw new UserError("A workspace needs at least one owner. Make someone else an owner first.");
     await db.update(schema.members).set({ role }).where(eq(schema.members.id, target.id));
+    after(() =>
+      syncContractor({
+        userId: target.userId,
+        email: target.email,
+        name: target.name,
+        orgId: org.id,
+        company: org.name,
+        trade: org.trade ?? undefined,
+        city: org.city ?? undefined,
+        role,
+      }),
+    );
     refreshRecord();
   }, "Role updated");
 }
@@ -105,11 +117,33 @@ export async function acceptInvite(token: string): Promise<ActionResult> {
     const [inv] = await db.select().from(schema.invitations).where(eq(schema.invitations.token, token)).limit(1);
     if (!inv || inv.acceptedAt) throw new UserError("That invitation was already used or cancelled.");
     if (inv.expiresAt < new Date()) throw new UserError("That invitation expired. Ask for a new one.");
+    const [org] = await db
+      .select({ name: schema.organizations.name, trade: schema.organizations.trade, city: schema.organizations.city })
+      .from(schema.organizations)
+      .where(eq(schema.organizations.id, inv.organizationId))
+      .limit(1);
+    const memberName = m.user.name || m.user.email.split("@")[0];
     await db.batch([
-      db.insert(schema.members).values({ organizationId: inv.organizationId, userId: m.user.id, name: m.user.name || m.user.email.split("@")[0], email: m.user.email.toLowerCase(), role: inv.role }),
+      db.insert(schema.members).values({ organizationId: inv.organizationId, userId: m.user.id, name: memberName, email: m.user.email.toLowerCase(), role: inv.role }),
       db.update(schema.invitations).set({ acceptedAt: new Date() }).where(eq(schema.invitations.id, inv.id)),
     ]);
     (await cookies()).delete(INVITE_COOKIE);
+    after(() =>
+      syncContractor({
+        userId: m.user.id,
+        email: m.user.email.toLowerCase(),
+        name: memberName,
+        orgId: inv.organizationId,
+        company: org?.name,
+        trade: org?.trade ?? undefined,
+        city: org?.city ?? undefined,
+        role: inv.role,
+        source: "team_invite",
+        eventName: "team_joined",
+        eventProperties: { company: org?.name ?? "", role: inv.role },
+        contactProperties: { hasWorkspace: true },
+      }),
+    );
   });
   if (result.ok) redirect("/app");
   return result;

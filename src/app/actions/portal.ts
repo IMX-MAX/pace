@@ -31,7 +31,7 @@ export async function approveQuote(token: string, quoteId: string): Promise<Acti
         .returning({ id: schema.quotes.id });
       if (!quote) throw new UserError("This quote can't be approved from here. It may have changed; refresh to see the latest.");
       await db.update(schema.projects).set({ status: "active" }).where(eq(schema.projects.id, project.id));
-      await notify(project, "quote_approved", `Quote approved for ${project.name}`, "quote");
+      await notify(project, "quote_approved", `Quote approved for ${project.name}`, "quote", undefined, { email: true });
       refreshRecord(token);
     },
     "Quote approved",
@@ -55,7 +55,7 @@ export async function decideChange(token: string, changeId: string, decision: "a
         await db.update(schema.projects).set({ finishesOn: addDays(project.finishesOn, change.scheduleDays) }).where(eq(schema.projects.id, project.id));
       }
       if (decision === "declined") await reopenSelection(change.id);
-      await notify(project, decision === "approved" ? "change_approved" : "change_declined", `CO-${change.number} ${decision}: ${change.title}`, "changes");
+      await notify(project, decision === "approved" ? "change_approved" : "change_declined", `CO-${change.number} ${decision}: ${change.title}`, "changes", undefined, { email: true });
       refreshRecord(token);
     },
     decision === "approved" ? "Change approved. Your total is updated" : "Change declined",
@@ -77,7 +77,7 @@ export async function answerDecision(token: string, decisionId: string, choice: 
         .where(and(eq(schema.decisions.id, decisionId), isNull(schema.decisions.decidedAt)))
         .returning({ id: schema.decisions.id });
       if (!saved) throw new UserError("You already answered this one.");
-      await notify(project, "decision_answered", `${decision.title}: ${choice.split("|")[0]}`, "changes");
+      await notify(project, "decision_answered", `${decision.title}: ${choice.split("|")[0]}`, "changes", undefined, { email: true });
       refreshRecord(token);
     },
     `Saved: ${choice}`,
@@ -122,7 +122,7 @@ export async function pickSelection(token: string, selectionId: string, optionId
         throw error;
       }
     }
-    await notify(project, "decision_answered", `${row.selection.title}: ${row.option.name}`, "changes");
+    await notify(project, "decision_answered", `${row.selection.title}: ${row.option.name}`, "changes", undefined, { email: true });
     refreshRecord(token);
     return { difference };
   });

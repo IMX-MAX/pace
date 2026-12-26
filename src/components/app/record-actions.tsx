@@ -1,12 +1,14 @@
 "use client";
 
+import { useTransition } from "react";
 import { copyText } from "@/lib/clipboard";
-import { IconTrash } from "@/lib/icons";
+import { IconAlertCircleFilled, IconTrash } from "@/lib/icons";
 import { deletePhase, setPhaseStatus, type PhaseStatus } from "@/app/actions/schedule";
 import { withdrawChange } from "@/app/actions/changes";
 import { withdrawDecision } from "@/app/actions/decisions";
 import { deleteCost, deleteNote } from "@/app/actions/private";
 import { deletePhoto } from "@/app/actions/photos";
+import { emailClientLink } from "@/app/actions/projects";
 import { useToast } from "@/components/ui/toast";
 import { ActionButton } from "./action-button";
 
@@ -47,18 +49,36 @@ export const DeleteCost = ({ id }: { id: string }) => <Trash run={() => deleteCo
 export const DeleteNote = ({ id }: { id: string }) => <Trash run={() => deleteNote(id)} what="note" />;
 export const DeletePhoto = ({ id }: { id: string }) => <Trash run={() => deletePhoto(id)} what="photo" />;
 
-export function NudgeButton({ token, first }: { token: string; first: string }) {
+export function NudgeButton({ projectId, token, first, reason = "quote" }: { projectId: string; token: string; first: string; reason?: "quote" | "change" | "link" }) {
   const toast = useToast();
+  const [pending, start] = useTransition();
   return (
     <button
       type="button"
       className="btn btn--ghost btn--sm"
-      onClick={async () => {
-        const url = `${window.location.origin}/p/${token}`;
-        toast((await copyText(url)) ? `Link copied. Send it to ${first} as a reminder` : "Couldn't copy. Open Preview and copy the address bar.");
-      }}
+      disabled={pending}
+      aria-busy={pending}
+      onClick={() =>
+        start(async () => {
+          try {
+            const r = await emailClientLink(projectId, reason);
+            if (!r.ok) {
+              toast(r.error, <IconAlertCircleFilled className="ti toast__err" size={16} aria-hidden />);
+              return;
+            }
+            if (!r.data.emailed) {
+              const copied = await copyText(`${window.location.origin}/p/${token}`);
+              toast(copied ? (r.message ?? `Link copied. Send it to ${first} as a reminder`) : "Couldn't copy. Open Preview and copy the address bar.");
+              return;
+            }
+            toast(r.message ?? `Reminder emailed to ${first}`);
+          } catch {
+            toast("We couldn't reach Pace. Check your connection and try again.", <IconAlertCircleFilled className="ti toast__err" size={16} aria-hidden />);
+          }
+        })
+      }
     >
-      Nudge {first}
+      {pending ? "Sending…" : `Nudge ${first}`}
     </button>
   );
 }

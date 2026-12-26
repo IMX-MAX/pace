@@ -114,7 +114,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   const go = (label: string, href: string) => <Link className="btn btn--outline btn--sm" href={href} replace scroll={false}>{label}</Link>;
   const steps: Step[] = [
     ...(quote?.status === "draft" ? [{ id: "draft", who: "You", tone: "you" as const, title: quote.total ? `Send quote ${quote.number}` : `Price quote ${quote.number}`, detail: quote.total ? `${cents(quote.total)} with tax, ready to go` : "Add a price to each line", action: <Link className="btn btn--outline btn--sm" href={`/app/projects/${id}/quote`}>Open quote</Link> }] : []),
-    ...(quote && ["sent", "viewed"].includes(quote.status) ? [{ id: "sent", who: first, tone: "wait" as const, title: `Approve the quote for ${cents(quote.total)}`, detail: quote.viewedAt ? `Opened ${fmtStampDay(quote.viewedAt)}` : `Sent ${fmtStampDay(quote.sentAt)}, not opened yet`, action: <NudgeButton token={project.clientLinkToken} first={first} /> }] : []),
+    ...(quote && ["sent", "viewed"].includes(quote.status) ? [{ id: "sent", who: first, tone: "wait" as const, title: `Approve the quote for ${cents(quote.total)}`, detail: quote.viewedAt ? `Opened ${fmtStampDay(quote.viewedAt)}` : `Sent ${fmtStampDay(quote.sentAt)}, not opened yet`, action: <NudgeButton projectId={project.id} token={project.clientLinkToken} first={first} reason="quote" /> }] : []),
     ...(late ? [{ id: "late", who: "You", tone: "danger" as const, title: `${late.name} is ${lateLabel(daysLate(late, today))}`, detail: `Was due ${fmtDay(late.endsOn)}`, action: <ActionButton run={setPhaseStatus.bind(null, late.id, "done")} pendingLabel="Saving…">Mark done</ActionButton> }] : []),
     ...overdue.map((i) => ({ id: i.id, who: first, tone: "danger" as const, title: `${i.number} is overdue`, detail: `${cents(i.amountCents)} for ${i.label}, due ${fmtDay(i.dueOn)}`, action: <ActionButton run={markInvoicePaid.bind(null, i.id)} pendingLabel="Saving…">Mark paid</ActionButton> })),
     ...pending.map((c) => ({ id: c.id, who: first, tone: "wait" as const, title: `CO-${c.number} · ${c.title}`, detail: `${cents(c.amountCents, { sign: true })}, sent ${fmtStampDay(c.sentAt)}`, action: go("Open", tab("changes")) })),
@@ -286,7 +286,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                 <div className="stack" style={{ gap: 12 }}>
                   {!approved && <div className="card card__pad t-label muted">Changes start once {first} approves the quote. Until then, edit the quote itself.</div>}
                   {pending.map((c) => (
-                    <ChangeCard key={c.id} change={c} agreed={totals.agreed} actions={<><WithdrawChange id={c.id} /><NudgeButton token={project.clientLinkToken} first={first} /></>} />
+                    <ChangeCard key={c.id} change={c} agreed={totals.agreed} actions={<><WithdrawChange id={c.id} /><NudgeButton projectId={project.id} token={project.clientLinkToken} first={first} reason="change" /></>} />
                   ))}
                   {approved && pending.length === 0 && <div className="card card__pad t-label muted">No changes waiting on {first}.</div>}
                   <SelectionsCard selections={r.selections} changes={r.changes} approved={approved} projectId={id} first={first} />

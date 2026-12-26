@@ -2,9 +2,11 @@
 
 import { randomUUID } from "node:crypto";
 import { and, eq } from "drizzle-orm";
+import { after } from "next/server";
 import { getDb, schema } from "@/db";
 import { isIconKey } from "@/content/icons";
-import { lineTotal } from "@/lib/money";
+import { cents, lineTotal } from "@/lib/money";
+import { sendClientPortalEmail, syncContractor } from "@/server/email";
 import { notify } from "@/server/notify";
 import { loadQuote } from "@/server/queries/project";
 import { type ActionResult, attempt, UserError } from "@/server/result";
@@ -28,7 +30,7 @@ async function ownedQuote(quoteId: string) {
     .where(and(eq(schema.quotes.id, quoteId), eq(schema.projects.organizationId, org.id)))
     .limit(1);
   if (!row) throw new UserError("That quote doesn't exist or belongs to another company.");
-  return { ...row, member };
+  return { ...row, org, member };
 }
 
 async function quoteForAction(quoteId: string) {
@@ -101,24 +103,59 @@ function sending(quoteId: string, lines: Line[], taxRateBps: number) {
 }
 
 /** Saves, locks in the payment schedule, and publishes the quote on the client link. */
-export async function sendQuote(quoteId: string, draft: QuoteDraft): Promise<ActionResult<{ token: string }>> {
+export async function sendQuote(quoteId: string, draft: QuoteDraft): Promise<ActionResult<{ token: string; emailed: boolean }>> {
   const saved = await saveQuote(quoteId, draft);
   if (!saved.ok) return saved;
-  return attempt(
-    "sendQuote",
-    async () => {
-      const { quote, project } = await quoteForAction(quoteId);
-      if (!project.clientId) throw new UserError("Add a client to this job first.");
-      const db = getDb();
-      await db.batch([
-        ...sending(quote.id, draft.sections.flatMap((s) => s.items), draft.taxRateBps),
-        db.update(schema.quotes).set({ status: "sent", sentAt: new Date(), viewedAt: null }).where(eq(schema.quotes.id, quote.id)),
-      ]);
-      refreshRecord(project.clientLinkToken);
-      return { token: project.clientLinkToken };
-    },
-    "Quote is live on the client link",
-  );
+  const result = await attempt("sendQuote", async () => {
+    const { quote, project, org, member } = await quoteForAction(quoteId);
+    if (!project.clientId) throw new UserError("Add a client to this job first.");
+    const db = getDb();
+    const lines = draft.sections.flatMap((s) => s.items);
+    const subtotal = lines.reduce((a, i) => a + lineTotal(i.quantity, i.unitPriceCents), 0);
+    const totalCents = subtotal + taxOn(subtotal, draft.taxRateBps);
+    await db.batch([
+      ...sending(quote.id, lines, draft.taxRateBps),
+      db.update(schema.quotes).set({ status: "sent", sentAt: new Date(), viewedAt: null }).where(eq(schema.quotes.id, quote.id)),
+    ]);
+    const [client] = await db
+      .select({ name: schema.clients.name, email: schema.clients.email })
+      .from(schema.clients)
+      .where(eq(schema.clients.id, project.clientId))
+      .limit(1);
+    const amount = cents(totalCents);
+    const emailed = client?.email
+      ? await sendClientPortalEmail({
+          kind: "quote_sent",
+          to: client.email,
+          clientName: client.name,
+          orgName: org.name,
+          replyTo: org.email ?? member.email,
+          projectName: project.name,
+          subject: `Quote ${quote.number} for ${project.name} from ${org.name}`,
+          heading: `Your quote for ${project.name} is ready`,
+          body: `${org.name} sent quote ${quote.number} (${amount}). Open your project link to review the scope and approve it online.`,
+          ctaLabel: "Review quote",
+          token: project.clientLinkToken,
+          amount,
+        })
+      : false;
+    after(() =>
+      syncContractor({
+        userId: member.userId,
+        email: member.email,
+        name: member.name,
+        orgId: org.id,
+        company: org.name,
+        role: member.role,
+        eventName: "quote_sent",
+        eventProperties: { projectName: project.name, quoteNumber: quote.number },
+        contactProperties: { hasSentQuote: true },
+      }),
+    );
+    refreshRecord(project.clientLinkToken);
+    return { token: project.clientLinkToken, emailed };
+  });
+  return result.ok ? { ...result, message: result.data.emailed ? "Quote emailed to client" : "Quote is live on the client link" } : result;
 }
 
 export type SetQuoteStatus = "draft" | "sent" | "approved" | "declined";
@@ -126,40 +163,75 @@ const NOW: Record<SetQuoteStatus, string> = { draft: "Back to a draft", sent: "Q
 
 /** Changes a quote's status from the table, for answers that came in person or by phone. */
 export async function setQuoteStatus(quoteId: string, status: SetQuoteStatus): Promise<ActionResult> {
-  return attempt(
-    "setQuoteStatus",
-    async () => {
-      if (!(status in NOW)) throw new UserError("That isn't a quote status.");
-      const { quote, project, member } = await ownedQuote(quoteId);
-      const full = (await loadQuote(project.id))!;
-      if (full.id !== quote.id) throw new UserError("There is a newer quote on this job.");
-      const db = getDb();
-      const s = schema;
-      if (quote.status === "approved" && status !== "approved") {
-        // Once anything is built on the price, taking the approval back would leave the totals wrong.
-        const [changes, bills, progress] = await Promise.all([
-          db.select({ id: s.changeOrders.id }).from(s.changeOrders).where(eq(s.changeOrders.projectId, project.id)).limit(1),
-          db.select({ id: s.invoices.id }).from(s.invoices).where(eq(s.invoices.projectId, project.id)).limit(1),
-          db.select({ id: s.progressInvoices.id }).from(s.progressInvoices).where(eq(s.progressInvoices.projectId, project.id)).limit(1),
-        ]);
-        if (changes.length || bills.length || progress.length) throw new UserError("This job already has changes or invoices on the approved price, so the quote stays approved.");
-      }
-      const goingOut = (status === "sent" || status === "approved") && (quote.status === "draft" || !full.milestones.length);
-      if (goingOut && !project.clientId) throw new UserError("Add a client to this job first.");
-      const sentAt = status === "draft" ? null : (quote.sentAt ?? new Date());
-      const set = db
-        .update(s.quotes)
-        .set({ status, sentAt: status === "sent" && goingOut ? new Date() : sentAt, viewedAt: status === "draft" || status === "sent" ? null : quote.viewedAt, approvedAt: status === "approved" ? new Date() : null })
-        .where(and(eq(s.quotes.id, quote.id), eq(s.quotes.status, quote.status)));
-      const jobStatus = status === "approved" && project.status === "quoting" ? "active" : quote.status === "approved" && status !== "approved" && project.status === "active" ? "quoting" : project.status;
-      await db.batch([
-        set,
-        db.update(s.projects).set({ status: jobStatus }).where(eq(s.projects.id, project.id)),
-        ...(goingOut ? sending(quote.id, full.sections.flatMap((x) => x.items), quote.taxRateBps) : []),
+  let emailed = false;
+  const result = await attempt("setQuoteStatus", async () => {
+    if (!(status in NOW)) throw new UserError("That isn't a quote status.");
+    const { quote, project, org, member } = await ownedQuote(quoteId);
+    const full = (await loadQuote(project.id))!;
+    if (full.id !== quote.id) throw new UserError("There is a newer quote on this job.");
+    const db = getDb();
+    const s = schema;
+    if (quote.status === "approved" && status !== "approved") {
+      // Once anything is built on the price, taking the approval back would leave the totals wrong.
+      const [changes, bills, progress] = await Promise.all([
+        db.select({ id: s.changeOrders.id }).from(s.changeOrders).where(eq(s.changeOrders.projectId, project.id)).limit(1),
+        db.select({ id: s.invoices.id }).from(s.invoices).where(eq(s.invoices.projectId, project.id)).limit(1),
+        db.select({ id: s.progressInvoices.id }).from(s.progressInvoices).where(eq(s.progressInvoices.projectId, project.id)).limit(1),
       ]);
-      if (status === "approved") await notify(project, "quote_approved", `${member.name} marked ${quote.number} approved for ${project.name}`, "quote");
-      refreshRecord(project.clientLinkToken);
-    },
-    NOW[status],
-  );
+      if (changes.length || bills.length || progress.length) throw new UserError("This job already has changes or invoices on the approved price, so the quote stays approved.");
+    }
+    const goingOut = (status === "sent" || status === "approved") && (quote.status === "draft" || !full.milestones.length);
+    if (goingOut && !project.clientId) throw new UserError("Add a client to this job first.");
+    const sentAt = status === "draft" ? null : (quote.sentAt ?? new Date());
+    const set = db
+      .update(s.quotes)
+      .set({ status, sentAt: status === "sent" && goingOut ? new Date() : sentAt, viewedAt: status === "draft" || status === "sent" ? null : quote.viewedAt, approvedAt: status === "approved" ? new Date() : null })
+      .where(and(eq(s.quotes.id, quote.id), eq(s.quotes.status, quote.status)));
+    const jobStatus = status === "approved" && project.status === "quoting" ? "active" : quote.status === "approved" && status !== "approved" && project.status === "active" ? "quoting" : project.status;
+    await db.batch([
+      set,
+      db.update(s.projects).set({ status: jobStatus }).where(eq(s.projects.id, project.id)),
+      ...(goingOut ? sending(quote.id, full.sections.flatMap((x) => x.items), quote.taxRateBps) : []),
+    ]);
+    if (status === "sent" && goingOut && project.clientId) {
+      const [client] = await db
+        .select({ name: s.clients.name, email: s.clients.email })
+        .from(s.clients)
+        .where(eq(s.clients.id, project.clientId))
+        .limit(1);
+      const amount = cents(full.total);
+      if (client?.email) {
+        emailed = await sendClientPortalEmail({
+          kind: "quote_sent",
+          to: client.email,
+          clientName: client.name,
+          orgName: org.name,
+          replyTo: org.email ?? member.email,
+          projectName: project.name,
+          subject: `Quote ${quote.number} for ${project.name} from ${org.name}`,
+          heading: `Your quote for ${project.name} is ready`,
+          body: `${org.name} sent quote ${quote.number} (${amount}). Open your project link to review the scope and approve it online.`,
+          ctaLabel: "Review quote",
+          token: project.clientLinkToken,
+          amount,
+        });
+      }
+      after(() =>
+        syncContractor({
+          userId: member.userId,
+          email: member.email,
+          name: member.name,
+          orgId: org.id,
+          company: org.name,
+          role: member.role,
+          eventName: "quote_sent",
+          eventProperties: { projectName: project.name, quoteNumber: quote.number },
+          contactProperties: { hasSentQuote: true },
+        }),
+      );
+    }
+    if (status === "approved") await notify(project, "quote_approved", `${member.name} marked ${quote.number} approved for ${project.name}`, "quote");
+    refreshRecord(project.clientLinkToken);
+  });
+  return result.ok ? { ...result, message: emailed ? "Quote emailed to client" : NOW[status] } : result;
 }

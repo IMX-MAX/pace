@@ -124,16 +124,22 @@
   justify-content: center;
   gap: 8px;
   height: 44px;
-  padding: 0 18px;
+  padding: 0 20px;
   border: 0;
-  border-radius: 6px;
-  background: var(--mk-signal);
-  background-image: none;
-  color: #191918;
+  border-radius: 11px;
+  corner-shape: round;
+  background: var(--btn-dark-bg);
+  color: var(--btn-dark-fg);
   font: 500 15px/1.2 var(--mk-sans);
   text-decoration: none;
-  box-shadow: none;
+  box-shadow: var(--btn-dark-shadow);
   cursor: pointer;
+  transition: background 160ms var(--ease-out), box-shadow 160ms var(--ease-out), scale 160ms var(--ease-out), translate 100ms var(--ease-out);
+}
+.landing .btn-signal:hover:not(:disabled),
+.landing .squish:hover:not(:disabled) {
+  background: var(--btn-dark-bg-hover);
+  box-shadow: var(--btn-dark-shadow-hover);
 }
 .landing .squish:disabled,
 .landing .btn-signal:disabled { opacity: 0.45; cursor: default; }
@@ -144,15 +150,22 @@
   justify-content: center;
   gap: 8px;
   height: 44px;
-  padding: 0 18px;
-  border-radius: 6px;
-  background: transparent;
-  background-image: none;
-  color: var(--mk-ink);
+  padding: 0 20px;
+  border-radius: 11px;
+  corner-shape: round;
+  background: var(--btn-light-bg);
+  color: var(--btn-light-fg);
   border: 0;
-  box-shadow: inset 0 0 0 1px var(--mk-mortar);
+  box-shadow: var(--btn-light-shadow);
   font: 500 15px/1.2 var(--mk-sans);
   text-decoration: none;
+  cursor: pointer;
+  transition: background 160ms var(--ease-out), box-shadow 160ms var(--ease-out), scale 160ms var(--ease-out), translate 100ms var(--ease-out);
+}
+.landing .btn-quiet:hover:not(:disabled),
+.landing .btn--outline:not(.real *):hover:not(:disabled) {
+  background: var(--btn-light-bg-hover);
+  box-shadow: var(--btn-light-shadow-hover);
 }
 
 /* -- Realistic phone ----------------------------------------------------- */
@@ -236,9 +249,16 @@
 .landing .cmp__handle::before { background: var(--mk-ink); }
 .landing .btn--primary:not(.real *),
 .landing .btn--sm.btn--primary:not(.real *) {
-  background: var(--mk-signal);
-  color: #191918;
-  border-radius: 6px;
+  background: var(--btn-dark-bg);
+  color: var(--btn-dark-fg);
+  border-radius: 11px;
+  corner-shape: round;
+  box-shadow: var(--btn-dark-shadow);
+}
+.landing .btn--primary:not(.real *):hover:not(:disabled),
+.landing .btn--sm.btn--primary:not(.real *):hover:not(:disabled) {
+  background: var(--btn-dark-bg-hover);
+  box-shadow: var(--btn-dark-shadow-hover);
 }
 
 .landing .stats { border-color: var(--mk-mortar); }

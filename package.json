@@ -12,6 +12,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
+    "loops:assets": "node scripts/email-assets.mjs",
+    "loops:setup": "node scripts/setup-loops.mjs",
     "prototype:build": "cd prototype && python3 build.py"
   },
   "dependencies": {

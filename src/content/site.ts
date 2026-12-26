@@ -29,6 +29,7 @@ export const navItems: NavItem[] = [
     label: "Resources",
     menu: [
       { href: "/resources", title: "Guides and templates", description: "Pricing changes, payment schedules, walkthroughs." },
+      { href: "/resources/talk-through-a-quote", title: "Voice quotes and AI tools", description: "Talk through quotes, scan receipts, and draft job updates." },
       { href: "/blog", title: "Blog", description: "What's new, and how to use it on a real job." },
       { href: "/compare", title: "Compare", description: "Pace next to Buildertrend, JobTread and others." },
       { href: "/resources/change-order-template", title: "Change order template", description: "The fields every change needs." },
@@ -64,6 +65,8 @@ export const footerColumns: { title: string; links: { href: string; label: strin
     title: "Resources",
     links: [
       { href: "/resources", label: "All resources" },
+      { href: "/resources/talk-through-a-quote", label: "Talk quotes" },
+      { href: "/resources/pace-job-assistant", label: "Job assistant" },
       { href: "/blog", label: "Blog" },
       { href: "/resources/change-order-template", label: "Change order template" },
       { href: "/resources/quote-checklist", label: "Quote checklist" },

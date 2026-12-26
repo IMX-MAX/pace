@@ -2,6 +2,8 @@
 
 import { and, eq, sql } from "drizzle-orm";
 import { getDb, schema } from "@/db";
+import { cents } from "@/lib/money";
+import { sendClientPortalEmail } from "@/server/email";
 import { int, money, pickIcon, requiredText, text } from "@/server/form";
 import { type ActionResult, attempt, UserError } from "@/server/result";
 import { refreshRecord } from "@/server/revalidate";
@@ -9,9 +11,9 @@ import { reopenSelection } from "@/server/selections";
 import { memberForAction, projectForAction } from "@/server/session";
 
 /** CO numbers count up per job. The unique index catches a race and we retry once. */
-export async function sendChange(_prev: ActionResult | null, form: FormData): Promise<ActionResult<{ number: number }>> {
+export async function sendChange(_prev: ActionResult | null, form: FormData): Promise<ActionResult<{ number: number; emailed: boolean }>> {
   return attempt("sendChange", async () => {
-    const { project } = await projectForAction(String(form.get("projectId") ?? ""));
+    const { project, org, member } = await projectForAction(String(form.get("projectId") ?? ""));
     const db = getDb();
     const [approved] = await db
       .select({ id: schema.quotes.id })
@@ -38,8 +40,30 @@ export async function sendChange(_prev: ActionResult | null, form: FormData): Pr
     } catch {
       rows = await insert();
     }
+    const number = rows[0].number;
+    const [client] = project.clientId
+      ? await db.select({ name: schema.clients.name, email: schema.clients.email }).from(schema.clients).where(eq(schema.clients.id, project.clientId)).limit(1)
+      : [];
+    const amount = cents(values.amountCents, { sign: true });
+    const sched = values.scheduleDays ? ` Schedule impact: ${values.scheduleDays > 0 ? "+" : ""}${values.scheduleDays} day${Math.abs(values.scheduleDays) === 1 ? "" : "s"}.` : "";
+    const emailed = client?.email
+      ? await sendClientPortalEmail({
+          kind: "change_sent",
+          to: client.email,
+          clientName: client.name,
+          orgName: org.name,
+          replyTo: org.email ?? member.email,
+          projectName: project.name,
+          subject: `CO-${number}: ${values.title} (${project.name})`,
+          heading: `Change order CO-${number} for ${project.name}`,
+          body: `${org.name} sent a change for approval: ${values.title} (${amount}).${sched} Open your project link to approve or decline it.`,
+          ctaLabel: "Review change",
+          token: project.clientLinkToken,
+          amount,
+        })
+      : false;
     refreshRecord(project.clientLinkToken);
-    return { number: rows[0].number };
+    return { number, emailed };
   });
 }
 

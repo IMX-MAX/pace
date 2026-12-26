@@ -21,8 +21,8 @@ export function ProductPanel() {
 /* Resources: the two pages people copy from most often, already open. */
 export function ResourcesPanel() {
   const open = [
+    { slug: "talk-through-a-quote", action: "See talk quotes" },
     { slug: "change-order-template", action: "Open the template" },
-    { slug: "quote-checklist", action: "Open the checklist" },
   ];
   return (
     <div className="panes">

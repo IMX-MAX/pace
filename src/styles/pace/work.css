@@ -271,8 +271,8 @@ a.dash-row:hover, .jobrow:hover { background: color-mix(in srgb, var(--card), va
 
 .settings-body > .card__pad { padding: 0 20px; }
 .settings-body .settings-card__foot { padding: 14px 20px 0 0; }
-.btn--soft { background: var(--accent); color: var(--foreground); box-shadow: none; }
-.btn--soft:hover:not(:disabled) { background: color-mix(in srgb, var(--accent), var(--foreground) 7%); }
+.btn--soft { background: var(--btn-light-bg); color: var(--btn-light-fg); box-shadow: var(--btn-light-shadow); }
+.btn--soft:hover:not(:disabled) { background: var(--btn-light-bg-hover); box-shadow: var(--btn-light-shadow-hover); }
 .settings-body > .card--stack > .bill-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-block: 18px; }
 .bill-row > div { flex: 1; min-width: 0; }
 .bill-row p { margin: 3px 0 0; font-size: 14.5px; color: var(--muted-foreground); text-wrap: pretty; }

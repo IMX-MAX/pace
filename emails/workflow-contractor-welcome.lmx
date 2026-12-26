@@ -1,0 +1,57 @@
+<Style
+  backgroundColor="#F2F2EF"
+  backgroundXPadding="16"
+  backgroundYPadding="32"
+  bodyColor="#FCFCFA"
+  bodyXPadding="32"
+  bodyYPadding="32"
+  bodyFontFamily="Inter"
+  bodyFontCategory="sans-serif"
+  borderColor="#D2D2CD"
+  borderWidth="1"
+  borderRadius="8"
+  buttonBodyColor="#FF391A"
+  buttonTextColor="#191918"
+  buttonBorderRadius="6"
+  buttonBodyXPadding="22"
+  buttonBodyYPadding="13"
+  buttonTextFontSize="15"
+  buttonTextFormat="1"
+  dividerColor="#D2D2CD"
+  dividerBorderWidth="1"
+  textBaseColor="#191918"
+  textBaseFontSize="15"
+  textBaseLineHeight="155"
+  textLinkColor="#191918"
+  heading1Color="#191918"
+  heading1FontSize="26"
+  heading1LineHeight="118"
+  heading2Color="#191918"
+  heading2FontSize="18"
+  heading2LineHeight="130"
+  heading3Color="#62625E"
+  heading3FontSize="12"
+  heading3LineHeight="140"
+/>
+{{BANNER_PACE_DARK}}
+<Paragraph fontSize="11" lineHeight="140" paddingBottom="6"><Code textColor="#62625E">+  GETTING STARTED  +</Code></Paragraph>
+<H1 fontSize="26" lineHeight="118" paddingBottom="12">Welcome to Pace, {contact.firstName}</H1>
+<Paragraph fontSize="15" lineHeight="155" paddingBottom="18"><Text textColor="#454541">{event.company} is set up. Quotes, change orders, schedules, photos, and final bills all live on one record you share with your client.</Text></Paragraph>
+<Section blockColor="#F2F2EF" blockBorderRadius="6" blockBorderWidth="1" blockBorderColor="#D2D2CD" paddingTop="16" paddingBottom="16" paddingLeft="18" paddingRight="18">
+  <Paragraph fontSize="11" lineHeight="140" paddingBottom="10"><Code textColor="#62625E">+  FIRST THREE STEPS  +</Code></Paragraph>
+  <UnorderedList>
+    <ListItem fontSize="14" lineHeight="155" paddingBottom="8"><Strong textColor="#191918">1. Add your first job.</Strong><Text textColor="#454541"> Pick a starter scope or talk through the lines by voice.</Text></ListItem>
+    <ListItem fontSize="14" lineHeight="155" paddingBottom="8"><Strong textColor="#191918">2. Price and send the quote.</Strong><Text textColor="#454541"> Pace emails your client their private link automatically.</Text></ListItem>
+    <ListItem fontSize="14" lineHeight="155"><Strong textColor="#191918">3. Keep every approval on record.</Strong><Text textColor="#454541"> Changes, decisions, and invoices update the same link, with no client login required.</Text></ListItem>
+  </UnorderedList>
+</Section>
+<Paragraph fontSize="11" lineHeight="140" paddingTop="22" paddingBottom="8"><Code textColor="#62625E">+  YOUR WORKSPACE  +</Code></Paragraph>
+{{SHOT_WORKSPACE}}
+<Paragraph fontSize="13" lineHeight="150" paddingBottom="18"><Text textColor="#62625E">Your side of the record: quotes, change orders, schedule, and private job costs in one view.</Text></Paragraph>
+<Paragraph fontSize="11" lineHeight="140" paddingBottom="8"><Code textColor="#62625E">+  CLIENT LINK  +</Code></Paragraph>
+{{SHOT_CLIENT_LINK}}
+<Paragraph fontSize="13" lineHeight="150" paddingBottom="18"><Text textColor="#62625E">Your client's side: one calm link with approvals on record, no account required.</Text></Paragraph>
+<Button href="https://your-pace-domain.vercel.app/app" align="left" paddingTop="4" paddingBottom="16">Open your workspace</Button>
+<Paragraph fontSize="13" lineHeight="150" paddingBottom="16"><Text textColor="#62625E">Need a hand moving an active job into Pace? Just reply to this email.</Text></Paragraph>
+<Divider color="#D2D2CD" borderWidth="1" paddingBottom="14" />
+<Paragraph fontSize="11" lineHeight="140"><Code textColor="#62625E">+  PACE  ·  EVERY JOB, ON RECORD.  +</Code></Paragraph>
