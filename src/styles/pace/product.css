@@ -71,37 +71,40 @@
 .private-tag { font: 400 11.5px/1.4 var(--font-mono); text-transform: uppercase; }
 
 /* -- Actions --------------------------------------------------------------- */
-.btn { --h: 34px; border-radius: 6px; padding: 0 12px; letter-spacing: -0.02em; }
-.btn--sm { --h: 30px; }
-.btn--xs { --h: 26px; border-radius: 4px; }
-.btn--outline { border-color: var(--border); background: var(--surface); }
-.btn--outline:hover { background: var(--surface); border-color: var(--foreground); }
-.dark .btn--outline, .dark .btn--outline:hover { background: transparent; }
-.dark .btn--outline:hover { border-color: var(--foreground); }
-.btn--link { color: var(--foreground); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 4px; }
-.squish { border-radius: 6px; background-image: none; letter-spacing: -0.02em; }
-.send { border-radius: 6px; background-image: none; }
-/* Approving is the client's next step, so it is signal. Green stays for "approved". */
-.btn--good, .dark .btn--good { background: #ff391a; color: #191918; box-shadow: none; }
-.btn--good:hover, .dark .btn--good:hover { background: #ff5338; }
+.btn { --h: 34px; border-radius: 10px; corner-shape: round; padding: 0 13px; border: 0; letter-spacing: -0.02em; }
+.btn--sm { --h: 30px; border-radius: 9px; padding: 0 11px; }
+.btn--xs { --h: 26px; border-radius: 7px; padding: 0 9px; }
+.btn--lg { --h: 38px; border-radius: 11px; padding: 0 16px; }
+.btn--primary, .btn--good, .dark .btn--good { background: var(--btn-dark-bg); color: var(--btn-dark-fg); box-shadow: var(--btn-dark-shadow); }
+.btn--primary:hover:not(:disabled), .btn--good:hover:not(:disabled), .dark .btn--good:hover:not(:disabled) { background: var(--btn-dark-bg-hover); box-shadow: var(--btn-dark-shadow-hover); }
+.btn--outline, .dark .btn--outline { background: var(--btn-light-bg); color: var(--btn-light-fg); box-shadow: var(--btn-light-shadow); }
+.btn--outline:hover:not(:disabled), .dark .btn--outline:hover:not(:disabled) { background: var(--btn-light-bg-hover); box-shadow: var(--btn-light-shadow-hover); }
+.btn--secondary { border-radius: 10px; background: var(--btn-light-bg); color: var(--btn-light-fg); box-shadow: var(--btn-light-shadow); }
+.btn--secondary:hover:not(:disabled) { background: var(--btn-light-bg-hover); box-shadow: var(--btn-light-shadow-hover); }
+.btn--ghost { background: transparent; box-shadow: none; border-radius: 10px; }
+.btn--link { background: none; box-shadow: none; padding: 0; color: var(--foreground); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 4px; }
+.squish { border-radius: 10px; corner-shape: round; padding: 8px 14px; background: var(--btn-dark-bg); color: var(--btn-dark-fg); box-shadow: var(--btn-dark-shadow); letter-spacing: -0.02em; transition: background 160ms var(--ease-out), box-shadow 160ms var(--ease-out), scale var(--dur-hover) var(--ease-out); }
+.squish:hover:not(:disabled) { background: var(--btn-dark-bg-hover); box-shadow: var(--btn-dark-shadow-hover); }
+.send { border-radius: 10px; corner-shape: round; background: var(--btn-dark-bg); color: var(--btn-dark-fg); box-shadow: var(--btn-dark-shadow); }
+.send:hover:not(:disabled) { background: var(--btn-dark-bg-hover); box-shadow: var(--btn-dark-shadow-hover); }
 /* Destructive actions are tinted, not solid: they should be findable, never the loudest thing. */
-.btn--danger, .btn--danger:hover { background: color-mix(in srgb, var(--destructive) 14%, var(--background)); color: var(--destructive); box-shadow: none; }
-.btn--danger:hover { background: color-mix(in srgb, var(--destructive) 22%, var(--background)); }
-.tpill { height: 34px; border-radius: 6px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); color: var(--foreground); letter-spacing: -0.02em; backdrop-filter: none; -webkit-backdrop-filter: none; }
-.tpill:is(a, button):hover, .tpill[aria-expanded="true"] { box-shadow: inset 0 0 0 1px var(--foreground); }
+.btn--danger, .btn--danger:hover, .btn--destructive { border-radius: 10px; corner-shape: round; background: color-mix(in srgb, var(--destructive) 12%, var(--background)); color: var(--destructive); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--destructive) 22%, transparent); }
+.btn--danger:hover, .btn--destructive:hover { background: color-mix(in srgb, var(--destructive) 20%, var(--background)); }
+.tpill { height: 34px; border-radius: 10px; corner-shape: round; background: var(--btn-light-bg); box-shadow: var(--btn-light-shadow); color: var(--btn-light-fg); letter-spacing: -0.02em; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.tpill:is(a, button):hover, .tpill[aria-expanded="true"] { background: var(--btn-light-bg-hover); box-shadow: var(--btn-light-shadow-hover); }
 /* What a page is called, at the left of the top bar: a label, not a button. */
-.app .topbar > span.tpill:first-child { padding: 0 4px; background: none; box-shadow: none; font-size: 15px; font-weight: 500; }
-.capsule { border-radius: 6px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); color: var(--foreground); }
-.capsule:hover { background: var(--surface); box-shadow: inset 0 0 0 1px var(--foreground); }
-.input { border-radius: 6px; background: var(--surface); }
-.icon-btn { border-radius: 6px; }
+.app .topbar > span.tpill:first-child { padding: 0 4px; background: none; box-shadow: none; font-size: 15px; font-weight: 500; color: var(--foreground); }
+.capsule { border-radius: 10px; corner-shape: round; background: var(--btn-light-bg); box-shadow: var(--btn-light-shadow); color: var(--btn-light-fg); }
+.capsule:hover { background: var(--btn-light-bg-hover); box-shadow: var(--btn-light-shadow-hover); }
+.input { border-radius: 9px; corner-shape: round; background: var(--surface); }
+.icon-btn { border-radius: 9px; }
 
 /* The same switch as the site: an outline with the current choice in ink. */
-.segmented { padding: 3px; border-radius: 8px; background: transparent; box-shadow: inset 0 0 0 1px var(--border); }
-.segmented__thumb, .dark .segmented__thumb { border-radius: 5px; background: var(--foreground); box-shadow: none; }
-.segmented :is(button, a) { height: 28px; border-radius: 5px; font-size: 13.5px; letter-spacing: -0.02em; }
-.segmented button[aria-pressed="true"], .segmented button[aria-selected="true"], .segmented a[aria-pressed="true"] { color: var(--background); }
-.segmented a[aria-pressed="true"] { background: var(--foreground); box-shadow: none; }
+.segmented { padding: 3px; border-radius: 11px; corner-shape: round; background: transparent; box-shadow: inset 0 0 0 1px var(--border); }
+.segmented__thumb, .dark .segmented__thumb { border-radius: 8px; corner-shape: round; background: var(--btn-dark-bg); box-shadow: var(--btn-dark-shadow); }
+.segmented :is(button, a) { height: 28px; border-radius: 8px; corner-shape: round; font-size: 13.5px; letter-spacing: -0.02em; }
+.segmented button[aria-pressed="true"], .segmented button[aria-selected="true"], .segmented a[aria-pressed="true"] { color: var(--btn-dark-fg); }
+.segmented a[aria-pressed="true"] { background: var(--btn-dark-bg); box-shadow: var(--btn-dark-shadow); }
 
 /* -- Status: always written, the dot only repeats it ------------------------ */
 .badge { font-size: 13px; letter-spacing: -0.015em; }
@@ -137,8 +140,8 @@
 .starter__foot { display: flex; align-items: center; gap: 2px; padding: 5px 0 0; }
 .starter__foot a { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; border-radius: 6px; color: var(--foreground); font-size: 15px; letter-spacing: -0.02em; text-decoration: none; white-space: nowrap; }
 .starter__foot a:hover { background: color-mix(in srgb, var(--card) 60%, transparent); }
-.starter__foot .starter__go, .starter__foot .starter__go:hover { margin-left: auto; background: #ff391a; color: #191918; font-weight: 500; }
-.starter__foot .starter__go:hover { background: #ff5338; }
+.starter__foot .starter__go, .starter__foot .starter__go:hover { margin-left: auto; border-radius: 10px; corner-shape: round; background: var(--btn-dark-bg); color: var(--btn-dark-fg); box-shadow: var(--btn-dark-shadow); font-weight: 500; }
+.starter__foot .starter__go:hover { background: var(--btn-dark-bg-hover); box-shadow: var(--btn-dark-shadow-hover); }
 .starter :is(a, button):focus-visible, .branch a:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 
 /* -- Records ---------------------------------------------------------------- */
@@ -166,14 +169,15 @@
 .stat b { font-weight: 500; letter-spacing: -0.035em; }
 /* On a branded link the contractor's colour leads, so our actions step back to ink. */
 .client[data-branded] { --primary: var(--foreground); --primary-hover: var(--foreground-soft); --primary-foreground: var(--background); }
-.client[data-branded] .btn--good, .client[data-branded] .btn--good:hover { background: var(--foreground); color: var(--background); }
+.client[data-branded] .btn--good { background: var(--btn-dark-bg); color: var(--btn-dark-fg); box-shadow: var(--btn-dark-shadow); }
+.client[data-branded] .btn--good:hover { background: var(--btn-dark-bg-hover); box-shadow: var(--btn-dark-shadow-hover); }
 
 /* -- Onboarding, invitations, 404 --------------------------------------------- */
 .auth-shell { position: relative; isolation: isolate; padding: 48px 24px 200px; }
 .auth-shell .pace-lockup .pace-lockup-img img { height: 32px; }
 .auth-shell__light, .nf__art { position: absolute; z-index: -1; inset: auto 0 0; height: min(46vh, 420px); overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 60%); mask-image: linear-gradient(transparent, #000 60%); }
 .nf, .portal-gone { position: relative; isolation: isolate; }
-.auth-shell .squish--block { height: 48px; font-size: 16px; }
+.auth-shell .squish--block { height: 48px; border-radius: 13px; corner-shape: round; font-size: 16px; }
 .nf__code { color: var(--foreground); background: none; -webkit-background-clip: border-box; background-clip: border-box; font-weight: 500; }
 
 @media (max-width: 860px) {
@@ -235,7 +239,7 @@
 .client[data-type="mono"] :is(h1, h2, h3, .t-heading, .t-greeting, .stat b) { font-family: var(--font-mono); letter-spacing: -0.04em; }
 
 .client[data-branded][data-buttons="color"] { --primary: var(--client-brand); --primary-hover: color-mix(in srgb, var(--client-brand) 85%, #000); --primary-foreground: var(--client-on-brand); }
-.client[data-branded][data-buttons="color"] :is(.btn--good, .btn--good:hover, .btn--primary) { background: var(--client-brand); color: var(--client-on-brand); }
+.client[data-branded][data-buttons="color"] :is(.btn--good, .btn--good:hover, .btn--primary) { background: var(--client-brand); background-image: linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(0 0 0 / 0.06)); color: var(--client-on-brand); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 1px 2px rgb(25 25 24 / 0.18), 0 4px 10px -3px rgb(25 25 24 / 0.16); }
 .client .meter--primary > span { background: var(--client-brand, var(--pace, #ff391a)); }
 
 /* -- Branding studio --------------------------------------------------------- */

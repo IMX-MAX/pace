@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
-import { deleteProjects, setProjectStatus } from "@/app/actions/projects";
+import { deleteProjects, emailClientLink, setProjectStatus } from "@/app/actions/projects";
 import type { MenuEntry } from "@/components/ui/context-menu";
 import { useToast } from "@/components/ui/toast";
 import { useRunAction } from "@/components/ui/use-run-action";
@@ -9,7 +9,7 @@ import { useJobEditor } from "./job-editor";
 import { type ProjectStatus, STATUS_LABEL } from "@/content/project-status";
 import { copyText } from "@/lib/clipboard";
 import {
-  IconArrowRight, IconEdit, IconCircleCheckFilled, IconCircleDashed, IconCircleDot, IconEye, IconFileDollar, IconLink, IconTrash, IconArchive, IconRestart,
+  IconAlertCircleFilled, IconArrowRight, IconEdit, IconCircleCheckFilled, IconCircleDashed, IconCircleDot, IconEye, IconFileDollar, IconLink, IconMail, IconTrash, IconArchive, IconRestart,
 } from "@/lib/icons";
 
 export type MenuJob = { id: string; name: string; status: ProjectStatus; token: string };
@@ -70,6 +70,27 @@ export function useJobMenu() {
           label: "Copy client link",
           icon: IconLink,
           onSelect: async () => toast((await copyText(`${location.origin}/p/${job.token}`)) ? "Client link copied" : "Couldn't copy. Open the job to copy it from there."),
+        },
+        {
+          label: "Email client link",
+          icon: IconMail,
+          onSelect: async () => {
+            try {
+              const r = await emailClientLink(job.id, "link");
+              if (!r.ok) {
+                toast(r.error, <IconAlertCircleFilled className="ti toast__err" size={16} aria-hidden />);
+                return;
+              }
+              if (!r.data.emailed) {
+                const copied = await copyText(`${location.origin}/p/${job.token}`);
+                toast(copied ? (r.message ?? "Client link copied") : "Couldn't copy. Open the job to copy it from there.");
+                return;
+              }
+              toast(r.message ?? "Client link emailed");
+            } catch {
+              toast("We couldn't reach Pace. Check your connection and try again.", <IconAlertCircleFilled className="ti toast__err" size={16} aria-hidden />);
+            }
+          },
         },
       ];
       if (part === "actions") return [...actions, "sep", restoreOrArchive, { label: "Delete job", icon: IconTrash, danger: true, onSelect: del }];

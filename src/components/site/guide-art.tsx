@@ -76,8 +76,71 @@ function Thread() {
   );
 }
 
+function Mic() {
+  const bars = [20, 44, 28, 56, 36, 48, 22];
+  return (
+    <>
+      <rect className="ga-card" x="38" y="34" width="96" height="100" rx="8" />
+      {bars.map((h, i) => (
+        <rect
+          key={i}
+          className={i === 3 ? "ga-hot" : "ga-text"}
+          x={52 + i * 11}
+          y={84 - h / 2}
+          width="5"
+          height={h}
+          rx="2.5"
+        />
+      ))}
+      <path className="ga-line" d="M134 84h26" />
+      <rect className="ga-card" x="160" y="34" width="122" height="30" rx="6" />
+      <path className="ga-text ga-text--strong" d="M174 49h58" />
+      <path className="ga-text" d="M244 49h24" />
+      <rect className="ga-card" x="160" y="70" width="122" height="30" rx="6" />
+      <path className="ga-text ga-text--strong" d="M174 85h46" />
+      <path className="ga-text" d="M240 85h28" />
+      <rect className="ga-hot" x="160" y="106" width="122" height="28" rx="6" />
+      {tick(174, 120)}
+      <path className="ga-tick" d="M198 120h62" />
+    </>
+  );
+}
+
+function Assist() {
+  return (
+    <>
+      <rect className="ga-card" x="42" y="22" width="144" height="34" rx="8" />
+      <path className="ga-text" d="M58 39h98" />
+      <rect className="ga-card" x="88" y="68" width="190" height="78" rx="8" />
+      <path className="ga-text ga-text--strong" d="M106 90h84" />
+      <path className="ga-line" d="M106 106h154" />
+      <rect className="ga-hot" x="106" y="116" width="76" height="18" rx="5" />
+      <rect className="ga-line" x="190" y="116" width="60" height="18" rx="5" />
+      <circle className="ga-hot" cx="62" cy="107" r="10" />
+      {tick(55, 107)}
+    </>
+  );
+}
+
+function Receipt() {
+  return (
+    <>
+      <path className="ga-line" d="M56 36V20h18M246 20h18v16M56 132v16h18M246 148h18v-16" />
+      <rect className="ga-card" x="96" y="24" width="128" height="120" rx="6" />
+      <path className="ga-text ga-text--strong" d="M114 48h56" />
+      <path className="ga-text" d="M114 68h90M114 84h72M114 100h82" />
+      <path className="ga-line" d="M74 92h172" />
+      <rect className="ga-hot" x="114" y="114" width="92" height="16" rx="4" />
+      <path className="ga-tick" d="M126 122h40" />
+    </>
+  );
+}
+
 const bySlug: Record<string, () => React.ReactNode> = {
   "how-to-price-change-orders": Tree,
+  "talk-through-a-quote": Mic,
+  "pace-job-assistant": Assist,
+  "scan-receipts-into-job-costs": Receipt,
   "client-communication-playbook": Thread,
   "change-order-template": Form,
   "quote-checklist": Ticks,

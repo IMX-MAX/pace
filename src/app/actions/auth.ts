@@ -1,7 +1,9 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { auth } from "@/lib/auth/server";
+import { syncContractor } from "@/server/email";
 import { requiredText } from "@/server/form";
 import { type ActionResult, attempt, UserError } from "@/server/result";
 
@@ -18,8 +20,10 @@ function credentials(form: FormData) {
 export async function signUp(_prev: ActionResult | null, form: FormData): Promise<ActionResult> {
   const result = await attempt("signUp", async () => {
     const name = requiredText(form, "name", { label: "your name", max: 80 });
-    const { error } = await auth.signUp.email({ ...credentials(form), name });
+    const creds = credentials(form);
+    const { data, error } = await auth.signUp.email({ ...creds, name });
     if (error) throw new UserError(error.message || "We couldn't create that account.");
+    after(() => syncContractor({ userId: data?.user?.id, email: creds.email, name, source: "sign_up", eventName: "account_created", contactProperties: { hasWorkspace: false } }));
   });
   if (result.ok) redirect("/onboarding");
   return result;

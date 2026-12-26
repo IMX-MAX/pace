@@ -57,7 +57,7 @@ const sections: LegalSection[] = [
           <li><b>Vercel</b> hosts the website and app.</li>
           <li><b>Neon</b> provides the database, sign-in and live messaging.</li>
           <li><b>Mistral AI</b> runs the assistant, voice quotes and receipt scans when you use them, and picks what goes on each job’s banner from its name, address and quote lines. It gets your question and the job details needed to answer it, your voice recording or the words you typed, or the receipt’s image or PDF. We don’t keep voice recordings.</li>
-          <li><b>Resend</b> delivers email, such as team invitations.</li>
+          <li><b>Loops</b> delivers email, including team invitations, client link updates, product updates and marketing campaigns.</li>
         </ul>
         <p>These providers may process information outside your province or country, where different laws apply. We may also disclose information when the law requires it, or as part of a sale or merger of the business.</p>
       </>

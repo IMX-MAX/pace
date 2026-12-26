@@ -1,14 +1,16 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
-import { and, desc, eq, gt, isNull } from "drizzle-orm";
+import { after } from "next/server";
+import { and, desc, eq, gt, inArray, isNull } from "drizzle-orm";
 import { getDb, schema } from "@/db";
+import { contractorAlertReady, sendContractorAlert } from "./email";
 
 const BURST_MS = 15 * 60 * 1000;
 
 type Project = { id: string; organizationId: string };
 
-/** Adds an item to the contractor's bell. Never throws: a missed notification shouldn't fail the client's action. */
-export async function notify(project: Project, kind: string, title: string, tab?: string, burstTitle?: (count: number) => string) {
+/** Adds an item to the contractor's bell and optionally emails owners/admins via Loops. Never throws: a missed notification shouldn't fail the client's action. */
+export async function notify(project: Project, kind: string, title: string, tab?: string, burstTitle?: (count: number) => string, opts: { email?: boolean } = {}) {
   try {
     const n = schema.notifications;
     const db = getDb();
@@ -27,13 +29,50 @@ export async function notify(project: Project, kind: string, title: string, tab?
         return;
       }
     }
+    const href = `/app/projects/${project.id}${tab ? `?tab=${tab}` : ""}`;
     await db.insert(schema.notifications).values({
       organizationId: project.organizationId,
       projectId: project.id,
       kind,
       title,
-      href: `/app/projects/${project.id}${tab ? `?tab=${tab}` : ""}`,
+      href,
     });
+    if (opts.email && contractorAlertReady()) {
+      after(async () => {
+        try {
+          const [[org], [proj], admins] = await Promise.all([
+            db.select({ name: schema.organizations.name, email: schema.organizations.email }).from(schema.organizations).where(eq(schema.organizations.id, project.organizationId)).limit(1),
+            db.select({ name: schema.projects.name }).from(schema.projects).where(eq(schema.projects.id, project.id)).limit(1),
+            db
+              .select({ name: schema.members.name, email: schema.members.email })
+              .from(schema.members)
+              .where(and(eq(schema.members.organizationId, project.organizationId), inArray(schema.members.role, ["owner", "admin"]))),
+          ]);
+          const seen = new Set<string>();
+          const targets = (admins.length ? admins : org?.email ? [{ name: org.name, email: org.email }] : []).filter((t) => {
+            const addr = t.email.trim().toLowerCase();
+            if (!addr || seen.has(addr)) return false;
+            seen.add(addr);
+            return true;
+          });
+          await Promise.allSettled(
+            targets.map((t) =>
+              sendContractorAlert({
+                to: t.email,
+                contractorName: t.name,
+                orgName: org?.name ?? "Your team",
+                projectName: proj?.name ?? "a job",
+                kind,
+                title,
+                href,
+              }),
+            ),
+          );
+        } catch (err) {
+          console.error("[notify] email failed", err);
+        }
+      });
+    }
     revalidatePath("/app", "layout");
   } catch (error) {
     console.error("[notify] failed", error);

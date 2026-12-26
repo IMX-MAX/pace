@@ -1,51 +1,347 @@
 import "server-only";
+import { siteUrl } from "@/lib/site-url";
+import { deleteContact, type LoopsMailingLists, type LoopsPropValue, loopsReady, sendEvent, sendTransactional, splitName, upsertContact } from "./loops";
 
-type Mail = { to: string | string[]; subject: string; html: string; text: string; replyTo?: string | null };
+export type PortalEmailKind =
+  | "quote_sent"
+  | "change_sent"
+  | "decision_requested"
+  | "selection_requested"
+  | "invoice_sent"
+  | "bill_sent"
+  | "portal_reminder";
 
-/** Sends through Resend when RESEND_API_KEY is set. Returns false (never throws) so callers can fall back to a copyable link. */
-export async function sendEmail(mail: Mail): Promise<boolean> {
-  const key = process.env.RESEND_API_KEY;
-  if (!key) return false;
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from: process.env.RESEND_FROM ?? "Pace <onboarding@resend.dev>",
-        to: Array.isArray(mail.to) ? mail.to : [mail.to],
-        subject: mail.subject,
-        html: mail.html,
-        text: mail.text,
-        ...(mail.replyTo ? { reply_to: mail.replyTo } : {}),
-      }),
-    });
-    if (!res.ok) console.error("[email] resend", res.status, await res.text().catch(() => ""));
-    return res.ok;
-  } catch (err) {
-    console.error("[email]", err);
-    return false;
+const env = (name: string) => process.env[name]?.trim() || undefined;
+
+const listFlag = (name: string): LoopsMailingLists | undefined => {
+  const id = env(name);
+  return id ? { [id]: true } : undefined;
+};
+
+/** Public origin for email links, falling back to NEXT_PUBLIC_SITE_URL / production domain. */
+export function appOrigin(): string {
+  return (env("APP_URL") ?? siteUrl()).replace(/\/+$/, "");
+}
+
+export function clientPortalUrl(token: string): string {
+  return `${appOrigin()}/p/${token}`;
+}
+
+const ROLE_LABEL: Record<string, string> = {
+  owner: "Owner",
+  admin: "Admin",
+  member: "Team member",
+  viewer: "Viewer",
+};
+
+const PORTAL_LABELS: Record<PortalEmailKind, { kindLabel: string; amountLabel: string; dueLabel: string }> = {
+  quote_sent: { kindLabel: "QUOTE READY", amountLabel: "Quote total", dueLabel: "Due" },
+  change_sent: { kindLabel: "CHANGE ORDER", amountLabel: "Price difference", dueLabel: "Due" },
+  decision_requested: { kindLabel: "DECISION NEEDED", amountLabel: "Amount", dueLabel: "Needed by" },
+  selection_requested: { kindLabel: "FINISH SELECTION", amountLabel: "Allowance", dueLabel: "Needed by" },
+  invoice_sent: { kindLabel: "INVOICE", amountLabel: "Amount due", dueLabel: "Due" },
+  bill_sent: { kindLabel: "FINAL BILL", amountLabel: "Final total", dueLabel: "Due" },
+  portal_reminder: { kindLabel: "PROJECT UPDATE", amountLabel: "Amount", dueLabel: "Due" },
+};
+
+const ALERT_LABEL: Record<string, string> = {
+  quote_approved: "QUOTE APPROVED",
+  change_approved: "CHANGE APPROVED",
+  change_declined: "CHANGE DECLINED",
+  decision_answered: "CLIENT DECISION",
+  message: "NEW MESSAGE",
+};
+
+function portalTemplateId(kind: PortalEmailKind): string | undefined {
+  switch (kind) {
+    case "quote_sent":
+      return env("LOOPS_TX_QUOTE_SENT_ID") ?? env("LOOPS_TX_PORTAL_UPDATE_ID");
+    case "change_sent":
+      return env("LOOPS_TX_CHANGE_SENT_ID") ?? env("LOOPS_TX_PORTAL_UPDATE_ID");
+    case "decision_requested":
+    case "selection_requested":
+      return env("LOOPS_TX_DECISION_REQUESTED_ID") ?? env("LOOPS_TX_PORTAL_UPDATE_ID");
+    case "invoice_sent":
+      return env("LOOPS_TX_INVOICE_SENT_ID") ?? env("LOOPS_TX_PORTAL_UPDATE_ID");
+    case "bill_sent":
+      return env("LOOPS_TX_BILL_SENT_ID") ?? env("LOOPS_TX_INVOICE_SENT_ID") ?? env("LOOPS_TX_PORTAL_UPDATE_ID");
+    case "portal_reminder":
+      return env("LOOPS_TX_PORTAL_REMINDER_ID") ?? env("LOOPS_TX_PORTAL_UPDATE_ID");
   }
 }
 
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+export const contractorAlertReady = () => loopsReady() && Boolean(env("LOOPS_TX_CONTRACTOR_ALERT_ID"));
 
-/** One simple, branded layout for every Pace email. */
-export function emailLayout({ heading, body, cta, href, from }: { heading: string; body: string; cta: string; href: string; from: string }) {
-  const html = `<!doctype html><html><body style="margin:0;background:#f2f2ef;font-family:Helvetica Neue,Helvetica,Arial,sans-serif;color:#191918">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
-<table role="presentation" width="100%" style="max-width:520px;background:#fcfcfa;border-radius:8px;border:1px solid #d2d2cd" cellpadding="0" cellspacing="0"><tr><td style="padding:28px">
-<div style="font-size:13px;color:#62625e;margin-bottom:12px">${esc(from)}</div>
-<h1 style="font-size:26px;line-height:1.15;letter-spacing:-0.04em;font-weight:500;margin:0 0 12px">${esc(heading)}</h1>
-<p style="font-size:15px;line-height:1.55;margin:0 0 22px;color:#454541">${esc(body)}</p>
-<a href="${esc(href)}" style="display:inline-block;background:#ff391a;color:#191918;text-decoration:none;font-size:15px;font-weight:500;padding:13px 20px;border-radius:6px">${esc(cta)}</a>
-<p style="font-size:12px;color:#62625e;margin:22px 0 0">Or paste this link into your browser:<br><span style="word-break:break-all">${esc(href)}</span></p>
-</td></tr></table>
-<div style="font-size:11px;color:#62625e;margin-top:14px">Sent with Pace</div>
-</td></tr></table></body></html>`;
-  return { html, text: `${heading}\n\n${body}\n\n${cta}: ${href}\n\n— ${from}` };
+/** Sends a team invitation email through Loops without adding the invitee to the marketing audience. */
+export async function sendTeamInvite({
+  to,
+  inviterName,
+  inviterEmail,
+  orgName,
+  role,
+  inviteUrl,
+}: {
+  to: string;
+  inviterName: string;
+  inviterEmail: string;
+  orgName: string;
+  role: string;
+  inviteUrl: string;
+}): Promise<boolean> {
+  return sendTransactional({
+    transactionalId: env("LOOPS_TX_TEAM_INVITE_ID"),
+    email: to,
+    addToAudience: false,
+    dataVariables: {
+      subject: `${inviterName} invited you to ${orgName} on Pace`,
+      inviterName,
+      inviterEmail,
+      replyTo: inviterEmail,
+      orgName,
+      role,
+      roleLabel: ROLE_LABEL[role] ?? role,
+      inviteUrl,
+    },
+  });
 }
 
-export function appOrigin(): string {
-  const url = process.env.APP_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : null);
-  return (url ?? "http://localhost:3000").replace(/\/$/, "");
+/** Sends a client portal update email through Loops. Homeowners are never added to the marketing audience. */
+export async function sendClientPortalEmail({
+  kind,
+  to,
+  clientName,
+  orgName,
+  replyTo,
+  projectName,
+  subject,
+  heading,
+  body,
+  ctaLabel,
+  token,
+  amount,
+  dueOn,
+  idempotencyKey,
+}: {
+  kind: PortalEmailKind;
+  to: string | null | undefined;
+  clientName: string;
+  orgName: string;
+  replyTo?: string | null;
+  projectName: string;
+  subject: string;
+  heading: string;
+  body: string;
+  ctaLabel: string;
+  token: string;
+  amount?: string;
+  dueOn?: string;
+  idempotencyKey?: string;
+}): Promise<boolean> {
+  const email = to?.trim();
+  if (!email) return false;
+  const labels = PORTAL_LABELS[kind];
+  return sendTransactional({
+    transactionalId: portalTemplateId(kind),
+    email,
+    addToAudience: false,
+    idempotencyKey,
+    dataVariables: {
+      kind,
+      kindLabel: labels.kindLabel,
+      amountLabel: labels.amountLabel,
+      dueLabel: labels.dueLabel,
+      subject,
+      heading,
+      body,
+      ctaLabel,
+      portalUrl: clientPortalUrl(token),
+      orgName,
+      projectName,
+      clientName,
+      clientFirst: clientName.trim().split(/\s+/)[0] || clientName,
+      replyTo: replyTo?.trim() ?? "",
+      amount: amount ?? "",
+      dueOn: dueOn ?? "",
+    },
+  });
+}
+
+/** Sends an internal activity alert to a contractor owner/admin via Loops. */
+export async function sendContractorAlert({
+  to,
+  contractorName,
+  orgName,
+  projectName,
+  kind,
+  title,
+  href,
+  idempotencyKey,
+}: {
+  to: string;
+  contractorName: string;
+  orgName: string;
+  projectName: string;
+  kind: string;
+  title: string;
+  href: string;
+  idempotencyKey?: string;
+}): Promise<boolean> {
+  const subject = title.toLowerCase().includes(projectName.toLowerCase()) ? title : `${title} · ${projectName}`;
+  return sendTransactional({
+    transactionalId: env("LOOPS_TX_CONTRACTOR_ALERT_ID"),
+    email: to,
+    addToAudience: false,
+    idempotencyKey,
+    dataVariables: {
+      subject,
+      contractorName,
+      contractorFirst: contractorName.trim().split(/\s+/)[0] || contractorName,
+      orgName,
+      projectName,
+      kind,
+      kindLabel: ALERT_LABEL[kind] ?? "PROJECT ACTIVITY",
+      title,
+      appUrl: `${appOrigin()}${href}`,
+    },
+  });
+}
+
+/** Syncs a marketing updates subscriber and fires `lead_subscribed` for Loops workflows. */
+export async function syncMarketingLead({ email, source }: { email: string; source: string }): Promise<boolean> {
+  return sendEvent({
+    email,
+    eventName: "lead_subscribed",
+    eventProperties: { source },
+    contactProperties: { source, userGroup: "lead" },
+    mailingLists: listFlag("LOOPS_LIST_UPDATES_ID"),
+  });
+}
+
+/** Syncs a demo request contact, triggers `demo_requested`, and optionally sends an internal alert. */
+export async function syncDemoRequest({
+  name,
+  email,
+  company,
+  crewSize,
+  message,
+}: {
+  name: string;
+  email: string;
+  company?: string | null;
+  crewSize?: string | null;
+  message?: string | null;
+}): Promise<boolean> {
+  const synced = await sendEvent({
+    email,
+    eventName: "demo_requested",
+    eventProperties: {
+      company: company ?? "",
+      crewSize: crewSize ?? "",
+      message: message ?? "",
+    },
+    contactProperties: {
+      ...splitName(name),
+      source: "demo",
+      userGroup: "demo",
+      company: company ?? undefined,
+      crewSize: crewSize ?? undefined,
+    },
+    mailingLists: listFlag("LOOPS_LIST_DEMO_ID"),
+  });
+  const notifyTx = env("LOOPS_TX_DEMO_ALERT_ID");
+  const notifyTo = env("LOOPS_INTERNAL_NOTIFY_EMAIL");
+  if (notifyTx && notifyTo) {
+    await sendTransactional({
+      transactionalId: notifyTx,
+      email: notifyTo,
+      addToAudience: false,
+      dataVariables: {
+        subject: `New Pace demo request from ${name}`,
+        name,
+        email,
+        replyTo: email,
+        company: company ?? "",
+        crewSize: crewSize ?? "",
+        message: message ?? "",
+      },
+    });
+  }
+  return synced;
+}
+
+/** Syncs a contractor contact to Loops and optionally fires a lifecycle event in the same call. */
+export async function syncContractor({
+  userId,
+  email,
+  name,
+  orgId,
+  company,
+  trade,
+  city,
+  role,
+  source,
+  eventName,
+  eventProperties,
+  contactProperties,
+}: {
+  userId?: string;
+  email: string;
+  name?: string;
+  orgId?: string;
+  company?: string;
+  trade?: string;
+  city?: string;
+  role?: string;
+  source?: string;
+  eventName?: string;
+  eventProperties?: Record<string, LoopsPropValue | undefined | null>;
+  contactProperties?: Record<string, LoopsPropValue | undefined | null>;
+}): Promise<boolean> {
+  const mailingLists = listFlag("LOOPS_LIST_CONTRACTORS_ID");
+  const names = splitName(name);
+  if (eventName) {
+    return sendEvent({
+      userId,
+      email,
+      eventName,
+      eventProperties,
+      contactProperties: {
+        ...names,
+        userGroup: "contractor",
+        source,
+        company,
+        trade,
+        city,
+        role,
+        orgId,
+        ...contactProperties,
+      },
+      mailingLists,
+    });
+  }
+  return upsertContact({
+    userId,
+    email,
+    ...names,
+    userGroup: "contractor",
+    source,
+    mailingLists,
+    properties: {
+      company,
+      trade,
+      city,
+      role,
+      orgId,
+      ...contactProperties,
+    },
+  });
+}
+
+/** Removes a contractor contact from Loops upon account deletion. */
+export async function removeContractor({ userId, email }: { userId?: string; email?: string }): Promise<boolean> {
+  const id = userId?.trim();
+  if (id) return deleteContact({ userId: id });
+  const addr = email?.trim();
+  if (addr) return deleteContact({ email: addr });
+  return false;
 }

@@ -3,8 +3,10 @@
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { TRADES } from "@/content/trades";
 import { getDb, schema } from "@/db";
+import { syncContractor } from "@/server/email";
 import { oneOf, requiredText, text } from "@/server/form";
 import { type ActionResult, attempt, UserError } from "@/server/result";
 import { refreshRecord } from "@/server/revalidate";
@@ -28,6 +30,8 @@ export async function createCompany(_prev: ActionResult | null, form: FormData):
     if (m.member) return;
     const company = requiredText(form, "company", { label: "your company name", max: 80 });
     const name = requiredText(form, "name", { label: "your name", max: 80 });
+    const trade = oneOf(form, "trade", TRADES, "your trade");
+    const city = text(form, "city", { label: "your city", max: 80 });
     const orgId = randomUUID();
     const db = getDb();
     await db.batch([
@@ -35,13 +39,28 @@ export async function createCompany(_prev: ActionResult | null, form: FormData):
         id: orgId,
         name: company,
         slug: `${slugify(company)}-${orgId.slice(0, 6)}`,
-        trade: oneOf(form, "trade", TRADES, "your trade"),
-        city: text(form, "city", { label: "your city", max: 80 }),
+        trade,
+        city,
         phone: text(form, "phone", { label: "your phone", max: 40 }),
         taxRateBps: taxBps(form),
       }),
       db.insert(schema.members).values({ organizationId: orgId, userId: m.user.id, name, email: m.user.email, role: "owner" }),
     ]);
+    after(() =>
+      syncContractor({
+        userId: m.user.id,
+        email: m.user.email.toLowerCase(),
+        name,
+        orgId,
+        company,
+        trade,
+        city: city ?? undefined,
+        role: "owner",
+        eventName: "workspace_created",
+        eventProperties: { company, trade },
+        contactProperties: { hasWorkspace: true },
+      }),
+    );
   });
   if (result.ok) redirect("/onboarding/job");
   return result;

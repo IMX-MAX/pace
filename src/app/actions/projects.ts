@@ -15,6 +15,7 @@ import { after } from "next/server";
 import { composeArt } from "@/server/ai/art";
 import { aiReady } from "@/server/ai/mistral";
 import { checkAllowance } from "@/server/ai/usage";
+import { sendClientPortalEmail, syncContractor } from "@/server/email";
 import { refreshRecord } from "@/server/revalidate";
 import { memberForAction, projectForAction } from "@/server/session";
 
@@ -52,7 +53,7 @@ export async function createProject(_prev: ActionResult | null, form: FormData):
 /** The same, for callers that move to the quote themselves. */
 export async function startJob(form: FormData): Promise<ActionResult<{ id: string }>> {
   return attempt("startJob", async () => {
-    const { org } = await memberForAction();
+    const { org, member } = await memberForAction();
     const existingClientId = text(form, "clientId", { label: "the client", max: 36 });
     const name = requiredText(form, "name", { label: "a job name", max: 80 });
     const startsOn = day(form, "startsOn", { label: "a start date" });
@@ -120,6 +121,19 @@ export async function startJob(form: FormData): Promise<ActionResult<{ id: strin
     // Drawn after the answer goes back, so making a job is never slower for it.
     const made = { id: projectId, name, address: text(form, "address", { label: "the address", max: 160 }) };
     if (aiReady()) after(() => drawNewJob(org.id, made));
+    after(() =>
+      syncContractor({
+        userId: member.userId,
+        email: member.email,
+        name: member.name,
+        orgId: org.id,
+        company: org.name,
+        role: member.role,
+        eventName: "job_created",
+        eventProperties: { jobName: name },
+        contactProperties: { hasCreatedJob: true },
+      }),
+    );
     refreshRecord();
     return { id: projectId };
   });
@@ -180,4 +194,59 @@ export async function deleteProjects(ids: string | string[]): Promise<ActionResu
     },
     list.length > 1 ? `Deleted ${list.length} jobs` : "Job deleted",
   );
+}
+
+/** Emails the project's client link (or a quote/change reminder) via Loops without adding the client to marketing lists. */
+export async function emailClientLink(projectId: string, reason: "link" | "quote" | "change" = "link"): Promise<ActionResult<{ emailed: boolean; token: string }>> {
+  let clientFirst = "the client";
+  let hasEmail = false;
+  const result = await attempt("emailClientLink", async () => {
+    const { project, org, member } = await projectForAction(projectId);
+    const [client] = project.clientId
+      ? await getDb().select({ name: schema.clients.name, email: schema.clients.email }).from(schema.clients).where(eq(schema.clients.id, project.clientId)).limit(1)
+      : [];
+    clientFirst = client?.name.trim().split(/\s+/)[0] || "the client";
+    hasEmail = Boolean(client?.email?.trim());
+    const copy =
+      reason === "quote"
+        ? {
+            subject: `Reminder: quote for ${project.name} from ${org.name}`,
+            heading: `Your quote for ${project.name} is waiting`,
+            body: `${org.name} sent a quick reminder to review and approve the quote on your project link.`,
+            ctaLabel: "Review quote",
+          }
+        : reason === "change"
+          ? {
+              subject: `Reminder: change order for ${project.name} from ${org.name}`,
+              heading: `A change order for ${project.name} is waiting`,
+              body: `${org.name} sent a quick reminder to review the pending change order on your project link.`,
+              ctaLabel: "Review change",
+            }
+          : {
+              subject: `Your project link for ${project.name} (${org.name})`,
+              heading: `Open your ${project.name} project link`,
+              body: `${org.name} shared your private project link for ${project.name}. No account needed. See the quote, schedule, photos, and updates in one place.`,
+              ctaLabel: "Open project link",
+            };
+    const emailed = client?.email
+      ? await sendClientPortalEmail({
+          kind: "portal_reminder",
+          to: client.email,
+          clientName: client.name,
+          orgName: org.name,
+          replyTo: org.email ?? member.email,
+          projectName: project.name,
+          ...copy,
+          token: project.clientLinkToken,
+        })
+      : false;
+    return { emailed, token: project.clientLinkToken };
+  });
+  if (!result.ok) return result;
+  const message = result.data.emailed
+    ? `${reason === "link" ? "Client link" : "Reminder"} emailed to ${clientFirst}`
+    : !hasEmail
+      ? `No email on file for ${clientFirst}. Link copied instead.`
+      : `Link copied. Send it to ${clientFirst}${reason === "link" ? "" : " as a reminder"}`;
+  return { ...result, message };
 }

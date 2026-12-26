@@ -96,7 +96,7 @@ export function QuoteEditor({ ai, quote, projectId, clientFirst, token }: Props)
           return;
         }
         setSave("saved");
-        toast(`Quote sent. ${clientFirst} can open it from their link`);
+        toast(r.data.emailed ? `Quote emailed to ${clientFirst}` : `Quote sent. ${clientFirst} can open it from their link`);
         router.push(`/app/projects/${projectId}`);
       } catch {
         setError("We couldn't send the quote. Check your connection and try again.");

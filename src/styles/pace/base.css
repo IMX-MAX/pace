@@ -143,7 +143,21 @@ svg.ti { flex-shrink: 0; display: block; }
   .chat-btn__badge,
   .datepick__day[data-today]::after,
   .icon-btn,
-  .send {
+  .send,
+  .action,
+  .mast__go,
+  .btn,
+  .btn-signal,
+  .btn-quiet,
+  .squish,
+  .tpill,
+  .capsule,
+  .starter__go,
+  .toggle,
+  .toggle button,
+  .segmented,
+  .segmented__thumb,
+  .segmented :is(button, a) {
     corner-shape: round;
   }
 }

@@ -1,0 +1,63 @@
+<Style
+  backgroundColor="#F2F2EF"
+  backgroundXPadding="16"
+  backgroundYPadding="32"
+  bodyColor="#FCFCFA"
+  bodyXPadding="32"
+  bodyYPadding="32"
+  bodyFontFamily="Inter"
+  bodyFontCategory="sans-serif"
+  borderColor="#D2D2CD"
+  borderWidth="1"
+  borderRadius="8"
+  buttonBodyColor="#FF391A"
+  buttonTextColor="#191918"
+  buttonBorderRadius="6"
+  buttonBodyXPadding="22"
+  buttonBodyYPadding="13"
+  buttonTextFontSize="15"
+  buttonTextFormat="1"
+  dividerColor="#D2D2CD"
+  dividerBorderWidth="1"
+  textBaseColor="#191918"
+  textBaseFontSize="15"
+  textBaseLineHeight="155"
+  textLinkColor="#191918"
+  heading1Color="#191918"
+  heading1FontSize="26"
+  heading1LineHeight="118"
+  heading2Color="#191918"
+  heading2FontSize="18"
+  heading2LineHeight="130"
+  heading3Color="#62625E"
+  heading3FontSize="12"
+  heading3LineHeight="140"
+/>
+{{BANNER_PACE_LIGHT}}
+<Paragraph fontSize="11" lineHeight="140" paddingBottom="6"><Code textColor="#62625E">+  TEAM INVITATION  +</Code></Paragraph>
+<H1 fontSize="26" lineHeight="118" paddingBottom="12">Join {data.orgName} on Pace</H1>
+<Paragraph fontSize="15" lineHeight="155" paddingBottom="18"><Text textColor="#454541">{data.inviterName} invited you to join {data.orgName}&apos;s workspace. You&apos;ll share the same jobs, quotes, schedule, change orders, and client messages as the rest of the crew.</Text></Paragraph>
+<Section blockColor="#F2F2EF" blockBorderRadius="6" blockBorderWidth="1" blockBorderColor="#D2D2CD" paddingTop="14" paddingBottom="14" paddingLeft="16" paddingRight="16">
+  <Columns gap="16" widths="34,33,33" verticalAlignment="top" stackOnMobile="true">
+    <ColumnItem>
+      <Paragraph fontSize="11" lineHeight="140" paddingBottom="4"><Code textColor="#62625E">WORKSPACE</Code></Paragraph>
+      <Paragraph fontSize="14" lineHeight="140"><Strong textColor="#191918">{data.orgName}</Strong></Paragraph>
+    </ColumnItem>
+    <ColumnItem>
+      <Paragraph fontSize="11" lineHeight="140" paddingBottom="4"><Code textColor="#62625E">ROLE</Code></Paragraph>
+      <Paragraph fontSize="14" lineHeight="140"><Strong textColor="#191918">{data.roleLabel}</Strong></Paragraph>
+    </ColumnItem>
+    <ColumnItem>
+      <Paragraph fontSize="11" lineHeight="140" paddingBottom="4"><Code textColor="#62625E">INVITED BY</Code></Paragraph>
+      <Paragraph fontSize="14" lineHeight="140"><Strong textColor="#191918">{data.inviterName}</Strong></Paragraph>
+    </ColumnItem>
+  </Columns>
+</Section>
+<Button href="{data.inviteUrl}" align="left" paddingTop="20" paddingBottom="16">Accept invitation</Button>
+<Paragraph fontSize="13" lineHeight="150" paddingBottom="20"><Text textColor="#62625E">This invitation expires in 14 days. Reply directly to this email if you have a question for {data.inviterName}.</Text></Paragraph>
+<Paragraph fontSize="11" lineHeight="140" paddingBottom="8"><Code textColor="#62625E">+  INSIDE PACE  +</Code></Paragraph>
+{{SHOT_WORKSPACE}}
+<Paragraph fontSize="13" lineHeight="150" paddingBottom="18"><Text textColor="#62625E">A peek at the shared job workspace your crew uses on every renovation.</Text></Paragraph>
+<Divider color="#D2D2CD" borderWidth="1" paddingBottom="14" />
+<Paragraph fontSize="12" lineHeight="155" paddingBottom="12"><Text textColor="#62625E">Or open this link in your browser:</Text><Br /><Link href="{data.inviteUrl}">{data.inviteUrl}</Link></Paragraph>
+<Paragraph fontSize="11" lineHeight="140"><Code textColor="#62625E">+  SENT WITH PACE  ·  EVERY JOB, ON RECORD.  +</Code></Paragraph>

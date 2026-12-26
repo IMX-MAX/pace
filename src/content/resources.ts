@@ -1,4 +1,4 @@
-export type ResourceKind = "guide" | "template" | "checklist";
+export type ResourceKind = "guide" | "ai" | "template" | "checklist";
 
 /** One piece of an article, in reading order. */
 export type Block = { h?: string; p?: string; list?: string[] };
@@ -12,7 +12,7 @@ export type Resource = {
   body: Block[];
 };
 
-export const kindLabel: Record<ResourceKind, string> = { guide: "Guide", template: "Template", checklist: "Checklist" };
+export const kindLabel: Record<ResourceKind, string> = { guide: "Guide", ai: "AI tools", template: "Template", checklist: "Checklist" };
 
 export const resources: Resource[] = [
   {
@@ -29,6 +29,54 @@ export const resources: Resource[] = [
       { p: "Two extra outlets might only cost $420, but if they move the electrical inspection they also move the finish date. Say so up front: \u201c+1 day\u201d is easier to accept before work starts than after." },
       { h: "Get approval before you start" },
       { p: "A text that says \u201csounds good\u201d isn't an approval. Send the change through the project so the approval is tied to the job, timestamped, and shows up on the final bill." },
+    ],
+  },
+  {
+    slug: "talk-through-a-quote",
+    kind: "ai",
+    title: "Turn a site walkthrough into a quote by talking",
+    summary: "Speak or paste rough notes from your walkthrough and get clean, client-ready quote lines in seconds.",
+    minutes: 4,
+    body: [
+      { p: "Nobody wants to spend an hour retyping kitchen measurements at the kitchen table after a ten-hour day. With talk quotes in Pace, you record a quick walkthrough on your phone or paste rough notes, and Pace builds the draft quote lines for you." },
+      { h: "What Pace handles automatically" },
+      { list: ["Fixes trade words the microphone misses, like \u201cdemo\u201d instead of \u201cmemo\u201d and \u201cpot lights\u201d instead of \u201cspotlights\u201d", "Does the unit math: \u201csix pot lights at 150 each\u201d becomes qty 6 at $150; \u201csix for 900\u201d divides down to $150 each", "Uses plain units your client understands: sq ft, lf, ft, hr, day, sheet, or simple counts", "Rewrites shorthand into clean descriptions a homeowner can actually read"] },
+      { h: "What it will never do" },
+      { p: "Pace never invents extra work and never guesses a price. If you forget to mention a price during the walkthrough, that line stays blank for you to fill in before you send it. Your audio recording is never stored once the quote lines are written out." },
+      { h: "What to say on site" },
+      { list: ["Name the room or section, then walk the items in order", "Say the quantity and either the unit price or the lump sum", "Call out disposal, permits, and allowances right after the room", "Check the draft lines, fill in any missing prices, and hit send when you're ready"] },
+    ],
+  },
+  {
+    slug: "pace-job-assistant",
+    kind: "ai",
+    title: "Using the Pace assistant without losing control of the job",
+    summary: "Ask plain questions across your jobs or draft change orders, logs, and schedules that wait for your approval.",
+    minutes: 4,
+    body: [
+      { p: "The Pace assistant reads your live workspace so you don't have to dig through five tabs to check what's blocked or what's overdue. You can ask it questions from anywhere in the app, or open it inside a single job." },
+      { h: "Questions worth asking" },
+      { list: ["Across all jobs: \u201cWhat needs me today?\u201d, \u201cWhich clients owe me an answer?\u201d, or \u201cWhich invoices are overdue?\u201d", "Inside one job: \u201cWhat's holding this job up?\u201d or \u201cWrite today's log from my notes\u201d", "Estimating: \u201cDraft a quote for a new job\u201d with the client name and scope"] },
+      { h: "What it can draft for you" },
+      { list: ["Change orders with price difference and schedule impact", "Draft quote lines or a brand-new job with its starter quote", "Daily logs, to-dos, and punch list items", "Schedule shifts, new phases, phase status updates, and job status changes", "Client messages written in your voice"] },
+      { h: "Nothing runs until you approve it" },
+      { p: "The assistant never sends anything to a client or edits a job behind your back. Every proposed action appears as a review card showing exactly what will change and whether the client will see it. Tap approve to run it, or decline and keep going." },
+    ],
+  },
+  {
+    slug: "scan-receipts-into-job-costs",
+    kind: "ai",
+    title: "Snap a receipt to track job costs in ten seconds",
+    summary: "Upload a photo or supplier PDF and Pace reads the vendor, date, items, and tax straight into private job costs.",
+    minutes: 3,
+    body: [
+      { p: "Paper receipts disappear in the truck. With receipt scanning inside Add Cost, you can take a photo from your phone or drop in a supplier PDF right when you leave the counter." },
+      { h: "What gets pulled in" },
+      { list: ["Vendor name and purchase date", "Every line item with quantity and price", "Subtotal, tax, and total", "The scanned photo or PDF attached to the job for your books"] },
+      { h: "Tie spend to your quote sections" },
+      { p: "Assign the receipt to the matching quote section so your budget-vs-actual view and projected margin stay honest while the job is still running, not three weeks after closeout." },
+      { h: "Always kept private" },
+      { p: "Every receipt, line item, and margin stays inside your private back office. Homeowners never see supplier prices, scanned receipts, or profit numbers on their client link." },
     ],
   },
   {
