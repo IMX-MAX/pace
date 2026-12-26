@@ -82,14 +82,15 @@
 .icon-btn svg { width: 16px; height: 16px; }
 .icon-btn--square { border-radius: var(--radius); }
 
-/* -- Input (ui/input.tsx): ring, not border; ring thickens on focus ------- */
+/* -- Input (ui/input.tsx): a hairline that stays the same on focus ------- */
 .input {
   height: 36px; width: 100%; min-width: 0; padding: 0 12px;
   border: 0; border-radius: var(--radius); background: transparent; font-size: 14px;
   box-shadow: 0 0 0 1px var(--border); outline: none; transition: box-shadow var(--dur-hover);
 }
 .input::placeholder { color: var(--muted-foreground); }
-.input:focus-visible { box-shadow: 0 0 0 2px var(--ring); }
+/* Pickers have no text cursor, so a tint shows the one the keyboard is on. */
+:is(button, select).input:focus-visible { background-color: var(--accent); }
 .input[aria-invalid="true"] { box-shadow: 0 0 0 1px var(--destructive), 0 0 0 4px color-mix(in oklch, var(--destructive) 20%, transparent); }
 
 /* -- Well: the recess for things sunk INTO the surface ------------------- */
@@ -116,7 +117,6 @@
   padding: 8px; transition: box-shadow var(--dur-hover);
 }
 .composer--floating { background: var(--well-translucent); backdrop-filter: blur(var(--blur-well)) saturate(160%); -webkit-backdrop-filter: blur(var(--blur-well)) saturate(160%); }
-.composer:focus-within { box-shadow: 0 0 0 1px var(--border); }
 .composer textarea {
   display: block; width: 100%; min-height: 48px; resize: none; border: 0; outline: none; background: transparent;
   padding: 6px; font-size: 15px; line-height: 24px; caret-color: var(--foreground);

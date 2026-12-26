@@ -28,6 +28,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 button { -webkit-tap-highlight-color: transparent; }
 ::selection { background: color-mix(in oklch, var(--primary) 22%, transparent); }
 :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: var(--radius); }
+/* Fields you type in never get a ring: the text cursor already shows where you are. */
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="submit"], [type="button"]), textarea, [contenteditable]):focus-visible { outline: none; border-radius: revert-layer; }
 svg.ti { flex-shrink: 0; display: block; }
 .num { font-variant-numeric: tabular-nums; }
 .mono { font-family: var(--font-mono); }

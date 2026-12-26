@@ -75,7 +75,7 @@ tr:hover .grid__no > span, tr[data-selected] .grid__no > span, .sel-area[data-se
 .dgrid .grid__edit:hover, .dgrid .datepick__btn:hover, .dgrid .datepick__btn[aria-expanded="true"] { box-shadow: inset 0 0 0 1px var(--muted-foreground); }
 .grid__edit[data-blank] { color: transparent; }
 tr:hover .grid__edit[data-blank], .grid__edit[data-blank]:focus-visible { color: var(--muted-foreground); }
-.dgrid .grid__input { outline: 0; background: var(--background); box-shadow: inset 0 0 0 2px var(--foreground); }
+.dgrid .grid__input { outline: 0; background: var(--accent); }
 .dgrid .datepick__btn { cursor: pointer; }
 .dgrid .datepick__btn .ti { display: none; }
 .grid__pick { padding: 0; border: 0; border-radius: 5px; background: none; font: inherit; cursor: pointer; }
@@ -198,8 +198,6 @@ a.dash-row:hover, .jobrow:hover { background: color-mix(in srgb, var(--card), va
 .dialog__mark[data-tone="good"] { background: #ff391a; color: #191918; }
 .dialog__mark[data-tone="danger"] { background: color-mix(in srgb, var(--destructive) 13%, var(--card)); color: var(--destructive); }
 :is(.dialog, .side-panel, .sb-sheet) .field__label { font-size: 13px; }
-/* One ink line marks the field you're in, not a second frame around it. */
-:is(.app, .dialog, .side-panel, .sb-sheet) .input:focus-visible { box-shadow: inset 0 0 0 1px var(--foreground); outline: 0; border-color: var(--foreground); }
 .qadd.dialog { padding: 0 16px 12px; }
 .qadd .qadd__head { margin: 0 -16px; padding: 12px 12px 12px 16px; border-bottom: 1px solid var(--border); }
 .qadd .dialog__footer { margin: 4px -16px -12px; }

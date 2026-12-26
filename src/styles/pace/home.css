@@ -643,7 +643,6 @@ html.dark[data-stage="ink"] .landing .mast:not([data-open]) { --mast-bg: #10100f
 .landing .close nav a:hover { color: var(--mk-ink); text-decoration: underline; text-underline-offset: 4px; }
 .landing .close__news p { margin: 0 0 14px; padding-top: 5px; font-size: 16px; letter-spacing: -0.02em; color: var(--mk-graphite); }
 .landing .close__form { display: flex; border-radius: 6px; background: var(--mk-chalk); box-shadow: inset 0 0 0 1px var(--mk-mortar); }
-.landing .close__form:focus-within { box-shadow: inset 0 0 0 2px var(--mk-ink); }
 .landing .close__form input { flex: 1; min-width: 0; height: 48px; padding: 0 14px; border: 0; outline: 0; background: none; color: inherit; font: 400 16px/1.2 var(--mk-sans); letter-spacing: -0.02em; }
 .landing .close__form input::placeholder { color: var(--mk-graphite); }
 .landing .close__form button { padding: 0 16px; border: 0; background: none; color: inherit; font: 500 15px/1 var(--mk-sans); letter-spacing: -0.02em; white-space: nowrap; cursor: pointer; }

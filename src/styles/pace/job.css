@@ -80,7 +80,6 @@ a.facts__cell:hover { background: var(--background); }
 .ticks__add > span { display: grid; place-items: center; width: 20px; height: 20px; }
 .ticks__add:hover { background: var(--accent); color: var(--foreground); }
 .tick-form { flex: 1; min-width: 0; display: grid; gap: 8px; margin: 4px 0; padding: 10px; border-radius: 10px; background: var(--surface); box-shadow: 0 0 0 1px var(--border-strong, var(--border)); }
-.tick-form:focus-within { box-shadow: 0 0 0 1px color-mix(in srgb, var(--foreground) 45%, transparent); }
 .tick-form__title { width: 100%; height: 30px; padding: 0 4px; border: 0; background: none; outline: none; color: var(--foreground); font: inherit; font-size: 15px; letter-spacing: -0.015em; }
 .tick-form__title::placeholder { color: var(--muted-foreground); }
 .tick-form__row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
@@ -109,7 +108,6 @@ a.facts__cell:hover { background: var(--background); }
 .daylog__write { display: grid; padding: 18px 20px 0; }
 .daylog__write textarea { width: 100%; min-height: 220px; margin-top: 10px; padding: 0; border: 0; background: none; outline: none; resize: none; field-sizing: content; color: var(--foreground); font: inherit; font-size: 17px; line-height: 1.55; letter-spacing: -0.015em; }
 .daylog__write textarea::placeholder { color: var(--muted-foreground); opacity: 0.75; }
-.daylog__main > .card:focus-within { box-shadow: 0 0 0 1px color-mix(in srgb, var(--foreground) 40%, transparent); }
 .daylog__count { padding: 4px 20px 14px; font-size: 12.5px; color: var(--muted-foreground); }
 .daylog__count[data-near] { color: var(--destructive); }
 .daylog__delay, .daylog__shots { display: grid; gap: 12px; padding: 16px 20px; }
