@@ -6,11 +6,20 @@ import { SidePanel } from "@/components/ui/side-panel";
 import { IconMicrophone, IconSquare, IconX } from "@/lib/icons";
 import { cents, parseCents } from "@/lib/money";
 import { type SpokenLine, spokenLines } from "@/lib/spoken-lines";
+import type { ActionResult } from "@/server/result";
 
 const EXAMPLE = "Demo the kitchen for 1800, six pot lights at 150 each, 58 square feet of backsplash tile at 22 a foot, paint the walls for 900";
 const BARS = 32;
-/** Flip when the speech model is connected. */
-const CONNECTED = false;
+const LONGEST = 240;
+
+type Written = { said: string; lines: SpokenLine[] };
+async function ask(form: FormData): Promise<ActionResult<Written>> {
+  try {
+    return (await (await fetch("/api/voice", { method: "POST", body: form })).json()) as ActionResult<Written>;
+  } catch {
+    return { ok: false, error: "We couldn't reach Pace. Check your connection and try again." };
+  }
+}
 
 /* -- The offer above a draft quote, until it's skipped ------------------------------ */
 
@@ -36,7 +45,7 @@ export function TalkOffer({ onStart }: { onStart: () => void }) {
   );
 }
 
-/* -- Microphone level, measured on this device ------------------------------------------- */
+/* -- Microphone: its level, and a small recording ------------------------------------------- */
 
 function useMic() {
   const [state, setState] = useState<"idle" | "on" | "denied">("idle");
@@ -44,16 +53,28 @@ function useMic() {
   const [seconds, setSeconds] = useState(0);
   const close = useRef<(() => void) | null>(null);
   const run = useRef(0);
+  const tape = useRef<{ rec: MediaRecorder; parts: Blob[] } | null>(null);
 
+  /** Stops listening and hands back what was recorded. */
+  const finish = () =>
+    new Promise<Blob | null>((done) => {
+      const t = tape.current;
+      if (!t || t.rec.state === "inactive") return (stop(), done(null));
+      t.rec.onstop = () => (stop(), done(new Blob(t.parts, { type: t.rec.mimeType })));
+      t.rec.stop();
+    });
+
+  /** Stops listening and throws the recording away. */
   const stop = () => {
     run.current++;
+    tape.current = null;
     close.current?.();
     close.current = null;
     setState((s) => (s === "on" ? "idle" : s));
     setLevels(Array(BARS).fill(0));
   };
 
-  async function start() {
+  async function start(onLimit: () => void) {
     const mine = ++run.current;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -62,13 +83,23 @@ function useMic() {
       const meter = audio.createAnalyser();
       meter.fftSize = 512;
       audio.createMediaStreamSource(stream).connect(meter);
+      const rec = new MediaRecorder(stream, { audioBitsPerSecond: 32_000 });
+      const parts: Blob[] = [];
+      rec.ondataavailable = (e) => e.data.size && parts.push(e.data);
+      rec.start();
+      tape.current = { rec, parts };
       const data = new Uint8Array(meter.fftSize);
       const began = Date.now();
       const tick = window.setInterval(() => {
         meter.getByteTimeDomainData(data);
         const loud = Math.min(1, Math.sqrt(data.reduce((a, v) => a + (v - 128) ** 2, 0) / data.length) / 34);
         setLevels((l) => [...l.slice(1), loud]);
-        setSeconds(Math.floor((Date.now() - began) / 1000));
+        const now = Math.floor((Date.now() - began) / 1000);
+        setSeconds(now);
+        if (now >= LONGEST) {
+          window.clearInterval(tick);
+          onLimit();
+        }
       }, 80);
       close.current = () => {
         window.clearInterval(tick);
@@ -86,25 +117,28 @@ function useMic() {
     run.current++;
     close.current?.();
   }, []);
-  return { state, levels, seconds, start, stop };
+  return { state, levels, seconds, start, stop, finish };
 }
 
 /* -- The panel: say or type it, check the lines, add them --------------------------------- */
 
 type Row = SpokenLine & { key: number };
-type Props = { open: boolean; onClose: () => void; sections: { key: string; title: string }[]; onAdd: (section: string, lines: SpokenLine[]) => void };
+type Props = { open: boolean; connected: boolean; onClose: () => void; sections: { key: string; title: string }[]; onAdd: (section: string, lines: SpokenLine[]) => void };
 let seq = 0;
 
-export function TalkPanel({ open, onClose, sections, onAdd }: Props) {
+export function TalkPanel({ open, connected, onClose, sections, onAdd }: Props) {
   const mic = useMic();
   const [text, setText] = useState("");
   const [rows, setRows] = useState<Row[] | null>(null);
   const [section, setSection] = useState("");
   const [note, setNote] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const asked = useRef(0);
   const [was, setWas] = useState(open);
   if (open !== was) {
     setWas(open);
     if (open) {
+      setBusy(false);
       setText("");
       setRows(null);
       setNote(null);
@@ -115,17 +149,43 @@ export function TalkPanel({ open, onClose, sections, onAdd }: Props) {
   const running = mic.state === "on";
   useEffect(() => {
     if (!open && running) stop();
+    if (!open) asked.current++;
   }, [open, running, stop]);
 
   const set = (key: number, patch: Partial<SpokenLine>) => setRows((r) => r!.map((x) => (x.key === key ? { ...x, ...patch } : x)));
   const ready = (rows ?? []).filter((r) => r.description.trim());
   const total = ready.reduce((a, r) => a + Math.round((Number(r.quantity) || 0) * (parseCents(r.price) ?? 0)), 0);
 
-  function write(from: string) {
-    const lines = spokenLines(from);
+  function show(lines: SpokenLine[]) {
     if (!lines.length) return setNote("Say or type at least one item, like \"six pot lights at 150 each\".");
     setNote(null);
     setRows(lines.map((l) => ({ ...l, key: ++seq })));
+  }
+
+  async function write(field: "audio" | "text", from: Blob | string) {
+    const mine = ++asked.current;
+    setNote(null);
+    setBusy(true);
+    const form = new FormData();
+    form.set(field, from);
+    const r = await ask(form);
+    if (mine !== asked.current) return;
+    setBusy(false);
+    if (r.ok) {
+      setText(r.data.said);
+      return show(r.data.lines);
+    }
+    // Typed words can still be split up by the plain rules when the model doesn't answer.
+    const plain = typeof from === "string" ? spokenLines(from) : [];
+    if (plain.length) show(plain);
+    else setNote(r.error);
+  }
+
+  async function stopTalking() {
+    const heard = await mic.finish();
+    if (!connected) return setNote("That worked, but speech isn't connected yet, so nothing was written down. The recording wasn't kept.");
+    if (heard?.size) void write("audio", heard);
+    else setNote("We didn't catch anything. Try again, a little closer to the mic.");
   }
 
   return (
@@ -147,7 +207,7 @@ export function TalkPanel({ open, onClose, sections, onAdd }: Props) {
         ) : (
           <>
             <button type="button" className="btn btn--ghost" style={{ marginRight: "auto" }} onClick={onClose}>Skip</button>
-            <button type="button" className="btn btn--primary" disabled={!text.trim() || running} onClick={() => write(text)}>Write the lines</button>
+            <button type="button" className="btn btn--primary" disabled={!text.trim() || running || busy} onClick={() => (connected ? void write("text", text) : show(spokenLines(text)))}>{busy ? "Writing…" : "Write the lines"}</button>
           </>
         )
       }
@@ -173,13 +233,13 @@ export function TalkPanel({ open, onClose, sections, onAdd }: Props) {
         </div>
       ) : (
         <div className="talk">
-          <div className="talk__stage" data-on={running ? "" : undefined}>
+          <div className="talk__stage" data-on={running ? "" : undefined} data-busy={busy ? "" : undefined}>
             <div className="talk__bars" aria-hidden>{mic.levels.map((l, i) => <i key={i} style={{ height: `${6 + l * 94}%` }} />)}</div>
-            <button type="button" className="talk__mic" data-autofocus aria-label={running ? "Stop" : "Start talking"} onClick={() => (running ? (mic.stop(), !CONNECTED && setNote("That worked, but speech isn't connected yet, so nothing was written down. The recording wasn't kept.")) : (setNote(null), void mic.start()))}>
+            <button type="button" className="talk__mic" data-autofocus disabled={busy} aria-label={running ? "Stop and write the lines" : "Start talking"} onClick={() => (running ? void stopTalking() : (setNote(null), void mic.start(() => void stopTalking())))}>
               {running ? <IconSquare className="ti" size={22} aria-hidden /> : <IconMicrophone className="ti" size={26} aria-hidden />}
             </button>
-            <span role="status">{running ? `Listening ${Math.floor(mic.seconds / 60)}:${String(mic.seconds % 60).padStart(2, "0")}` : "Tap to talk"}</span>
-            {!CONNECTED && <small>Preview: this tests your mic, but speech isn&apos;t turned into text yet. Type below, or use your keyboard&apos;s mic.</small>}
+            <span role="status">{running ? `Listening ${Math.floor(mic.seconds / 60)}:${String(mic.seconds % 60).padStart(2, "0")}` : busy ? "Writing the lines…" : "Tap to talk"}</span>
+            {connected ? <small>Up to {LONGEST / 60} minutes at a time. The recording isn&apos;t kept.</small> : <small>Preview: this tests your mic, but speech isn&apos;t turned into text yet. Type below, or use your keyboard&apos;s mic.</small>}
           </div>
           {mic.state === "denied" && <div className="notice" role="alert">Pace can&apos;t use your microphone. Allow it in your browser, or type below.</div>}
           {note && <div className="notice" role="status">{note}</div>}

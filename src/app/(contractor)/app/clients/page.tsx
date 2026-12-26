@@ -13,7 +13,8 @@ export default async function ClientsPage() {
   return (
     <ClientList
       clients={clients.map((c) => {
-        const theirs = jobs.filter((j) => j.project.clientId === c.id && j.project.status !== "complete");
+        const all = jobs.filter((j) => j.project.clientId === c.id);
+        const theirs = all.filter((j) => j.project.status !== "complete");
         return {
           id: c.id,
           name: c.name,
@@ -21,7 +22,7 @@ export default async function ClientsPage() {
           phone: c.phone,
           since: dayInZone(c.createdAt),
           jobs: Number(c.jobs),
-          open: theirs.length > 0,
+          work: all.map((j) => ({ id: j.project.id, name: j.project.name, status: j.project.status })),
           waiting: theirs.reduce((a, j) => a + j.waitingOnClient, 0),
           openCents: theirs.reduce((a, j) => a + (j.quote?.total ?? 0), 0),
         };

@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { QuoteEditor } from "@/components/app/quote-editor/quote-editor";
 import { QuoteBadge } from "@/components/app/status-badge";
 import { Page, Topbar } from "@/components/app/topbar";
+import { aiReady } from "@/server/ai/mistral";
 import { loadSharedRecord, projectInOrg } from "@/server/queries/project";
 import { requireMember } from "@/server/session";
 
@@ -32,7 +33,7 @@ export default async function QuotePage({ params }: { params: Promise<{ id: stri
             <p>For {r.client?.name}{r.project.address ? ` · ${r.project.address}` : ""}. Saves as you type; {first} sees it once you send.</p>
           </div>
         </header>
-        <QuoteEditor quote={r.quote} projectId={id} clientFirst={first} token={r.project.clientLinkToken} />
+        <QuoteEditor ai={aiReady()} quote={r.quote} projectId={id} clientFirst={first} token={r.project.clientLinkToken} />
       </Page>
     </>
   );

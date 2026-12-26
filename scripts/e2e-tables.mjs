@@ -77,7 +77,7 @@ try {
 
   await page.click(".grid__th:has-text('Client') >> nth=0");
   await lists(["Zoe Park", "Maria Alvarez", "Ben Osei"], "Z to A");
-  await tool("Filter", "No open job");
+  await tool("Filter", "No job");
   await lists(["Zoe Park", "Ben Osei"], "filtered");
   await tool("Fields", "Phone");
   await page.reload();
@@ -88,6 +88,14 @@ try {
   await page.click("button:has-text('Clear search and filters')");
   await lists(["Zoe Park", "Maria Alvarez", "Ben Osei"], "cleared");
   step("sort, filter and columns work and are remembered; search clears");
+
+  await page.click("[aria-label^='Status for Maria Alvarez']");
+  await page.click(".ctx-menu[data-open] >> text=In progress");
+  await page.locator("[aria-label='Status for Maria Alvarez: In progress']").waitFor();
+  await page.click("[aria-label^='Status for Zoe Park']");
+  await page.locator(".ctx-menu[data-open] >> text=Start a job for them").waitFor();
+  await page.keyboard.press("Escape");
+  step("a client's job status changes from the table");
 
   await page.locator("[aria-label='Select Zoe Park']").click();
   await page.locator("[aria-label='Select Ben Osei']").click();
@@ -101,9 +109,25 @@ try {
 
   await page.goto(`${base}/app/quotes`);
   await page.locator(".grid__group", { hasText: "Draft" }).waitFor();
+  const mark = async (what, confirm) => {
+    await page.click("[aria-label^='Status for'], .grid__pick");
+    await page.locator(".ctx-menu[data-open] .menu__item", { hasText: what }).click();
+    if (confirm) await page.click(`.dialog--confirm[data-open] button:has-text('${confirm}')`);
+  };
+  await mark("Approved", "Mark approved");
+  await see(page, "Add at least one priced line before sending.");
   await page.click(".grid__name");
   await page.waitForURL(new RegExp(`${id}/quote`));
-  step("quotes are grouped by status and open the editor");
+  await page.locator('input[aria-label="Unit price"]').first().fill("900");
+  await page.waitForSelector("text=Draft saved");
+  await page.goto(`${base}/app/quotes`);
+  await mark("Sent", "Send quote");
+  await page.locator("[aria-label$=': Not opened']").waitFor();
+  await mark("Approved", "Mark approved");
+  await page.locator("[aria-label$=': Approved']").waitFor();
+  await mark("Draft", "Back to draft");
+  await page.locator("[aria-label$=': Draft']").waitFor();
+  step("quotes open the editor, and go draft, sent, approved and back from the table");
 
   await page.goto(`${base}/app/schedule`);
   await page.locator(".sb").waitFor();

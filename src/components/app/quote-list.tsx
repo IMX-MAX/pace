@@ -2,9 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { MenuEntry } from "@/components/ui/context-menu";
+import { useMemo } from "react";
+import { type SetQuoteStatus, setQuoteStatus } from "@/app/actions/quotes";
+import type { ConfirmOptions } from "@/components/ui/confirm-dialog";
+import type { MenuAction, MenuEntry } from "@/components/ui/context-menu";
 import { EmptyArt } from "@/components/art/empty-art";
 import { useToast } from "@/components/ui/toast";
+import { useRunAction } from "@/components/ui/use-run-action";
 import { copyText } from "@/lib/clipboard";
 import { IconArrowRight, IconFileDollar, IconLink, IconPlus } from "@/lib/icons";
 import { type Choice, type Column, DataGrid } from "./grid/data-grid";
@@ -19,10 +23,10 @@ const STATUS: Choice[] = [
   { value: "declined", label: "Declined", tone: "bad" },
 ];
 
-const COLUMNS: Column<QuoteRow>[] = [
+const columns = (pick: (q: QuoteRow) => MenuEntry[]): Column<QuoteRow>[] => [
   { key: "job", label: "Job", type: "text", width: 270, value: (q) => q.job, note: (q) => q.number },
   { key: "client", label: "Client", type: "text", width: 180, value: (q) => q.client },
-  { key: "status", label: "Status", type: "choice", width: 150, value: (q) => q.status, choices: STATUS },
+  { key: "status", label: "Status", type: "choice", width: 160, value: (q) => q.status, choices: STATUS, pick },
   { key: "total", label: "Total", type: "money", width: 150, value: (q) => q.total },
   { key: "sent", label: "Sent", type: "date", width: 120, value: (q) => q.sent },
   { key: "opened", label: "Opened", type: "date", width: 120, value: (q) => q.opened },
@@ -36,6 +40,21 @@ const open = (q: QuoteRow) => (q.status === "approved" ? `/app/projects/${q.jobI
 export function QuoteList({ quotes }: { quotes: QuoteRow[] }) {
   const router = useRouter();
   const toast = useToast();
+  const run = useRunAction();
+  const cols = useMemo(() => {
+    const first = (q: QuoteRow) => q.client.split(" ")[0] || "The client";
+    const set = (q: QuoteRow, status: SetQuoteStatus, label: string, confirm?: ConfirmOptions): MenuAction => {
+      const now = q.status === status || (status === "sent" && q.status === "viewed");
+      return { label, disabled: now, hint: now ? "Current" : undefined, onSelect: () => run(() => setQuoteStatus(q.id, status), { confirm }) };
+    };
+    return columns((q) => [
+      { group: `${q.number} · ${q.job}` },
+      set(q, "draft", "Draft", { title: `Take ${q.number} back to a draft?`, body: `${first(q)} won't see it on their link until you send it again.`, confirmLabel: "Back to draft" }),
+      set(q, "sent", "Sent", q.status === "draft" ? { title: `Send ${q.number}?`, body: `${first(q)} can open and approve it from their link right away.`, confirmLabel: "Send quote" } : undefined),
+      set(q, "approved", "Approved", { title: `Mark ${q.number} approved?`, body: `Use this when ${first(q)} said yes in person or by phone. It locks the price, starts the job, and shows as approved on their link.`, confirmLabel: "Mark approved" }),
+      set(q, "declined", "Declined"),
+    ]);
+  }, [run]);
   const menu = (q: QuoteRow): MenuEntry[] => [
     { group: `${q.number} · ${q.job}` },
     { label: "Open quote", icon: IconFileDollar, onSelect: () => router.push(`/app/projects/${q.jobId}/quote`) },
@@ -47,10 +66,11 @@ export function QuoteList({ quotes }: { quotes: QuoteRow[] }) {
       id="quotes"
       icon={IconFileDollar}
       title="Quotes"
+      lead={{ scene: "street", sub: "Every job starts with one. Drafts save as you type." }}
       noun={["quote", "quotes"]}
       rows={quotes}
       rowId={(q) => q.id}
-      columns={COLUMNS}
+      columns={cols}
       href={open}
       groupBy="status"
       menu={menu}

@@ -59,7 +59,7 @@ export function ContextMenuProvider({ children }: { children: ReactNode }) {
       const next = e.key === "Home" ? 0 : e.key === "End" ? items.length - 1 : (i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
       items[next]?.focus();
     };
-    const onScroll = () => close(false);
+    const onScroll = (e: Event) => !(e.target instanceof Node && el?.contains(e.target)) && close(false);
     document.addEventListener("pointerdown", onDown, true);
     window.addEventListener("keydown", onKey, true);
     window.addEventListener("resize", onScroll);

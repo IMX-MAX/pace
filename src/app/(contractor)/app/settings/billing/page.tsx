@@ -5,6 +5,8 @@ import { getDb, schema } from "@/db";
 import { starterPlan } from "@/content/pricing";
 import { APP_TIME_ZONE } from "@/lib/dates";
 import { IconCheck } from "@/lib/icons";
+import { aiReady } from "@/server/ai/mistral";
+import { loadAiUsage, MONTHLY_AI } from "@/server/ai/usage";
 import { requireMember } from "@/server/session";
 
 export const metadata: Metadata = { title: "Billing and usage · Settings", robots: { index: false } };
@@ -13,22 +15,24 @@ const SEATS = 3;
 const TICKS = 60;
 const SOON = "Available once payments are connected";
 
+const plural = (n: number, one: string) => `${n.toLocaleString("en-CA")} ${one}${n === 1 ? "" : "s"}`;
 const Ticks = ({ share, label }: { share: number; label: string }) => (
   <div className="seat-ticks" role="img" aria-label={label}>
     {Array.from({ length: TICKS }, (_, i) => <i key={i} data-on={i < Math.round(Math.min(1, share) * TICKS) ? "" : undefined} />)}
   </div>
 );
 
-/* Nothing counts usage until the assistant and voice are connected (see CONNECTED in content/assistant.ts). */
-const AI = [
-  { label: "Assistant", used: "0 requests", note: "Questions answered and changes drafted for your approval" },
-  { label: "Voice quotes", used: "0 minutes", note: "Walkthroughs turned into quote lines" },
-];
-
 /** Plan, seats, AI usage and invoices. Read-only until payments are connected. */
 export default async function BillingSettings() {
   const { org, member } = await requireMember();
-  const [{ n }] = await getDb().select({ n: count() }).from(schema.members).where(eq(schema.members.organizationId, org.id));
+  const [[{ n }], ai] = await Promise.all([getDb().select({ n: count() }).from(schema.members).where(eq(schema.members.organizationId, org.id)), loadAiUsage(org.id)]);
+  const connected = aiReady();
+  const share = ai.total / MONTHLY_AI;
+  const aiRows = [
+    { label: "Assistant", used: plural(ai.assistant, "question"), note: "Questions answered and changes drafted for your approval" },
+    { label: "Voice quotes", used: plural(ai.voice, "minute"), note: "Walkthroughs turned into quote lines" },
+    { label: "Receipt scans", used: plural(ai.receipt, "receipt"), note: "Photos and PDFs read into costs" },
+  ];
   const plan = starterPlan;
   const used = Number(n);
   const left = Math.max(0, SEATS - used);
@@ -71,17 +75,17 @@ export default async function BillingSettings() {
         <div className="panel__head">
           <div>
             <h3>AI usage</h3>
-            <p>The assistant and voice quotes aren&apos;t connected yet, so nothing counts here for now.</p>
+            <p>{connected ? `${MONTHLY_AI.toLocaleString("en-CA")} uses a month are included for the whole workspace. A question, a minute of talking or a receipt each count as one.` : "The assistant, voice quotes and receipt scans aren't connected yet, so nothing counts here for now."}</p>
           </div>
         </div>
         <div className="bill-row">
           <div>
-            <div className="bill-big"><b className="num">0%</b> used in {month}</div>
-            <Ticks share={0} label="No AI usage this month" />
+            <div className="bill-big"><b className="num">{share > 0 && share < 0.01 ? "<1" : Math.min(100, Math.round(share * 100))}%</b> used in {month}</div>
+            <Ticks share={share} label={`${ai.total} of ${MONTHLY_AI} uses this month`} />
           </div>
-          <span className="badge badge--outline">Not connected</span>
+          {connected ? <span className="bill-count num">{Math.max(0, MONTHLY_AI - ai.total).toLocaleString("en-CA")} left</span> : <span className="badge badge--outline">Not connected</span>}
         </div>
-        {AI.map((a) => (
+        {aiRows.map((a) => (
           <div className="bill-row" key={a.label}>
             <div>
               <b>{a.label}</b>

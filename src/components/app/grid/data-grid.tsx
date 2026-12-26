@@ -11,7 +11,7 @@ import { fmtDay } from "@/lib/dates";
 import { cents } from "@/lib/money";
 import { useStored } from "@/lib/use-stored";
 import { ToolMenu } from "./tool-menu";
-import { WorkView } from "./work-view";
+import { type Lead, WorkView } from "./work-view";
 
 export type Tone = "plain" | "go" | "wait" | "good" | "bad";
 export type Choice = { value: string; label: string; tone?: Tone; hint?: string };
@@ -32,6 +32,8 @@ export type Column<T> = {
   /** Lets the value be changed right in the cell. Resolves true once saved. */
   edit?: (row: T, value: string) => Promise<boolean>;
   editable?: (row: T) => boolean;
+  /** A status whose menu does more than save the value, like marking a quote approved. */
+  pick?: (row: T) => MenuEntry[];
   /** The foot of the column. Money adds up on its own. */
   total?: (rows: T[]) => string;
   /** Opening state only: the person can always show it. */
@@ -46,6 +48,7 @@ type DataGridProps<T> = {
   id: string;
   icon: Icon;
   title: string;
+  lead: Lead;
   noun: [string, string];
   rows: T[];
   rowId: (row: T) => string;
@@ -78,11 +81,11 @@ export function DataGrid<T>(props: DataGridProps<T>) {
   const group = saved.group === undefined ? (props.groupBy ?? null) : saved.group;
   const filters = saved.filters ?? {};
   const [lead, ...rest] = columns;
-  // The group's heading already says what its column would repeat on every row.
-  const shownCols = [lead, ...rest.filter((c) => !hidden.includes(c.key) && c.key !== group)];
+  // The group's heading already says what its column would repeat on every row, unless you change it there.
+  const shownCols = [lead, ...rest.filter((c) => !hidden.includes(c.key) && (c.key !== group || c.pick || c.edit))];
   const choiceCols = columns.filter((c) => c.type === "choice");
   const by = columns.find((c) => c.key === group);
-  const filterCount = Object.values(filters).reduce((a, f) => a + f.length, 0);
+  const filterCount = columns.reduce((a, c) => a + (filters[c.key]?.length ?? 0), 0);
 
   const needle = q.trim().toLowerCase();
   const found = useMemo(() => {
@@ -142,11 +145,14 @@ export function DataGrid<T>(props: DataGridProps<T>) {
   };
 
   const span = shownCols.length + 2;
+  const needs = shownCols.reduce((a, c) => a + widthOf(c), 48);
   return (
     <WorkView
       icon={icon}
       title={title}
-      count={rows.length}
+      needs={needs}
+      lead={props.lead}
+      count={`${rows.length} ${rows.length === 1 ? noun[0] : noun[1]}`}
       views={views}
       tools={
         <>
@@ -189,7 +195,7 @@ export function DataGrid<T>(props: DataGridProps<T>) {
       }
     >
       <SelectionArea className="grid-area">
-        <table ref={table} className="dgrid" style={{ minWidth: shownCols.reduce((a, c) => a + widthOf(c), 48) }}>
+        <table ref={table} className="dgrid" style={{ minWidth: needs }}>
           <colgroup>
             <col style={{ width: 48 }} />
             {shownCols.map((c) => <col key={c.key} data-key={c.key} style={{ width: widthOf(c) }} />)}
@@ -357,7 +363,7 @@ function Cell<T>({ row, col, name }: { row: T; col: Column<T>; name: string }) {
   if (col.type === "choice") {
     const choice = col.choices?.find((o) => o.value === raw) ?? { value: "", label: "None" };
     if (col.quiet) return <span className="truncate grid__text">{choice.label}</span>;
-    if (!can) return <Pill choice={choice} />;
+    if (!can && !col.pick) return <Pill choice={choice} />;
     return (
       <button
         type="button"
@@ -366,10 +372,10 @@ function Cell<T>({ row, col, name }: { row: T; col: Column<T>; name: string }) {
         aria-haspopup="menu"
         onClick={(e) => {
           const r = e.currentTarget.getBoundingClientRect();
-          openMenu({ clientX: r.left, clientY: r.bottom + 4 }, (col.choices ?? []).map((o) => ({ label: o.label, disabled: o.value === raw, hint: o.value === raw ? "Current" : undefined, onSelect: () => save(o.value) })));
+          openMenu({ clientX: r.left, clientY: r.bottom + 4 }, col.pick ? col.pick(row) : (col.choices ?? []).map((o) => ({ label: o.label, disabled: o.value === raw, hint: o.value === raw ? "Current" : undefined, onSelect: () => save(o.value) })));
         }}
       >
-        <Pill choice={choice} />
+        <Pill choice={choice} opens />
       </button>
     );
   }
@@ -422,12 +428,13 @@ function Cell<T>({ row, col, name }: { row: T; col: Column<T>; name: string }) {
 }
 
 /** A status you can read across a room: an open ring, a turning one, or a tick. */
-export function Pill({ choice }: { choice: Pick<Choice, "label" | "tone"> }) {
+export function Pill({ choice, opens = false }: { choice: Pick<Choice, "label" | "tone">; opens?: boolean }) {
   const tone = choice.tone ?? "plain";
   return (
     <span className="pill" data-tone={tone}>
       <i aria-hidden>{tone === "good" && <IconCheck className="ti" size={10} stroke={4} />}</i>
       {choice.label}
+      {opens && <IconChevronDown className="ti pill__more" size={13} aria-hidden />}
     </span>
   );
 }

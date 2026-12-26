@@ -4,22 +4,27 @@ import { EmptyArt } from "@/components/art/empty-art";
 import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 import { type ClientInput, createClient, deleteClients, updateClient } from "@/app/actions/clients";
+import { setProjectStatus } from "@/app/actions/projects";
 import type { MenuAction, MenuEntry } from "@/components/ui/context-menu";
 import { SidePanel } from "@/components/ui/side-panel";
 import { useToast } from "@/components/ui/toast";
 import { useRunAction } from "@/components/ui/use-run-action";
+import { PROJECT_STATUSES, type ProjectStatus, STATUS_LABEL } from "@/content/project-status";
 import { copyText } from "@/lib/clipboard";
 import { IconArrowRight, IconCopy, IconEdit, IconMail, IconPlus, IconTrash, IconUserPlus, IconUsers } from "@/lib/icons";
 import { Field, FormDialog } from "./form-dialog";
 import { type Choice, type Column, DataGrid } from "./grid/data-grid";
 
-export type ClientRow = { id: string; name: string; email: string | null; phone: string | null; since: string; jobs: number; open?: boolean; waiting?: number; openCents?: number };
+export type ClientRow = { id: string; name: string; email: string | null; phone: string | null; since: string; jobs: number; work?: { id: string; name: string; status: ProjectStatus }[]; waiting?: number; openCents?: number };
 const STATE: Choice[] = [
   { value: "waiting", label: "Waiting on them", tone: "wait" },
-  { value: "open", label: "Open job", tone: "go" },
-  { value: "none", label: "No open job", tone: "plain" },
+  { value: "active", label: STATUS_LABEL.active, tone: "go" },
+  { value: "quoting", label: STATUS_LABEL.quoting, tone: "plain" },
+  { value: "complete", label: STATUS_LABEL.complete, tone: "good" },
+  { value: "none", label: "No job", tone: "plain" },
 ];
-const stateOf = (c: ClientRow) => (c.waiting ? "waiting" : c.open ? "open" : "none");
+/** A client is wherever their liveliest job is. */
+const stateOf = (c: ClientRow) => (c.waiting ? "waiting" : ((["active", "quoting", "complete"] as const).find((s) => c.work?.some((j) => j.status === s)) ?? "none"));
 const input = (c: ClientRow): ClientInput => ({ name: c.name, email: c.email ?? "", phone: c.phone ?? "" });
 
 /** Every client in one table. Email and phone are edited right in their cells. */
@@ -33,7 +38,22 @@ export function ClientList({ clients }: { clients: ClientRow[] }) {
   const columns = useMemo<Column<ClientRow>[]>(
     () => [
       { key: "name", label: "Client", type: "text", width: 220, value: (c) => c.name },
-      { key: "state", label: "Status", type: "choice", width: 160, value: stateOf, choices: STATE },
+      {
+        key: "status",
+        label: "Status",
+        type: "choice",
+        width: 170,
+        value: stateOf,
+        choices: STATE,
+        // The status is their job's, so changing it here changes it everywhere.
+        pick: (c) =>
+          c.work?.length
+            ? c.work.flatMap((j): MenuEntry[] => [
+                { group: j.name },
+                ...PROJECT_STATUSES.map((s) => ({ label: STATUS_LABEL[s], disabled: s === j.status, hint: s === j.status ? "Current" : undefined, onSelect: () => run(() => setProjectStatus(j.id, s)) })),
+              ])
+            : [{ label: "Start a job for them", icon: IconPlus, href: `/app/projects/new?client=${c.id}` }],
+      },
       { key: "email", label: "Email", type: "email", width: 215, value: (c) => c.email, edit: (c, email) => run(() => updateClient(c.id, { ...input(c), email })) },
       { key: "phone", label: "Phone", type: "phone", width: 140, value: (c) => c.phone, edit: (c, phone) => run(() => updateClient(c.id, { ...input(c), phone })) },
       { key: "jobs", label: "Jobs", type: "number", width: 86, value: (c) => c.jobs, total: (l) => String(l.reduce((a, c) => a + c.jobs, 0)) },
@@ -48,6 +68,7 @@ export function ClientList({ clients }: { clients: ClientRow[] }) {
         id="clients"
         icon={IconUsers}
         title="Clients"
+        lead={{ scene: "rooftops", sub: "Open a client to see their jobs, money and history. They never need an account." }}
         noun={["client", "clients"]}
         rows={clients}
         rowId={(c) => c.id}

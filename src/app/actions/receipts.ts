@@ -2,7 +2,8 @@
 
 import { and, asc, eq } from "drizzle-orm";
 import { getDb, schema } from "@/db";
-import { chat, ocr } from "@/server/ai/mistral";
+import { completeJson } from "@/server/ai/mistral";
+import { checkAllowance, recordUse } from "@/server/ai/usage";
 import { type ActionResult, attempt, UserError } from "@/server/result";
 import { refreshRecord } from "@/server/revalidate";
 import { memberForAction, projectForAction } from "@/server/session";
@@ -24,37 +25,29 @@ function readImage(form: FormData) {
   return f;
 }
 
-/** Reads a receipt photo with Mistral OCR, then has Mistral turn the text into editable fields. Nothing is saved. */
+/** Reads a receipt photo or PDF into editable fields. Nothing is saved. */
 export async function scanReceipt(form: FormData): Promise<ActionResult<ReceiptDraft>> {
   return attempt("scanReceipt", async () => {
-    await projectForAction(String(form.get("projectId") ?? ""));
+    const { org } = await projectForAction(String(form.get("projectId") ?? ""));
     const f = readImage(form);
     if (!f) throw new UserError("Pick a photo of the receipt.");
-    const b64 = Buffer.from(await f.arrayBuffer()).toString("base64");
-    const text = await ocr(`data:${f.type};base64,${b64}`, f.type === "application/pdf");
-    if (!text) throw new UserError("We couldn't find any text on that photo. Try a sharper one.");
-    const msg = await chat(
-      [
-        {
-          role: "system",
-          content:
-            'You extract renovation-contractor receipts into JSON. Reply with only: {"vendor": string, "date": "YYYY-MM-DD" or "", "kind": one of "materials","labour","subcontractor","permit","other", "items": [{"description": string, "quantity": number, "unit_price": number}], "tax": number, "total": number}. Prices are in dollars as numbers. Combine all taxes into "tax". Skip payment, change and loyalty lines. If unsure about a field, use "" or 0.',
-        },
-        { role: "user", content: text.slice(0, 20_000) },
-      ],
-      { json: true },
-    );
-    let raw: Record<string, unknown>;
-    try {
-      raw = JSON.parse(msg.content ?? "{}");
-    } catch {
-      throw new UserError("We read the receipt but couldn't sort out the lines. Enter it manually.");
-    }
+    await checkAllowance(org.id);
+    const file = `data:${f.type};base64,${Buffer.from(await f.arrayBuffer()).toString("base64")}`;
+    const { data: raw } = await completeJson([
+      {
+        role: "system",
+        content:
+          'You read renovation-contractor receipts into JSON. Reply with only: {"vendor": string, "date": "YYYY-MM-DD" or "", "kind": one of "materials","labour","subcontractor","permit","other", "items": [{"description": string, "quantity": number, "unit_price": number}], "tax": number, "total": number}. Prices are in dollars as numbers. Combine all taxes into "tax". Skip payment, change and loyalty lines. If unsure about a field, use "" or 0. Copy what is printed; never work out or invent a line.',
+      },
+      { role: "user", content: [f.type === "application/pdf" ? { type: "document_url", document_url: file } : { type: "image_url", image_url: file }] },
+    ]);
+    await recordUse(org.id, "receipt");
     const cents = (v: unknown) => int(Number(v) * 100);
     const items = (Array.isArray(raw.items) ? raw.items : [])
       .slice(0, 100)
       .map((i: Record<string, unknown>) => ({ description: String(i.description ?? "").slice(0, 160).trim(), quantity: Number(i.quantity) > 0 ? Math.round(Number(i.quantity) * 1000) / 1000 : 1, unitCents: cents(i.unit_price) }))
       .filter((i) => i.description);
+    if (!items.length && !(Number(raw.total) > 0)) throw new UserError("We couldn't read that receipt. Try a sharper photo or enter it manually.");
     const kind = schema.costKind.enumValues.includes(raw.kind as Kind) ? (raw.kind as Kind) : "materials";
     return {
       kind,
@@ -64,7 +57,6 @@ export async function scanReceipt(form: FormData): Promise<ActionResult<ReceiptD
       taxCents: Math.max(0, cents(raw.tax)),
       totalCents: Math.max(0, cents(raw.total)),
       note: "",
-      ocr: text,
     };
   });
 }

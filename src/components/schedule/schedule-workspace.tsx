@@ -28,6 +28,8 @@ const TABS = [
   { value: "table" as const, label: "Table", icon: IconTable },
 ];
 
+const LEAD = { scene: "site" as const, sub: "Every open job in one place. Drag it on the timeline, or edit it in the table." };
+
 /** Every open job's phases, as a timeline to drag or a table to edit. */
 export function ScheduleWorkspace({ projects, shadeWeekends }: { projects: BoardProject[]; shadeWeekends: boolean }) {
   const [view, setView] = useStored<View>("pace-schedule-view", "timeline");
@@ -63,7 +65,7 @@ export function ScheduleWorkspace({ projects, shadeWeekends }: { projects: Board
 
   if (view === "timeline")
     return (
-      <WorkView icon={IconCalendar} title="Schedule" count={rows.length} views={tabs} tools={newJob} className="work__scroll--board">
+      <WorkView icon={IconCalendar} title="Schedule" lead={LEAD} count={`${rows.length} ${rows.length === 1 ? "phase" : "phases"}`} views={tabs} tools={newJob} className="work__scroll--board">
         {projects.length === 0 ? <div className="grid-empty">{empty}</div> : <ScheduleBoard editable shadeWeekends={shadeWeekends} linkJobs projects={projects} />}
       </WorkView>
     );
@@ -72,6 +74,7 @@ export function ScheduleWorkspace({ projects, shadeWeekends }: { projects: Board
       id="schedule"
       icon={IconCalendar}
       title="Schedule"
+      lead={LEAD}
       noun={["phase", "phases"]}
       rows={rows}
       rowId={(p) => p.id}

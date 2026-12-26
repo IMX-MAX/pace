@@ -8,6 +8,7 @@ import { PROJECT_STATUSES, type ProjectStatus } from "@/content/project-status";
 import { isJobColor } from "@/content/job-colors";
 import { templateById } from "@/content/quote-templates";
 import { getDb, schema } from "@/db";
+import { quoteLines } from "@/server/ai/propose";
 import { day, pickIcon, requiredText, text } from "@/server/form";
 import { type ActionResult, attempt, UserError } from "@/server/result";
 import { refreshRecord } from "@/server/revalidate";
@@ -15,10 +16,26 @@ import { memberForAction, projectForAction } from "@/server/session";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+function writtenLines(form: FormData) {
+  const raw = form.get("lines");
+  if (typeof raw !== "string") return null;
+  let items: ReturnType<typeof quoteLines> = [];
+  try {
+    items = quoteLines(JSON.parse(raw));
+  } catch {}
+  return items.length ? [{ title: text(form, "section", { label: "the section", max: 80 }) ?? "Scope", items }] : null;
+}
+
 /** A new job starts as a draft quote, seeded from the chosen starter scope, ready for the quote builder. */
 export async function createProject(_prev: ActionResult | null, form: FormData): Promise<ActionResult> {
-  let projectId = "";
-  const result = await attempt("createProject", async () => {
+  const result = await startJob(form);
+  if (result.ok) redirect(`/app/projects/${result.data.id}/quote`);
+  return result;
+}
+
+/** The same, for callers that move to the quote themselves. */
+export async function startJob(form: FormData): Promise<ActionResult<{ id: string }>> {
+  return attempt("startJob", async () => {
     const { org } = await memberForAction();
     const existingClientId = text(form, "clientId", { label: "the client", max: 36 });
     const name = requiredText(form, "name", { label: "a job name", max: 80 });
@@ -56,12 +73,15 @@ export async function createProject(_prev: ActionResult | null, form: FormData):
       .innerJoin(schema.projects, eq(schema.projects.id, schema.quotes.projectId))
       .where(eq(schema.projects.organizationId, org.id));
     const quoteId = randomUUID();
-    const template = templateById(text(form, "template", { label: "the starting scope", max: 20 }));
-    const sections = template.sections.map((sec, position) => ({ id: randomUUID(), quoteId, position, title: sec.title }));
-    const items = template.sections.flatMap((sec, si) =>
-      sec.items.map((i, position) => ({ sectionId: sections[si].id, position, description: i.description, quantity: String(i.quantity), unit: i.unit, unitPriceCents: 0 })),
+    // The assistant hands over lines it wrote up; the job form picks a starter scope.
+    const written = writtenLines(form);
+    const template = written ? null : templateById(text(form, "template", { label: "the starting scope", max: 20 }));
+    const scope = written ?? template!.sections.map((sec) => ({ title: sec.title, items: sec.items.map((i) => ({ ...i, unitPriceCents: 0 })) }));
+    const sections = scope.map((sec, position) => ({ id: randomUUID(), quoteId, position, title: sec.title }));
+    const items = scope.flatMap((sec, si) =>
+      sec.items.map((i, position) => ({ sectionId: sections[si].id, position, description: i.description, quantity: String(i.quantity), unit: i.unit || null, unitPriceCents: i.unitPriceCents })),
     );
-    projectId = randomUUID();
+    const projectId = randomUUID();
     const writes: BatchItem<"pg">[] = [
       ...(newClient ? [db.insert(schema.clients).values(newClient)] : []),
       db.insert(schema.projects).values({
@@ -82,9 +102,8 @@ export async function createProject(_prev: ActionResult | null, form: FormData):
     ];
     await db.batch(writes as [BatchItem<"pg">, ...BatchItem<"pg">[]]);
     refreshRecord();
+    return { id: projectId };
   });
-  if (result.ok) redirect(`/app/projects/${projectId}/quote`);
-  return result;
 }
 
 export async function updateClientHeadline(_prev: ActionResult | null, form: FormData): Promise<ActionResult> {

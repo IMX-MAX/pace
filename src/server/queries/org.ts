@@ -5,7 +5,7 @@ import { cache } from "react";
 import { getDb, schema } from "@/db";
 import { agreedTotals, progressOf, taxOn } from "../totals";
 
-const { projects, clients, phases, quotes, quoteSections, quoteLineItems, changeOrders, decisions, selections, todos, progressInvoices, dailyLogs } = schema;
+const { projects, clients, phases, quotes, quoteSections, quoteLineItems, changeOrders, decisions, selections, todos, progressInvoices, dailyLogs, invoices, invoiceLines, payments } = schema;
 
 export type Phase = typeof phases.$inferSelect;
 export type ChangeOrder = typeof changeOrders.$inferSelect;
@@ -23,7 +23,7 @@ export const loadOrg = cache(async (orgId: string) => {
   const ids = rows.map((r) => r.project.id);
   if (!ids.length) return [];
 
-  const [phaseRows, quoteRows, sums, changeRows, decisionRows, selectionRows, todoRows, dueRows, loggedRows] = await Promise.all([
+  const [phaseRows, quoteRows, sums, changeRows, decisionRows, selectionRows, todoRows, dueRows, loggedRows, billRows, paidRows] = await Promise.all([
     db.select().from(phases).where(inArray(phases.projectId, ids)).orderBy(asc(phases.position)),
     db.select().from(quotes).where(inArray(quotes.projectId, ids)).orderBy(desc(quotes.createdAt)),
     db
@@ -39,6 +39,13 @@ export const loadOrg = cache(async (orgId: string) => {
     db.select().from(todos).where(and(inArray(todos.projectId, ids), isNull(todos.doneAt))).orderBy(sql`${todos.dueOn} asc nulls last`, asc(todos.createdAt)),
     db.select().from(progressInvoices).where(and(inArray(progressInvoices.projectId, ids), eq(progressInvoices.status, "sent"))).orderBy(asc(progressInvoices.dueOn)),
     db.select({ projectId: dailyLogs.projectId }).from(dailyLogs).where(and(inArray(dailyLogs.projectId, ids), eq(dailyLogs.day, todayString()))),
+    db
+      .select({ projectId: invoices.projectId, number: invoices.number, taxRateBps: invoices.taxRateBps, subtotal: sql<number>`coalesce(sum(${invoiceLines.amountCents}), 0)::int` })
+      .from(invoices)
+      .leftJoin(invoiceLines, eq(invoiceLines.invoiceId, invoices.id))
+      .where(and(inArray(invoices.projectId, ids), ne(invoices.status, "draft")))
+      .groupBy(invoices.id),
+    db.select({ projectId: payments.projectId, cents: sql<number>`sum(${payments.amountCents})::int` }).from(payments).where(inArray(payments.projectId, ids)).groupBy(payments.projectId),
   ]);
   const subtotal = new Map(sums.map((s) => [s.quoteId, Number(s.subtotal)]));
 
@@ -52,10 +59,16 @@ export const loadOrg = cache(async (orgId: string) => {
     const totals = agreedTotals(quoteRow?.status === "approved" ? quoteSubtotal : 0, changes);
     const current = ps.find((p) => p.status === "active") ?? null;
     const next = ps.find((p) => p.status === "next") ?? ps.find((p) => p.status === "todo") ?? null;
+    const paid = Number(paidRows.find((p) => p.projectId === project.id)?.cents ?? 0);
+    const bill = billRows.find((b) => b.projectId === project.id);
+    const billed = bill ? Number(bill.subtotal) + taxOn(Number(bill.subtotal), bill.taxRateBps) : 0;
     return {
       project,
       client,
       phases: ps,
+      paid,
+      /** The final bill, once it's sent, and what's left on it after every payment. */
+      finalBill: bill ? { number: bill.number, total: billed, left: Math.max(0, billed - paid) } : null,
       progress: progressOf(ps),
       current,
       next,

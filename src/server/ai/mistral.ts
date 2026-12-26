@@ -1,48 +1,63 @@
 import "server-only";
 import { UserError } from "@/server/result";
 
-const API = "https://api.mistral.ai/v1";
+const API = "https://api.mistral.ai/v1/chat/completions";
+/** One model does everything: it reasons, reads photos and PDFs, and hears recordings. */
+const MODEL = "mistral-5-flash";
 
-function key(): string {
-  const k = process.env.MISTRAL_API_KEY;
-  if (!k) throw new UserError("Receipt scanning isn't set up yet. Enter this one manually.");
-  return k;
-}
+export const aiReady = () => Boolean(process.env.MISTRAL_API_KEY);
 
-async function call<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {
-  const res = await fetch(`${API}${path}`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key()}`, "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-    signal: signal ?? AbortSignal.timeout(60_000),
-  });
-  if (!res.ok) {
-    console.error("[mistral]", path, res.status, await res.text().catch(() => ""));
-    throw new UserError(res.status === 429 ? "The scanner is busy. Try again in a minute." : "We couldn't read that receipt. Try a sharper photo or enter it manually.");
-  }
-  return (await res.json()) as T;
-}
-
-/** Mistral OCR: returns the document as Markdown. */
-export async function ocr(dataUrl: string, isPdf: boolean): Promise<string> {
-  const doc = isPdf ? { type: "document_url", document_url: dataUrl } : { type: "image_url", image_url: dataUrl };
-  const out = await call<{ pages?: { markdown?: string }[] }>("/ocr", { model: "mistral-ocr-latest", document: doc });
-  return (out.pages ?? []).map((p) => p.markdown ?? "").join("\n\n").trim();
-}
-
+export type Part =
+  | { type: "text"; text: string }
+  | { type: "image_url"; image_url: string }
+  | { type: "document_url"; document_url: string }
+  | { type: "input_audio"; input_audio: string };
+export type ToolCall = { id: string; type?: "function"; function: { name: string; arguments: string } };
+/** Replies can carry the model's thinking beside its text, and go back to it untouched. */
+type ReplyContent = string | { type: string; text?: string }[] | null;
 export type ChatMessage =
-  | { role: "system" | "user"; content: string }
-  | { role: "assistant"; content: string | null; tool_calls?: ToolCall[] }
+  | { role: "system"; content: string }
+  | { role: "user"; content: string | Part[] }
+  | { role: "assistant"; content: ReplyContent; tool_calls?: ToolCall[] | null }
   | { role: "tool"; content: string; tool_call_id: string; name: string };
-export type ToolCall = { id: string; type: "function"; function: { name: string; arguments: string } };
+type Reply = { choices?: { message: { role: "assistant"; content: ReplyContent; tool_calls?: ToolCall[] | null } }[]; usage?: { prompt_audio_seconds?: number | null } };
 
-export async function chat(messages: ChatMessage[], opts: { json?: boolean; tools?: unknown[]; model?: string } = {}) {
-  const out = await call<{ choices: { message: { content: string | null; tool_calls?: ToolCall[] } }[] }>("/chat/completions", {
-    model: opts.model ?? "mistral-small-latest",
+const textOf = (c: ReplyContent) => (typeof c === "string" ? c : (c ?? []).filter((p) => p.type === "text").map((p) => p.text ?? "").join("")).trim();
+
+export async function complete(messages: ChatMessage[], opts: { json?: boolean; tools?: unknown[] } = {}) {
+  const key = process.env.MISTRAL_API_KEY;
+  if (!key) throw new UserError("Pace's AI isn't connected yet.");
+  const body = JSON.stringify({
+    model: MODEL,
     messages,
-    temperature: 0.2,
+    reasoning_effort: "low",
     ...(opts.json ? { response_format: { type: "json_object" } } : {}),
-    ...(opts.tools ? { tools: opts.tools, tool_choice: "auto" } : {}),
+    ...(opts.tools?.length ? { tools: opts.tools, tool_choice: "auto" } : {}),
   });
-  return out.choices[0]?.message ?? { content: null };
+  const send = (ms: number) => fetch(API, { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body, signal: AbortSignal.timeout(ms) }).catch((e: unknown) => {
+    console.error("[mistral] no answer", e);
+    return null;
+  });
+  let res = await send(25_000);
+  // Answers take about five seconds, but the odd request is dropped or never answered. A second try nearly always lands.
+  if (!res || res.status >= 500) res = await send(45_000);
+  if (!res?.ok) {
+    if (res) console.error("[mistral]", res.status, (await res.text().catch(() => "")).slice(0, 500));
+    throw new UserError(res?.status === 429 ? "Pace's AI is busy. Try again in a minute." : "Pace's AI didn't answer. Try again in a moment.");
+  }
+  const out = (await res.json()) as Reply;
+  const message = out.choices?.[0]?.message;
+  if (!message) throw new UserError("Pace's AI didn't answer. Try again in a moment.");
+  return { message, text: textOf(message.content), calls: message.tool_calls ?? [], audioSeconds: out.usage?.prompt_audio_seconds ?? 0 };
+}
+
+/** For replies asked for as JSON. Anything else comes back empty, never as a crash. */
+export async function completeJson(messages: ChatMessage[]) {
+  const out = await complete(messages, { json: true });
+  let data: Record<string, unknown> = {};
+  try {
+    const parsed: unknown = JSON.parse(out.text);
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) data = parsed as Record<string, unknown>;
+  } catch {}
+  return { data, audioSeconds: out.audioSeconds };
 }

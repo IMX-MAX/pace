@@ -2,6 +2,7 @@ import { loadNotifications } from "@/server/queries/messages";
 import { clientFirstName, type Job, jobLabel, loadOrg } from "@/server/queries/org";
 import { readPrefs } from "@/content/preferences";
 import { STATUS_LABEL } from "@/content/project-status";
+import { aiReady } from "@/server/ai/mistral";
 import { requireMember } from "@/server/session";
 import { CommandPalette, type SearchItem } from "./command-palette";
 import { LiveRefresh } from "@/components/shared/live-refresh";
@@ -35,7 +36,7 @@ export async function ContractorShell({ children }: { children: React.ReactNode 
       {prefs.liveUpdates && <LiveRefresh />}
       <MobileNav bell={bell} />
       <QuickAdd jobs={open} photos={prefs.photos} costs={prefs.costs} />
-      <Assistant jobs={open} />
+      <Assistant jobs={open} connected={aiReady()} />
       <CommandPalette items={searchIndex(jobs)} />
     </div>
   );

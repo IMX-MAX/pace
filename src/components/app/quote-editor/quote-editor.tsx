@@ -12,12 +12,12 @@ import { PAYMENT_SPLIT } from "@/server/totals";
 import { TalkOffer, TalkPanel } from "./talk-panel";
 import { blankLine, fromRecord, key, lineCents, type LineState, sectionCents, type SectionState, toDraft } from "./model";
 
-type Props = { quote: QuoteRecord; projectId: string; clientFirst: string; token: string };
+type Props = { /** Talking and writing lines go through the model; without it, plain rules. */ ai: boolean; quote: QuoteRecord; projectId: string; clientFirst: string; token: string };
 type SaveState = "saved" | "dirty" | "saving" | "error";
 
 const SAVE_LABEL: Record<SaveState, string> = { saved: "Draft saved", dirty: "Editing…", saving: "Saving…", error: "Not saved" };
 
-export function QuoteEditor({ quote, projectId, clientFirst, token }: Props) {
+export function QuoteEditor({ ai, quote, projectId, clientFirst, token }: Props) {
   const [sections, setSections] = useState<SectionState[]>(() => fromRecord(quote));
   const [showUnitPrices, setShowUnitPrices] = useState(quote.showUnitPrices);
   const [allowLinkApproval, setAllowLinkApproval] = useState(quote.allowLinkApproval);
@@ -146,7 +146,7 @@ export function QuoteEditor({ quote, projectId, clientFirst, token }: Props) {
           <IconMicrophone className="ti" size={16} aria-hidden />Talk it through
         </button>
         </div>
-        <TalkPanel open={talking} onClose={stopTalking} sections={sections} onAdd={addSpoken} />
+        <TalkPanel open={talking} connected={ai} onClose={stopTalking} sections={sections} onAdd={addSpoken} />
       </div>
 
       <div className="stack" style={{ gap: 12 }}>

@@ -38,7 +38,7 @@ export default async function DashboardPage() {
   const blockers = jobs.flatMap(waitingOn).sort((a, b) => a.since.getTime() - b.since.getTime());
   const extras = jobs.flatMap((j) => j.totals.approved.filter((c) => c.decidedAt && c.decidedAt.toISOString().slice(0, 7) === month));
   const finishing = active.filter((j) => j.project.finishesOn?.startsWith(month)).length;
-  const unpaid = jobs.flatMap((j) => j.unpaid);
+  const unpaid = [...jobs.flatMap((j) => j.unpaid), ...jobs.flatMap((j) => (j.finalBill?.left ? [{ amountCents: j.finalBill.left, dueOn: null }] : []))];
   const overdue = unpaid.filter((i) => i.dueOn && i.dueOn < today).length;
   const recent = jobs
     .flatMap((j) => j.changes.filter((c) => c.status !== "withdrawn").map((c) => ({ c, j })))
