@@ -19,7 +19,7 @@ export function SiteFooter() {
             Start a project
           </Link>
           <Link className="action action--quiet" href="/demo">
-            Book a demo
+            Not sure? Book a free demo
           </Link>
         </div>
       </div>

@@ -23,15 +23,15 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
     <div id="mobile-menu" className="drawer" data-open={open || undefined} inert={!open}>
       <nav aria-label="Mobile">
         {navLinks.map((l) => (
-          <Link key={l.href} href={l.href} onClick={onClose}>
+          <Link key={l.href} href={l.href} onClick={onClose} data-under={l.under || undefined}>
             {l.label}
           </Link>
         ))}
-        <Link href="/demo" onClick={onClose}>
-          Book a demo
-        </Link>
       </nav>
       <div className="drawer__acts">
+        <Link href="/demo" className="action action--quiet" onClick={onClose}>
+          Not sure? Book a free demo
+        </Link>
         <Link href="/sign-up" className="action" onClick={onClose}>
           Start a project
         </Link>

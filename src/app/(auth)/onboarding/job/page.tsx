@@ -1,3 +1,4 @@
+import { InfoTip } from "@/components/ui/info-tip";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { JobWizard } from "@/components/app/job-wizard/job-wizard";
@@ -24,8 +25,9 @@ async function FirstJob() {
       <div className="stack" style={{ gap: 16, width: "100%", maxWidth: 920, alignItems: "center" }}>
         <Steps steps={["Account", "Company", "First job"]} current={2} />
         <div style={{ textAlign: "center" }}>
-          <h1 className="t-title" style={{ margin: 0 }}>Add your first job</h1>
-          <p className="t-label muted" style={{ margin: "6px 0 0" }}>Pick the client and the scope. Pace sets up the quote so you only fill in prices.</p>
+          <h1 className="t-title" style={{ margin: 0 }}>
+            Add your first job <InfoTip>Pick the client and the scope. Pace sets up the quote so you only fill in prices.</InfoTip>
+          </h1>
         </div>
         <div style={{ width: "100%" }}>
           <JobWizard orgName={org.name} clients={[]} skipHref="/app" />

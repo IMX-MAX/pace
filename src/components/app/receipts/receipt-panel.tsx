@@ -149,7 +149,7 @@ export function ReceiptPanel({ projectId, mode, onClose }: { projectId: string; 
       onClose={onClose}
       width={560}
       title={title}
-      sub="Only you see receipts. They never appear on the client link."
+      info="Only you see receipts. They never appear on the client link."
       footer={
         <>
           <span className="t-caption muted" style={{ marginRight: "auto" }}>Total <b className="num" style={{ color: "var(--foreground)" }}>{cents(computed, { exact: true })}</b></span>

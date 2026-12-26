@@ -1,5 +1,6 @@
 "use client";
 
+import { InfoTip } from "@/components/ui/info-tip";
 import { submitWith } from "@/lib/submit";
 import { ColorSwatches } from "@/components/ui/color-swatches";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -53,7 +54,7 @@ export function JobWizard({ orgName, clients, skipHref, initialClientId }: JobWi
         <Steps steps={STEPS} current={step} />
 
         <section className="card card--stack wizard__step" data-step="0" hidden={step !== 0}>
-          <div className="panel__head"><h3>Who&apos;s it for?</h3><span className="spacer" /><span className="t-caption muted">They never need an account</span></div>
+          <div className="panel__head"><h3>Who&apos;s it for?</h3><InfoTip>They never need an account.</InfoTip></div>
           {clients.length > 0 && (
             <div className="pick-list" role="radiogroup" aria-label="Client">
               {clients.map((c) => (

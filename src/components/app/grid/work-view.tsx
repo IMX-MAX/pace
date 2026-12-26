@@ -5,7 +5,7 @@ import { PageLead } from "@/components/app/job/job-hero";
 import type { SceneName } from "@/components/art/scenes";
 import type { Icon } from "@/lib/icons";
 
-export type Lead = { scene: SceneName; sub: string };
+export type Lead = { scene: SceneName; info: string };
 type WorkViewProps = { icon: Icon; title: string; lead: Lead; count: string; views?: ReactNode; tools?: ReactNode; children: ReactNode; className?: string; /** The least room the records need, in pixels. */ needs?: number };
 
 /** A working page: its drawing and name, one slim bar of controls that stays put, then the records edge to edge. */
@@ -24,7 +24,7 @@ export function WorkView({ icon: I, title, lead, count, views, tools, children, 
       <div ref={scroll} className={`main__scroll work__scroll ${className}`}>
         <div className="work__sheet" style={{ width: `max(100%, ${needs}px)` }}>
           <div className="work__lead">
-            <PageLead scene={lead.scene} title={title} sub={lead.sub} />
+            <PageLead scene={lead.scene} title={title} info={lead.info} />
           </div>
           <div className="work__head">
             {views}

@@ -49,7 +49,7 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
       >
         <Link className="tpill" href={`/app/projects/${id}`} style={{ textDecoration: "none" }}><IconReceipt className="ti" size={16} aria-hidden />{project.name}</Link>
       </Topbar>
-      <Page lead={<PageLead scene="street" title={`Final bill${invoice ? ` ${invoice.number}` : ""}`} sub={`${[client?.name, project.address].filter(Boolean).join(" · ")}. Every line traces to the quote or an approved change.`}>{invoice && <span className={STATUS[invoice.status][0]}>{STATUS[invoice.status][1]}</span>}</PageLead>}>
+      <Page lead={<PageLead scene="street" title={`Final bill${invoice ? ` ${invoice.number}` : ""}`} sub={[client?.name, project.address].filter(Boolean).join(" · ")} info="Every line traces to the quote or an approved change.">{invoice && <span className={STATUS[invoice.status][0]}>{STATUS[invoice.status][1]}</span>}</PageLead>}>
         {!approved ? (
           <div className="card empty">
             <EmptyArt scene="street" />

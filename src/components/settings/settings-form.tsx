@@ -1,5 +1,6 @@
 "use client";
 
+import { InfoTip } from "@/components/ui/info-tip";
 import { IconAlertCircleFilled, IconCheck } from "@/lib/icons";
 import { type ReactNode, startTransition, useActionState, useEffect, useRef } from "react";
 import { useToast } from "@/components/ui/toast";
@@ -43,8 +44,10 @@ export function SettingsForm({ action, title, description, children, submitLabel
       }}
       className="card settings-card rise">
       <div className="settings-card__head">
-        <h3>{title}</h3>
-        <p className="t-label muted">{description}</p>
+        <div className="with-tip">
+          <h3>{title}</h3>
+          <InfoTip>{description}</InfoTip>
+        </div>
       </div>
       <div className="settings-card__body">{children}</div>
       <div className="settings-card__foot">

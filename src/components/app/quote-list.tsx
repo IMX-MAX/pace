@@ -66,7 +66,7 @@ export function QuoteList({ quotes }: { quotes: QuoteRow[] }) {
       id="quotes"
       icon={IconFileDollar}
       title="Quotes"
-      lead={{ scene: "street", sub: "Every job starts with one. Drafts save as you type." }}
+      lead={{ scene: "street", info: "Every job starts with one. Drafts save as you type." }}
       noun={["quote", "quotes"]}
       rows={quotes}
       rowId={(q) => q.id}

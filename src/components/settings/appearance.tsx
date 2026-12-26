@@ -1,5 +1,6 @@
 "use client";
 
+import { InfoTip } from "@/components/ui/info-tip";
 import { useSyncExternalStore } from "react";
 import { Segmented } from "@/components/ui/segmented";
 import { onThemeChange, readTheme, setTheme, type ThemeChoice } from "@/lib/theme";
@@ -16,8 +17,10 @@ export function Appearance() {
   return (
     <section className="card settings-card rise">
       <div className="settings-card__head">
-        <h3>Appearance</h3>
-        <p className="t-label muted">Only on this device.</p>
+        <div className="with-tip">
+          <h3>Appearance</h3>
+          <InfoTip>Only on this device.</InfoTip>
+        </div>
       </div>
       <div className="settings-card__body">
         <div className="field">

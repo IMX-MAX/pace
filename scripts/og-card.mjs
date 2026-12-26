@@ -22,7 +22,7 @@ h1 { position: absolute; right: 44px; bottom: 44px; font-size: 138px; line-heigh
 h1 svg { display: inline-block; height: 0.86em; vertical-align: -0.12em; margin-left: 0.02em; }
 </style>
 <img class="art" src="${svg("residence")}"><div class="fade"></div>
-<img class="logo" src="${svg("pace-signal")}"><div class="tag">RENOVATION SOFTWARE</div>
+<img class="logo" src="${svg("pace-signal")}">
 <img class="mark" src="${svg("mark-ink")}">
 <h1>Every job,<br>on <svg viewBox="0 0 131 33" shape-rendering="crispEdges"><defs><linearGradient id="g" x1="0" x2="131" y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#191918"/><stop offset=".3" stop-color="#431f18"/><stop offset=".6" stop-color="#832819"/><stop offset="1" stop-color="#ff391a"/></linearGradient></defs><path d="${word}" fill="url(#g)"/></svg></h1>`;
 

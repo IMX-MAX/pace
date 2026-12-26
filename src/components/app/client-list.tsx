@@ -68,7 +68,7 @@ export function ClientList({ clients }: { clients: ClientRow[] }) {
         id="clients"
         icon={IconUsers}
         title="Clients"
-        lead={{ scene: "rooftops", sub: "Open a client to see their jobs, money and history. They never need an account." }}
+        lead={{ scene: "rooftops", info: "Open a client to see their jobs, money and history. They never need an account." }}
         noun={["client", "clients"]}
         rows={clients}
         rowId={(c) => c.id}

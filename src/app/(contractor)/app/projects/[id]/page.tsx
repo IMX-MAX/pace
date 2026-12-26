@@ -1,3 +1,4 @@
+import { InfoTip } from "@/components/ui/info-tip";
 import { liveThread } from "@/server/realtime";
 import { IconEdit, IconEye, IconHomeFilled, IconLockFilled, IconReceipt } from "@/lib/icons";
 import type { Metadata } from "next";
@@ -194,7 +195,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                       <TodoList projectId={id} items={todoItems.filter((t) => !t.punch)} members={members} today={today} punch={false} />
                     </section>
                     <section className="card">
-                      <div className="panel__head"><h3>Punch list</h3><span className="spacer" /><span className="t-caption muted">What&apos;s left to fix before handover</span></div>
+                      <div className="panel__head"><h3>Punch list</h3><InfoTip>What&apos;s left to fix before handover</InfoTip><span className="spacer" /></div>
                       <TodoList projectId={id} items={todoItems.filter((t) => t.punch)} members={members} today={today} punch />
                     </section>
                   </div>
@@ -275,7 +276,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
               ),
               photos: (
                 <section className="card">
-                  <div className="panel__head"><h3>Progress photos</h3><span className="spacer" /><span className="t-caption muted">Posted photos show on the client link</span></div>
+                  <div className="panel__head"><h3>Progress photos</h3><InfoTip>Posted photos show on the client link</InfoTip><span className="spacer" /></div>
                   <div className="panel__body stack" style={{ gap: 20 }}>
                     <PhotoForm projectId={id} phases={r.phases.map((p) => ({ id: p.id, name: p.name }))} />
                     <PhotoGrid photos={r.photos} phases={new Map(r.phases.map((p) => [p.id, p.name]))} editable empty="No photos yet. Clients like seeing progress, so post a few from site." />
@@ -395,7 +396,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
               ),
               files: (
                 <section className="card">
-                  <div className="panel__head"><h3>Files</h3><span className="spacer" /><span className="t-caption muted">Contracts, drawings, permits and warranties</span></div>
+                  <div className="panel__head"><h3>Files</h3><InfoTip>Contracts, drawings, permits and warranties</InfoTip><span className="spacer" /></div>
                   <div className="panel__body stack" style={{ gap: 16 }}>
                     <FileDrop projectId={id} />
                     {files.length ? <FileList files={files} tools={(f) => <FileTools key={String(f.shared)} id={f.id} shared={Boolean(f.shared)} />} /> : <div className="pgrid-empty"><EmptyArt scene="street" /><span>No files yet. Add the signed contract so it stays with the job.</span></div>}

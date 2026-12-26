@@ -1,6 +1,5 @@
 export type Feature = {
   id: string;
-  eyebrow: string;
   title: string;
   lead: string;
   points: { title: string; body: string }[];
@@ -9,7 +8,6 @@ export type Feature = {
 export const features: Feature[] = [
   {
     id: "quotes",
-    eyebrow: "Quotes",
     title: "Itemized quotes your client can approve from their phone.",
     lead: "Build by section with line items, quantities and unit prices. Pace adds HST, splits the payment schedule and tells you when the client opens it.",
     points: [
@@ -20,8 +18,18 @@ export const features: Feature[] = [
     ],
   },
   {
+    id: "voice",
+    title: "Say the job out loud. Get the quote lines.",
+    lead: "Talk through the work from the site or the truck. Pace writes the sections and lines, and nothing goes on the quote until you add it.",
+    points: [
+      { title: "Voice quotes", body: "Items, quantities and prices, from a short recording." },
+      { title: "Receipt scans", body: "Photograph a receipt and check what was read before saving." },
+      { title: "An assistant that knows your jobs", body: "Ask who owes you an answer or which invoices are late." },
+      { title: "You approve every change", body: "It drafts. You decide what's saved or sent." },
+    ],
+  },
+  {
     id: "progress",
-    eyebrow: "Progress + photos",
     title: "Progress your client can see without calling you.",
     lead: "Every phase is done, in progress, next or upcoming, with dates. Post photos from site and they land on the client link right away.",
     points: [
@@ -33,7 +41,6 @@ export const features: Feature[] = [
   },
   {
     id: "changes",
-    eyebrow: "Change orders",
     title: "Send changes through the project, not a text thread.",
     lead: "Each change shows the work, the price difference and the effect on the schedule. The client approves in one tap and the agreed total updates on both sides.",
     points: [
@@ -45,7 +52,6 @@ export const features: Feature[] = [
   },
   {
     id: "billing",
-    eyebrow: "Final bills",
     title: "A final bill that traces to every dollar agreed.",
     lead: "Every line is tagged with the quote section or change order it came from. Pace checks the bill matches the agreed total before you send it.",
     points: [
@@ -57,7 +63,6 @@ export const features: Feature[] = [
   },
   {
     id: "portal",
-    eyebrow: "Client portal",
     title: "One link for the whole renovation. No account.",
     lead: "Your client opens the same private page from the first quote to the final walkthrough, on any phone or computer.",
     points: [
@@ -69,7 +74,6 @@ export const features: Feature[] = [
   },
   {
     id: "costs",
-    eyebrow: "Private job costs",
     title: "Receipts, notes and margin stay yours.",
     lead: "Materials, labour, subcontractors and permits live in a private section next to the job. None of it ever appears on the client link.",
     points: [

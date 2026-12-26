@@ -28,7 +28,7 @@ const TABS = [
   { value: "table" as const, label: "Table", icon: IconTable },
 ];
 
-const LEAD = { scene: "site" as const, sub: "Every open job in one place. Drag it on the timeline, or edit it in the table." };
+const LEAD = { scene: "site" as const, info: "Every open job in one place. Drag it on the timeline, or edit it in the table." };
 
 /** Every open job's phases, as a timeline to drag or a table to edit. */
 export function ScheduleWorkspace({ projects, shadeWeekends }: { projects: BoardProject[]; shadeWeekends: boolean }) {

@@ -1,3 +1,4 @@
+import { InfoTip } from "@/components/ui/info-tip";
 import type { Metadata } from "next";
 import { Select } from "@/components/ui/select";
 import { redirect } from "next/navigation";
@@ -34,8 +35,9 @@ async function Onboarding() {
       <Steps steps={ONBOARDING_STEPS} current={1} />
       <div className="card auth-card auth-card--wide rise">
         <div>
-          <h1 className="t-title">{first ? `Welcome, ${first}. ` : ""}Tell us about your company</h1>
-          <p className="t-label muted" style={{ margin: "6px 0 0" }}>Your company name goes on every quote and client link. You can change these later.</p>
+          <h1 className="t-title">
+            {first ? `Welcome, ${first}. ` : ""}Tell us about your company <InfoTip>Your company name goes on every quote and client link. You can change these later.</InfoTip>
+          </h1>
         </div>
         <AuthForm action={createCompany} submitLabel="Continue" pendingLabel="Setting up…">
           <Field label="Company name"><input className="input" name="company" required maxLength={80} placeholder="Northline Renovations" autoComplete="organization" /></Field>

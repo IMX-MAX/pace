@@ -1,3 +1,4 @@
+import { InfoTip } from "@/components/ui/info-tip";
 import { IconHomeFilled } from "@/lib/icons";
 import type { Metadata } from "next";
 import { JobWizard } from "@/components/app/job-wizard/job-wizard";
@@ -14,7 +15,7 @@ export default async function NewProjectPage({ searchParams }: { searchParams: P
     <>
       <Topbar><span className="tpill"><IconHomeFilled className="ti" size={16} aria-hidden />New job</span></Topbar>
       <Page>
-        <header className="dash-head rise"><div><h1 className="t-title" style={{ margin: 0 }}>New job</h1><p>Three quick steps, then you&apos;re in the quote builder.</p></div></header>
+        <header className="dash-head rise"><div className="with-tip"><h1 className="t-title" style={{ margin: 0 }}>New job</h1><InfoTip>Three quick steps, then you&apos;re in the quote builder.</InfoTip></div></header>
         <JobWizard orgName={org.name} clients={clients} initialClientId={clients.some((c) => c.id === client) ? client : undefined} />
       </Page>
     </>

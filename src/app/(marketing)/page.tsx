@@ -5,7 +5,7 @@ import { JobStory } from "@/components/landing/job-story";
 import { TileWall } from "@/components/art/tile-wall";
 import { PriceCompare } from "@/components/landing/price-compare";
 import { PricingTiers } from "@/components/landing/pricing-tiers";
-import { SampleJob } from "@/components/landing/sample-job";
+import { Features } from "@/components/landing/features";
 import { TwoViews } from "@/components/landing/two-views";
 import { homeFaq } from "@/content/faq";
 
@@ -15,22 +15,13 @@ export default function HomePage() {
       <Hero />
       <JobStory />
 
-      <section className="band" id="sample">
-        <div className="wrap">
-          <header className="band__head">
-            <h2>Now open the job yourself.</h2>
-            <p>Approve the outlets the way Maria would, then switch to your side and watch the agreed total move.</p>
-          </header>
-          <SampleJob />
-          <p className="band__foot mono">The real screens, with a sample job. The address, people and prices are illustrative.</p>
-        </div>
-      </section>
+      <Features />
 
       <section className="band band--split" id="sides">
         <div className="wrap">
           <header className="band__head">
             <h2>What you keep private stays private.</h2>
-            <p>Quotes, changes and photos are shared. Receipts, margins and crew notes are not. Switch sides to see the difference.</p>
+            <p>Receipts, margin and crew notes never reach your client.</p>
           </header>
           <TwoViews />
         </div>
@@ -40,12 +31,14 @@ export default function HomePage() {
         <div className="wrap">
           <header className="band__head">
             <h2>One plan for your crew. Clients are always free.</h2>
-            <p>Every plan includes unlimited jobs and client links.</p>
           </header>
           <PricingTiers light={<TileWall wall="card" />} />
-          <p className="band__foot">
+          <p className="band__foot band__foot--row">
             <Link href="/pricing" className="link">
               Compare plans in detail
+            </Link>
+            <Link href="/demo" className="link">
+              Not sure? Book a free demo
             </Link>
           </p>
         </div>

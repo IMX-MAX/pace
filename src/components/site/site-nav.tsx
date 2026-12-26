@@ -48,6 +48,9 @@ export function SiteNav() {
           )}
         </nav>
         <div className="mast__acts">
+          <Link href="/demo" className="mast__in">
+            Book a demo
+          </Link>
           <Link href="/sign-in" className="mast__in">
             Sign in
           </Link>

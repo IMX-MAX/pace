@@ -1,3 +1,4 @@
+import { InfoTip } from "@/components/ui/info-tip";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { DitherScene } from "@/components/art/dither-scene";
@@ -60,16 +61,19 @@ export function JobHero({ scene, icon, title, sub, tools, badges, facts }: JobHe
   );
 }
 
-/** The opening of a list page: its name and one line, beside a drawing. */
-export function PageLead({ title, sub, scene, children }: { title: ReactNode; sub: ReactNode; scene: SceneName; children?: ReactNode }) {
+/** The opening of a list page: its name beside a drawing. `sub` is for facts; anything that explains goes in `info`. */
+export function PageLead({ title, sub, info, scene, children }: { title: ReactNode; sub?: ReactNode; info?: ReactNode; scene: SceneName; children?: ReactNode }) {
   return (
     <header className="page-lead rise">
       <div className="lead-art" aria-hidden>
         <DitherScene scene={scene} />
       </div>
       <div className="lead-in">
-        <h1>{title}</h1>
-        <p>{sub}</p>
+        <div className="with-tip">
+          <h1>{title}</h1>
+          {info && <InfoTip>{info}</InfoTip>}
+        </div>
+        {sub && <p>{sub}</p>}
         {children}
       </div>
     </header>

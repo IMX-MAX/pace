@@ -1,5 +1,6 @@
 "use client";
 
+import { InfoTip } from "@/components/ui/info-tip";
 import { IconAlertCircleFilled, IconX } from "@/lib/icons";
 import { Fragment, type ReactNode, useActionState, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
@@ -65,11 +66,13 @@ export function FormDialog({ trigger, triggerClassName = "tpill", title, descrip
             <div className="scrim" data-open={open ? "" : undefined} onClick={() => setOpen(false)} />
             <div ref={dialog} className="dialog" role="dialog" aria-modal="true" aria-labelledby={titleId} data-open={open ? "" : undefined} style={{ maxWidth: width }} inert={!open}>
               <header className="dialog__head">
-                <h3 id={titleId}>{title}</h3>
+                <div className="with-tip">
+                  <h3 id={titleId}>{title}</h3>
+                  {description && <InfoTip>{description}</InfoTip>}
+                </div>
                 <button type="button" className="icon-btn" aria-label="Close" onClick={() => setOpen(false)}>
                   <IconX className="ti" size={16} aria-hidden />
                 </button>
-                {description && <p>{description}</p>}
               </header>
               <form action={formAction} onSubmit={submitWith(formAction)} className="dialog__form">
                 <div className="dialog__body stack form-stack">

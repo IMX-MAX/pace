@@ -12,13 +12,13 @@ export function Hero() {
           Every job, <br />
           on <RecordWord />
         </h1>
-        <p>See what changed, who approved it and what it cost. Give clients one place to follow the renovation.</p>
+        <p>The renovation platform for residential contractors.</p>
         <div className="open__acts">
           <Link className="action" href="/sign-up">
             Start a project
           </Link>
-          <Link className="action open__second" href="#sample">
-            View a sample job
+          <Link className="action open__second" href="/demo">
+            Not sure? Book a free demo
           </Link>
         </div>
       </div>

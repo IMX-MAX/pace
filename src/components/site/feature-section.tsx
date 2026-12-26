@@ -8,7 +8,6 @@ export function FeatureSection({ feature, flip, children }: { feature: Feature; 
       <div className="wrap">
         <div className={`feat__grid${children ? " feat__grid--demo" : ""}${flip ? " feat__grid--flip" : ""}`}>
           <div className="feat__copy">
-            <span className="eyebrow">{feature.eyebrow}</span>
             <Words as="h2" text={feature.title} />
             <p>{feature.lead}</p>
           </div>

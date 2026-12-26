@@ -1,13 +1,14 @@
 "use client";
 
+import { InfoTip } from "@/components/ui/info-tip";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { IconX } from "@/lib/icons";
 
-type SidePanelProps = { open: boolean; onClose: () => void; title: string; sub?: ReactNode; children: ReactNode; footer?: ReactNode; width?: number };
+type SidePanelProps = { open: boolean; onClose: () => void; title: string; sub?: ReactNode; info?: ReactNode; children: ReactNode; footer?: ReactNode; width?: number };
 
 /** Full-height panel that flies in from the right. Keeps content mounted through its exit animation. */
-export function SidePanel({ open, onClose, title, sub, children, footer, width = 480 }: SidePanelProps) {
+export function SidePanel({ open, onClose, title, sub, info, children, footer, width = 480 }: SidePanelProps) {
   const [shown, setShown] = useState(open);
   const [leaving, setLeaving] = useState(false);
   const [wasOpen, setWasOpen] = useState(open);
@@ -54,7 +55,10 @@ export function SidePanel({ open, onClose, title, sub, children, footer, width =
       <div ref={panel} className="side-panel" role="dialog" aria-modal="true" aria-label={title} style={{ width: `min(${width}px, 100vw)` }}>
         <header className="side-panel__head">
           <div style={{ minWidth: 0, flex: 1 }}>
-            <h2 className="t-heading" style={{ margin: 0 }}>{title}</h2>
+            <div className="with-tip">
+              <h2 className="t-heading" style={{ margin: 0 }}>{title}</h2>
+              {info && <InfoTip>{info}</InfoTip>}
+            </div>
             {sub && <div className="t-caption muted">{sub}</div>}
           </div>
           <button type="button" className="icon-btn side-panel__close" onClick={onClose} aria-label="Close">
