@@ -5,7 +5,7 @@ import { PaperLink } from "@/components/paper/print-button";
 import type { SharedRecord } from "@/server/queries/project";
 
 /** The final bill as the client sees it once it's sent: each line traced to the quote or an approved change. */
-export function PortalBill({ invoice, payments, token }: { token: string; invoice: NonNullable<SharedRecord["invoice"]>; payments: SharedRecord["payments"] }) {
+export function PortalBill({ invoice, payments, token, taxNumber }: { taxNumber: string | null; token: string; invoice: NonNullable<SharedRecord["invoice"]>; payments: SharedRecord["payments"] }) {
   const subtotal = invoice.lines.reduce((a, l) => a + l.amountCents, 0);
   const tax = Math.round((subtotal * invoice.taxRateBps) / 10000);
   const total = subtotal + tax;
@@ -32,7 +32,7 @@ export function PortalBill({ invoice, payments, token }: { token: string; invoic
         </div>
       ))}
       <div className="bill-line bill-line--sum"><span>Subtotal</span><span /><span className="num">{cents(subtotal)}</span></div>
-      {tax > 0 && <div className="bill-line bill-line--sum"><span>Tax ({(invoice.taxRateBps / 100).toFixed(2).replace(/\.?0+$/, "")}%)</span><span /><span className="num">{cents(tax)}</span></div>}
+      {tax > 0 && <div className="bill-line bill-line--sum"><span style={{ gridColumn: "1 / span 2" }}>Tax ({(invoice.taxRateBps / 100).toFixed(2).replace(/\.?0+$/, "")}%){taxNumber && <span className="t-caption muted" style={{ display: "block" }}>GST/HST {taxNumber}</span>}</span><span className="num">{cents(tax)}</span></div>}
       <div className="bill-line bill-line--total"><span>Total</span><span /><span className="num">{cents(total)}</span></div>
       {payments.map((p) => (
         <div key={p.id} className="bill-line bill-line--sum"><span>{p.label}</span><span className="t-caption muted">{fmtDay(p.receivedOn)}</span><span className="num">−{cents(p.amountCents)}</span></div>

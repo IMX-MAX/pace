@@ -20,7 +20,7 @@ export const metadata: Metadata = { title: "Final bill", robots: { index: false 
 const STATUS = { draft: ["badge badge--outline", "Draft"], sent: ["badge badge--wait", "Sent"], paid: ["badge badge--good", "Paid"] } as const;
 
 export default async function BillPage({ params }: { params: Promise<{ id: string }> }) {
-  const [{ id }, { org }] = await Promise.all([params, requireMember()]);
+  const [{ id }, { org, member }] = await Promise.all([params, requireMember()]);
   if (!(await projectInOrg(org.id, id))) notFound();
   const r = await loadSharedRecord(id);
   if (!r) notFound();
@@ -85,7 +85,13 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
                 );
               })}
               <div className="bline bline--sum"><span>Subtotal</span><span /><span>{cents(billed)}</span></div>
-              <div className="bline"><span>Tax ({invoice.taxRateBps / 100}%)</span><span /><span>{cents(tax)}</span></div>
+              {invoice.taxRateBps > 0 && (
+                <div className="bline">
+                  <span>Tax ({invoice.taxRateBps / 100}%)</span>
+                  <span className="t-caption muted">{org.taxNumber ? `GST/HST ${org.taxNumber}` : ["owner", "admin"].includes(member.role) && <Link href="/app/settings/company">Add GST/HST number</Link>}</span>
+                  <span>{cents(tax)}</span>
+                </div>
+              )}
               <div className="bline bline--sum"><span className="t-ui">Total</span><span /><span className="t-heading">{cents(billed + tax)}</span></div>
               {r.payments.map((p) => (
                 <div key={p.id} className="bline"><span className="muted">{p.label}</span><span className="t-caption muted">{fmtDay(p.receivedOn)}</span><span>−{cents(p.amountCents)}</span></div>

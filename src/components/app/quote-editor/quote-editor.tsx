@@ -8,16 +8,16 @@ import { saveQuote, sendQuote } from "@/app/actions/quotes";
 import { useToast } from "@/components/ui/toast";
 import { cents } from "@/lib/money";
 import type { QuoteRecord } from "@/server/queries/project";
-import { PAYMENT_SPLIT } from "@/server/totals";
+import { splitPayments } from "@/server/totals";
 import { TalkOffer, TalkPanel } from "./talk-panel";
 import { blankLine, fromRecord, key, lineCents, type LineState, sectionCents, type SectionState, toDraft } from "./model";
 
-type Props = { /** Talking and writing lines go through the model; without it, plain rules. */ ai: boolean; quote: QuoteRecord; projectId: string; clientFirst: string; token: string };
+type Props = { /** Talking and writing lines go through the model; without it, plain rules. */ ai: boolean; /** Off in Preferences: no tax row, and nothing is added. */ taxEnabled: boolean; quote: QuoteRecord; projectId: string; clientFirst: string; token: string };
 type SaveState = "saved" | "dirty" | "saving" | "error";
 
 const SAVE_LABEL: Record<SaveState, string> = { saved: "Draft saved", dirty: "Editing…", saving: "Saving…", error: "Not saved" };
 
-export function QuoteEditor({ ai, quote, projectId, clientFirst, token }: Props) {
+export function QuoteEditor({ ai, taxEnabled, quote, projectId, clientFirst, token }: Props) {
   const [sections, setSections] = useState<SectionState[]>(() => fromRecord(quote));
   const [showUnitPrices, setShowUnitPrices] = useState(quote.showUnitPrices);
   const [allowLinkApproval, setAllowLinkApproval] = useState(quote.allowLinkApproval);
@@ -32,13 +32,12 @@ export function QuoteEditor({ ai, quote, projectId, clientFirst, token }: Props)
   const timer = useRef<number | undefined>(undefined);
   const version = useRef(0);
 
-  const taxRateBps = Math.round((Number(taxPct) || 0) * 100);
+  const taxRateBps = taxEnabled ? Math.round((Number(taxPct) || 0) * 100) : 0;
   const draft = useCallback(() => toDraft(sections, { taxRateBps, showUnitPrices, allowLinkApproval }), [sections, taxRateBps, showUnitPrices, allowLinkApproval]);
 
   const subtotal = sections.reduce((a, s) => a + sectionCents(s), 0);
   const tax = Math.round((subtotal * taxRateBps) / 10_000);
-  const early = PAYMENT_SPLIT.slice(0, -1).map((p) => Math.round(subtotal * p.share));
-  const payments = PAYMENT_SPLIT.map((p, i) => ({ ...p, amount: early[i] ?? subtotal - early.reduce((a, b) => a + b, 0) }));
+  const payments = splitPayments(subtotal + tax);
 
   const dirty = () => setSave("dirty");
   function edit(fn: (s: SectionState[]) => SectionState[]) {
@@ -146,7 +145,7 @@ export function QuoteEditor({ ai, quote, projectId, clientFirst, token }: Props)
           <IconMicrophone className="ti" size={16} aria-hidden />Talk it through
         </button>
         </div>
-        <TalkPanel open={talking} connected={ai} onClose={stopTalking} sections={sections} onAdd={addSpoken} />
+        <TalkPanel taxed={taxRateBps > 0} open={talking} connected={ai} onClose={stopTalking} sections={sections} onAdd={addSpoken} />
       </div>
 
       <div className="stack" style={{ gap: 12 }}>
@@ -157,20 +156,20 @@ export function QuoteEditor({ ai, quote, projectId, clientFirst, token }: Props)
           </div>
           <div className="ledger">
             {sections.map((s) => <div key={s.key} className="ledger__row"><span className="truncate">{s.title || "Untitled"}</span><b>{cents(sectionCents(s))}</b></div>)}
-            <div className="ledger__row">
+            {taxEnabled && <div className="ledger__row">
               <span>Tax</span>
               <span className="row" style={{ gap: 4 }}>
                 <input className="input num" style={{ width: 56, height: 26, textAlign: "right" }} value={taxPct} onChange={(e) => { setTaxPct(e.target.value); dirty(); }} aria-label="Tax rate percent" inputMode="decimal" />%
               </span>
               <b>{cents(tax)}</b>
-            </div>
+            </div>}
             <div className="ledger__total"><span className="t-ui">Quote total</span><span className="t-metric">{cents(subtotal + tax)}</span></div>
           </div>
         </div>
         <div className="card">
           <div className="panel__head"><h3>Payment schedule</h3></div>
           <div className="ledger">
-            {payments.map((p) => <div key={p.label} className="ledger__row"><span>{p.label}</span><span className="t-caption muted">{Math.round(p.share * 100)}%</span><b>{cents(p.amount)}</b></div>)}
+            {payments.map((p) => <div key={p.label} className="ledger__row"><span>{p.label}</span><span className="t-caption muted">{Math.round(p.share * 100)}%</span><b>{cents(p.amountCents)}</b></div>)}
           </div>
         </div>
         <div className="card card__pad stack" style={{ gap: 10 }}>

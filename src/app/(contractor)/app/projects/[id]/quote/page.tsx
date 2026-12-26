@@ -34,7 +34,7 @@ export default async function QuotePage({ params }: { params: Promise<{ id: stri
             <p>For {r.client?.name}{r.project.address ? ` · ${r.project.address}` : ""}. Saves as you type; {first} sees it once you send.</p>
           </div>
         </header>
-        <QuoteEditor ai={aiReady()} quote={r.quote} projectId={id} clientFirst={first} token={r.project.clientLinkToken} />
+        <QuoteEditor key={String(org.taxEnabled)} ai={aiReady()} taxEnabled={org.taxEnabled} quote={r.quote} projectId={id} clientFirst={first} token={r.project.clientLinkToken} />
       </Page>
     </>
   );

@@ -7,6 +7,7 @@ import { Page, Topbar } from "@/components/app/topbar";
 import { dayInZone, todayString } from "@/lib/dates";
 import { IconArrowLeft } from "@/lib/icons";
 import { loadLogs, loadSharedRecord, projectInOrg } from "@/server/queries/project";
+import { readPrefs } from "@/content/preferences";
 import { requireMember } from "@/server/session";
 
 export const metadata: Metadata = { title: "Daily log", robots: { index: false } };
@@ -31,7 +32,7 @@ export default async function LogPage({ params }: { params: Promise<{ id: string
           today={todayString()}
           log={log}
           logged={logs.filter((l) => l.id !== log?.id).map((l) => ({ id: l.id, day: l.day }))}
-          photos={r.photos.map((x) => ({ id: x.id, caption: x.caption, day: dayInZone(x.takenAt ?? x.createdAt) }))}
+          photos={(readPrefs(org.prefs).photos ? r.photos : []).map((x) => ({ id: x.id, caption: x.caption, day: dayInZone(x.takenAt ?? x.createdAt) }))}
         />
       </Page>
     </>

@@ -18,7 +18,7 @@ export default async function PreferenceSettings() {
         <span className="field__label" id="tl-tax">Tax</span>
         <fieldset className="toggle-list" aria-labelledby="tl-tax">
           <label className="toggle-row">
-            <span><span className="t-ui">Calculate tax in Pace</span><span className="t-caption muted">Off if you handle tax outside the app. Quotes that aren&apos;t approved yet drop their tax line; approved quotes and bills keep theirs.</span></span>
+            <span><span className="t-ui">Calculate tax in Pace</span><span className="t-caption muted">Turning it off takes tax off every quote that isn&apos;t approved yet. Turning it on adds it to drafts; quotes already sent keep the price your client saw. Approved quotes and bills never change.</span></span>
             <input type="checkbox" className="switch-input" name="taxEnabled" defaultChecked={org.taxEnabled} />
           </label>
         </fieldset>

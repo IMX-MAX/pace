@@ -62,8 +62,10 @@ function validate(draft: QuoteDraft) {
 /** Saves the whole quote at once, so the stored version always matches what was on screen. */
 export async function saveQuote(quoteId: string, draft: QuoteDraft): Promise<ActionResult<{ savedAt: string }>> {
   return attempt("saveQuote", async () => {
-    const { quote, project } = await quoteForAction(quoteId);
+    const { quote, project, org } = await quoteForAction(quoteId);
     validate(draft);
+    // The editor may have been open since before tax was turned off.
+    const taxRateBps = org.taxEnabled ? draft.taxRateBps : 0;
     const db = getDb();
     const sections = draft.sections.map((s, position) => ({ id: randomUUID(), quoteId, position, title: s.title.trim(), icon: isIconKey(s.icon) ? s.icon : null }));
     const items = draft.sections.flatMap((s, si) =>
@@ -82,7 +84,7 @@ export async function saveQuote(quoteId: string, draft: QuoteDraft): Promise<Act
       ...(items.length ? [db.insert(schema.quoteLineItems).values(items)] : []),
       db
         .update(schema.quotes)
-        .set({ taxRateBps: draft.taxRateBps, showUnitPrices: draft.showUnitPrices, allowLinkApproval: draft.allowLinkApproval, updatedAt: new Date() })
+        .set({ taxRateBps, showUnitPrices: draft.showUnitPrices, allowLinkApproval: draft.allowLinkApproval, updatedAt: new Date() })
         .where(eq(schema.quotes.id, quote.id)),
     ]);
     refreshRecord(project.clientLinkToken);
@@ -112,9 +114,9 @@ export async function sendQuote(quoteId: string, draft: QuoteDraft): Promise<Act
     const db = getDb();
     const lines = draft.sections.flatMap((s) => s.items);
     const subtotal = lines.reduce((a, i) => a + lineTotal(i.quantity, i.unitPriceCents), 0);
-    const totalCents = subtotal + taxOn(subtotal, draft.taxRateBps);
+    const totalCents = subtotal + taxOn(subtotal, quote.taxRateBps);
     await db.batch([
-      ...sending(quote.id, lines, draft.taxRateBps),
+      ...sending(quote.id, lines, quote.taxRateBps),
       db.update(schema.quotes).set({ status: "sent", sentAt: new Date(), viewedAt: null }).where(eq(schema.quotes.id, quote.id)),
     ]);
     const [client] = await db

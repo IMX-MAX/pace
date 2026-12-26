@@ -123,10 +123,10 @@ function useMic() {
 /* -- The panel: say or type it, check the lines, add them --------------------------------- */
 
 type Row = SpokenLine & { key: number };
-type Props = { open: boolean; connected: boolean; onClose: () => void; sections: { key: string; title: string }[]; onAdd: (section: string, lines: SpokenLine[]) => void };
+type Props = { taxed: boolean; open: boolean; connected: boolean; onClose: () => void; sections: { key: string; title: string }[]; onAdd: (section: string, lines: SpokenLine[]) => void };
 let seq = 0;
 
-export function TalkPanel({ open, connected, onClose, sections, onAdd }: Props) {
+export function TalkPanel({ taxed, open, connected, onClose, sections, onAdd }: Props) {
   const mic = useMic();
   const [text, setText] = useState("");
   const [rows, setRows] = useState<Row[] | null>(null);
@@ -198,7 +198,7 @@ export function TalkPanel({ open, connected, onClose, sections, onAdd }: Props) 
       footer={
         rows ? (
           <>
-            <span className="t-caption muted" style={{ marginRight: "auto" }}>Total <b className="num" style={{ color: "var(--foreground)" }}>{cents(total)}</b> before tax</span>
+            <span className="t-caption muted" style={{ marginRight: "auto" }}>Total <b className="num" style={{ color: "var(--foreground)" }}>{cents(total)}</b>{taxed && " before tax"}</span>
             <button type="button" className="btn btn--ghost" onClick={() => setRows(null)}>Back</button>
             <button type="button" className="btn btn--primary" disabled={!ready.length} onClick={() => { onAdd(section, ready.map(({ description, quantity, unit, price }) => ({ description, quantity, unit, price }))); onClose(); }}>
               Add {ready.length} {ready.length === 1 ? "line" : "lines"}

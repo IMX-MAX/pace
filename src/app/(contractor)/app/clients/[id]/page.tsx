@@ -56,7 +56,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
         </header>
 
         <div className="kpis">
-          <div className="card kpi" style={{ "--i": 0 } as React.CSSProperties}><span>Agreed, with tax</span><b className="num">{cents(agreed)}</b></div>
+          <div className="card kpi" style={{ "--i": 0 } as React.CSSProperties}><span>{jobs.some((j) => j.taxed) ? "Agreed, with tax" : "Agreed"}</span><b className="num">{cents(agreed)}</b></div>
           <div className="card kpi" style={{ "--i": 1 } as React.CSSProperties}><span>Paid</span><b className="num">{cents(paid)}</b></div>
           <div className="card kpi" style={{ "--i": 2 } as React.CSSProperties}><span>Still to collect</span><b className="num">{cents(Math.max(0, agreed - paid))}</b></div>
           <div className="card kpi" style={{ "--i": 3 } as React.CSSProperties}><span>Waiting on {first}</span><b className="num">{waiting}</b></div>

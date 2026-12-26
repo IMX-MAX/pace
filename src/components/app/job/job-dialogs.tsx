@@ -32,12 +32,12 @@ export const InvoiceActions = ({ id, state }: { id: string; state: "sent" | "lat
     </>
   );
 
-export function BillCustomDialog({ projectId, first }: { projectId: string; first: string }) {
+export function BillCustomDialog({ taxed, projectId, first }: { taxed: boolean; projectId: string; first: string }) {
   return (
     <FormDialog trigger={<><IconReceipt className="ti" size={14} aria-hidden />Bill an amount</>} triggerClassName="btn btn--outline btn--sm" title="Bill part of the job" description={`${first} sees this invoice on their link. It counts toward the agreed total, so the final bill only asks for the rest.`} submitLabel="Send invoice" action={billCustom} hidden={{ projectId }}>
       <Field label="For"><input className="input" name="label" required maxLength={80} placeholder="Cabinets delivered" /></Field>
       <div className="field-row">
-        <Field label="Amount ($)" hint="Tax included."><input className="input num" name="amount" inputMode="decimal" required /></Field>
+        <Field label="Amount ($)" hint={taxed ? "Tax included." : undefined}><input className="input num" name="amount" inputMode="decimal" required /></Field>
         <Field label="Due"><DatePicker name="dueOn" placeholder="In 7 days" aria-label="Due" /></Field>
       </div>
     </FormDialog>
@@ -90,7 +90,7 @@ export const LogTools = ({ log }: { log: LogItem }) => (
 
 /* -- Selections ---------------------------------------------------------------- */
 
-export function AskSelectionDialog({ projectId, first }: { projectId: string; first: string }) {
+export function AskSelectionDialog({ taxed, projectId, first }: { taxed: boolean; projectId: string; first: string }) {
   const [rows, setRows] = useState([0, 1]);
   return (
     <FormDialog
@@ -106,7 +106,7 @@ export function AskSelectionDialog({ projectId, first }: { projectId: string; fi
     >
       <Field label="What they're picking"><input className="input" name="title" required maxLength={100} placeholder="Backsplash tile" /></Field>
       <div className="field-row">
-        <Field label="Allowance ($)" hint="Before tax."><input className="input num" name="allowance" inputMode="decimal" required placeholder="1200" /></Field>
+        <Field label="Allowance ($)" hint={taxed ? "Before tax." : undefined}><input className="input num" name="allowance" inputMode="decimal" required placeholder="1200" /></Field>
         <Field label="Needed by"><DatePicker name="dueOn" placeholder="Any time" aria-label="Needed by" /></Field>
       </div>
       <Field label="Details"><input className="input" name="detail" maxLength={400} placeholder="Optional. Supply and install, 58 sq ft." /></Field>

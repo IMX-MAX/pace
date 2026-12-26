@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { saveCompany } from "@/app/actions/settings";
 import { Field } from "@/components/app/form-dialog";
 import { SettingsForm } from "@/components/settings/settings-form";
@@ -23,8 +24,19 @@ export default async function CompanySettings() {
       </div>
       <div className="field-row">
         <Field label="Website"><input className="input" name="website" defaultValue={org.website ?? ""} maxLength={120} placeholder="yourcompany.com" /></Field>
-        <Field label="Default tax rate" hint={org.taxEnabled ? "Copied to new quotes" : "Tax is off in Preferences"}><input className="input" name="taxRate" inputMode="decimal" defaultValue={(org.taxRateBps / 100).toString()} /></Field>
       </div>
+      {org.taxEnabled ? (
+        <div className="field-row">
+          <Field label="GST/HST number" hint="Printed on quotes, invoices and final bills that charge tax"><input className="input" name="taxNumber" defaultValue={org.taxNumber ?? ""} maxLength={30} placeholder="123456789 RT0001" autoComplete="off" /></Field>
+          <Field label="Default tax rate (%)" hint="Copied to new quotes"><input className="input" name="taxRate" inputMode="decimal" defaultValue={(org.taxRateBps / 100).toString()} /></Field>
+        </div>
+      ) : (
+        <div className="field">
+          <span className="field__label">Tax</span>
+          <span className="field__hint">Your GST/HST number and rate are kept for later</span>
+          <span className="t-label muted">Tax is turned off. <Link href="/app/settings/preferences">Change in Preferences</Link></span>
+        </div>
+      )}
     </SettingsForm>
   );
 }

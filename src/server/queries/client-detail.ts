@@ -20,7 +20,7 @@ export async function loadClientDetail(orgId: string, clientId: string) {
     const approved = j.quote?.status === "approved";
     const agreed = approved ? j.totals.agreed + taxOn(j.totals.agreed, j.quote!.taxRateBps) : 0;
     const paid = payments.filter((p) => p.projectId === j.project.id).reduce((a, p) => a + p.amountCents, 0);
-    return { job: j, agreed, paid };
+    return { job: j, agreed, paid, taxed: approved && j.quote!.taxRateBps > 0 };
   });
   return { client, jobs: money, archived: old, payments };
 }

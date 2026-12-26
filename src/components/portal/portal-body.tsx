@@ -67,7 +67,7 @@ export function PortalBody({ p, token, preview }: { p: Portal; token: string; pr
       {awaitingQuote && (
         <div className="card change">
           <div className="row"><span className="mono t-caption muted">{quote.number}</span><span className="badge badge--wait">Awaiting your approval</span><span className="spacer" /><span className="t-caption muted">Sent {fmtStampDay(quote.sentAt)}</span></div>
-          <div><div className="t-heading">Your quote: {cents(quote.total)}</div><div className="t-label muted" style={{ marginTop: 2 }}>{cents(quote.subtotal)} + {cents(quote.tax)} tax. See what&apos;s included below.</div></div>
+          <div><div className="t-heading">Your quote: {cents(quote.total)}</div><div className="t-label muted" style={{ marginTop: 2 }}>{quote.tax > 0 && `${cents(quote.subtotal)} + ${cents(quote.tax)} tax. `}See what&apos;s included below.</div></div>
           <div className="change__facts">
             {quote.milestones.map((m) => <div key={m.id} className="stat"><b className="num">{cents(m.amountCents)}</b><span>{m.label.toLowerCase()}</span></div>)}
           </div>
@@ -133,7 +133,7 @@ export function PortalBody({ p, token, preview }: { p: Portal; token: string; pr
               <div className="logs">
                 {p.logs.slice(0, 5).map((l) => (
                   <LogEntry key={l.id} log={{ ...l, shared: undefined, author: null }}>
-                    {p.org.portalShowPhotos && p.photos.some((x) => dayInZone(x.takenAt ?? x.createdAt) === l.day) && (
+                    {p.org.portalShowPhotos && readPrefs(p.org.prefs).photos && p.photos.some((x) => dayInZone(x.takenAt ?? x.createdAt) === l.day) && (
                       <div className="log__photos">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         {p.photos.filter((x) => dayInZone(x.takenAt ?? x.createdAt) === l.day).slice(0, 6).map((x) => <img key={x.id} src={`/api/photos/${x.id}?t=${token}`} alt={x.caption ?? "Site photo"} loading="lazy" />)}
@@ -172,7 +172,7 @@ export function PortalBody({ p, token, preview }: { p: Portal; token: string; pr
               <div className="panel__body"><FileList files={p.files.map((f) => ({ ...f, shared: undefined }))} token={token} /></div>
             </div>
           )}
-          {p.invoice && p.invoice.status !== "draft" && <PortalBill invoice={p.invoice} payments={p.payments} token={token} />}
+          {p.invoice && p.invoice.status !== "draft" && <PortalBill taxNumber={p.org.taxNumber} invoice={p.invoice} payments={p.payments} token={token} />}
           {approved && (
             <div className="card">
               <div className="panel__head"><h3>Your total</h3><span className="spacer" /><span className="t-caption muted">Final bill traces to this</span></div>

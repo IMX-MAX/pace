@@ -33,6 +33,8 @@ export const organizations = pgTable("organizations", {
   taxRateBps: integer("tax_rate_bps").notNull().default(1300),
   /** Off when the contractor handles tax outside Pace: quotes and bills show no tax line. */
   taxEnabled: boolean("tax_enabled").notNull().default(true),
+  /** GST/HST registration number, printed on documents that charge tax. */
+  taxNumber: text("tax_number"),
   /** Workspace feature switches and preferences. See src/content/preferences.ts. */
   prefs: jsonb("prefs").$type<Record<string, boolean | string>>().notNull().default({}),
   setupDismissedAt: timestamp("setup_dismissed_at", { withTimezone: true }),

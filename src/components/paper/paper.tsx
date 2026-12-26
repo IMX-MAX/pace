@@ -5,7 +5,7 @@ import type { PaperDoc, PaperOrg } from "./paper-doc";
 /** A quote, invoice or bill as it looks on letter paper. When one is on the page, printing prints only this (styles/paper.css). */
 export function Paper({ doc, org, r }: { doc: PaperDoc; org: PaperOrg; r: Pick<SharedRecord, "project" | "client"> }) {
   const brand = org.brandColor && HEX_COLOR.test(org.brandColor) ? org.brandColor : "#191918";
-  const contact = [org.phone, org.email, org.website?.replace(/^https?:\/\//i, "").replace(/\/$/, "")].filter(Boolean);
+  const contact = [org.phone, org.email, org.website?.replace(/^https?:\/\//i, "").replace(/\/$/, ""), doc.taxed && org.taxNumber && `GST/HST ${org.taxNumber}`].filter(Boolean);
   const [what, from, amount] = doc.columns;
   return (
     <article className="paper" style={{ "--paper-brand": brand } as React.CSSProperties}>
@@ -14,7 +14,7 @@ export function Paper({ doc, org, r }: { doc: PaperDoc; org: PaperOrg; r: Pick<S
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {org.logoType && <img src={`/api/logo/${org.id}?v=${org.updatedAt.getTime()}`} alt="" />}
           <b>{org.name}</b>
-          {contact.map((c) => <span key={c}>{c}</span>)}
+          {contact.map((c) => <span key={String(c)}>{c}</span>)}
         </div>
         <div className="paper__what">
           <h1>{doc.heading}</h1>

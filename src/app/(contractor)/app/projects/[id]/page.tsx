@@ -71,7 +71,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   const first = client?.name.split(" ")[0] ?? "the client";
   const today = todayString();
   const approved = quote?.status === "approved";
-  const blocked = new Map(r.openDecisions.filter((d) => d.blocksPhaseId).map((d) => [d.blocksPhaseId!, `Waiting: ${d.title}`]));
+  const taxed = (quote?.taxRateBps ?? 0) > 0;
+  const openDecisions = prefs.decisions ? r.openDecisions : [];
+  const blocked = new Map(openDecisions.filter((d) => d.blocksPhaseId).map((d) => [d.blocksPhaseId!, `Waiting: ${d.title}`]));
   const byKind = Object.entries(COST_LABEL).map(([k, label]) => ({ label, amount: priv.costs.filter((c) => c.kind === k).reduce((a, c) => a + c.amountCents, 0) })).filter((x) => x.amount);
   const margin = totals.agreed - priv.spent;
   const pending = r.changes.filter((c) => c.status === "pending");
@@ -111,20 +113,20 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
 
   const todoItems = priv.todos.map((t) => ({ id: t.id, title: t.title, punch: t.punch, assigneeId: t.assigneeId, dueOn: t.dueOn, done: Boolean(t.doneAt) }));
   const members = team.map((m) => ({ id: m.id, name: m.name }));
-  const waiting = pending.length + r.openDecisions.length + r.openSelections.length;
+  const waiting = pending.length + openDecisions.length + r.openSelections.length;
 
   const go = (label: string, href: string) => <Link className="btn btn--outline btn--sm" href={href} replace scroll={false}>{label}</Link>;
   const steps: Step[] = [
-    ...(quote?.status === "draft" ? [{ id: "draft", who: "You", tone: "you" as const, title: quote.total ? `Send quote ${quote.number}` : `Price quote ${quote.number}`, detail: quote.total ? `${cents(quote.total)} with tax, ready to go` : "Add a price to each line", action: <Link className="btn btn--outline btn--sm" href={`/app/projects/${id}/quote`}>Open quote</Link> }] : []),
+    ...(quote?.status === "draft" ? [{ id: "draft", who: "You", tone: "you" as const, title: quote.total ? `Send quote ${quote.number}` : `Price quote ${quote.number}`, detail: quote.total ? `${cents(quote.total)}${taxed ? " with tax" : ""}, ready to go` : "Add a price to each line", action: <Link className="btn btn--outline btn--sm" href={`/app/projects/${id}/quote`}>Open quote</Link> }] : []),
     ...(quote && ["sent", "viewed"].includes(quote.status) ? [{ id: "sent", who: first, tone: "wait" as const, title: `Approve the quote for ${cents(quote.total)}`, detail: quote.viewedAt ? `Opened ${fmtStampDay(quote.viewedAt)}` : `Sent ${fmtStampDay(quote.sentAt)}, not opened yet`, action: <NudgeButton projectId={project.id} token={project.clientLinkToken} first={first} reason="quote" /> }] : []),
     ...(late ? [{ id: "late", who: "You", tone: "danger" as const, title: `${late.name} is ${lateLabel(daysLate(late, today))}`, detail: `Was due ${fmtDay(late.endsOn)}`, action: <ActionButton run={setPhaseStatus.bind(null, late.id, "done")} pendingLabel="Saving…">Mark done</ActionButton> }] : []),
     ...overdue.map((i) => ({ id: i.id, who: first, tone: "danger" as const, title: `${i.number} is overdue`, detail: `${cents(i.amountCents)} for ${i.label}, due ${fmtDay(i.dueOn)}`, action: <ActionButton run={markInvoicePaid.bind(null, i.id)} pendingLabel="Saving…">Mark paid</ActionButton> })),
     ...pending.map((c) => ({ id: c.id, who: first, tone: "wait" as const, title: `CO-${c.number} · ${c.title}`, detail: `${cents(c.amountCents, { sign: true })}, sent ${fmtStampDay(c.sentAt)}`, action: go("Open", tab("changes")) })),
     ...r.openSelections.map((x) => ({ id: x.id, who: first, tone: "wait" as const, title: `Pick: ${x.title}`, detail: x.dueOn ? `Needed by ${fmtDay(x.dueOn)}` : `${cents(x.allowanceCents)} allowance`, action: go("Open", tab("changes")) })),
-    ...r.openDecisions.map((d) => ({ id: d.id, who: first, tone: "wait" as const, title: d.title, detail: d.dueOn ? `Needed by ${fmtDay(d.dueOn)}` : "Waiting for an answer", action: go("Open", tab("changes")) })),
+    ...openDecisions.map((d) => ({ id: d.id, who: first, tone: "wait" as const, title: d.title, detail: d.dueOn ? `Needed by ${fmtDay(d.dueOn)}` : "Waiting for an answer", action: go("Open", tab("changes")) })),
     ...(project.status === "active" && r.phases.length > 0 && r.phases.every((x) => x.status === "done") && !finalOut ? [{ id: "close", who: "You", tone: "you" as const, title: "Every phase is done", detail: "Draw up the final bill and close it out", action: <Link className="btn btn--outline btn--sm" href={`/app/projects/${id}/bill`}>Final bill</Link> }] : []),
   ];
-  const photosOn = (day: string) => r.photos.filter((x) => dayInZone(x.takenAt ?? x.createdAt) === day).slice(0, 6);
+  const photosOn = (day: string) => (prefs.photos ? r.photos : []).filter((x) => dayInZone(x.takenAt ?? x.createdAt) === day).slice(0, 6);
   const logEntry = (l: (typeof logs)[number], tools = true) => (
     <LogEntry key={l.id} log={l} tools={tools && <><Link className="icon-btn" href={`/app/projects/${id}/log/${l.id}`} aria-label="Edit log"><IconEdit className="ti" size={14} aria-hidden /></Link><LogTools log={l} /></>}>
       {photosOn(l.day).length > 0 && (
@@ -173,8 +175,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
             tools={<><ProjectStatusButton job={{ id: project.id, name: project.name, status: project.status, token: project.clientLinkToken }} /><EditJobButton id={project.id} /><JobMoreButton job={{ id: project.id, name: project.name, status: project.status, token: project.clientLinkToken }} /></>}
             badges={waiting > 0 && <span className="badge badge--wait">{waiting} waiting on {first}</span>}
             facts={[
-              { label: approved ? "Agreed total" : "Quoted", value: cents(approved ? totals.agreed : (quote?.subtotal ?? 0)), note: approved ? (totals.approved.length ? `${cents(totals.extras, { sign: true })} from ${totals.approved.length} change${totals.approved.length === 1 ? "" : "s"}` : "before tax, no changes") : "before tax, not approved yet", href: tab(approved ? "changes" : "quote") },
-              { label: "Paid", value: cents(money.paid), note: approved ? (money.open ? `${cents(money.open)} billed and unpaid` : `of ${cents(money.total)} with tax`) : "starts after approval", bar: money.total ? (money.paid / money.total) * 100 : 0, tone: overdue.length ? "danger" as const : undefined, href: tab("money") },
+              { label: approved ? "Agreed total" : "Quoted", value: cents(approved ? totals.agreed : (quote?.subtotal ?? 0)), note: approved ? (totals.approved.length ? `${cents(totals.extras, { sign: true })} from ${totals.approved.length} change${totals.approved.length === 1 ? "" : "s"}` : taxed ? "before tax, no changes" : "no changes") : taxed ? "before tax, not approved yet" : "not approved yet", href: tab(approved ? "changes" : "quote") },
+              { label: "Paid", value: cents(money.paid), note: approved ? (money.open ? `${cents(money.open)} billed and unpaid` : `of ${cents(money.total)}${taxed ? " with tax" : ""}`) : "starts after approval", bar: money.total ? (money.paid / money.total) * 100 : 0, tone: overdue.length ? "danger" as const : undefined, href: tab("money") },
               ...(prefs.costs ? [{ label: "Spent", lock: <IconLockFilled size={11} aria-label="Only you" />, value: cents(priv.spent), note: planned ? (priv.spent > planned ? `${cents(priv.spent - planned)} over budget` : `of ${cents(planned)} budget`) : approved ? "no budget set" : "private to you", bar: planned ? (priv.spent / planned) * 100 : 0, tone: planned && priv.spent > planned ? "danger" as const : undefined, href: tab("money") }] : []),
               { label: "Progress", value: `${r.progress}%`, note: r.current ? r.current.name : r.next ? `next: ${r.next.name}` : r.phases.length ? "every phase done" : "no phases yet", bar: r.progress, href: tab("schedule") },
               { label: "Finish", value: project.finishesOn ? fmtDay(project.finishesOn) : "Not set", note: late ? `${late.name} is ${lateLabel(daysLate(late, today))}` : totals.days ? `${totals.days > 0 ? "+" : ""}${totals.days} day${Math.abs(totals.days) === 1 ? "" : "s"} from changes` : project.startsOn ? `started ${fmtDay(project.startsOn)}` : "add dates in details", tone: late ? "danger" as const : undefined, href: tab("schedule") },
@@ -260,7 +262,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                   ))}
                   {quote && (
                     <div className="qline" style={{ padding: "12px 16px" }}>
-                      <span className="t-ui">Quote total</span><span className="muted">HST {cents(quote.tax)}</span><span /><span className="t-ui">{cents(quote.total)}</span>
+                      <span className="t-ui">Quote total</span><span className="muted">{taxed && `Tax (${quote.taxRateBps / 100}%) ${cents(quote.tax)}`}</span><span /><span className="t-ui">{cents(quote.total)}</span>
                     </div>
                   )}
                 </section>
@@ -290,7 +292,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                     <ChangeCard key={c.id} change={c} agreed={totals.agreed} actions={<><WithdrawChange id={c.id} /><NudgeButton projectId={project.id} token={project.clientLinkToken} first={first} reason="change" /></>} />
                   ))}
                   {approved && pending.length === 0 && <div className="card card__pad t-label muted">No changes waiting on {first}.</div>}
-                  <SelectionsCard selections={r.selections} changes={r.changes} approved={approved} projectId={id} first={first} />
+                  <SelectionsCard taxed={taxed} selections={r.selections} changes={r.changes} approved={approved} projectId={id} first={first} />
                   {prefs.decisions && <div className="card">
                     <div className="panel__head" style={{ paddingBottom: 4 }}>
                       <h3>Questions</h3><span className="spacer" />
@@ -324,10 +326,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                 <div className="job-cols">
                   <div className="job-col">
                     <section className="card">
-                      <div className="panel__head"><h3>Invoices</h3><span className="spacer" />{approved && !finalOut && money.left > 0 && <BillCustomDialog projectId={id} first={first} />}</div>
+                      <div className="panel__head"><h3>Invoices</h3><span className="spacer" />{approved && !finalOut && money.left > 0 && <BillCustomDialog taxed={taxed} projectId={id} first={first} />}</div>
                       {invoiceRows.length ? <InvoiceRows rows={invoiceRows} /> : <p className="next__clear">{finalOut ? "Everything went out on the final bill." : "Send the quote and its payment schedule shows up here, ready to bill."}</p>}
                       <div className="invs__foot">
-                        <span>{finalOut ? `Final bill ${invoice.number} is ${invoice.status}` : approved ? `${cents(money.left)} still to bill, tax included` : `Billing opens once ${first} approves the quote`}</span>
+                        <span>{finalOut ? `Final bill ${invoice.number} is ${invoice.status}` : approved ? `${cents(money.left)} still to bill${taxed ? ", tax included" : ""}` : `Billing opens once ${first} approves the quote`}</span>
                         <span className="spacer" />
                         {approved && <Link className="btn btn--outline btn--sm" href={`/app/projects/${id}/bill`}>{finalOut ? "Open final bill" : "Final bill"}</Link>}
                       </div>

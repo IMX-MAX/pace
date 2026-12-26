@@ -3,12 +3,14 @@ import { fmtDay, fmtStampDay } from "@/lib/dates";
 import { cents } from "@/lib/money";
 import type { SharedRecord } from "@/server/queries/project";
 
-export type PaperOrg = Pick<typeof schema.organizations.$inferSelect, "id" | "name" | "brandColor" | "logoType" | "updatedAt" | "phone" | "email" | "website">;
+export type PaperOrg = Pick<typeof schema.organizations.$inferSelect, "id" | "name" | "brandColor" | "logoType" | "updatedAt" | "phone" | "email" | "website" | "taxNumber">;
 type Line = { text: string; note?: string; amount?: string };
 export type PaperDoc = {
   /** Names the PDF when it's saved. */
   file: string;
   heading: string;
+  /** Charges tax, so it carries the GST/HST number. */
+  taxed: boolean;
   number: string;
   stamp?: string;
   dates: [label: string, value: string][];
@@ -36,6 +38,7 @@ export function paperDoc(r: SharedRecord, org: Pick<PaperOrg, "name">, doc: stri
     return {
       file: `Quote ${q.number} - ${job}`,
       heading: "Quote",
+      taxed: q.taxRateBps > 0,
       number: q.number,
       stamp: q.status === "draft" ? "Draft" : q.status === "approved" ? "Approved" : undefined,
       dates: [...(q.sentAt ? [["Sent", fmtStampDay(q.sentAt)] as [string, string]] : []), ...(q.approvedAt ? [["Approved", fmtStampDay(q.approvedAt)] as [string, string]] : [])],
@@ -67,6 +70,7 @@ export function paperDoc(r: SharedRecord, org: Pick<PaperOrg, "name">, doc: stri
     return {
       file: `Final bill ${b.number} - ${job}`,
       heading: "Final bill",
+      taxed: b.taxRateBps > 0,
       number: b.number,
       stamp: b.status === "draft" ? "Draft" : due === 0 ? "Paid in full" : undefined,
       dates: b.issuedOn ? [["Issued", fmtDay(b.issuedOn, { year: true })]] : b.sentAt ? [["Sent", fmtStampDay(b.sentAt)]] : [],
@@ -91,6 +95,7 @@ export function paperDoc(r: SharedRecord, org: Pick<PaperOrg, "name">, doc: stri
   return {
     file: `Invoice ${i.number} - ${job}`,
     heading: "Invoice",
+    taxed: rate > 0,
     number: i.number,
     stamp: settled ? "Paid" : i.status === "rolled" ? "Moved to final bill" : undefined,
     dates: [["Sent", fmtStampDay(i.sentAt)], ...(settled ? [["Paid", fmtStampDay(i.paidAt)] as [string, string]] : i.dueOn ? [["Due", fmtDay(i.dueOn, { year: true })] as [string, string]] : [])],

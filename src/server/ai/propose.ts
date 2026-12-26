@@ -95,7 +95,7 @@ export function toProposal(tool: string, a: Args, jobs: Job[], opts: { messages:
       if (!Number.isFinite(price)) throw new UserError("Say the price in dollars.");
       const days = Math.max(-60, Math.min(120, whole(a.days)));
       const finish = job.project.finishesOn;
-      return card({ title: "Send a change order", lines: [{ label: "Work", to: title }, { label: "Details", to: details }, { label: "Price", to: `${cents(price, { sign: true })} before tax` }, days && finish ? { label: "Finish date", from: fmtDay(finish), to: fmtDay(addDays(finish, days)) } : { label: "Schedule", to: days ? `${days > 0 ? "+" : ""}${plural(days, "day")}` : "No change" }], clientSees: "Your client gets this on their link to approve." }, { projectId: job.project.id, title, details, price: price / 100, days }, job);
+      return card({ title: "Send a change order", lines: [{ label: "Work", to: title }, { label: "Details", to: details }, { label: "Price", to: `${cents(price, { sign: true })}${job.quote.taxRateBps ? " before tax" : ""}` }, days && finish ? { label: "Finish date", from: fmtDay(finish), to: fmtDay(addDays(finish, days)) } : { label: "Schedule", to: days ? `${days > 0 ? "+" : ""}${plural(days, "day")}` : "No change" }], clientSees: "Your client gets this on their link to approve." }, { projectId: job.project.id, title, details, price: price / 100, days }, job);
     }
     case "add_todo": {
       const { job } = findJob(jobs, a.job);

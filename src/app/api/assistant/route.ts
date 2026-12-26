@@ -40,10 +40,11 @@ export async function POST(req: Request) {
     if (turns.at(-1)?.from !== "you") throw new UserError("Ask something first.");
     await checkAllowance(org.id);
 
+    const prefs = readPrefs(org.prefs);
     const jobs = await loadOrg(org.id);
     const canChange = member.role !== "viewer";
     const at = jobs.findIndex((j) => j.project.id === body?.jobId);
-    const focus = at >= 0 ? `\n\nThey have this job open, so "this job" means ${jobRef(at)}:\n${await jobText(jobs[at], jobRef(at))}` : "";
+    const focus = at >= 0 ? `\n\nThey have this job open, so "this job" means ${jobRef(at)}:\n${await jobText(jobs[at], jobRef(at), prefs)}` : "";
     const messages: ChatMessage[] = [
       { role: "system", content: `${rules(member.name.split(" ")[0], org.name, todayString(), canChange)}\n\nRecords\n${jobsText(jobs)}${focus}` },
       ...turns.map((t): ChatMessage => (t.from === "you" ? { role: "user", content: t.text } : { role: "assistant", content: t.text })),
@@ -65,11 +66,11 @@ export async function POST(req: Request) {
           const args = JSON.parse(call.function.arguments || "{}") as Record<string, unknown>;
           if (call.function.name === "read_job") {
             const { job, ref } = findJob(jobs, args.job);
-            result = await jobText(job, ref);
+            result = await jobText(job, ref, prefs);
             read = true;
           } else {
             if (!canChange) throw new UserError("This person has view-only access.");
-            proposals.push(toProposal(call.function.name, args, jobs, { messages: readPrefs(org.prefs).messages }));
+            proposals.push(toProposal(call.function.name, args, jobs, { messages: prefs.messages }));
             result = "Shown to them as a card, waiting for approval. Not done yet.";
           }
         } catch (e) {

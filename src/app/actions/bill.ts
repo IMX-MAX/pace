@@ -77,7 +77,7 @@ export async function sendBill(projectId: string): Promise<ActionResult> {
           projectName: project.name,
           subject: `Final bill ${invoice.number} for ${project.name} (${amount})`,
           heading: `Final bill ${invoice.number} is ready`,
-          body: `${org.name} sent the final bill for ${project.name} (${amount} including tax). Open your project link to review the itemized total and balance.`,
+          body: `${org.name} sent the final bill for ${project.name} (${amount}${invoice.taxRateBps ? " including tax" : ""}). Open your project link to review the itemized total and balance.`,
           ctaLabel: "View final bill",
           token: project.clientLinkToken,
           amount,

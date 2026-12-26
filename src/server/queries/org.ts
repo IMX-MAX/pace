@@ -2,10 +2,11 @@ import "server-only";
 import { todayString } from "@/lib/dates";
 import { and, asc, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { cache } from "react";
+import { readPrefs } from "@/content/preferences";
 import { getDb, schema } from "@/db";
 import { agreedTotals, progressOf, taxOn } from "../totals";
 
-const { projects, clients, phases, quotes, quoteSections, quoteLineItems, changeOrders, decisions, selections, todos, progressInvoices, dailyLogs, invoices, invoiceLines, payments } = schema;
+const { organizations, projects, clients, phases, quotes, quoteSections, quoteLineItems, changeOrders, decisions, selections, todos, progressInvoices, dailyLogs, invoices, invoiceLines, payments } = schema;
 
 export type Phase = typeof phases.$inferSelect;
 export type ChangeOrder = typeof changeOrders.$inferSelect;
@@ -15,8 +16,9 @@ export type Decision = typeof decisions.$inferSelect;
 export const loadOrg = cache(async (orgId: string) => {
   const db = getDb();
   const rows = await db
-    .select({ project: projects, client: clients })
+    .select({ project: projects, client: clients, prefs: organizations.prefs })
     .from(projects)
+    .innerJoin(organizations, eq(organizations.id, projects.organizationId))
     .leftJoin(clients, eq(clients.id, projects.clientId))
     .where(and(eq(projects.organizationId, orgId), ne(projects.status, "archived")))
     .orderBy(desc(projects.updatedAt));
@@ -49,11 +51,14 @@ export const loadOrg = cache(async (orgId: string) => {
   ]);
   const subtotal = new Map(sums.map((s) => [s.quoteId, Number(s.subtotal)]));
 
+  // Questions a workspace has turned off stay saved but wait on nobody.
+  const asked = readPrefs(rows[0].prefs).decisions ? decisionRows : [];
+
   return rows.map(({ project, client }) => {
     const ps = phaseRows.filter((p) => p.projectId === project.id);
     const quoteRow = quoteRows.find((q) => q.projectId === project.id) ?? null;
     const changes = changeRows.filter((c) => c.projectId === project.id);
-    const open = decisionRows.filter((d) => d.projectId === project.id);
+    const open = asked.filter((d) => d.projectId === project.id);
     const picks = selectionRows.filter((d) => d.projectId === project.id);
     const quoteSubtotal = quoteRow ? (subtotal.get(quoteRow.id) ?? 0) : 0;
     const totals = agreedTotals(quoteRow?.status === "approved" ? quoteSubtotal : 0, changes);
@@ -68,7 +73,7 @@ export const loadOrg = cache(async (orgId: string) => {
       phases: ps,
       paid,
       /** The final bill, once it's sent, and what's left on it after every payment. */
-      finalBill: bill ? { number: bill.number, total: billed, left: Math.max(0, billed - paid) } : null,
+      finalBill: bill ? { number: bill.number, total: billed, taxed: bill.taxRateBps > 0, left: Math.max(0, billed - paid) } : null,
       progress: progressOf(ps),
       current,
       next,
