@@ -239,7 +239,12 @@ try {
   await page.fill('.dialog[data-open] input[name="amount"]', "500");
   await page.click(".dialog[data-open] button[type=submit]");
   await expectText(page, "Deposit");
-  step("payment recorded");
+  for (const [who, path] of [[page, `/app/projects/${projectId}/print/bill`], [cp, `/p/${token}/print/bill`], [cp, `/p/${token}/print/quote`]]) {
+    await who.goto(`${base}${path}`);
+    await who.locator(".paper__sums [data-big]").waitFor();
+  }
+  await expectText(cp, "Payment schedule");
+  step("payment recorded, bill and quote open as paper");
 
   for (const r of ["/app", "/app/quotes", "/app/schedule", "/app/clients", "/app/settings", `/app/projects/${projectId}`]) {
     await page.goto(`${base}${r}`);

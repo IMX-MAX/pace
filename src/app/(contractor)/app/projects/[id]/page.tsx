@@ -1,6 +1,6 @@
 import { InfoTip } from "@/components/ui/info-tip";
 import { liveThread } from "@/server/realtime";
-import { IconEdit, IconEye, IconHomeFilled, IconLockFilled, IconReceipt } from "@/lib/icons";
+import { IconEdit, IconEye, IconHomeFilled, IconLockFilled, IconNote, IconReceipt } from "@/lib/icons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -9,7 +9,7 @@ import { CopyLink } from "@/components/app/copy-link";
 import { History } from "@/components/app/history";
 import { FileDrop, FileTools } from "@/components/app/job/file-drop";
 import { FileList } from "@/components/app/job/file-list";
-import { BillCustomDialog, BillMilestone, BudgetDialog, CostSection, InvoiceActions, LogDialog, LogTools } from "@/components/app/job/job-dialogs";
+import { BillCustomDialog, BillMilestone, BudgetDialog, CostSection, InvoiceActions, LogTools } from "@/components/app/job/job-dialogs";
 import { DrawArt } from "@/components/app/job/draw-art";
 import { JobHero } from "@/components/app/job/job-hero";
 import { artOf } from "@/lib/job-art";
@@ -35,6 +35,7 @@ import { QuoteBadge } from "@/components/app/status-badge";
 import { ScheduleBoard } from "@/components/schedule/schedule-board";
 import { Page, Topbar } from "@/components/app/topbar";
 import { fmtDay, fmtStamp, fmtStampDay, todayString } from "@/lib/dates";
+import { PaperLink } from "@/components/paper/print-button";
 import { notePreview, noteTitle } from "@/lib/markdown";
 import { cents } from "@/lib/money";
 import { daysLate, lateLabel, worstLate } from "@/lib/health";
@@ -94,7 +95,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
       amountCents: i.amountCents,
       state,
       note: i.paidAt ? `paid ${fmtStampDay(i.paidAt)}` : i.status === "rolled" ? "moved to the final bill" : `due ${fmtDay(i.dueOn)}`,
-      action: state === "rolled" || finalOut ? undefined : <InvoiceActions id={i.id} state={state} />,
+      action: state === "rolled" ? undefined : <><PaperLink icon href={`/app/projects/${id}/print/${i.id}`} label={`Open ${i.number} as a PDF`} />{!finalOut && <InvoiceActions id={i.id} state={state} />}</>,
     };
   };
   const invoiceRows: InvoiceRow[] = [
@@ -125,7 +126,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   ];
   const photosOn = (day: string) => r.photos.filter((x) => dayInZone(x.takenAt ?? x.createdAt) === day).slice(0, 6);
   const logEntry = (l: (typeof logs)[number], tools = true) => (
-    <LogEntry key={l.id} log={l} tools={tools && <><LogDialog key={`${l.id}${l.shared}`} projectId={id} today={today} first={first} log={l} /><LogTools log={l} /></>}>
+    <LogEntry key={l.id} log={l} tools={tools && <><Link className="icon-btn" href={`/app/projects/${id}/log/${l.id}`} aria-label="Edit log"><IconEdit className="ti" size={14} aria-hidden /></Link><LogTools log={l} /></>}>
       {photosOn(l.day).length > 0 && (
         <div className="log__photos">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -134,6 +135,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
       )}
     </LogEntry>
   );
+  const logDay = <Link className="btn btn--outline btn--sm" href={`/app/projects/${id}/log/new`}><IconNote className="ti" size={14} aria-hidden />Log a day</Link>;
   const upcoming = r.phases.filter((x) => x.status !== "done").slice(0, 4);
 
   return (
@@ -191,12 +193,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                       <NextSteps steps={steps} empty={`Nothing is waiting on you or ${first}.`} />
                     </section>
                     <section className="card">
-                      <div className="panel__head"><h3>To do</h3><span className="spacer" /><span className="private-tag"><IconLockFilled className="ti" size={12} aria-hidden />Only you</span></div>
-                      <TodoList projectId={id} items={todoItems.filter((t) => !t.punch)} members={members} today={today} punch={false} />
+                      <TodoList projectId={id} items={todoItems.filter((t) => !t.punch)} members={members} today={today} punch={false} aside={<span className="private-tag"><IconLockFilled className="ti" size={12} aria-hidden />Only you</span>} />
                     </section>
                     <section className="card">
-                      <div className="panel__head"><h3>Punch list</h3><InfoTip>What&apos;s left to fix before handover</InfoTip><span className="spacer" /></div>
-                      <TodoList projectId={id} items={todoItems.filter((t) => t.punch)} members={members} today={today} punch />
+                      <TodoList projectId={id} items={todoItems.filter((t) => t.punch)} members={members} today={today} punch info="What's left to fix before handover" />
                     </section>
                   </div>
                   <div className="job-col">
@@ -209,7 +209,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                       ) : <p className="next__clear">{r.phases.length ? "Every phase is done." : "Add phases on the Schedule tab and they show up here."}</p>}
                     </section>
                     <section className="card">
-                      <div className="panel__head"><h3>Latest on site</h3><span className="spacer" /><LogDialog key={`new-${logs.length}`} projectId={id} today={today} first={first} /></div>
+                      <div className="panel__head"><h3>Latest on site</h3><span className="spacer" />{logDay}</div>
                       {logs[0] ? logEntry(logs[0], false) : <p className="next__clear">Log each day in a minute: who was there, what got done, what held it up.</p>}
                     </section>
                     <section className="card private-card">
@@ -388,7 +388,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
               ),
               log: (
                 <section className="card">
-                  <div className="panel__head"><h3>Daily log</h3><span className="spacer" /><LogDialog key={`log-${logs.length}`} projectId={id} today={today} first={first} /></div>
+                  <div className="panel__head"><h3>Daily log</h3><span className="spacer" />{logDay}</div>
                   {logs.length ? <div className="logs">{logs.map((l) => logEntry(l))}</div> : (
                     <div className="empty"><EmptyArt scene="site" /><p>A minute at the end of the day: who was there, what got done, what held it up. If anyone asks later, it&apos;s written down.</p></div>
                   )}

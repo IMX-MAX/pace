@@ -9,7 +9,9 @@ const strip = (line: string) =>
     .replace(/\\([\\`*_{}[\]()#+\-.!|~<>])/g, "$1")
     .replace(/\s+/g, " ")
     .trim();
-const lines = (md: string) => md.split("\n").map(strip).filter(Boolean);
+/* Sketches and the marks that name a block (see components/notes/blocks.ts) aren't words anyone wrote. */
+const words = (md: string) => md.replace(/^[>\s]*```sketch[\s\S]*?(```|$)/gm, "").replace(/^[>\s]*\[!(focus|block|toggle|caption|rule)[^\]\n]*\][ \t]*$/gm, "");
+const lines = (md: string) => words(md).split("\n").map(strip).filter(Boolean);
 
 /** First line of a Markdown note, as plain text. */
 export const noteTitle = (md: string) => lines(md)[0]?.slice(0, 80) || "Untitled note";

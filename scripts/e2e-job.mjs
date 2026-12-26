@@ -138,24 +138,32 @@ try {
   step(`selection over allowance became a change: ${before} to ${after}`);
 
   await page.goto(job);
-  for (const [box, text] of [["New to-do", "SecretTodoQA order hood"], ["New punch list item", "SecretPunchQA paint"]]) {
+  for (const [open, box, text] of [["Add a to-do", "New to-do", "SecretTodoQA order hoo"], ["Add an item", "New punch list item", "SecretPunchQA paint"]]) {
+    await page.click(`.ticks__add:has-text("${open}")`);
     await page.fill(`input[aria-label="${box}"]`, text);
     await page.press(`input[aria-label="${box}"]`, "Enter");
     await page.locator(".tick", { hasText: text }).waitFor();
   }
+  await page.click('.tick__open:has-text("SecretTodoQA")');
+  await page.fill('input[aria-label="Edit item"]', "SecretTodoQA order hood");
+  await page.press('input[aria-label="Edit item"]', "Enter");
+  await page.waitForTimeout(700);
   await page.click('.tick__box[aria-label="SecretTodoQA order hood"]');
   await page.waitForTimeout(700);
   await page.reload();
   await see(page, "1 done");
   await page.locator(".tick", { hasText: "SecretPunchQA" }).waitFor();
-  step("to-do ticked and kept, punch list item added");
+  step("to-do renamed, ticked and kept, punch list item added");
 
   for (const [text, share] of [["SecretLogQA crew argued", false], ["Set the lowers and levelled them", true]]) {
     await page.goto(`${job}?tab=log`);
-    await page.locator("button:has-text('Log a day'):visible").first().click();
-    await page.fill(`${dlg} textarea[name=work]`, text);
-    if (share) await page.locator(`${dlg} input[name=shared]`).check();
-    await submit();
+    await page.locator("a:has-text('Log a day'):visible").first().click();
+    await page.waitForURL(/\/log\/new/);
+    await page.fill("textarea[name=work]", text);
+    await page.click(".daylog__sky button:has-text('Rain')");
+    if (share) await page.locator("input[name=shared]").check();
+    await page.click("button:has-text('Save log')");
+    await page.waitForURL(/tab=log/);
     await see(page, text);
   }
   step("two days logged, one shared");

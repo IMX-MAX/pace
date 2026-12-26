@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { saveBudgets, setCostSection } from "@/app/actions/budgets";
-import { deleteLog, saveLog, shareLog } from "@/app/actions/logs";
+import { deleteLog, shareLog } from "@/app/actions/logs";
 import { billCustom, billMilestone, cancelInvoice, markInvoicePaid, undoInvoicePaid } from "@/app/actions/progress";
 import { askSelection, withdrawSelection } from "@/app/actions/selections";
 import { ActionButton } from "@/components/app/action-button";
@@ -11,7 +11,6 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { Select } from "@/components/ui/select";
 import { Stepper } from "@/components/ui/stepper";
 import { useRunAction } from "@/components/ui/use-run-action";
-import { WEATHER } from "@/content/worksite";
 import { IconEdit, IconEye, IconEyeOff, IconNote, IconPalette, IconPlus, IconReceipt, IconRuler2, IconTrash, IconX } from "@/lib/icons";
 import type { LogItem } from "./money";
 
@@ -81,30 +80,6 @@ export function CostSection({ costId, value, sections }: { costId: string; value
 }
 
 /* -- Daily log ---------------------------------------------------------------- */
-
-export function LogDialog({ projectId, today, first, log }: { projectId: string; today: string; first: string; log?: LogItem }) {
-  return (
-    <FormDialog
-      trigger={log ? <IconEdit className="ti" size={14} aria-label="Edit log" /> : <><IconNote className="ti" size={14} aria-hidden />Log a day</>}
-      triggerClassName={log ? "icon-btn" : "btn btn--outline btn--sm"}
-      title={log ? "Edit this day" : "Log a day on site"}
-      description="Who was there, what got done and what got in the way. Photos posted that day show up beside it."
-      submitLabel="Save log"
-      action={saveLog}
-      hidden={{ projectId, ...(log ? { logId: log.id } : {}) }}
-      width={480}
-    >
-      <Field label="What got done"><textarea className="input" name="work" required maxLength={1200} rows={4} defaultValue={log?.work} placeholder="Set the uppers and levelled the window wall." /></Field>
-      <div className="field-row">
-        <Field label="Day"><DatePicker name="day" defaultValue={log?.day ?? today} aria-label="Day" /></Field>
-        <Field label="Weather"><Select name="weather" defaultValue={log?.weather ?? ""} aria-label="Weather" options={[{ value: "", label: "Not noted" }, ...WEATHER.map((w) => ({ value: w, label: w }))]} /></Field>
-      </div>
-      <Field label="People on site"><Stepper name="crew" min={0} max={99} defaultValue={log?.crew ?? 2} unit="people" aria-label="People on site" /></Field>
-      <Field label="Delays" hint="Leave empty if the day went to plan."><input className="input" name="delays" maxLength={400} defaultValue={log?.delays ?? ""} placeholder="Countertop delivery moved to Thursday" /></Field>
-      <label className="share-row"><span><b>Share with {first}</b><span className="t-caption muted">They see everything written here.</span></span><input type="checkbox" className="switch-input" name="shared" defaultChecked={log?.shared ?? false} /></label>
-    </FormDialog>
-  );
-}
 
 export const LogTools = ({ log }: { log: LogItem }) => (
   <>

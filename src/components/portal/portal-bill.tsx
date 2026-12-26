@@ -1,10 +1,11 @@
 import { IconReceipt } from "@/lib/icons";
 import { fmtDay, fmtStampDay } from "@/lib/dates";
 import { cents } from "@/lib/money";
+import { PaperLink } from "@/components/paper/print-button";
 import type { SharedRecord } from "@/server/queries/project";
 
 /** The final bill as the client sees it once it's sent: each line traced to the quote or an approved change. */
-export function PortalBill({ invoice, payments }: { invoice: NonNullable<SharedRecord["invoice"]>; payments: SharedRecord["payments"] }) {
+export function PortalBill({ invoice, payments, token }: { token: string; invoice: NonNullable<SharedRecord["invoice"]>; payments: SharedRecord["payments"] }) {
   const subtotal = invoice.lines.reduce((a, l) => a + l.amountCents, 0);
   const tax = Math.round((subtotal * invoice.taxRateBps) / 10000);
   const total = subtotal + tax;
@@ -17,6 +18,7 @@ export function PortalBill({ invoice, payments }: { invoice: NonNullable<SharedR
         <h3>Final bill {invoice.number}</h3>
         <span className="spacer" />
         <span className={`badge ${invoice.status === "paid" || due === 0 ? "badge--good" : "badge--wait"}`}>{invoice.status === "paid" || due === 0 ? "Paid in full" : `${cents(due)} due`}</span>
+        <PaperLink icon href={`/p/${token}/print/bill`} label="Open the final bill as a PDF" />
       </div>
       <div className="t-caption muted" style={{ padding: "0 16px 8px" }}>
         Sent {fmtStampDay(invoice.sentAt)}

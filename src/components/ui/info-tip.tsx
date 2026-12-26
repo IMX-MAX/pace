@@ -20,7 +20,9 @@ export function InfoTip({ children, label = "More about this" }: { children: Rea
     const below = by.bottom + 6;
     el.style.left = `${Math.max(12, Math.min(by.left - 8, window.innerWidth - width - 12))}px`;
     el.style.top = `${below + height > window.innerHeight - 12 ? by.top - height - 6 : below}px`;
-    const leave = () => setOpen(false);
+    // The last of a scroll can land just after the tap, so only close once the button has really moved.
+    const close = () => setOpen(false);
+    const leave = () => Math.abs((root.current?.getBoundingClientRect().top ?? 0) - by.top) > 4 && setOpen(false);
     const away = (e: PointerEvent) => !root.current?.contains(e.target as Node) && setOpen(false);
     const key = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
@@ -31,11 +33,11 @@ export function InfoTip({ children, label = "More about this" }: { children: Rea
     document.addEventListener("pointerdown", away);
     window.addEventListener("keydown", key, true);
     window.addEventListener("scroll", leave, { capture: true, passive: true });
-    window.addEventListener("resize", leave);
+    window.addEventListener("resize", close);
     return () => {
       if (el.isConnected) el.hidePopover();
       window.removeEventListener("scroll", leave, true);
-      window.removeEventListener("resize", leave);
+      window.removeEventListener("resize", close);
       document.removeEventListener("pointerdown", away);
       window.removeEventListener("keydown", key, true);
     };

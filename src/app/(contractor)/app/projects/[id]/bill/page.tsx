@@ -3,8 +3,11 @@ import { IconAlertTriangleFilled, IconCircleCheckFilled, IconCircleXFilled, Icon
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { DrawBill, PrintBill, SendBill } from "@/components/app/bill-actions";
+import { DrawBill, SendBill } from "@/components/app/bill-actions";
 import { RecordPaymentDialog } from "@/components/app/project-dialogs";
+import { Paper } from "@/components/paper/paper";
+import { paperDoc } from "@/components/paper/paper-doc";
+import { PaperLink } from "@/components/paper/print-button";
 import { PageLead } from "@/components/app/job/job-hero";
 import { Page, Topbar } from "@/components/app/topbar";
 import { fmtDay, fmtStampDay } from "@/lib/dates";
@@ -37,12 +40,15 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
     ...totals.approved.map((c) => ({ at: c.decidedAt!, text: `CO-${c.number} approved · ${c.title}`, amount: c.amountCents })),
   ].sort((a, b) => a.at.getTime() - b.at.getTime());
 
+  // Printing from the browser menu gives the same paper as the button.
+  const paper = paperDoc(r, org, "bill", { client: false });
+
   return (
     <>
       <Topbar
         actions={
           <>
-            {invoice && <PrintBill />}
+            {invoice && <PaperLink href={`/app/projects/${id}/print/bill`} label="Print or PDF" />}
             {approved && (!invoice || invoice.status === "draft") && <DrawBill projectId={id} redraw={Boolean(invoice)} />}
           </>
         }
@@ -132,6 +138,7 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
             </div>
           </div>
         )}
+        {paper && <div className="print-only"><Paper doc={paper} org={org} r={r} /></div>}
       </Page>
     </>
   );

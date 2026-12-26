@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { QuoteEditor } from "@/components/app/quote-editor/quote-editor";
+import { PaperLink } from "@/components/paper/print-button";
 import { QuoteBadge } from "@/components/app/status-badge";
 import { Page, Topbar } from "@/components/app/topbar";
 import { aiReady } from "@/server/ai/mistral";
@@ -21,7 +22,7 @@ export default async function QuotePage({ params }: { params: Promise<{ id: stri
 
   return (
     <>
-      <Topbar actions={<QuoteBadge status={r.quote.status} />}>
+      <Topbar actions={<><QuoteBadge status={r.quote.status} /><PaperLink href={`/app/projects/${id}/print/quote`} label="Print or PDF" /></>}>
         <Link className="tpill" href={`/app/projects/${id}`} style={{ textDecoration: "none" }}>
           <IconFileDollarFilled className="ti" size={16} aria-hidden />{r.project.name}
         </Link>

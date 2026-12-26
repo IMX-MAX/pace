@@ -1,6 +1,6 @@
 "use client";
 
-import { IconPrinter, IconRefresh, IconSend } from "@/lib/icons";
+import { IconRefresh, IconSend } from "@/lib/icons";
 import { draftBill, sendBill } from "@/app/actions/bill";
 import { ActionButton } from "./action-button";
 
@@ -14,10 +14,4 @@ export const SendBill = ({ projectId, clientFirst }: { projectId: string; client
   <ActionButton run={() => sendBill(projectId)} className="squish" pendingLabel="Sending…" confirm={{ title: `Send the final bill to ${clientFirst}?`, body: `It locks once sent.`, confirmLabel: "Send bill" }}>
     <IconSend className="ti" size={16} aria-hidden />Send to {clientFirst}
   </ActionButton>
-);
-
-export const PrintBill = () => (
-  <button type="button" className="tpill" onClick={() => window.print()}>
-    <IconPrinter className="ti" size={16} aria-hidden />Print or PDF
-  </button>
 );

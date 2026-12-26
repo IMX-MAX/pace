@@ -107,9 +107,8 @@ a.list-row:hover { background: color-mix(in srgb, var(--surface), var(--foregrou
 .notice--good { background: color-mix(in oklab, var(--success) 12%, transparent); }
 .notice--good svg { color: color-mix(in oklab, var(--success) 75%, var(--foreground)); }
 @media print {
-  .sidebar, .topbar, .client__grid > .stack, .toast-region { display: none !important; }
+  .sidebar, .topbar, .toast-region { display: none !important; }
   .app, .main, .main__scroll { display: block !important; height: auto !important; overflow: visible !important; }
-  .client__grid { display: block !important; }
 }
 .btn--good { background: color-mix(in oklab, var(--success) 85%, var(--foreground)); color: #fff; box-shadow: var(--shadow-raised); }
 .btn--good:hover { background: color-mix(in oklab, var(--success) 75%, var(--foreground)); }

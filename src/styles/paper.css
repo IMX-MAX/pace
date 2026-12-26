@@ -1,0 +1,63 @@
+/* Quotes, invoices and bills as paper. Always ink on white, whatever the theme, because that is what comes out of the printer. */
+.paper { --ink: #191918; --soft: #62625c; --line: #dcdcd6; box-sizing: border-box; width: 100%; max-width: 816px; margin: 0 auto; padding: 56px 60px; background: #fff; color: var(--ink); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.1), 0 18px 40px -24px rgb(0 0 0 / 0.35); font-size: 14px; line-height: 1.45; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.paper__head { display: flex; justify-content: space-between; gap: 32px; padding-bottom: 28px; border-bottom: 3px solid var(--paper-brand); }
+.paper__from { display: grid; align-content: start; min-width: 0; color: var(--soft); overflow-wrap: anywhere; }
+.paper__from img { max-width: 200px; max-height: 60px; margin-bottom: 12px; object-fit: contain; object-position: left; }
+.paper__from b { font-size: 16px; font-weight: 500; color: var(--ink); }
+.paper__what { flex: none; display: grid; align-content: start; justify-items: end; text-align: right; }
+.paper__what h1 { margin: 0; font-size: 34px; line-height: 1.1; font-weight: 500; letter-spacing: -0.045em; }
+.paper__stamp { margin-top: 8px; padding: 2px 9px; border: 1px solid var(--ink); border-radius: 6px; font-size: 13px; }
+.paper__facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 24px 0 32px; }
+.paper__facts dt { font-size: 13px; color: var(--soft); }
+.paper__facts dd { margin: 0; overflow-wrap: anywhere; }
+.paper__facts dd span { display: block; color: var(--soft); }
+.paper__facts .paper__dates span { color: var(--ink); }
+.paper__lines { width: 100%; border-collapse: collapse; }
+.paper__lines :is(th, td) { padding: 9px 0; text-align: left; vertical-align: top; font-weight: 400; overflow-wrap: anywhere; }
+.paper__lines tr:not(.paper__group) > :nth-child(2) { width: 26%; padding-inline: 16px; }
+.paper__lines tr > :last-child { width: 110px; text-align: right; white-space: nowrap; }
+.paper__lines thead th { padding-top: 0; border-bottom: 1px solid var(--ink); font-size: 13px; color: var(--soft); }
+.paper__lines tbody td { border-bottom: 1px solid var(--line); }
+.paper__lines tbody td:nth-child(2):not(:last-child) { color: var(--soft); }
+.paper__lines .paper__group > * { padding-top: 20px; border-bottom: 1px solid var(--line); font-weight: 500; font-size: 15px; }
+.paper__end { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 40px; margin-top: 24px; }
+.paper__end section > div { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; }
+.paper__end b { font-weight: 400; white-space: nowrap; }
+.paper__end small { display: block; font-size: 13px; color: var(--soft); }
+.paper__sums [data-big] { margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--ink); align-items: baseline; font-size: 16px; }
+.paper__sums [data-big] :is(span, b) { font-weight: 500; }
+.paper__sums [data-big] b { font-size: 24px; line-height: 1.1; letter-spacing: -0.04em; }
+.paper__schedule h2 { margin: 0 0 4px; font-size: 15px; font-weight: 500; letter-spacing: inherit; }
+.paper__foot { margin: 40px 0 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; color: var(--soft); }
+.paper-page { max-width: 816px; margin: 0 auto; padding: 24px 16px 64px; }
+.paper-page__bar { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.print-only { display: none; }
+@media screen and (max-width: 700px) {
+  .paper { padding: 28px 20px; }
+  .paper__head { gap: 16px; }
+  .paper__what h1 { font-size: 26px; }
+  .paper__facts, .paper__end { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .paper__sums { order: -1; }
+  .paper__lines tr > :last-child { width: 90px; }
+}
+
+@page { margin: 15mm 14mm 17mm; @bottom-right { content: counter(page) " of " counter(pages); font: 9pt Helvetica, Arial, sans-serif; color: #62625c; } }
+@media print {
+  html, body { background: #fff !important; }
+  .print-only { display: block; }
+  /* Everything but the paper and what holds it goes; what holds it stops scrolling, padding and clipping. */
+  body:has(.paper) *:not(.paper, .paper *, :has(.paper), style, script) { display: none !important; }
+  :has(.paper) { min-height: 0 !important; max-width: none !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; animation: none !important; transform: none !important; }
+  .paper { max-width: none; padding: 0; box-shadow: none; font-size: 10.5pt; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .paper__lines :is(th, td) { padding-block: 5.5px; }
+  .paper__lines .paper__group > * { padding-top: 13px; }
+  .paper__lines thead { display: table-header-group; }
+  .paper__lines tr, .paper__end section > div, .paper__sums, .paper__schedule, .paper__head, .paper__facts { break-inside: avoid; }
+  .paper__group { break-after: avoid; }
+  .paper__foot { break-before: avoid; }
+  .note-doc :is(.nb-callout, .nb-callout::before, blockquote, hr, [data-pace]) { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .note-doc, .page:has(.note-doc), .note-doc .milkdown .ProseMirror { min-height: 0 !important; margin-block: 0 !important; padding-block: 0 !important; }
+  .nb-embed, .nb-sketch, .milkdown-code-block { break-inside: avoid; }
+  /* Any other page: just its content, without the app around it. */
+  .asst-btn, .asst, .mobile-nav, .dialog, .scrim, .side-panel, .menu, .milkdown-block-handle, .milkdown-toolbar, .milkdown-slash-menu, .tip, .nb-embed__out, .nb-embed .nb-btn { display: none !important; }
+}

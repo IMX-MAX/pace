@@ -406,88 +406,20 @@ async function captureAppScreenshots(browser, baseUrl) {
   try {
     await page.goto(baseUrl, { waitUntil: "networkidle" });
     await page.evaluate(() => document.fonts.ready);
-    const sample = page.locator("#sample");
-    await sample.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(700);
 
-    // Hide sticky/fixed site header outside #sample so it doesn't overlap the captured app preview bar.
-    await page.evaluate(() => {
-      const sampleEl = document.querySelector("#sample");
-      for (const el of document.querySelectorAll("header, nav")) {
-        if (sampleEl?.contains(el)) continue;
-        const pos = getComputedStyle(el).position;
-        if (pos === "fixed" || pos === "sticky") {
-          el.style.visibility = "hidden";
-        }
-      }
-    });
+    // The header floats over the page, so it would land on top of the captures.
+    await page.addStyleTag({ content: "body > header, .mast { visibility: hidden !important; } .handset, .handset__screen, .desk, .desk__body { border-radius: 0 !important; }" });
 
-    // 1. Homeowner client link view ("Maria's link" is default in #sample)
-    const screen = page.locator("#sample .sample__screen.real");
-    await screen.waitFor({ state: "visible" });
-    const clientShot = await page.evaluate(() => {
-      const root = document.querySelector("#sample .sample__screen.real");
-      if (!root) return null;
-      const r = root.getBoundingClientRect();
-      const change = root.querySelector(".change");
-      const cr = change?.getBoundingClientRect();
-      const desiredBottom = cr ? Math.min(r.bottom, cr.bottom + 14) : Math.min(r.bottom, r.top + 680);
-      const rawHeight = desiredBottom - r.top;
-      const height = Math.max(540, Math.min(720, rawHeight));
-      return { x: r.x, y: r.y, width: r.width, height, rawHeight, foundChange: Boolean(cr) };
-    });
-    if (!clientShot) throw new Error("Could not locate #sample .sample__screen.real for client link shot.");
-    const clientBox = await screen.boundingBox();
-    if (!clientBox) throw new Error("Client screen boundingBox unavailable.");
-    const clientClipHeight = Math.round(
-      Math.max(500, Math.min(clientBox.height, clientShot.foundChange ? clientShot.rawHeight : 680)),
-    );
-    await page.evaluate((y) => window.scrollTo(0, Math.max(0, y - 24)), clientBox.y + (await page.evaluate(() => window.scrollY)));
-    await page.waitForTimeout(350);
-    const clientBoxAfter = await screen.boundingBox();
-    const clientPng = await page.screenshot({
-      type: "png",
-      clip: {
-        x: Math.max(0, clientBoxAfter.x),
-        y: Math.max(0, clientBoxAfter.y),
-        width: clientBoxAfter.width,
-        height: Math.min(clientClipHeight, 960 - Math.max(0, clientBoxAfter.y)),
-      },
-    });
-
-    // 2. Contractor workspace view ("Your job page")
-    await page.locator('#sample .sample__switch button:has-text("Your job page")').click();
-    await page.waitForTimeout(800);
-    await screen.waitFor({ state: "visible" });
-    await page.evaluate(() => document.fonts.ready);
-    const crewMetrics = await page.evaluate(() => {
-      const root = document.querySelector("#sample .sample__screen.real");
-      if (!root) return null;
-      const r = root.getBoundingClientRect();
-      const change = root.querySelector(".change");
-      const cr = change?.getBoundingClientRect();
-      const desiredBottom = cr ? Math.min(r.bottom, cr.bottom + 14) : Math.min(r.bottom, r.top + 660);
-      return {
-        height: Math.round(Math.max(560, Math.min(720, desiredBottom - r.top))),
-        boxHeight: r.height,
-        foundChange: Boolean(cr),
-      };
-    });
-    const crewBox = await screen.boundingBox();
-    if (!crewBox || !crewMetrics) throw new Error("Contractor screen boundingBox unavailable.");
-    await page.evaluate((y) => window.scrollTo(0, Math.max(0, y - 24)), crewBox.y + (await page.evaluate(() => window.scrollY)));
-    await page.waitForTimeout(450);
-    const crewBoxAfter = await screen.boundingBox();
-    const crewHeight = Math.min(crewMetrics.height, Math.round(crewBoxAfter.height), 960 - Math.max(0, Math.round(crewBoxAfter.y)));
-    const crewPng = await page.screenshot({
-      type: "png",
-      clip: {
-        x: Math.max(0, crewBoxAfter.x),
-        y: Math.max(0, crewBoxAfter.y),
-        width: crewBoxAfter.width,
-        height: crewHeight,
-      },
-    });
+    // The client's link on the phone, and the contractor's job page beside it (components/landing/hero-product.tsx).
+    const shoot = async (selector) => {
+      const el = page.locator(selector).first();
+      await el.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(700);
+      return el.screenshot({ type: "png", animations: "disabled" });
+    };
+    const clientPng = await shoot(".duo .handset__view");
+    await page.addStyleTag({ content: ".handset { display: none !important; }" });
+    const crewPng = await shoot(".duo .desk__body");
 
     return { clientPng, crewPng };
   } finally {

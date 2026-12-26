@@ -56,26 +56,78 @@ a.facts__cell:hover { background: var(--background); }
 .next__main b { font-size: 15px; font-weight: 500; letter-spacing: -0.02em; }
 
 /* -- To-dos ------------------------------------------------------------------------ */
-.ticks { padding: 6px 18px 16px; }
+.ticks { padding: 8px 10px 10px; }
 .ticks ul { margin: 0; padding: 0; list-style: none; }
-.tick { display: flex; align-items: center; gap: 10px; min-height: 42px; border-bottom: 1px solid var(--border); font-size: 15px; letter-spacing: -0.015em; }
-.tick__box { position: relative; flex: none; display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 5px; background: var(--surface); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--foreground) 45%, transparent); color: transparent; cursor: pointer; }
-.tick__box::after { content: ""; position: absolute; inset: -11px; }
-.tick__box:hover { box-shadow: inset 0 0 0 1.5px var(--foreground); }
-.tick__box:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.tick { position: relative; display: flex; align-items: flex-start; border-radius: 8px; font-size: 15px; letter-spacing: -0.015em; }
+.tick:not(.tick--edit):hover { background: var(--accent); }
+.tick__box { position: relative; flex: none; display: grid; place-items: center; width: 20px; height: 20px; margin: 10px 2px 10px 8px; padding: 0; border: 0; border-radius: 6px; background: var(--surface); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--foreground) 40%, transparent); color: transparent; cursor: pointer; }
+.tick__box::after { content: ""; position: absolute; inset: -10px -4px -10px -8px; }
+.tick__box:hover { box-shadow: inset 0 0 0 1.5px var(--foreground); color: color-mix(in srgb, var(--foreground) 45%, transparent); }
+.tick__box:focus-visible, .tick__open:focus-visible, .ticks__add:focus-visible, .ticks__done > button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .tick[data-done] .tick__box { background: var(--foreground); box-shadow: none; color: var(--background); }
-.tick[data-done] .tick__title { color: var(--muted-foreground); text-decoration: line-through; }
-.tick__title { flex: 1; min-width: 0; padding: 9px 0; line-height: 1.35; overflow-wrap: anywhere; }
-.tick__who, .tick__due { flex: none; font: 400 11.5px/1.4 var(--font-mono); color: var(--muted-foreground); }
-.tick__due[data-late] { color: var(--destructive); }
-.tick__x { flex: none; opacity: 0.55; }
+.tick__open { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 10px; min-height: 40px; padding: 9px 8px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: text; }
+.tick__title { flex: 1; min-width: 0; line-height: 22px; overflow-wrap: anywhere; text-decoration: line-through transparent; transition: color var(--dur-hover), text-decoration-color var(--dur-hover); }
+.tick[data-done] .tick__title { color: var(--muted-foreground); text-decoration-color: currentColor; }
+.tick__due { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 22px; font-size: 13px; color: var(--muted-foreground); }
+.tick__due[data-tone="late"] { color: var(--destructive); }
+.tick__due[data-tone="today"] { color: var(--foreground); font-weight: 500; }
+.tick__who { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; corner-shape: round; background: color-mix(in srgb, var(--foreground) 11%, transparent); font-size: 10px; font-weight: 500; letter-spacing: 0; }
+.tick__x { flex: none; margin: 6px; opacity: 0; }
 .tick:hover .tick__x, .tick__x:focus-visible { opacity: 1; }
-.tick-add { display: flex; gap: 8px; margin-top: 12px; }
-.tick-add > .input { flex: 1 1 200px; min-width: 0; }
-.tick-add > :not(.input, .btn) { flex: 0 1 140px; min-width: 0; }
-.tick-add > .btn { flex: none; height: auto; }
-.ticks__done { margin-top: 10px; font-size: 13.5px; }
-.ticks__done summary { padding: 4px 0; color: var(--muted-foreground); cursor: pointer; }
+.tick--edit { padding-block: 4px; }
+.ticks__none { margin: 0; padding: 8px 8px 10px; font-size: 14px; line-height: 1.45; color: var(--muted-foreground); }
+.ticks__add { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 0 8px; border: 0; border-radius: 8px; background: none; color: var(--muted-foreground); font: inherit; font-size: 15px; letter-spacing: -0.015em; text-align: left; cursor: pointer; }
+.ticks__add > span { display: grid; place-items: center; width: 20px; height: 20px; }
+.ticks__add:hover { background: var(--accent); color: var(--foreground); }
+.tick-form { flex: 1; min-width: 0; display: grid; gap: 8px; margin: 4px 0; padding: 10px; border-radius: 10px; background: var(--surface); box-shadow: 0 0 0 1px var(--border-strong, var(--border)); }
+.tick-form:focus-within { box-shadow: 0 0 0 1px color-mix(in srgb, var(--foreground) 45%, transparent); }
+.tick-form__title { width: 100%; height: 30px; padding: 0 4px; border: 0; background: none; outline: none; color: var(--foreground); font: inherit; font-size: 15px; letter-spacing: -0.015em; }
+.tick-form__title::placeholder { color: var(--muted-foreground); }
+.tick-form__row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tick-form__row > :first-child:not(.tick-form__date) { flex: 0 1 140px; min-width: 0; }
+.tick-form__date { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.tick-form .input:not(.tick-form__title) { height: 32px; font-size: 13.5px; }
+.ticks__count { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.ticks__count + .private-tag { margin-left: 8px; }
+.ticks__bar { width: 44px; height: 4px; overflow: hidden; border-radius: 4px; background: color-mix(in srgb, var(--foreground) 12%, transparent); }
+.ticks__bar i { display: block; height: 100%; border-radius: inherit; background: var(--foreground); transform-origin: left; transition: scale 320ms var(--ease-out); }
+.ticks__count[data-all] .ticks__bar i { background: var(--series-3); }
+.ticks__done > button { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 11px; border: 0; border-radius: 8px; background: none; color: var(--muted-foreground); font: inherit; font-size: 13.5px; cursor: pointer; }
+.ticks__done > button:hover { color: var(--foreground); }
+.ticks__done > button svg { transition: rotate 200ms var(--ease-out); }
+.ticks__done[data-open] > button svg { rotate: 90deg; }
+.ticks__fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 240ms var(--ease-out); }
+.ticks__fold > ul { min-height: 0; overflow: hidden; }
+.ticks__done[data-open] .ticks__fold { grid-template-rows: 1fr; }
+@media (hover: none) { .tick__x { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ticks__fold, .ticks__bar i, .ticks__done > button svg { transition: none; } }
+
+/* -- Log a day ----------------------------------------------------------------------- */
+.daylog { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+.daylog__main { display: grid; gap: 16px; min-width: 0; }
+.daylog h3 { margin: 0; font-size: 16px; line-height: 1.3; font-weight: 500; letter-spacing: -0.03em; }
+.daylog__write { display: grid; padding: 18px 20px 0; }
+.daylog__write textarea { width: 100%; min-height: 220px; margin-top: 10px; padding: 0; border: 0; background: none; outline: none; resize: none; field-sizing: content; color: var(--foreground); font: inherit; font-size: 17px; line-height: 1.55; letter-spacing: -0.015em; }
+.daylog__write textarea::placeholder { color: var(--muted-foreground); opacity: 0.75; }
+.daylog__main > .card:focus-within { box-shadow: 0 0 0 1px color-mix(in srgb, var(--foreground) 40%, transparent); }
+.daylog__count { padding: 4px 20px 14px; font-size: 12.5px; color: var(--muted-foreground); }
+.daylog__count[data-near] { color: var(--destructive); }
+.daylog__delay, .daylog__shots { display: grid; gap: 12px; padding: 16px 20px; }
+.daylog__shots p { margin: 0; font-size: 14px; }
+.daylog__side { position: sticky; top: 72px; }
+.daylog__part { display: grid; gap: 10px; padding: 16px 20px; }
+.daylog__part + .daylog__part { border-top: 1px solid var(--border); }
+.daylog__part.share-row { display: flex; }
+.daylog__twin { margin: 0; font-size: 13.5px; color: var(--muted-foreground); }
+.daylog__twin a { color: var(--foreground); }
+.daylog__sky { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.daylog__sky button { display: flex; align-items: center; gap: 7px; height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; box-shadow: inset 0 0 0 1px var(--border); color: var(--foreground); font: inherit; font-size: 13.5px; letter-spacing: -0.015em; white-space: nowrap; cursor: pointer; transition: background-color var(--dur-hover), color var(--dur-hover); }
+.daylog__sky button:hover { background: var(--accent); }
+.daylog__sky button[aria-pressed="true"] { background: var(--foreground); box-shadow: none; color: var(--background); }
+.daylog__sky button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.daylog__save { display: grid; gap: 8px; padding: 0 20px 20px; }
+@media (max-width: 1000px) { .daylog { grid-template-columns: minmax(0, 1fr); } .daylog__side { position: static; } }
+@media (max-width: 760px) { .daylog__write textarea { min-height: 150px; } .daylog__save { grid-template-columns: 1fr 1fr; } .daylog__save .notice { grid-column: 1 / -1; } .daylog__save .btn--primary { order: 2; } }
 
 /* -- Coming up ----------------------------------------------------------------------- */
 .soon { margin: 8px 0 0; padding: 0 18px 10px; list-style: none; }
@@ -175,9 +227,6 @@ a.facts__cell:hover { background: var(--background); }
   .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .facts__cell:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .facts__value { font-size: 23px; }
-  .tick-add { flex-wrap: wrap; }
-  .tick-add > .input { flex-basis: 100%; }
-  .tick-add > :not(.input, .btn) { flex: 1 1 110px; }
   .next__row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; }
   .next__who { grid-column: 1 / -1; }
   .invs__row { grid-template-columns: 12px minmax(0, 1fr) auto; }

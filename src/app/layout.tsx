@@ -20,8 +20,8 @@ export const viewport: Viewport = {
   ],
 };
 
-/* Runs before paint so the saved theme never flashes. */
-const themeScript = `(()=>{try{const p=localStorage.getItem("pace-theme")||"system";const d=p==="dark"||(p==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d)}catch(e){}})()`;
+/* Runs before paint so the saved theme never flashes. Paper is always light, so dark mode steps aside while printing. */
+const themeScript = `(()=>{try{const p=localStorage.getItem("pace-theme")||"system";const d=p==="dark"||(p==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d)}catch(e){}let k=false;addEventListener("beforeprint",()=>{k=document.documentElement.classList.contains("dark");document.documentElement.classList.remove("dark")});addEventListener("afterprint",()=>{if(k)document.documentElement.classList.add("dark")})})()`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

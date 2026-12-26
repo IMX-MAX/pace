@@ -11,7 +11,7 @@ import { memberForAction, projectForAction } from "@/server/session";
 const MAX_FILES = 60;
 
 /** New files start private. Sharing one is a separate, deliberate step. */
-export async function addFile(form: FormData): Promise<ActionResult> {
+export async function addFile(form: FormData): Promise<ActionResult<{ id: string }>> {
   return attempt("addFile", async () => {
     const { project, member } = await projectForAction(String(form.get("projectId") ?? ""));
     const file = form.get("file");
@@ -22,7 +22,7 @@ export async function addFile(form: FormData): Promise<ActionResult> {
     const db = getDb();
     const [{ n }] = await db.select({ n: count() }).from(schema.projectFiles).where(eq(schema.projectFiles.projectId, project.id));
     if (Number(n) >= MAX_FILES) throw new UserError(`A job can hold ${MAX_FILES} files. Delete one you don't need first.`);
-    await db.insert(schema.projectFiles).values({
+    const [row] = await db.insert(schema.projectFiles).values({
       projectId: project.id,
       uploadedBy: member.id,
       name: file.name.slice(-160),
@@ -30,8 +30,9 @@ export async function addFile(form: FormData): Promise<ActionResult> {
       contentType: type,
       sizeBytes: file.size,
       data: Buffer.from(await file.arrayBuffer()),
-    });
+    }).returning({ id: schema.projectFiles.id });
     refreshRecord(project.clientLinkToken);
+    return { id: row.id };
   });
 }
 

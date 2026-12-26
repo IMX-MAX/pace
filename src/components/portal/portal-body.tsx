@@ -9,6 +9,7 @@ import { ClientTimeline } from "./client-timeline";
 import { fmtDay, fmtStampDay } from "@/lib/dates";
 import { cents } from "@/lib/money";
 import { artOf } from "@/lib/job-art";
+import { PaperLink } from "@/components/paper/print-button";
 import type { Portal } from "@/server/queries/portal";
 import { FileList } from "@/components/app/job/file-list";
 import { LogEntry } from "@/components/app/job/money";
@@ -110,6 +111,7 @@ export function PortalBody({ p, token, preview }: { p: Portal; token: string; pr
               <div className="panel__head" style={{ paddingBottom: 12 }}>
                 <h3>What&apos;s included</h3><span className="spacer" />
                 <span className="t-caption muted">{approved ? `Quote approved ${fmtStampDay(quote.approvedAt)}` : `Quote ${quote.number}`}</span>
+                <PaperLink icon href={`/p/${token}/print/quote`} label="Open the quote as a PDF" />
               </div>
               {quote.sections.map((s, i) => (
                 <details key={s.id} className="qsec" open={i === 0}>
@@ -157,6 +159,7 @@ export function PortalBody({ p, token, preview }: { p: Portal; token: string; pr
                     <span className="truncate">{i.label}<span className="t-caption muted" style={{ display: "block" }}>{i.number} · {i.status === "paid" ? `paid ${fmtStampDay(i.paidAt)}` : i.dueOn && i.dueOn < todayString() ? `was due ${fmtDay(i.dueOn)}` : `due ${fmtDay(i.dueOn)}`}</span></span>
                     <span className={`badge ${i.status === "paid" ? "badge--good" : "badge--wait"}`}>{i.status === "paid" ? "Paid" : "To pay"}</span>
                     <b>{cents(i.amountCents)}</b>
+                    <PaperLink icon href={`/p/${token}/print/${i.id}`} label={`Open ${i.number} as a PDF`} />
                   </div>
                 ))}
               </div>
@@ -169,7 +172,7 @@ export function PortalBody({ p, token, preview }: { p: Portal; token: string; pr
               <div className="panel__body"><FileList files={p.files.map((f) => ({ ...f, shared: undefined }))} token={token} /></div>
             </div>
           )}
-          {p.invoice && p.invoice.status !== "draft" && <PortalBill invoice={p.invoice} payments={p.payments} />}
+          {p.invoice && p.invoice.status !== "draft" && <PortalBill invoice={p.invoice} payments={p.payments} token={token} />}
           {approved && (
             <div className="card">
               <div className="panel__head"><h3>Your total</h3><span className="spacer" /><span className="t-caption muted">Final bill traces to this</span></div>

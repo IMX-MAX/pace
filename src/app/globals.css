@@ -18,6 +18,7 @@
 @import "../styles/pace/job.css" layer(components);
 @import "../styles/pace/work.css" layer(components);
 @import "../styles/pace/motion.css" layer(components);
+@import "../styles/paper.css" layer(components);
 
 @custom-variant dark (&:where(.dark, .dark *));
 
