@@ -675,7 +675,7 @@ html.dark[data-stage="ink"] .landing .mast:not([data-open]) { --mast-bg: #10100f
 @media (max-width: 900px) {
   .landing .mast__bar { height: 63px; }
   .landing .mast__links,
-  .landing .mast__in { display: none; }
+  .landing .mast__acts .mast__in.mast__in { display: none; }
   .landing .mast__acts { gap: 8px; }
   .landing .mast__burger { display: grid; gap: 6px; align-content: center; margin-right: -10px; }
   .landing .mast__burger i { width: 20px; height: 2px; background: currentColor; transition: translate 200ms var(--ease-out), rotate 200ms var(--ease-out); }
@@ -807,6 +807,10 @@ html.dark[data-stage="ink"] .landing .mast:not([data-open]) { --mast-bg: #10100f
   .landing .versus { grid-template-columns: minmax(0, 1fr); }
   .landing .matrix.matrix--wide thead th:first-child { width: 150px; }
 }
+
+/* The note keeps clear of the tiles in the card's corner. */
+.landing .tier[data-tone="signal"] .tier__note { max-width: 62%; }
+.landing .feat__more { display: inline-block; margin-top: 18px; }
 
 /* -- Feature cards ------------------------------------------------------------ */
 .landing .feats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }

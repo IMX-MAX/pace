@@ -471,3 +471,5 @@
 @media (prefers-contrast: more) {
   .landing { --mk-mortar: #8a8a84; --mk-graphite: var(--mk-ink); }
 }
+
+.landing :is(.btn-signal, .btn-quiet, .squish):active:not(:disabled) { scale: 0.985; translate: 0 1px; }

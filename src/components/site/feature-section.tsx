@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { IconCheck } from "@/lib/icons";
 import type { Feature } from "@/content/product";
 import { Words } from "./words";
@@ -10,6 +11,11 @@ export function FeatureSection({ feature, flip, children }: { feature: Feature; 
           <div className="feat__copy">
             <Words as="h2" text={feature.title} />
             <p>{feature.lead}</p>
+            {feature.more ? (
+              <Link className="link feat__more" href={feature.more.href}>
+                {feature.more.label}
+              </Link>
+            ) : null}
           </div>
           <ul className="feat__points" data-reveal>
             {feature.points.map((p) => (

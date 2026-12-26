@@ -29,11 +29,11 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
         ))}
       </nav>
       <div className="drawer__acts">
-        <Link href="/demo" className="action action--quiet" onClick={onClose}>
-          Not sure? Book a free demo
-        </Link>
         <Link href="/sign-up" className="action" onClick={onClose}>
           Start a project
+        </Link>
+        <Link href="/demo" className="action action--quiet" onClick={onClose}>
+          Not sure? Book a free demo
         </Link>
         <Link href="/sign-in" className="action action--quiet" onClick={onClose}>
           Sign in

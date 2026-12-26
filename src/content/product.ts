@@ -3,6 +3,8 @@ export type Feature = {
   title: string;
   lead: string;
   points: { title: string; body: string }[];
+  /** A guide that goes further. */
+  more?: { href: string; label: string };
 };
 
 export const features: Feature[] = [
@@ -27,6 +29,7 @@ export const features: Feature[] = [
       { title: "An assistant that knows your jobs", body: "Ask who owes you an answer or which invoices are late." },
       { title: "You approve every change", body: "It drafts. You decide what's saved or sent." },
     ],
+    more: { href: "/resources/talk-through-a-quote", label: "See how to talk through a quote" },
   },
   {
     id: "progress",

@@ -1,8 +1,6 @@
 import { InfoTip } from "@/components/ui/info-tip";
-import { and, count, eq, ne } from "drizzle-orm";
 import type { Metadata } from "next";
-import { AccountDanger } from "@/components/settings/account-danger";
-import { getDb, schema } from "@/db";
+import Link from "next/link";
 import { IconDownload } from "@/lib/icons";
 import { requireMember } from "@/server/session";
 
@@ -10,7 +8,6 @@ export const metadata: Metadata = { title: "Account · Settings", robots: { inde
 
 export default async function AccountSettings() {
   const { org, member } = await requireMember();
-  const [{ n }] = await getDb().select({ n: count() }).from(schema.members).where(and(eq(schema.members.organizationId, org.id), ne(schema.members.id, member.id)));
   return (
     <>
       <section className="card card--stack">
@@ -26,7 +23,7 @@ export default async function AccountSettings() {
           <a className="btn btn--outline" href="/api/export" download style={{ alignSelf: "flex-start" }}><IconDownload className="ti" size={14} aria-hidden />Export everything</a>
         </div>
       </section>
-      <AccountDanger lastOwner={member.role === "owner"} teamSize={Number(n)} orgName={org.name} />
+      <Link className="settings-quiet" href="/app/settings/account/delete">Delete account</Link>
     </>
   );
 }

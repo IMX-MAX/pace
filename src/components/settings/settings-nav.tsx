@@ -27,7 +27,7 @@ const GROUPS = [
 
 const useIsOn = () => {
   const path = usePathname();
-  return (href: string) => path === `/app/settings/${href}`;
+  return (href: string) => path === `/app/settings/${href}` || path.startsWith(`/app/settings/${href}/`);
 };
 
 export function SettingsNav() {

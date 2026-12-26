@@ -56,8 +56,8 @@
   --btn-light-bg: linear-gradient(180deg, #ffffff 0%, #f6f6f3 100%);
   --btn-light-bg-hover: linear-gradient(180deg, #ffffff 0%, #fafaf8 100%);
   --btn-light-fg: #191918;
-  --btn-light-shadow: inset 0 1px 0 #ffffff, inset 0 0 0 1px rgb(25 25 24 / 0.12), 0 1px 2px rgb(25 25 24 / 0.06), 0 3px 8px -2px rgb(25 25 24 / 0.06);
-  --btn-light-shadow-hover: inset 0 1px 0 #ffffff, inset 0 0 0 1px rgb(25 25 24 / 0.22), 0 2px 4px rgb(25 25 24 / 0.08), 0 5px 12px -3px rgb(25 25 24 / 0.08);
+  --btn-light-shadow: inset 0 1px 0 #ffffff, inset 0 0 0 1px rgb(25 25 24 / 0.17), 0 1px 2px rgb(25 25 24 / 0.06), 0 3px 8px -2px rgb(25 25 24 / 0.06);
+  --btn-light-shadow-hover: inset 0 1px 0 #ffffff, inset 0 0 0 1px rgb(25 25 24 / 0.3), 0 2px 4px rgb(25 25 24 / 0.08), 0 5px 12px -3px rgb(25 25 24 / 0.08);
 
   /* -- Feedback -------------------------------------------------------------- */
   --destructive: #b3261e;

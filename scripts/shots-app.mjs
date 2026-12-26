@@ -42,6 +42,7 @@ const shots = [
   ["settings", "/app/settings"],
   ["settings-client-link", "/app/settings/client-link"],
   ["settings-account", "/app/settings/account"],
+  ["settings-delete", "/app/settings/account/delete"],
   ["new-job", "/app/projects/new"],
   ["note", `/app/projects/${projectId}?tab=quote`, async () => {
     const href = await page.locator("a[href*='/notes/']").first().getAttribute("href");

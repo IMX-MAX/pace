@@ -257,8 +257,6 @@ a.dash-row:hover, .jobrow:hover { background: color-mix(in srgb, var(--card), va
 .settings-body .field:has(> .toggle-list) > .field__label + .toggle-list .toggle-row:first-child { padding-top: 6px; }
 .settings-body .self-start { justify-self: start; }
 .settings-body .settings-card__foot { padding: 14px 0 0; border: 0; }
-.settings-body .danger-card .field { display: grid; gap: 6px; max-width: 320px; }
-.settings-body .danger-card .field > * { grid-area: auto; }
 .settings-body > .card--stack > div:has(> .list-row) { padding: 0; }
 .settings-body .list-row { padding: 14px 20px; }
 .settings-body .logo-field { flex-wrap: nowrap; align-items: flex-start; }
@@ -375,7 +373,36 @@ a.dash-row:hover, .jobrow:hover { background: color-mix(in srgb, var(--card), va
 .tip { position: relative; display: inline-flex; vertical-align: middle; }
 .tip__btn { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; corner-shape: round; background: none; color: var(--muted-foreground); cursor: pointer; }
 .tip__btn:hover, .tip__btn[aria-expanded="true"] { background: color-mix(in srgb, var(--foreground) 8%, transparent); color: var(--foreground); }
-.tip__note { position: absolute; z-index: 40; top: calc(100% + 6px); left: -8px; width: max-content; max-width: min(280px, calc(100vw - 24px)); padding: 10px 12px; border-radius: 10px; background: var(--popover, var(--surface)); color: var(--foreground); box-shadow: 0 0 0 1px var(--border), 0 14px 30px -14px rgb(0 0 0 / 0.35); font: 400 13.5px/1.45 var(--font-sans, inherit); letter-spacing: -0.005em; text-align: left; text-transform: none; white-space: normal; opacity: 0; visibility: hidden; translate: 0 -4px; transition: opacity 140ms var(--ease-out), translate 140ms var(--ease-out), visibility 0s 140ms; }
-.tip__note[data-open] { opacity: 1; visibility: visible; translate: 0 0; transition-delay: 0s; }
+.tip__note { position: fixed; inset: auto; width: max-content; max-width: min(280px, calc(100vw - 24px)); margin: 0; padding: 10px 12px; border: 0; border-radius: 10px; corner-shape: round; background: var(--card); color: var(--foreground); box-shadow: 0 0 0 1px var(--border), 0 14px 30px -14px rgb(0 0 0 / 0.35); font-size: 13.5px; font-weight: 400; line-height: 1.45; letter-spacing: -0.005em; text-align: left; white-space: normal; }
+.tip__note:popover-open { animation: tip-in 160ms var(--ease-out); }
+@keyframes tip-in { from { opacity: 0; translate: 0 -4px; } }
+@media (prefers-reduced-motion: reduce) { .tip__note:popover-open { animation: none; } }
 .with-tip { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .with-tip > :first-child { min-width: 0; }
+
+/* -- Deleting an account --------------------------------------------------------- */
+.settings-quiet { justify-self: start; align-self: flex-start; margin: 0 20px; color: var(--muted-foreground); font-size: 14px; text-underline-offset: 4px; }
+.settings-quiet:hover { color: var(--destructive); }
+.settings-back { justify-self: start; align-self: flex-start; margin-left: 9px; text-decoration: none; }
+.danger-card h3:focus { outline: none; }
+.settings-body .danger-card .field { display: grid; gap: 6px; max-width: 320px; }
+.settings-body .danger-card .field > * { grid-area: auto; }
+.danger-card__say { margin: 0; max-width: 58ch; font-size: 15px; line-height: 1.5; text-wrap: pretty; }
+.danger-card__list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 14.5px; line-height: 1.45; }
+.danger-card__list li { display: grid; grid-template-columns: 6px 1fr; gap: 10px; }
+.danger-card__list li::before { content: ""; width: 6px; height: 6px; margin-top: 8px; border-radius: 50%; corner-shape: round; background: var(--destructive); }
+.danger-card__acts { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
+.danger-card__acts > a { text-decoration: none; }
+
+/* -- Buttons that sit beside the sculpted ones --------------------------------------
+   Same round corners, one height per size, the same press and one focus ring. */
+.app :is(.status-pill, .asst-btn, .tool, .work__views button, .icon-pick__btn, .side-search, .starter__foot a) { corner-shape: round; }
+.app :is(.status-pill, .tool, .work__views button, .icon-pick__btn, .starter__foot a) { border-radius: 9px; }
+.app .side-search { border-radius: 10px; }
+.app .asst-btn { border: 0; border-radius: 13px; background: var(--btn-light-bg); color: var(--btn-light-fg); box-shadow: var(--btn-light-shadow), 0 14px 30px -14px rgb(25 25 24 / 0.3); }
+.app .asst-btn:hover { background: var(--btn-light-bg-hover); box-shadow: var(--btn-light-shadow-hover), 0 16px 32px -14px rgb(25 25 24 / 0.34); }
+.app .main .squish { min-height: 38px; }
+.btn--ghost.btn--sm { border-radius: 9px; }
+.btn--ghost.btn--xs { border-radius: 7px; }
+:is(.btn, .squish, .tpill, .capsule, .send, .icon-btn, .status-pill, .segmented button, .segmented a, .tip__btn):focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+:is(.btn, .squish, .send, .tpill, .capsule):disabled { opacity: 0.45; cursor: default; pointer-events: none; }

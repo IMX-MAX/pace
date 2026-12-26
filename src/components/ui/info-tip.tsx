@@ -12,12 +12,15 @@ export function InfoTip({ children, label = "More about this" }: { children: Rea
 
   useEffect(() => {
     if (!open) return;
-    // Keep the note on the screen, wherever its button happens to sit.
     const el = note.current!;
-    el.style.marginLeft = "0px";
-    const box = el.getBoundingClientRect();
-    const past = box.right - (window.innerWidth - 12);
-    if (past > 0) el.style.marginLeft = `${-past}px`;
+    // The top layer, so a card that clips its contents can't cut the note off.
+    el.showPopover();
+    const by = root.current!.getBoundingClientRect();
+    const { width, height } = el.getBoundingClientRect();
+    const below = by.bottom + 6;
+    el.style.left = `${Math.max(12, Math.min(by.left - 8, window.innerWidth - width - 12))}px`;
+    el.style.top = `${below + height > window.innerHeight - 12 ? by.top - height - 6 : below}px`;
+    const leave = () => setOpen(false);
     const away = (e: PointerEvent) => !root.current?.contains(e.target as Node) && setOpen(false);
     const key = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
@@ -27,7 +30,12 @@ export function InfoTip({ children, label = "More about this" }: { children: Rea
     };
     document.addEventListener("pointerdown", away);
     window.addEventListener("keydown", key, true);
+    window.addEventListener("scroll", leave, { capture: true, passive: true });
+    window.addEventListener("resize", leave);
     return () => {
+      if (el.isConnected) el.hidePopover();
+      window.removeEventListener("scroll", leave, true);
+      window.removeEventListener("resize", leave);
       document.removeEventListener("pointerdown", away);
       window.removeEventListener("keydown", key, true);
     };
@@ -38,7 +46,7 @@ export function InfoTip({ children, label = "More about this" }: { children: Rea
       <button type="button" className="tip__btn" aria-label={label} aria-expanded={open} aria-controls={id} onClick={() => setOpen((v) => !v)}>
         <IconInfo className="ti" size={16} aria-hidden />
       </button>
-      <span ref={note} id={id} role="note" className="tip__note" data-open={open || undefined}>
+      <span ref={note} id={id} role="note" popover="manual" className="tip__note" data-open={open || undefined}>
         {children}
       </span>
     </span>

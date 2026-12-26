@@ -154,7 +154,6 @@ details.qsec[open] .chev { rotate: 180deg; }
 .pace .kpi__top svg { color: var(--pace-ink); }
 .pace .srow[aria-current] svg { color: var(--pace-ink); }
 .pace .project__icon--mono { color: var(--pace-ink); }
-.pace .squish:focus-visible, .pace .btn:focus-visible { box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--pace); }
 .pace .sb__day[data-today] .sb__num,
 .pace .sb-bar[data-s="active"],
 .pace .steps__item[data-state="done"] .steps__dot { color: #191918; }
