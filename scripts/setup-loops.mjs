@@ -5,8 +5,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { emails } from "../emails/catalog.mjs";
+import { artOf, fallbacksOf, isClient, isNews, toLmx, varsOf, withData } from "./build-emails.mjs";
 
-const API = "https://app.loops.so/api/v1";
+const API = process.env.LOOPS_API_BASE || "https://app.loops.so/api/v1";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 const CUSTOM_PROPERTIES = [
@@ -21,155 +23,21 @@ const CUSTOM_PROPERTIES = [
   { name: "hasSentQuote", type: "boolean" },
 ];
 
-export const ASSETS = [
-  {
-    key: "PACE_LOGO",
-    placeholder: "{{PACE_LOGO}}",
-    file: "emails/assets/pace-signal.png",
-    alt: "Pace",
-    width: "104",
-    align: "left",
-    paddingBottom: "6",
-    fallback: '<Paragraph fontSize="18" lineHeight="120" paddingBottom="6"><Strong textColor="#191918">Pace</Strong></Paragraph>',
-  },
-  {
-    key: "BANNER_PACE_DARK",
-    placeholder: "{{BANNER_PACE_DARK}}",
-    file: "emails/assets/banner-pace-dark.png",
-    alt: "Pace. Every job, on record.",
-    width: "536",
-    align: "center",
-    paddingBottom: "18",
-    fallback: '<Paragraph fontSize="18" lineHeight="120" paddingBottom="18"><Strong textColor="#191918">Pace</Strong></Paragraph>',
-  },
-  {
-    key: "BANNER_PACE_LIGHT",
-    placeholder: "{{BANNER_PACE_LIGHT}}",
-    file: "emails/assets/banner-pace-light.png",
-    alt: "Pace. Every job, on record.",
-    width: "536",
-    align: "center",
-    paddingBottom: "18",
-    fallback: '<Paragraph fontSize="18" lineHeight="120" paddingBottom="18"><Strong textColor="#191918">Pace</Strong></Paragraph>',
-  },
-  {
-    key: "BANNER_PORTAL_STRIP",
-    placeholder: "{{BANNER_PORTAL_STRIP}}",
-    file: "emails/assets/banner-portal-strip.png",
-    alt: "Shared project record by Pace",
-    width: "536",
-    align: "center",
-    paddingBottom: "16",
-    fallback: "",
-  },
-  {
-    key: "SHOT_WORKSPACE",
-    placeholder: "{{SHOT_WORKSPACE}}",
-    file: "emails/assets/shot-workspace.png",
-    alt: "Pace contractor workspace showing 18 Palmer Ave Kitchen",
-    width: "536",
-    align: "center",
-    paddingBottom: "12",
-    fallback: "",
-  },
-  {
-    key: "SHOT_CLIENT_LINK",
-    placeholder: "{{SHOT_CLIENT_LINK}}",
-    file: "emails/assets/shot-client-link.png",
-    alt: "Pace client link showing project progress and pending change order",
-    width: "536",
-    align: "center",
-    paddingBottom: "12",
-    fallback: "",
-  },
-];
+const LOGO = "pace-signal";
+const once = (list) => [...new Set(list)];
 
-const TEMPLATES = [
-  {
-    envVar: "LOOPS_TX_TEAM_INVITE_ID",
-    name: "Pace: Team Invitation",
-    file: "emails/team-invite.lmx",
-    subject: "{data.subject}",
-    previewText: "{data.inviterName} invited you to {data.orgName} on Pace",
-    replyTo: true,
-    useOrgFromName: false,
-    fallbacks: {
-      subject: "You're invited to Pace",
-      inviterName: "A teammate",
-      inviterEmail: "",
-      replyTo: "",
-      orgName: "your team",
-      role: "member",
-      roleLabel: "Team member",
-      inviteUrl: "",
-    },
-  },
-  {
-    envVar: "LOOPS_TX_PORTAL_UPDATE_ID",
-    name: "Pace: Client Portal Update",
-    file: "emails/client-portal.lmx",
-    subject: "{data.subject}",
-    previewText: "{data.body}",
-    replyTo: true,
-    useOrgFromName: true,
-    fallbacks: {
-      kind: "portal_reminder",
-      kindLabel: "PROJECT UPDATE",
-      amountLabel: "Amount",
-      dueLabel: "Due",
-      subject: "Project update",
-      heading: "New project update",
-      body: "Open your private project link to see the latest update.",
-      ctaLabel: "Open project link",
-      portalUrl: "",
-      orgName: "Your contractor",
-      projectName: "your project",
-      clientName: "there",
-      clientFirst: "there",
-      replyTo: "",
-      amount: "",
-      dueOn: "",
-    },
-  },
-  {
-    envVar: "LOOPS_TX_CONTRACTOR_ALERT_ID",
-    name: "Pace: Client Activity Alert",
-    file: "emails/contractor-alert.lmx",
-    subject: "{data.subject}",
-    previewText: "{data.title}",
-    replyTo: false,
-    useOrgFromName: false,
-    fallbacks: {
-      subject: "Client activity on Pace",
-      contractorName: "there",
-      contractorFirst: "there",
-      orgName: "Your workspace",
-      projectName: "your project",
-      kind: "message",
-      kindLabel: "PROJECT ACTIVITY",
-      title: "Your client updated a job",
-      appUrl: "",
-    },
-  },
-  {
-    envVar: "LOOPS_TX_DEMO_ALERT_ID",
-    name: "Pace: Demo Request Alert",
-    file: "emails/demo-alert.lmx",
-    subject: "{data.subject}",
-    previewText: "{data.company} · Crew: {data.crewSize}",
-    replyTo: true,
-    useOrgFromName: false,
-    fallbacks: {
-      subject: "New Pace demo request",
-      name: "Someone",
-      email: "",
-      replyTo: "",
-      company: "Not provided",
-      crewSize: "Not provided",
-      message: "",
-    },
-  },
-];
+const TEMPLATES = emails
+  .filter((e) => !isNews(e))
+  .map((e) => ({
+    envVar: e.env,
+    name: `Pace: ${e.name}`,
+    email: e,
+    subject: withData(e.subject),
+    previewText: withData(e.preview),
+    replyTo: varsOf(e).includes("replyTo"),
+    useOrgFromName: isClient(e),
+    fallbacks: fallbacksOf(e),
+  }));
 
 function loadEnvLocal(envPath = path.join(ROOT, ".env.local")) {
   if (!fs.existsSync(envPath)) return;
@@ -240,7 +108,8 @@ async function ensureProperties(apiKey, log, warn) {
   log(created ? `Properties: ${created} created.` : "Properties: all 9 already exist.");
 }
 
-async function uploadAsset(apiKey, asset, log, warn) {
+async function uploadAsset(apiKey, key, log, warn) {
+  const asset = { key, file: `emails/assets/${key}.png` };
   const fullPath = path.join(ROOT, asset.file);
   if (!fs.existsSync(fullPath)) {
     warn(`Asset file ${asset.file} not found; using fallback markup.`);
@@ -276,26 +145,20 @@ async function uploadAsset(apiKey, asset, log, warn) {
 
 async function uploadAllAssets(apiKey, log, warn) {
   const urls = {};
-  for (const asset of ASSETS) {
-    urls[asset.key] = await uploadAsset(apiKey, asset, log, warn);
-  }
+  for (const key of once([LOGO, ...emails.flatMap(artOf)])) urls[key] = await uploadAsset(apiKey, key, log, warn);
   return urls;
 }
 
-export function renderTemplateLmx(rawLmx, assetUrls = {}) {
-  let out = rawLmx;
-  for (const asset of ASSETS) {
-    if (!out.includes(asset.placeholder)) continue;
-    const url = assetUrls[asset.key];
-    const replacement = url
-      ? `<Image src="${url}" alt="${asset.alt}" width="${asset.width}" align="${asset.align}" paddingBottom="${asset.paddingBottom}" />`
-      : asset.fallback;
-    out = out.split(asset.placeholder).join(replacement);
-  }
-  return out;
+/** Fills in picture addresses and the site's address. A picture that didn't upload is left out. */
+export function finishLmx(raw, urls, site) {
+  let out = raw.replaceAll("{{SITE_URL}}", site);
+  if (!urls[LOGO]) out = out.replace(/<Section if="\{data\.logoUrl\}"[\s\S]*?<\/Section>\n/, "");
+  out = out.replaceAll(`{{ART_URL:${LOGO}}}`, urls[LOGO] ?? "");
+  out = out.replace("{{LOGO}}", urls[LOGO] ? `<Image src="${urls[LOGO]}" alt="Pace" width="104" align="left" paddingBottom="20" />` : '<Paragraph fontSize="20" lineHeight="120" paddingBottom="18"><Strong textColor="#191918">Pace</Strong></Paragraph>');
+  return out.replace(/\{\{ART:([a-z-]+)\|([^}]*)\}\}\n?/g, (_, name, alt) => (urls[name] ? `<Image src="${urls[name]}" alt="${alt}" width="552" align="center" paddingBottom="24" />\n` : ""));
 }
 
-async function provisionTemplates(apiKey, { fromEmail, fromName, assetUrls, draftOnly }, log, warn) {
+async function provisionTemplates(apiKey, { fromEmail, fromName, assetUrls, site, draftOnly }, log, warn) {
   const listRes = await apiRequest(apiKey, "/transactional-emails?perPage=100");
   if (!listRes.ok) {
     throw new Error(`Could not list transactional emails (${listRes.status}): ${listRes.text.slice(0, 300)}`);
@@ -335,8 +198,7 @@ async function provisionTemplates(apiKey, { fromEmail, fromName, assetUrls, draf
       throw new Error(`No draftEmailMessageId returned for "${spec.name}".`);
     }
 
-    const rawLmx = fs.readFileSync(path.join(ROOT, spec.file), "utf8");
-    const lmx = renderTemplateLmx(rawLmx, assetUrls);
+    const lmx = finishLmx(toLmx(spec.email), assetUrls, site);
 
     const payload = {
       ...(revId ? { expectedRevisionId: revId } : {}),
@@ -378,7 +240,7 @@ async function provisionTemplates(apiKey, { fromEmail, fromName, assetUrls, draf
       }
     }
 
-    ids[spec.envVar] = record.id;
+    if (spec.envVar) ids[spec.envVar] = record.id;
   }
 
   return { ids, unpublished };
@@ -400,6 +262,7 @@ export async function setupLoops({
   draftOnly = false,
   noAssets = false,
   noLogo = false,
+  site = "",
   log = console.log,
   warn = console.warn,
 } = {}) {
@@ -407,6 +270,8 @@ export async function setupLoops({
   if (!key) {
     throw new Error("LOOPS_API_KEY is required. Export it or add it to .env.local before running bun run loops:setup.");
   }
+  const origin = site.trim().replace(/\/+$/, "");
+  if (!/^https:\/\//.test(origin)) throw new Error("Set APP_URL or NEXT_PUBLIC_SITE_URL to the live https address, so the buttons in the emails work.");
   const localPart = (fromEmail || "hello").trim().split("@")[0].trim() || "hello";
   const senderName = (fromName || "Pace").trim() || "Pace";
   const skipAssets = noAssets || noLogo;
@@ -414,7 +279,7 @@ export async function setupLoops({
   log("Setting up Loops.so for Pace...");
   await ensureProperties(key, log, warn);
   const assets = skipAssets ? {} : await uploadAllAssets(key, log, warn);
-  const { ids, unpublished } = await provisionTemplates(key, { fromEmail: localPart, fromName: senderName, assetUrls: assets, draftOnly }, log, warn);
+  const { ids, unpublished } = await provisionTemplates(key, { fromEmail: localPart, fromName: senderName, assetUrls: assets, site: origin, draftOnly }, log, warn);
   const lists = await listMailingLists(key, warn);
 
   log("\n--- Paste into Vercel > Settings > Environment Variables ---");
@@ -431,20 +296,18 @@ export async function setupLoops({
     log("# Optional mailing lists: LOOPS_LIST_UPDATES_ID, LOOPS_LIST_DEMO_ID, LOOPS_LIST_CONTRACTORS_ID");
   }
 
-  const workflowKeys = ["BANNER_PACE_DARK", "SHOT_WORKSPACE", "SHOT_CLIENT_LINK"];
-  if (workflowKeys.some((k) => assets[k])) {
-    log("\n--- Uploaded asset URLs for workflow templates (emails/workflow-*.lmx) ---");
-    for (const k of workflowKeys) {
-      if (assets[k]) log(`${k}=${assets[k]}`);
-    }
-  }
+  // Marketing emails are pasted into a campaign or workflow by hand, so they're written out finished.
+  const ready = path.join(ROOT, "emails/ready");
+  fs.mkdirSync(ready, { recursive: true });
+  for (const e of emails.filter(isNews)) fs.writeFileSync(path.join(ready, `${e.id}.lmx`), finishLmx(toLmx(e), assets, origin));
+  log(`\nMarketing emails, ready to paste into Loops, are in ${path.relative(ROOT, ready)}/`);
 
   if (unpublished.length) {
     log("\nSaved as draft (not published yet):");
     for (const item of unpublished) log(`  - ${item}`);
   }
   log("\nRemember to redeploy Vercel after saving environment variables.");
-  return { ids, unpublished, lists, assets, logoUrl: assets.PACE_LOGO ?? null };
+  return { ids, unpublished, lists, assets, logoUrl: assets[LOGO] ?? null };
 }
 
 const isDirectRun = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -455,6 +318,7 @@ if (isDirectRun) {
     apiKey: process.env.LOOPS_API_KEY,
     fromEmail: process.env.LOOPS_FROM_EMAIL || "hello",
     fromName: process.env.LOOPS_FROM_NAME || "Pace",
+    site: process.env.APP_URL || process.env.NEXT_PUBLIC_SITE_URL || "",
     draftOnly: args.has("--draft-only"),
     noAssets: args.has("--no-assets"),
     noLogo: args.has("--no-logo"),

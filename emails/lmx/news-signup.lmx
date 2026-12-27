@@ -1,0 +1,41 @@
+<Style
+  backgroundColor="#F2F2EF"
+  backgroundXPadding="12"
+  backgroundYPadding="28"
+  bodyColor="#FCFCFA"
+  bodyXPadding="24"
+  bodyYPadding="24"
+  bodyFontFamily="Inter"
+  bodyFontCategory="sans-serif"
+  borderColor="#FCFCFA"
+  borderWidth="0"
+  borderRadius="22"
+  buttonBodyColor="#FF391A"
+  buttonTextColor="#191918"
+  buttonBorderRadius="12"
+  buttonBodyXPadding="24"
+  buttonBodyYPadding="15"
+  buttonTextFontSize="16"
+  buttonTextFormat="1"
+  dividerColor="#E2E2DD"
+  dividerBorderWidth="1"
+  textBaseColor="#191918"
+  textBaseFontSize="16"
+  textBaseLineHeight="155"
+  textLinkColor="#191918"
+  heading1Color="#191918"
+  heading1FontSize="30"
+  heading1LineHeight="112"
+  heading2Color="#191918"
+  heading2FontSize="20"
+  heading2LineHeight="125"
+/>
+{{LOGO}}
+{{ART:updates|}}
+<H1 fontSize="30" lineHeight="112" paddingBottom="14">You're on the list.</H1>
+<Paragraph fontSize="16" lineHeight="155" paddingBottom="18"><Text textColor="#454541">Pace is the renovation app for residential contractors. We'll write when there's something new, or a guide worth your time.</Text></Paragraph>
+<H2 fontSize="20" lineHeight="125" paddingTop="14" paddingBottom="8">Good ones to start with</H2>
+<Paragraph fontSize="16" lineHeight="150" paddingBottom="12"><Link href="{{SITE_URL}}/resources/quote-checklist">Quote checklist: what to check before you send it</Link></Paragraph>
+<Paragraph fontSize="16" lineHeight="150" paddingBottom="12"><Link href="{{SITE_URL}}/resources/how-to-price-change-orders">How to price a change without losing the client</Link></Paragraph>
+<Paragraph fontSize="16" lineHeight="150" paddingBottom="12"><Link href="{{SITE_URL}}/resources/final-walkthrough-checklist">What to look at on the final walkthrough</Link></Paragraph>
+<Button href="{{SITE_URL}}/product" align="left" paddingTop="6" paddingBottom="22">See what Pace does</Button>

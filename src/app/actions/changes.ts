@@ -47,19 +47,23 @@ export async function sendChange(_prev: ActionResult | null, form: FormData): Pr
       ? await db.select({ name: schema.clients.name, email: schema.clients.email }).from(schema.clients).where(eq(schema.clients.id, project.clientId)).limit(1)
       : [];
     const amount = cents(values.amountCents, { sign: true });
-    const sched = values.scheduleDays ? ` Schedule impact: ${values.scheduleDays > 0 ? "+" : ""}${values.scheduleDays} day${Math.abs(values.scheduleDays) === 1 ? "" : "s"}.` : "";
+    const days = Math.abs(values.scheduleDays);
+    const finish = days ? `${days} ${days === 1 ? "day" : "days"} ${values.scheduleDays > 0 ? "later" : "sooner"}` : "Stays the same";
     const emailed = client?.email
       ? await sendClientPortalEmail({
           kind: "change_sent",
           to: client.email,
           clientName: client.name,
-          orgName: org.name,
+          org,
           replyTo: org.email ?? member.email,
           projectName: project.name,
-          subject: `CO-${number}: ${values.title} (${project.name})`,
-          heading: `Change order CO-${number} for ${project.name}`,
-          body: `${org.name} sent a change for approval: ${values.title} (${amount}).${sched} Open your project link to approve or decline it.`,
-          ctaLabel: "Review change",
+          subject: `A change to approve: ${values.title}`,
+          heading: "There's a change to look at.",
+          body: `${org.name} would like your OK on a change to ${project.name}: ${values.title}. They won't start on it until you say yes.`,
+          title: values.title,
+          number: `CO-${number}`,
+          note: finish,
+          ctaLabel: "Say yes or no",
           token: project.clientLinkToken,
           amount,
         })

@@ -1,0 +1,49 @@
+<Style
+  backgroundColor="#F2F2EF"
+  backgroundXPadding="12"
+  backgroundYPadding="28"
+  bodyColor="#FCFCFA"
+  bodyXPadding="24"
+  bodyYPadding="24"
+  bodyFontFamily="Inter"
+  bodyFontCategory="sans-serif"
+  borderColor="#FCFCFA"
+  borderWidth="0"
+  borderRadius="22"
+  buttonBodyColor="#FF391A"
+  buttonTextColor="#191918"
+  buttonBorderRadius="12"
+  buttonBodyXPadding="24"
+  buttonBodyYPadding="15"
+  buttonTextFontSize="16"
+  buttonTextFormat="1"
+  dividerColor="#E2E2DD"
+  dividerBorderWidth="1"
+  textBaseColor="#191918"
+  textBaseFontSize="16"
+  textBaseLineHeight="155"
+  textLinkColor="#191918"
+  heading1Color="#191918"
+  heading1FontSize="30"
+  heading1LineHeight="112"
+  heading2Color="#191918"
+  heading2FontSize="20"
+  heading2LineHeight="125"
+/>
+{{LOGO}}
+{{ART:guide|}}
+<H1 fontSize="30" lineHeight="112" paddingBottom="14">One update a week stops the "what's next?" calls.</H1>
+<Paragraph fontSize="16" lineHeight="155" paddingBottom="18"><Text textColor="#454541">Clients call when they don't know what's going on. A short note every Friday fixes most of it. Three things to put in it:</Text></Paragraph>
+<Columns gap="14" widths="8,92" verticalAlignment="top" stackOnMobile="false">
+  <ColumnItem><Paragraph fontSize="20" lineHeight="125"><Strong textColor="#FF391A">1</Strong></Paragraph></ColumnItem>
+  <ColumnItem><Paragraph fontSize="16" lineHeight="150" paddingBottom="16"><Strong textColor="#191918">What got done</Strong><Br /><Text textColor="#454541">One or two lines, and a photo.</Text></Paragraph></ColumnItem>
+</Columns>
+<Columns gap="14" widths="8,92" verticalAlignment="top" stackOnMobile="false">
+  <ColumnItem><Paragraph fontSize="20" lineHeight="125"><Strong textColor="#FF391A">2</Strong></Paragraph></ColumnItem>
+  <ColumnItem><Paragraph fontSize="16" lineHeight="150" paddingBottom="16"><Strong textColor="#191918">What's next</Strong><Br /><Text textColor="#454541">Say who's coming and when.</Text></Paragraph></ColumnItem>
+</Columns>
+<Columns gap="14" widths="8,92" verticalAlignment="top" stackOnMobile="false">
+  <ColumnItem><Paragraph fontSize="20" lineHeight="125"><Strong textColor="#FF391A">3</Strong></Paragraph></ColumnItem>
+  <ColumnItem><Paragraph fontSize="16" lineHeight="150" paddingBottom="16"><Strong textColor="#191918">What you need from them</Strong><Br /><Text textColor="#454541">One question at a time, with a date.</Text></Paragraph></ColumnItem>
+</Columns>
+<Button href="{{SITE_URL}}/resources/client-communication-playbook" align="left" paddingTop="22" paddingBottom="22">Read the guide</Button>

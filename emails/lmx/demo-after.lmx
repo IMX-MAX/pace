@@ -1,0 +1,59 @@
+<Style
+  backgroundColor="#F2F2EF"
+  backgroundXPadding="12"
+  backgroundYPadding="28"
+  bodyColor="#FCFCFA"
+  bodyXPadding="24"
+  bodyYPadding="24"
+  bodyFontFamily="Inter"
+  bodyFontCategory="sans-serif"
+  borderColor="#FCFCFA"
+  borderWidth="0"
+  borderRadius="22"
+  buttonBodyColor="#FF391A"
+  buttonTextColor="#191918"
+  buttonBorderRadius="12"
+  buttonBodyXPadding="24"
+  buttonBodyYPadding="15"
+  buttonTextFontSize="16"
+  buttonTextFormat="1"
+  dividerColor="#E2E2DD"
+  dividerBorderWidth="1"
+  textBaseColor="#191918"
+  textBaseFontSize="16"
+  textBaseLineHeight="155"
+  textLinkColor="#191918"
+  heading1Color="#191918"
+  heading1FontSize="30"
+  heading1LineHeight="112"
+  heading2Color="#191918"
+  heading2FontSize="20"
+  heading2LineHeight="125"
+/>
+{{LOGO}}
+{{ART:screen-approve|A quote in Pace with three payments and an Approve button}}
+<H1 fontSize="30" lineHeight="112" paddingBottom="14">Ready when you are.</H1>
+<Paragraph fontSize="16" lineHeight="155" paddingBottom="18"><Text textColor="#454541">Thanks for walking us through your job. Here's the short version.</Text></Paragraph>
+<Section paddingTop="12" paddingBottom="0" paddingLeft="0" paddingRight="0">
+  <Columns gap="16" widths="38,62" verticalAlignment="top" stackOnMobile="false">
+    <ColumnItem><Paragraph fontSize="15" lineHeight="145"><Text textColor="#62625E">Price</Text></Paragraph></ColumnItem>
+    <ColumnItem><Paragraph fontSize="15" lineHeight="145"><Strong textColor="#191918">$60 a month, or $50 a month paid yearly</Strong></Paragraph></ColumnItem>
+  </Columns>
+  <Divider color="#E2E2DD" borderWidth="1" paddingTop="12" paddingBottom="0" />
+</Section>
+<Section paddingTop="12" paddingBottom="0" paddingLeft="0" paddingRight="0">
+  <Columns gap="16" widths="38,62" verticalAlignment="top" stackOnMobile="false">
+    <ColumnItem><Paragraph fontSize="15" lineHeight="145"><Text textColor="#62625E">Who's covered</Text></Paragraph></ColumnItem>
+    <ColumnItem><Paragraph fontSize="15" lineHeight="145"><Strong textColor="#191918">A crew of three</Strong></Paragraph></ColumnItem>
+  </Columns>
+  <Divider color="#E2E2DD" borderWidth="1" paddingTop="12" paddingBottom="0" />
+</Section>
+<Section paddingTop="12" paddingBottom="0" paddingLeft="0" paddingRight="0">
+  <Columns gap="16" widths="38,62" verticalAlignment="top" stackOnMobile="false">
+    <ColumnItem><Paragraph fontSize="15" lineHeight="145"><Text textColor="#62625E">Jobs and clients</Text></Paragraph></ColumnItem>
+    <ColumnItem><Paragraph fontSize="15" lineHeight="145"><Strong textColor="#191918">As many as you like</Strong></Paragraph></ColumnItem>
+  </Columns>
+  <Divider color="#E2E2DD" borderWidth="1" paddingTop="12" paddingBottom="0" />
+</Section>
+<Button href="{{SITE_URL}}/sign-up" align="left" paddingTop="22" paddingBottom="22">Start a project</Button>
+<Paragraph fontSize="14" lineHeight="155" paddingBottom="14"><Text textColor="#62625E">All prices are in Canadian dollars. Still have a question? Reply to this email.</Text></Paragraph>

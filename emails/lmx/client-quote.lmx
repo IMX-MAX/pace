@@ -1,0 +1,46 @@
+<Style
+  backgroundColor="#F2F2EF"
+  backgroundXPadding="12"
+  backgroundYPadding="28"
+  bodyColor="#FCFCFA"
+  bodyXPadding="24"
+  bodyYPadding="24"
+  bodyFontFamily="Inter"
+  bodyFontCategory="sans-serif"
+  borderColor="#FCFCFA"
+  borderWidth="0"
+  borderRadius="22"
+  buttonBodyColor="#191918"
+  buttonTextColor="#FCFCFA"
+  buttonBorderRadius="12"
+  buttonBodyXPadding="24"
+  buttonBodyYPadding="15"
+  buttonTextFontSize="16"
+  buttonTextFormat="1"
+  dividerColor="#E2E2DD"
+  dividerBorderWidth="1"
+  textBaseColor="#191918"
+  textBaseFontSize="16"
+  textBaseLineHeight="155"
+  textLinkColor="#191918"
+  heading1Color="#191918"
+  heading1FontSize="30"
+  heading1LineHeight="112"
+  heading2Color="#191918"
+  heading2FontSize="20"
+  heading2LineHeight="125"
+/>
+<Section if="{data.logoUrl}" paddingTop="0" paddingBottom="0" paddingLeft="0" paddingRight="0">
+  <Image src="{{ART_URL:pace-signal}}" dynamicSrc="{data.logoUrl}" alt="{data.orgName}" width="72" align="left" paddingBottom="10" />
+</Section>
+<Paragraph fontSize="17" lineHeight="130" paddingBottom="18"><Strong textColor="#191918">{data.orgName}</Strong></Paragraph>
+{{ART:client-quote|}}
+<H1 fontSize="30" lineHeight="112" paddingBottom="14">Your quote is ready, {data.clientFirst}.</H1>
+<Paragraph fontSize="16" lineHeight="155" paddingBottom="18"><Text textColor="#454541">{data.orgName} priced the work for {data.projectName}. Take your time and look through each part.</Text></Paragraph>
+<Section blockColor="#F2F2EF" blockBorderRadius="14" paddingTop="20" paddingBottom="20" paddingLeft="22" paddingRight="22">
+  <Paragraph fontSize="34" lineHeight="110" paddingBottom="4"><Strong textColor="#191918">{data.amount}</Strong></Paragraph>
+  <Paragraph fontSize="14" lineHeight="145"><Text textColor="#62625E">Total for {data.projectName}</Text></Paragraph>
+</Section>
+<Button href="{data.portalUrl}" align="left" paddingTop="22" paddingBottom="22">See the quote</Button>
+<Paragraph fontSize="14" lineHeight="155" paddingBottom="14"><Text textColor="#62625E">If it looks good, you can approve it on the page. If something's off, reply to this email.</Text></Paragraph>
+<Paragraph fontSize="13" lineHeight="150" paddingTop="16"><Text textColor="#62625E">Sent by {data.orgName} using Pace. Replies go straight to them.</Text></Paragraph>

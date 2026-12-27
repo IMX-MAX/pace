@@ -209,30 +209,32 @@ export async function emailClientLink(projectId: string, reason: "link" | "quote
     const copy =
       reason === "quote"
         ? {
-            subject: `Reminder: quote for ${project.name} from ${org.name}`,
-            heading: `Your quote for ${project.name} is waiting`,
-            body: `${org.name} sent a quick reminder to review and approve the quote on your project link.`,
-            ctaLabel: "Review quote",
+            kind: "quote_reminder" as const,
+            subject: `Your quote for ${project.name} is still open`,
+            heading: "Your quote is still waiting for you.",
+            body: `${org.name} is holding off on ${project.name} until you've had a look at the quote.`,
+            ctaLabel: "See the quote",
           }
         : reason === "change"
           ? {
-              subject: `Reminder: change order for ${project.name} from ${org.name}`,
-              heading: `A change order for ${project.name} is waiting`,
-              body: `${org.name} sent a quick reminder to review the pending change order on your project link.`,
-              ctaLabel: "Review change",
+              kind: "change_reminder" as const,
+              subject: `A change on ${project.name} needs your answer`,
+              heading: "A change is waiting for your answer.",
+              body: `${org.name} needs a yes or no before they can carry on with this part of ${project.name}.`,
+              ctaLabel: "See the change",
             }
           : {
-              subject: `Your project link for ${project.name} (${org.name})`,
-              heading: `Open your ${project.name} project link`,
-              body: `${org.name} shared your private project link for ${project.name}. No account needed. See the quote, schedule, photos, and updates in one place.`,
-              ctaLabel: "Open project link",
+              kind: "client_link" as const,
+              subject: `Your page for ${project.name}`,
+              heading: `Everything about ${project.name}, in one place.`,
+              body: "This is your page for the job. You'll find the quote, the dates, photos of the work and every bill here.",
+              ctaLabel: "Open my page",
             };
     const emailed = client?.email
       ? await sendClientPortalEmail({
-          kind: "portal_reminder",
           to: client.email,
           clientName: client.name,
-          orgName: org.name,
+          org,
           replyTo: org.email ?? member.email,
           projectName: project.name,
           ...copy,

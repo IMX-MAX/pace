@@ -38,7 +38,7 @@ export async function sendClientMessage(token: string, body: string): Promise<Ac
     const [{ n }] = await db.select({ n: count() }).from(m).where(and(eq(m.projectId, project.id), eq(m.author, "client"), gt(m.createdAt, new Date(Date.now() - 600_000))));
     if (Number(n) >= 30) throw new UserError("That's a lot of messages at once. Wait a few minutes, then try again.");
     await db.insert(schema.messages).values({ projectId: project.id, author: "client", body: text });
-    await notify(project, "message", `New message on ${project.name}: ${text.slice(0, 80)}`, "messages", (count) => `${count} new messages on ${project.name}`, { email: true });
+    await notify(project, "message", `New message on ${project.name}: ${text.slice(0, 80)}`, "messages", (count) => `${count} new messages on ${project.name}`, { email: true, detail: text.slice(0, 600) });
     refreshRecord(token);
   });
 }

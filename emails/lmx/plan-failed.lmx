@@ -1,0 +1,59 @@
+<Style
+  backgroundColor="#F2F2EF"
+  backgroundXPadding="12"
+  backgroundYPadding="28"
+  bodyColor="#FCFCFA"
+  bodyXPadding="24"
+  bodyYPadding="24"
+  bodyFontFamily="Inter"
+  bodyFontCategory="sans-serif"
+  borderColor="#FCFCFA"
+  borderWidth="0"
+  borderRadius="22"
+  buttonBodyColor="#FF391A"
+  buttonTextColor="#191918"
+  buttonBorderRadius="12"
+  buttonBodyXPadding="24"
+  buttonBodyYPadding="15"
+  buttonTextFontSize="16"
+  buttonTextFormat="1"
+  dividerColor="#E2E2DD"
+  dividerBorderWidth="1"
+  textBaseColor="#191918"
+  textBaseFontSize="16"
+  textBaseLineHeight="155"
+  textLinkColor="#191918"
+  heading1Color="#191918"
+  heading1FontSize="30"
+  heading1LineHeight="112"
+  heading2Color="#191918"
+  heading2FontSize="20"
+  heading2LineHeight="125"
+/>
+{{LOGO}}
+{{ART:card|}}
+<H1 fontSize="30" lineHeight="112" paddingBottom="14">Your payment didn't go through.</H1>
+<Paragraph fontSize="16" lineHeight="155" paddingBottom="18"><Text textColor="#454541">It happens. Usually the card has expired or the bank said no. </Text><Strong textColor="#191918">Your jobs and client links are still working.</Strong></Paragraph>
+<Section if="{data.amount}" paddingTop="12" paddingBottom="0" paddingLeft="0" paddingRight="0">
+  <Columns gap="16" widths="38,62" verticalAlignment="top" stackOnMobile="false">
+    <ColumnItem><Paragraph fontSize="15" lineHeight="145"><Text textColor="#62625E">Amount</Text></Paragraph></ColumnItem>
+    <ColumnItem><Paragraph fontSize="15" lineHeight="145"><Strong textColor="#191918">{data.amount}</Strong></Paragraph></ColumnItem>
+  </Columns>
+  <Divider color="#E2E2DD" borderWidth="1" paddingTop="12" paddingBottom="0" />
+</Section>
+<Section paddingTop="12" paddingBottom="0" paddingLeft="0" paddingRight="0">
+  <Columns gap="16" widths="38,62" verticalAlignment="top" stackOnMobile="false">
+    <ColumnItem><Paragraph fontSize="15" lineHeight="145"><Text textColor="#62625E">Card</Text></Paragraph></ColumnItem>
+    <ColumnItem><Paragraph fontSize="15" lineHeight="145"><Strong textColor="#191918">ending in {data.last4}</Strong></Paragraph></ColumnItem>
+  </Columns>
+  <Divider color="#E2E2DD" borderWidth="1" paddingTop="12" paddingBottom="0" />
+</Section>
+<Section if="{data.retryOn}" paddingTop="12" paddingBottom="0" paddingLeft="0" paddingRight="0">
+  <Columns gap="16" widths="38,62" verticalAlignment="top" stackOnMobile="false">
+    <ColumnItem><Paragraph fontSize="15" lineHeight="145"><Text textColor="#62625E">We'll try again</Text></Paragraph></ColumnItem>
+    <ColumnItem><Paragraph fontSize="15" lineHeight="145"><Strong textColor="#191918">{data.retryOn}</Strong></Paragraph></ColumnItem>
+  </Columns>
+  <Divider color="#E2E2DD" borderWidth="1" paddingTop="12" paddingBottom="0" />
+</Section>
+<Button href="{{SITE_URL}}/app/settings/billing" align="left" paddingTop="22" paddingBottom="22">Update my card</Button>
+<Paragraph fontSize="13" lineHeight="150" paddingTop="16"><Text textColor="#62625E">Pace Labs Inc., Toronto, Canada</Text></Paragraph>

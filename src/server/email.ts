@@ -4,13 +4,15 @@ import { siteUrl } from "@/lib/site-url";
 import { deleteContact, type LoopsMailingLists, type LoopsPropValue, loopsReady, sendEvent, sendTransactional, splitName, upsertContact } from "./loops";
 
 export type PortalEmailKind =
+  | "client_link"
+  | "quote_reminder"
+  | "change_reminder"
   | "quote_sent"
   | "change_sent"
   | "decision_requested"
   | "selection_requested"
   | "invoice_sent"
-  | "bill_sent"
-  | "portal_reminder";
+  | "bill_sent";
 
 const env = (name: string) => process.env[name]?.trim() || undefined;
 
@@ -35,6 +37,7 @@ const ROLE_LABEL: Record<string, string> = {
   viewer: "Viewer",
 };
 
+/** Only the first set of templates used these. They stay so a workspace still on those keeps sending. */
 const PORTAL_LABELS: Record<PortalEmailKind, { kindLabel: string; amountLabel: string; dueLabel: string }> = {
   quote_sent: { kindLabel: "QUOTE READY", amountLabel: "Quote total", dueLabel: "Due" },
   change_sent: { kindLabel: "CHANGE ORDER", amountLabel: "Price difference", dueLabel: "Due" },
@@ -42,7 +45,9 @@ const PORTAL_LABELS: Record<PortalEmailKind, { kindLabel: string; amountLabel: s
   selection_requested: { kindLabel: "FINISH SELECTION", amountLabel: "Allowance", dueLabel: "Needed by" },
   invoice_sent: { kindLabel: "INVOICE", amountLabel: "Amount due", dueLabel: "Due" },
   bill_sent: { kindLabel: "FINAL BILL", amountLabel: "Final total", dueLabel: "Due" },
-  portal_reminder: { kindLabel: "PROJECT UPDATE", amountLabel: "Amount", dueLabel: "Due" },
+  client_link: { kindLabel: "PROJECT UPDATE", amountLabel: "Amount", dueLabel: "Due" },
+  quote_reminder: { kindLabel: "QUOTE READY", amountLabel: "Quote total", dueLabel: "Due" },
+  change_reminder: { kindLabel: "CHANGE ORDER", amountLabel: "Price difference", dueLabel: "Due" },
 };
 
 const ALERT_LABEL: Record<string, string> = {
@@ -53,25 +58,29 @@ const ALERT_LABEL: Record<string, string> = {
   message: "NEW MESSAGE",
 };
 
-function portalTemplateId(kind: PortalEmailKind): string | undefined {
-  switch (kind) {
-    case "quote_sent":
-      return env("LOOPS_TX_QUOTE_SENT_ID") ?? env("LOOPS_TX_PORTAL_UPDATE_ID");
-    case "change_sent":
-      return env("LOOPS_TX_CHANGE_SENT_ID") ?? env("LOOPS_TX_PORTAL_UPDATE_ID");
-    case "decision_requested":
-    case "selection_requested":
-      return env("LOOPS_TX_DECISION_REQUESTED_ID") ?? env("LOOPS_TX_PORTAL_UPDATE_ID");
-    case "invoice_sent":
-      return env("LOOPS_TX_INVOICE_SENT_ID") ?? env("LOOPS_TX_PORTAL_UPDATE_ID");
-    case "bill_sent":
-      return env("LOOPS_TX_BILL_SENT_ID") ?? env("LOOPS_TX_INVOICE_SENT_ID") ?? env("LOOPS_TX_PORTAL_UPDATE_ID");
-    case "portal_reminder":
-      return env("LOOPS_TX_PORTAL_REMINDER_ID") ?? env("LOOPS_TX_PORTAL_UPDATE_ID");
-  }
-}
+/** Each email has its own design, then an older shared one, then the general update. Names match emails/catalog.mjs. */
+const PORTAL_TEMPLATES: Record<PortalEmailKind, string[]> = {
+  client_link: ["LOOPS_TX_CLIENT_LINK_ID", "LOOPS_TX_PORTAL_REMINDER_ID"],
+  quote_sent: ["LOOPS_TX_QUOTE_SENT_ID"],
+  quote_reminder: ["LOOPS_TX_QUOTE_REMINDER_ID", "LOOPS_TX_PORTAL_REMINDER_ID"],
+  change_sent: ["LOOPS_TX_CHANGE_SENT_ID"],
+  change_reminder: ["LOOPS_TX_CHANGE_REMINDER_ID", "LOOPS_TX_PORTAL_REMINDER_ID"],
+  decision_requested: ["LOOPS_TX_DECISION_REQUESTED_ID"],
+  selection_requested: ["LOOPS_TX_SELECTION_REQUESTED_ID"],
+  invoice_sent: ["LOOPS_TX_INVOICE_SENT_ID"],
+  bill_sent: ["LOOPS_TX_BILL_SENT_ID"],
+};
 
-export const contractorAlertReady = () => loopsReady() && Boolean(env("LOOPS_TX_CONTRACTOR_ALERT_ID"));
+const firstSet = (names: string[]) => names.map(env).find(Boolean);
+const portalTemplateId = (kind: PortalEmailKind) => firstSet([...PORTAL_TEMPLATES[kind], "LOOPS_TX_PORTAL_UPDATE_ID"]);
+const alertTemplateId = (kind: string) => firstSet([`LOOPS_TX_ALERT_${kind.toUpperCase()}_ID`, "LOOPS_TX_CONTRACTOR_ALERT_ID"]);
+
+type Org = { id: string; name: string; logoType: string | null; updatedAt: Date };
+
+/** Mail apps don't show SVG pictures, so those companies go by name alone. */
+const logoUrl = (org: Org) => (org.logoType && org.logoType !== "image/svg+xml" ? `${appOrigin()}/api/logo/${org.id}?v=${org.updatedAt.getTime()}` : "");
+
+export const contractorAlertReady = () => loopsReady() && Object.keys(ALERT_LABEL).some(alertTemplateId);
 
 /** Sends a team invitation email through Loops without adding the invitee to the marketing audience. */
 export async function sendTeamInvite({
@@ -94,7 +103,7 @@ export async function sendTeamInvite({
     email: to,
     addToAudience: false,
     dataVariables: {
-      subject: `${inviterName} invited you to ${orgName} on Pace`,
+      subject: `${inviterName} added you to ${orgName}`,
       inviterName,
       inviterEmail,
       replyTo: inviterEmail,
@@ -111,13 +120,16 @@ export async function sendClientPortalEmail({
   kind,
   to,
   clientName,
-  orgName,
+  org,
   replyTo,
   projectName,
   subject,
   heading,
   body,
   ctaLabel,
+  title,
+  number,
+  note,
   token,
   amount,
   dueOn,
@@ -126,13 +138,16 @@ export async function sendClientPortalEmail({
   kind: PortalEmailKind;
   to: string | null | undefined;
   clientName: string;
-  orgName: string;
+  org: Org;
   replyTo?: string | null;
   projectName: string;
   subject: string;
   heading: string;
   body: string;
   ctaLabel: string;
+  title?: string;
+  number?: string;
+  note?: string;
   token: string;
   amount?: string;
   dueOn?: string;
@@ -158,7 +173,11 @@ export async function sendClientPortalEmail({
       body,
       ctaLabel,
       portalUrl: clientPortalUrl(token),
-      orgName,
+      orgName: org.name,
+      logoUrl: logoUrl(org),
+      title: title ?? "",
+      number: number ?? "",
+      note: note ?? "",
       projectName,
       clientName,
       clientFirst: clientName.trim().split(/\s+/)[0] || clientName,
@@ -177,6 +196,8 @@ export async function sendContractorAlert({
   projectName,
   kind,
   title,
+  detail,
+  answer,
   href,
   idempotencyKey,
 }: {
@@ -186,12 +207,14 @@ export async function sendContractorAlert({
   projectName: string;
   kind: string;
   title: string;
+  detail?: string;
+  answer?: string;
   href: string;
   idempotencyKey?: string;
 }): Promise<boolean> {
   const subject = title.toLowerCase().includes(projectName.toLowerCase()) ? title : `${title} · ${projectName}`;
   return sendTransactional({
-    transactionalId: env("LOOPS_TX_CONTRACTOR_ALERT_ID"),
+    transactionalId: alertTemplateId(kind),
     email: to,
     addToAudience: false,
     idempotencyKey,
@@ -204,6 +227,8 @@ export async function sendContractorAlert({
       kind,
       kindLabel: ALERT_LABEL[kind] ?? "PROJECT ACTIVITY",
       title,
+      detail: detail ?? title,
+      answer: answer ?? "",
       appUrl: `${appOrigin()}${href}`,
     },
   });
@@ -259,7 +284,7 @@ export async function syncDemoRequest({
       email: notifyTo,
       addToAudience: false,
       dataVariables: {
-        subject: `New Pace demo request from ${name}`,
+        subject: `Demo request from ${name}`,
         name,
         email,
         replyTo: email,

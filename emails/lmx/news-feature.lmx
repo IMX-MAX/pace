@@ -1,0 +1,37 @@
+<Style
+  backgroundColor="#F2F2EF"
+  backgroundXPadding="12"
+  backgroundYPadding="28"
+  bodyColor="#FCFCFA"
+  bodyXPadding="24"
+  bodyYPadding="24"
+  bodyFontFamily="Inter"
+  bodyFontCategory="sans-serif"
+  borderColor="#FCFCFA"
+  borderWidth="0"
+  borderRadius="22"
+  buttonBodyColor="#FF391A"
+  buttonTextColor="#191918"
+  buttonBorderRadius="12"
+  buttonBodyXPadding="24"
+  buttonBodyYPadding="15"
+  buttonTextFontSize="16"
+  buttonTextFormat="1"
+  dividerColor="#E2E2DD"
+  dividerBorderWidth="1"
+  textBaseColor="#191918"
+  textBaseFontSize="16"
+  textBaseLineHeight="155"
+  textLinkColor="#191918"
+  heading1Color="#191918"
+  heading1FontSize="30"
+  heading1LineHeight="112"
+  heading2Color="#191918"
+  heading2FontSize="20"
+  heading2LineHeight="125"
+/>
+{{LOGO}}
+{{ART:screen-bill|A final bill in Pace. Each line says if it came from the quote or an approved change}}
+<H1 fontSize="30" lineHeight="112" paddingBottom="14">A final bill your client already agreed to.</H1>
+<Paragraph fontSize="16" lineHeight="155" paddingBottom="18"><Text textColor="#454541">Pace takes the quote, adds the changes your client approved and writes the last bill for you. Each line says where it came from.</Text></Paragraph>
+<Button href="{{SITE_URL}}/product#billing" align="left" paddingTop="6" paddingBottom="22">See how it works</Button>

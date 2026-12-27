@@ -10,28 +10,28 @@ Pace uses **Loops.so** (`src/server/loops.ts`, `src/server/email.ts`) for market
 
 1. **Verify your sending domain** in Loops (**Settings → Domain**) by adding the SPF, DKIM, and DMARC DNS records for your domain.
 2. **Generate an API key** in Loops (**Settings → API**).
-3. **Generate email artwork and app screenshots** (already committed under `emails/assets/`; re-run whenever UI or branding changes):
+3. **Look through the emails.** The words and pictures are in `emails/catalog.mjs` and `emails/art/banners.ts`. After a change:
    ```sh
-   bun run loops:assets
+   bun run loops:assets   # redraws the pictures
+   bun run emails:build   # rebuilds emails/lmx, emails/preview.html and docs/emails.md
    ```
-   Generates `banner-pace-dark.png`, `banner-pace-light.png`, `banner-portal-strip.png`, `shot-workspace.png`, and `shot-client-link.png` alongside `pace-signal.png`.
-4. **Provision all Pace properties, assets, and branded templates** with one command from this repo:
+   Open `emails/preview.html` in a browser to see all of them. `docs/emails.md` lists when each one goes out.
+4. **Put everything in Loops** with one command:
    ```sh
-   LOOPS_API_KEY="your-loops-api-key" LOOPS_FROM_EMAIL="hello" bun run loops:setup
+   LOOPS_API_KEY="your-loops-api-key" APP_URL="https://your-live-site" LOOPS_FROM_EMAIL="hello" bun run loops:setup
    ```
-   - `LOOPS_FROM_EMAIL` is the local part before `@` (defaults to `hello`). Full addresses like `hello@yourdomain.com` are trimmed automatically.
-   - `LOOPS_FROM_NAME` defaults to `Pace` (client portal emails use `{data.orgName} via Pace`).
-   - Pass `--draft-only` if your DNS records are still propagating (or let the script gracefully save drafts if publish returns `422`).
-   - Pass `--no-assets` (or `--no-logo`) to skip uploading PNG assets and fall back to text headers.
-   - Re-running `bun run loops:setup` is safe and updates the same 4 templates in place. It also prints the uploaded asset URLs for `BANNER_PACE_DARK`, `SHOT_WORKSPACE`, and `SHOT_CLIENT_LINK` so you can paste them into the two workflow templates.
+   - `LOOPS_FROM_EMAIL` is the part before `@` (`hello` if left out). `LOOPS_FROM_NAME` is `Pace` if left out. Client emails always come from `{data.orgName} via Pace`.
+   - `--draft-only` saves drafts without publishing. `--no-assets` skips the pictures.
+   - It's safe to run again. Templates are matched by name and updated. Templates from the first version (such as "Pace: Client Portal Update") are left alone and can be deleted in Loops once the new IDs are in Vercel.
+   - Marketing and getting-started emails are written to `emails/ready/`. Paste each one into a campaign or workflow. Loops adds the unsubscribe link and your mailing address, so set the address in Loops first.
 5. **Add the printed variables in Vercel**:
    - Open **Vercel → Project → Settings → Environment Variables**.
-   - Paste `LOOPS_API_KEY` (use a separate Loops team/key for Preview if you want staging isolation), the 4 `LOOPS_TX_*` IDs printed by the script, and any optional `LOOPS_INTERNAL_NOTIFY_EMAIL` or `LOOPS_LIST_*` IDs.
+   - Paste `LOOPS_API_KEY` (use a separate Loops team/key for Preview if you want staging isolation), the `LOOPS_TX_*` IDs printed by the script, and any optional `LOOPS_INTERNAL_NOTIFY_EMAIL` or `LOOPS_LIST_*` IDs.
    - Confirm **`NEXT_PUBLIC_SITE_URL`** is set to your live HTTPS domain (without a trailing slash), or set `APP_URL`.
 6. **Redeploy Vercel** so the new environment variables take effect (Vercel only injects updated env vars into new deployments).
 7. **Optional marketing workflows & lists:**
    - Create mailing lists in Loops for Updates, Demo Requests, and Contractors, then add their IDs as `LOOPS_LIST_UPDATES_ID`, `LOOPS_LIST_DEMO_ID`, and `LOOPS_LIST_CONTRACTORS_ID` in Vercel.
-   - Create workflows triggered by `workspace_created` and `lead_subscribed` using the starter LMX designs in `emails/workflow-contractor-welcome.lmx` and `emails/workflow-updates-welcome.lmx`. Replace `https://your-pace-domain.vercel.app` with your live domain and replace `{{BANNER_PACE_DARK}}`, `{{SHOT_WORKSPACE}}`, and `{{SHOT_CLIENT_LINK}}` with the Loops asset URLs printed by `bun run loops:setup`.
+   - Create the workflows from `emails/ready/`. The trigger for each is in `docs/emails.md`.
 
 ---
 
@@ -43,16 +43,7 @@ Set these in `.env.local` for local dev and in Vercel (**Settings → Environmen
 | --- | --- | --- |
 | `LOOPS_API_KEY` | Yes (to send) | Loops API key from **Settings → API**. When unset, all Loops helpers safely no-op and return `false`. |
 | `NEXT_PUBLIC_SITE_URL` / `APP_URL` | Yes | Base origin for invite and client portal links (`appOrigin()` prefers `APP_URL`, then falls back to `siteUrl()`). |
-| `LOOPS_TX_TEAM_INVITE_ID` | For invites | Branded template (`emails/team-invite.lmx`) for team invitations (`inviteMember`). |
-| `LOOPS_TX_PORTAL_UPDATE_ID` | For portal mail | Shared branded template (`emails/client-portal.lmx`) used for all client portal emails unless a per-kind override is set. |
-| `LOOPS_TX_QUOTE_SENT_ID` | Optional | Override template for `quote_sent`. |
-| `LOOPS_TX_CHANGE_SENT_ID` | Optional | Override template for `change_sent`. |
-| `LOOPS_TX_DECISION_REQUESTED_ID` | Optional | Override template for `decision_requested` and `selection_requested`. |
-| `LOOPS_TX_INVOICE_SENT_ID` | Optional | Override template for `invoice_sent`. |
-| `LOOPS_TX_BILL_SENT_ID` | Optional | Override template for `bill_sent` (falls back to `LOOPS_TX_INVOICE_SENT_ID`, then `LOOPS_TX_PORTAL_UPDATE_ID`). |
-| `LOOPS_TX_PORTAL_REMINDER_ID` | Optional | Override template for `portal_reminder` (`Nudge` / `Email client link`). |
-| `LOOPS_TX_CONTRACTOR_ALERT_ID` | Optional | Branded template (`emails/contractor-alert.lmx`) for owner/admin email alerts on homeowner activity. |
-| `LOOPS_TX_DEMO_ALERT_ID` | Optional | Branded template (`emails/demo-alert.lmx`) for internal demo request alerts (requires `LOOPS_INTERNAL_NOTIFY_EMAIL`). |
+| `LOOPS_TX_*_ID` | For each email | One ID per template, printed by `bun run loops:setup`. `docs/emails.md` shows which is which. A client email without its own ID uses `LOOPS_TX_PORTAL_UPDATE_ID`, and a job alert uses `LOOPS_TX_CONTRACTOR_ALERT_ID`. |
 | `LOOPS_INTERNAL_NOTIFY_EMAIL` | Optional | Internal recipient for demo request alerts. |
 | `LOOPS_LIST_UPDATES_ID` | Optional | Mailing list ID for footer/marketing updates (`joinWithEmail`). |
 | `LOOPS_LIST_DEMO_ID` | Optional | Mailing list ID for demo requests (`requestDemo`). |
@@ -62,25 +53,11 @@ Set these in `.env.local` for local dev and in Vercel (**Settings → Environmen
 
 Every transactional email is sent with `addToAudience: false` so homeowners (`clients.email`) and invited teammates are never added to Pace's marketing audience or billed as subscribed contacts.
 
-Source templates live in `emails/*.lmx` and follow Pace Brand Kit v2 (`#F2F2EF` paper, `#FCFCFA` chalk card with `#D2D2CD` border, `#191918` ink, `#FF391A` signal primary button with ink label, `#62625E` graphite metadata, ASCII banners, and real app screenshots from `emails/assets/`).
+The details each template needs are listed at the top of its entry in Loops and come from `src/server/email.ts`. Every client email gets: `subject`, `heading`, `body`, `ctaLabel`, `portalUrl`, `orgName`, `logoUrl`, `projectName`, `clientName`, `clientFirst`, `replyTo`, `amount`, `dueOn`, `title`, `number`, `note`. Every job alert gets: `subject`, `contractorName`, `contractorFirst`, `orgName`, `projectName`, `title`, `detail`, `answer`, `appUrl`.
 
-### Team Invitation (`LOOPS_TX_TEAM_INVITE_ID` · `emails/team-invite.lmx`)
-- **Subject:** `{data.subject}` · **Reply-To:** `{data.replyTo}`
-- **Data variables:** `subject`, `inviterName`, `inviterEmail`, `replyTo`, `orgName`, `role`, `roleLabel`, `inviteUrl`
+SVG logos don't show in mail apps, so those companies appear by name only. When a client only views a quote, nobody gets an email. Several messages within 15 minutes send one email.
 
-### Client Portal Updates (`LOOPS_TX_PORTAL_UPDATE_ID` · `emails/client-portal.lmx`)
-- **From Name:** `{data.orgName} via Pace` · **Subject:** `{data.subject}` · **Reply-To:** `{data.replyTo}`
-- **Data variables:** `kind`, `kindLabel`, `amountLabel`, `dueLabel`, `subject`, `heading`, `body`, `ctaLabel`, `portalUrl`, `orgName`, `projectName`, `clientName`, `clientFirst`, `replyTo`, `amount`, `dueOn`
-- `kind` values: `quote_sent`, `change_sent`, `decision_requested`, `selection_requested`, `invoice_sent`, `bill_sent`, `portal_reminder`
-
-### Contractor Activity Alert (`LOOPS_TX_CONTRACTOR_ALERT_ID` · `emails/contractor-alert.lmx`)
-- **Subject:** `{data.subject}`
-- **Data variables:** `subject`, `contractorName`, `contractorFirst`, `orgName`, `projectName`, `kind`, `kindLabel`, `title`, `appUrl`
-- Note: Client views (`markQuoteViewed`) stay bell-only; client message bursts are throttled to one alert per 15-minute unread window.
-
-### Internal Demo Request Alert (`LOOPS_TX_DEMO_ALERT_ID` · `emails/demo-alert.lmx`)
-- **Subject:** `{data.subject}` · **Reply-To:** `{data.replyTo}`
-- **Data variables:** `subject`, `name`, `email`, `replyTo`, `company`, `crewSize`, `message`
+**Sign-in emails** (`confirm-email`, `reset-password`) are designed but Neon Auth still sends its own plain ones. Using these needs a webhook for Neon's `send.otp` and `send.magic_link` events.
 
 ## 3. Custom contact properties (Audience & Campaigns)
 

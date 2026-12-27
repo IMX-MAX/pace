@@ -10,7 +10,7 @@ const BURST_MS = 15 * 60 * 1000;
 type Project = { id: string; organizationId: string };
 
 /** Adds an item to the contractor's bell and optionally emails owners/admins via Loops. Never throws: a missed notification shouldn't fail the client's action. */
-export async function notify(project: Project, kind: string, title: string, tab?: string, burstTitle?: (count: number) => string, opts: { email?: boolean } = {}) {
+export async function notify(project: Project, kind: string, title: string, tab?: string, burstTitle?: (count: number) => string, opts: { email?: boolean; detail?: string; answer?: string } = {}) {
   try {
     const n = schema.notifications;
     const db = getDb();
@@ -64,6 +64,8 @@ export async function notify(project: Project, kind: string, title: string, tab?
                 projectName: proj?.name ?? "a job",
                 kind,
                 title,
+                detail: opts.detail,
+                answer: opts.answer,
                 href,
               }),
             ),

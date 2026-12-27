@@ -1,0 +1,45 @@
+<Style
+  backgroundColor="#F2F2EF"
+  backgroundXPadding="12"
+  backgroundYPadding="28"
+  bodyColor="#FCFCFA"
+  bodyXPadding="24"
+  bodyYPadding="24"
+  bodyFontFamily="Inter"
+  bodyFontCategory="sans-serif"
+  borderColor="#FCFCFA"
+  borderWidth="0"
+  borderRadius="22"
+  buttonBodyColor="#FF391A"
+  buttonTextColor="#191918"
+  buttonBorderRadius="12"
+  buttonBodyXPadding="24"
+  buttonBodyYPadding="15"
+  buttonTextFontSize="16"
+  buttonTextFormat="1"
+  dividerColor="#E2E2DD"
+  dividerBorderWidth="1"
+  textBaseColor="#191918"
+  textBaseFontSize="16"
+  textBaseLineHeight="155"
+  textLinkColor="#191918"
+  heading1Color="#191918"
+  heading1FontSize="30"
+  heading1LineHeight="112"
+  heading2Color="#191918"
+  heading2FontSize="20"
+  heading2LineHeight="125"
+/>
+{{LOGO}}
+{{ART:screen-schedule|The Pace schedule with each part of a kitchen job on a calendar}}
+<H1 fontSize="30" lineHeight="112" paddingBottom="14">See every job on one schedule.</H1>
+<Paragraph fontSize="16" lineHeight="155" paddingBottom="18"><Text textColor="#454541">Drag a bar to move a date. Your client's page updates at the same time, so nobody has to call and ask.</Text></Paragraph>
+<Button href="{{SITE_URL}}/app/schedule" align="left" paddingTop="6" paddingBottom="22">Open the schedule</Button>
+{{ART:client-photos|}}
+<H2 fontSize="20" lineHeight="125" paddingTop="14" paddingBottom="8">Show the week in photos</H2>
+<Paragraph fontSize="16" lineHeight="155" paddingBottom="18"><Text textColor="#454541">Add a few photos on Friday and your client sees how the job is going without asking.</Text></Paragraph>
+<Paragraph fontSize="16" lineHeight="150" paddingBottom="12"><Link href="{{SITE_URL}}/resources/client-communication-playbook">Read the guide</Link></Paragraph>
+{{ART:receipt|}}
+<H2 fontSize="20" lineHeight="125" paddingTop="14" paddingBottom="8">Snap a receipt, know your costs</H2>
+<Paragraph fontSize="16" lineHeight="155" paddingBottom="18"><Text textColor="#454541">Take a photo at the counter. Pace reads the store, the total and the tax, and adds it to the job. Only your team sees it.</Text></Paragraph>
+<Paragraph fontSize="16" lineHeight="150" paddingBottom="12"><Link href="{{SITE_URL}}/resources/scan-receipts-into-job-costs">How receipts work</Link></Paragraph>

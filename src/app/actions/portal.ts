@@ -74,7 +74,7 @@ export async function decideChange(token: string, changeId: string, decision: "a
         await db.update(schema.projects).set({ finishesOn: addDays(project.finishesOn, change.scheduleDays) }).where(eq(schema.projects.id, project.id));
       }
       if (decision === "declined") await reopenSelection(change.id);
-      await notify(project, decision === "approved" ? "change_approved" : "change_declined", `CO-${change.number} ${decision}: ${change.title}`, "changes", undefined, { email: true });
+      await notify(project, decision === "approved" ? "change_approved" : "change_declined", `CO-${change.number} ${decision}: ${change.title}`, "changes", undefined, { email: true, detail: change.title });
       refreshRecord(token);
     },
     decision === "approved" ? "Change approved. Your total is updated" : "Change declined",
@@ -96,7 +96,7 @@ export async function answerDecision(token: string, decisionId: string, choice: 
         .where(and(eq(schema.decisions.id, decisionId), isNull(schema.decisions.decidedAt)))
         .returning({ id: schema.decisions.id });
       if (!saved) throw new UserError("You already answered this one.");
-      await notify(project, "decision_answered", `${decision.title}: ${choice.split("|")[0]}`, "changes", undefined, { email: true });
+      await notify(project, "decision_answered", `${decision.title}: ${choice.split("|")[0]}`, "changes", undefined, { email: true, detail: decision.title, answer: choice.split("|")[0] });
       refreshRecord(token);
     },
     `Saved: ${choice}`,
@@ -142,7 +142,7 @@ export async function pickSelection(token: string, selectionId: string, optionId
         throw error;
       }
     }
-    await notify(project, "decision_answered", `${row.selection.title}: ${row.option.name}`, "changes", undefined, { email: true });
+    await notify(project, "decision_answered", `${row.selection.title}: ${row.option.name}`, "changes", undefined, { email: true, detail: row.selection.title, answer: row.option.name });
     refreshRecord(token);
     return { difference };
   });

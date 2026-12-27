@@ -599,8 +599,8 @@ const PIECES: Record<ArtItem, Piece> = {
   },
 };
 
-/** Lays the job's pieces out from the right, where the banner's words leave room. */
-export function drawJob(c: Ctx, w: number, h: number, t: number, art: JobArt) {
+/** Lays the job's pieces out from the right, where the banner's words leave room. `middle` centres them, for a banner with no words on it. */
+export function drawJob(c: Ctx, w: number, h: number, t: number, art: JobArt, middle = false) {
   const g = h * 0.76;
   const inside = art.setting === "inside";
   if (inside) {
@@ -627,7 +627,7 @@ export function drawJob(c: Ctx, w: number, h: number, t: number, art: JobArt) {
 
   // As many pieces as fit, first ones first, drawn a little larger when there are few.
   const GAP = inside ? 0.07 : 0.04;
-  const room = Math.max(w * 0.62, Math.min(w * 0.96, h * 1.1)) / h;
+  const room = (middle ? w * 0.94 : Math.max(w * 0.62, Math.min(w * 0.96, h * 1.1))) / h;
   const shown: ArtItem[] = [];
   let wide = 0;
   for (const item of art.items) {
@@ -639,7 +639,7 @@ export function drawJob(c: Ctx, w: number, h: number, t: number, art: JobArt) {
   // Never so large that a tall piece loses its top, or so wide that the group runs off the side.
   const scale = Math.min(0.98, Math.max(0.8, room / wide), (w / h / wide) * 0.98);
   const u = h * scale;
-  let x = w - (wide + 0.04) * u;
+  let x = middle ? (w - wide * u) / 2 : w - (wide + 0.04) * u;
   // The first piece is the point of the job, so it goes in the middle of the group.
   const order = shown.reduce<ArtItem[]>((all, item, i) => (i % 2 ? [item, ...all] : [...all, item]), []);
   order.forEach((item, i) => {

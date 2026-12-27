@@ -13,3 +13,6 @@ next-env.d.ts
 .vercel
 npm-debug.log*
 .scratch/
+
+# Finished marketing emails from loops:setup
+/emails/ready/

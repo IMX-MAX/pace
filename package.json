@@ -12,6 +12,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
+    "emails:build": "node scripts/build-emails.mjs",
     "loops:assets": "node scripts/email-assets.mjs",
     "loops:setup": "node scripts/setup-loops.mjs",
     "prototype:build": "cd prototype && python3 build.py"
@@ -40,6 +41,7 @@
     "@types/react-dom": "^19",
     "dotenv": "^18.0.10",
     "drizzle-kit": "^0.31.11",
+    "esbuild": "0.25.12",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
     "playwright-core": "1.49.1",

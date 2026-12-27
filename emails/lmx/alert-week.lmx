@@ -1,0 +1,66 @@
+<Style
+  backgroundColor="#F2F2EF"
+  backgroundXPadding="12"
+  backgroundYPadding="28"
+  bodyColor="#FCFCFA"
+  bodyXPadding="24"
+  bodyYPadding="24"
+  bodyFontFamily="Inter"
+  bodyFontCategory="sans-serif"
+  borderColor="#FCFCFA"
+  borderWidth="0"
+  borderRadius="22"
+  buttonBodyColor="#FF391A"
+  buttonTextColor="#191918"
+  buttonBorderRadius="12"
+  buttonBodyXPadding="24"
+  buttonBodyYPadding="15"
+  buttonTextFontSize="16"
+  buttonTextFormat="1"
+  dividerColor="#E2E2DD"
+  dividerBorderWidth="1"
+  textBaseColor="#191918"
+  textBaseFontSize="16"
+  textBaseLineHeight="155"
+  textLinkColor="#191918"
+  heading1Color="#191918"
+  heading1FontSize="30"
+  heading1LineHeight="112"
+  heading2Color="#191918"
+  heading2FontSize="20"
+  heading2LineHeight="125"
+/>
+{{LOGO}}
+{{ART:week|}}
+<H1 fontSize="30" lineHeight="112" paddingBottom="14">Morning, {data.contractorFirst}. Here's your week.</H1>
+<Section if="{data.starting}" paddingTop="12" paddingBottom="0" paddingLeft="0" paddingRight="0">
+  <Columns gap="16" widths="38,62" verticalAlignment="top" stackOnMobile="false">
+    <ColumnItem><Paragraph fontSize="15" lineHeight="145"><Text textColor="#62625E">Starting</Text></Paragraph></ColumnItem>
+    <ColumnItem><Paragraph fontSize="15" lineHeight="145"><Strong textColor="#191918">{data.starting}</Strong></Paragraph></ColumnItem>
+  </Columns>
+  <Divider color="#E2E2DD" borderWidth="1" paddingTop="12" paddingBottom="0" />
+</Section>
+<Section if="{data.finishing}" paddingTop="12" paddingBottom="0" paddingLeft="0" paddingRight="0">
+  <Columns gap="16" widths="38,62" verticalAlignment="top" stackOnMobile="false">
+    <ColumnItem><Paragraph fontSize="15" lineHeight="145"><Text textColor="#62625E">Finishing</Text></Paragraph></ColumnItem>
+    <ColumnItem><Paragraph fontSize="15" lineHeight="145"><Strong textColor="#191918">{data.finishing}</Strong></Paragraph></ColumnItem>
+  </Columns>
+  <Divider color="#E2E2DD" borderWidth="1" paddingTop="12" paddingBottom="0" />
+</Section>
+<Section if="{data.waiting}" paddingTop="12" paddingBottom="0" paddingLeft="0" paddingRight="0">
+  <Columns gap="16" widths="38,62" verticalAlignment="top" stackOnMobile="false">
+    <ColumnItem><Paragraph fontSize="15" lineHeight="145"><Text textColor="#62625E">Waiting on clients</Text></Paragraph></ColumnItem>
+    <ColumnItem><Paragraph fontSize="15" lineHeight="145"><Strong textColor="#191918">{data.waiting}</Strong></Paragraph></ColumnItem>
+  </Columns>
+  <Divider color="#E2E2DD" borderWidth="1" paddingTop="12" paddingBottom="0" />
+</Section>
+<Section if="{data.dueIn}" paddingTop="12" paddingBottom="0" paddingLeft="0" paddingRight="0">
+  <Columns gap="16" widths="38,62" verticalAlignment="top" stackOnMobile="false">
+    <ColumnItem><Paragraph fontSize="15" lineHeight="145"><Text textColor="#62625E">Money due in</Text></Paragraph></ColumnItem>
+    <ColumnItem><Paragraph fontSize="15" lineHeight="145"><Strong textColor="#191918">{data.dueIn}</Strong></Paragraph></ColumnItem>
+  </Columns>
+  <Divider color="#E2E2DD" borderWidth="1" paddingTop="12" paddingBottom="0" />
+</Section>
+<Button href="{{SITE_URL}}/app" align="left" paddingTop="22" paddingBottom="22">Open Pace</Button>
+<Paragraph fontSize="14" lineHeight="155" paddingBottom="14"><Text textColor="#62625E">Don't want this on Mondays? Reply and we'll turn it off.</Text></Paragraph>
+<Paragraph fontSize="13" lineHeight="150" paddingTop="16"><Text textColor="#62625E">Pace Labs Inc., Toronto, Canada</Text></Paragraph>
