@@ -417,6 +417,14 @@ button.sb__label--add { color: var(--muted-foreground); font-size: 12px; }
 .sb-bar[data-late] { box-shadow: inset 0 0 0 1.5px var(--series-4); }
 .sb-bar[data-late]:not([data-s="active"]) { background: color-mix(in oklab, var(--series-4) 20%, transparent); color: var(--foreground); }
 .sb-bar--draft { background: color-mix(in oklab, var(--pace, #ff391a) 26%, transparent); box-shadow: inset 0 0 0 1.5px var(--pace, #ff391a); border-radius: 6px; transition: none; }
+.sb__nav[hidden] { display: none; }
+.card:has(> .sb .sb__chosen) { overflow: visible; }
+.sb__chosen { position: sticky; top: 56px; z-index: 6; background: var(--card); }
+.sb__chosen b { padding-left: 4px; font-size: 14px; font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.sb[data-editable] { user-select: none; }
+.sb[data-editable] :is(.sb__lane, .sb__label)[data-chosen] { background: color-mix(in srgb, var(--foreground) 6%, transparent); }
+.sb__label[data-chosen] .sb__dot { background: var(--pace, #ff391a); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pace, #ff391a) 26%, transparent); }
+.pace .sb__lane[data-chosen] .sb-bar { background: var(--foreground); color: var(--background); box-shadow: none; }
 .sb-bar__text { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; pointer-events: none; }
 .sb-bar__h { position: absolute; top: 0; bottom: 0; width: 8px; cursor: ew-resize; }
 .sb-bar__h--l { left: 0; }

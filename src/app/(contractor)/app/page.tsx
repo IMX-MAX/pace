@@ -10,8 +10,7 @@ import { Page, Topbar } from "@/components/app/topbar";
 import { daysLate, lateLabel, worstLate } from "@/lib/health";
 import { APP_TIME_ZONE, fmtDay, fmtStampDay, greeting, relativeDays, todayString } from "@/lib/dates";
 import { cents, dollars } from "@/lib/money";
-import { loadArchived, loadOrg } from "@/server/queries/cached";
-import { clientFirstName, type Job, jobLabel } from "@/server/queries/org";
+import { clientFirstName, type Job, jobLabel, loadArchived, loadOrg } from "@/server/queries/org";
 import { requireMember } from "@/server/session";
 
 export const metadata: Metadata = { title: "Dashboard", robots: { index: false } };

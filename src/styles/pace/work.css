@@ -123,6 +123,7 @@ tr:hover .grid__edit[data-blank], .grid__edit[data-blank]:focus-visible { color:
 .work__scroll--board .sb__label--job { padding-left: 12px; font-size: 14px; background: var(--background); }
 .work__scroll--board .sb__lane--job { background: var(--background); }
 .work__scroll--board .sb { --row: 44px; }
+.work__scroll--board .sb__chosen { top: 0; }
 
 /* -- Top bar: labels straight on the page; the drawing clears out of their corner */
 .app .topbar .tpill { background: none; box-shadow: none; }

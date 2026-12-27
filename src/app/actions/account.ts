@@ -8,7 +8,6 @@ import { auth } from "@/lib/auth/server";
 import { removeContractor, sendAccountEmail } from "@/server/email";
 import { type ActionResult, attempt, UserError } from "@/server/result";
 import { runningEntry, stopEntry } from "@/server/time";
-import { bumpOrg } from "@/server/revalidate";
 import { memberForAction } from "@/server/session";
 
 /**
@@ -19,7 +18,6 @@ export async function deleteAccount(confirm: string): Promise<ActionResult> {
   const result = await attempt("deleteAccount", async () => {
     const { org, member } = await memberForAction({ read: true, crew: true });
     if (confirm.trim().toLowerCase() !== "delete") throw new UserError("Type delete to confirm.");
-    bumpOrg(org.id);
     const db = getDb();
     const others = await db.select({ id: schema.members.id, role: schema.members.role }).from(schema.members).where(and(eq(schema.members.organizationId, org.id), ne(schema.members.id, member.id)));
     const lastOwner = member.role === "owner" && !others.some((o) => o.role === "owner");

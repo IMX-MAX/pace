@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { createPhase, deletePhase, setPhaseStatus, shiftPhases, updatePhase, updatePhaseDates, type PhaseStatus } from "@/app/actions/schedule";
+import { changePhases, createPhase, deletePhase, setPhaseStatus, shiftPhases, updatePhase, updatePhaseDates, type PhaseStatus } from "@/app/actions/schedule";
 import { type MenuEntry, useContextMenu } from "@/components/ui/context-menu";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Segmented } from "@/components/ui/segmented";
@@ -11,7 +11,7 @@ import { useRunAction } from "@/components/ui/use-run-action";
 import { useMove } from "./use-move";
 import { addDays, daysBetween, fmtDay, toDay, todayString } from "@/lib/dates";
 import { daysLate, lateLabel } from "@/lib/health";
-import { IconCircleCheckFilled, IconCircleDashed, IconCircleDot, IconEdit, IconPlus, IconTarget, IconTrash, IconChevronLeft, IconChevronRight, IconArrowRight, IconChevronDown, IconX } from "@/lib/icons";
+import { IconCircleCheckFilled, IconCircleDashed, IconCircleDot, IconEdit, IconPlus, IconTarget, IconTrash, IconChevronLeft, IconChevronRight, IconArrowLeft, IconArrowRight, IconListCheck, IconChevronDown, IconX } from "@/lib/icons";
 
 export type BoardPhase = { id: string; name: string; startsOn: string | null; endsOn: string | null; status: PhaseStatus; waiting?: string };
 /** `live` marks a job in progress, the only kind whose phases can run late. */
@@ -25,7 +25,8 @@ const STATUS: { value: PhaseStatus; label: string; icon: typeof IconCircleDot }[
 ];
 export const PHASE_LABEL = Object.fromEntries(STATUS.map((s) => [s.value, s.label])) as Record<PhaseStatus, string>;
 
-type Drag = { phase: string; mode: "move" | "start" | "end"; x0: number; s0: string; e0: string; moved: boolean };
+/** `others` are the rest of a selection, which move along with the bar being dragged. */
+type Drag = { phase: string; mode: "move" | "start" | "end"; x0: number; s0: string; e0: string; moved: boolean; others: { id: string; startsOn: string; endsOn: string }[] };
 type Draft = { project: string; lane: string; from: string; to: string; at?: Point };
 type Point = { x: number; y: number };
 type Editing = { phase: BoardPhase; at?: Point };
@@ -43,7 +44,7 @@ const ZOOM: Record<Zoom, { width: number; minDays: number; step: number }> = {
 
 /**
  * A day-by-day board. When `editable`, drag a bar to move it, drag its edges to change dates,
- * drag across an empty lane (or the day header) to add a phase, and click a bar for status and more.
+ * drag across an empty lane to add a phase, drag up or down past a line to select several, and click a bar for status and more.
  */
 export function ScheduleBoard({ projects, editable, linkJobs = false, shadeWeekends = false }: { projects: BoardProject[]; editable: boolean; linkJobs?: boolean; shadeWeekends?: boolean }) {
   const today = todayString();
@@ -55,6 +56,7 @@ export function ScheduleBoard({ projects, editable, linkJobs = false, shadeWeeke
   const [draft, setDraft] = useState<Draft | null>(null);
   const [zoom, setZoom] = useState<Zoom>("days");
   const [closed, setClosed] = useState<Set<string>>(() => new Set());
+  const [chosen, setChosen] = useState<Set<string>>(() => new Set());
   const dayWidth = ZOOM[zoom].width;
   const scroller = useRef<HTMLDivElement>(null);
 
@@ -102,6 +104,109 @@ export function ScheduleBoard({ projects, editable, linkJobs = false, shadeWeeke
 
   const dates = (p: BoardPhase) => override[p.id] ?? { startsOn: p.startsOn ?? today, endsOn: p.endsOn ?? p.startsOn ?? today };
 
+  const picked = editable ? projects.flatMap((p) => p.phases).filter((p) => chosen.has(p.id)) : [];
+  const clear = () => setChosen(new Set());
+  const toggle = (id: string) =>
+    setChosen((c) => {
+      const next = new Set(c);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  const several = `${picked.length} ${picked.length === 1 ? "phase" : "phases"}`;
+
+  function movePicked(by: number) {
+    const ids = picked.filter((p) => p.startsOn).map((p) => p.id);
+    if (!ids.length || !by) return;
+    setOverride((o) => ({ ...o, ...Object.fromEntries(picked.filter((p) => p.startsOn).map((p) => [p.id, { startsOn: addDays(p.startsOn!, by), endsOn: addDays(p.endsOn ?? p.startsOn!, by) }])) }));
+    void move(() => changePhases(ids, { by })).finally(() => setOverride((o) => Object.fromEntries(Object.entries(o).filter(([id]) => !ids.includes(id)))));
+  }
+  const removePicked = () =>
+    run(() => changePhases(picked.map((p) => p.id), { remove: true }), {
+      confirm: { title: `Delete ${several}?`, body: `${picked.length > 4 ? `${picked.slice(0, 3).map((p) => p.name).join(", ")} and ${picked.length - 3} more come` : `${picked.map((p) => p.name).join(", ")} ${picked.length === 1 ? "comes" : "come"}`} off the schedule for you and your client.`, confirmLabel: "Delete", tone: "danger" },
+      after: clear,
+    });
+  const markPicked = (status: "todo" | "done") => run(() => changePhases(picked.map((p) => p.id), { status }), { after: clear });
+
+  const removeNow = useRef(removePicked);
+  useEffect(() => {
+    removeNow.current = removePicked;
+  });
+  const choosing = picked.length > 0;
+  useEffect(() => {
+    if (!choosing) return;
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || document.querySelector(".dialog[data-open], .menu[data-open], .sb-sheet, .asst[data-open]")) return;
+      if (e.key === "Escape") setChosen(new Set());
+      if (e.key === "Delete" || e.key === "Backspace") (e.preventDefault(), void removeNow.current());
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [choosing]);
+
+  /* Dragging up or down past a line selects every phase from where it started to where the pointer is. */
+  const body = useRef<HTMLDivElement>(null);
+  const sweep = useRef<{ from: number; y: number; keep: Set<string>; raf: number } | null>(null);
+  const lanes = () => Array.from(body.current?.querySelectorAll<HTMLElement>(".sb__lane") ?? []);
+  function laneAt(y: number) {
+    const all = lanes();
+    const at = all.findIndex((l) => y < l.getBoundingClientRect().bottom);
+    return at < 0 ? all.length - 1 : at;
+  }
+  function sweepTo(y: number) {
+    const s = sweep.current;
+    if (!s) return;
+    s.y = y;
+    const to = laneAt(y);
+    const ids = lanes().slice(Math.min(s.from, to), Math.max(s.from, to) + 1).flatMap((l) => (l.dataset.phase ? [l.dataset.phase] : []));
+    setChosen(new Set([...s.keep, ...ids]));
+  }
+  function startSweep(from: number, y: number, add: boolean) {
+    sweep.current = { from, y, keep: new Set(add ? chosen : []), raf: 0 };
+    let box = body.current?.parentElement ?? null;
+    while (box && !(box.scrollHeight > box.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
+    // Near the top or bottom edge the page scrolls along, so a long schedule can be selected in one go.
+    const edge = () => {
+      const s = sweep.current;
+      if (!s) return;
+      const r = box?.getBoundingClientRect();
+      const by = !r ? 0 : s.y < r.top + 80 ? -9 : s.y > r.bottom - 48 ? 9 : 0;
+      if (by) (box!.scrollBy(0, by), sweepTo(s.y));
+      s.raf = requestAnimationFrame(edge);
+    };
+    sweep.current.raf = requestAnimationFrame(edge);
+    sweepTo(y);
+  }
+  function endSweep() {
+    if (sweep.current) cancelAnimationFrame(sweep.current.raf);
+    sweep.current = null;
+  }
+  useEffect(() => endSweep, []);
+
+  /** The names on the left can be dragged over too. The click that ends the drag isn't a click on a phase. */
+  const swept = useRef(false);
+  function onLabelsDown(e: React.PointerEvent) {
+    swept.current = false;
+    if (!editable || e.button !== 0 || e.pointerType === "touch") return;
+    const from = laneAt(e.clientY);
+    const add = e.shiftKey;
+    const onMove = (ev: PointerEvent) => {
+      if (sweep.current) return sweepTo(ev.clientY);
+      if (laneAt(ev.clientY) === from) return;
+      swept.current = true;
+      startSweep(from, ev.clientY, add);
+    };
+    const stop = () => {
+      endSweep();
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", stop);
+      window.removeEventListener("pointercancel", stop);
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", stop);
+    window.addEventListener("pointercancel", stop);
+  }
+
   function save(id: string, s: string, e: string) {
     setOverride((o) => ({ ...o, [id]: { startsOn: s, endsOn: e } }));
     void move(() => updatePhaseDates(id, s, e)).finally(() =>
@@ -117,7 +222,7 @@ export function ScheduleBoard({ projects, editable, linkJobs = false, shadeWeeke
     e.stopPropagation();
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     const d = dates(p);
-    setDrag({ phase: p.id, mode, x0: e.clientX, s0: d.startsOn, e0: d.endsOn, moved: false });
+    setDrag({ phase: p.id, mode, x0: e.clientX, s0: d.startsOn, e0: d.endsOn, moved: false, others: mode === "move" && chosen.has(p.id) ? picked.filter((x) => x.id !== p.id && x.startsOn).map((x) => ({ id: x.id, ...dates(x) })) : [] });
   }
 
   function onBarMove(e: React.PointerEvent) {
@@ -130,15 +235,21 @@ export function ScheduleBoard({ projects, editable, linkJobs = false, shadeWeeke
     if (drag.mode === "start") s = addDays(drag.s0, delta) > drag.e0 ? drag.e0 : addDays(drag.s0, delta);
     if (drag.mode === "end") en = addDays(drag.e0, delta) < drag.s0 ? drag.s0 : addDays(drag.e0, delta);
     setDrag({ ...drag, moved: true });
-    setOverride((o) => ({ ...o, [drag.phase]: { startsOn: s, endsOn: en } }));
+    setOverride((o) => ({ ...o, [drag.phase]: { startsOn: s, endsOn: en }, ...Object.fromEntries(drag.others.map((x) => [x.id, { startsOn: addDays(x.startsOn, delta), endsOn: addDays(x.endsOn, delta) }])) }));
   }
 
   function onBarUp(e: React.PointerEvent, p: BoardPhase) {
     if (!drag) return;
     const d = override[p.id];
     setDrag(null);
-    if (drag.moved && d && (d.startsOn !== drag.s0 || d.endsOn !== drag.e0)) return save(p.id, d.startsOn, d.endsOn);
-    if (!drag.moved) phaseMenu(e, p);
+    if (drag.moved && d && (d.startsOn !== drag.s0 || d.endsOn !== drag.e0)) return drag.others.length ? movePicked(daysBetween(drag.s0, d.startsOn)) : save(p.id, d.startsOn, d.endsOn);
+    if (!drag.moved) press(e, p);
+  }
+
+  /** With a selection going, or Shift or Ctrl held, a click adds or takes away a phase. */
+  function press(e: { clientX: number; clientY: number; shiftKey: boolean; metaKey: boolean; ctrlKey: boolean }, p: BoardPhase) {
+    if (choosing || e.shiftKey || e.metaKey || e.ctrlKey) toggle(p.id);
+    else phaseMenu(e, p);
   }
 
   function phaseMenu(e: { clientX: number; clientY: number }, p: BoardPhase) {
@@ -149,6 +260,7 @@ export function ScheduleBoard({ projects, editable, linkJobs = false, shadeWeeke
       { group: p.name },
       ...STATUS.map((s) => ({ label: s.label, icon: s.icon, disabled: s.value === p.status, hint: s.value === p.status ? "Current" : undefined, onSelect: () => run(() => setPhaseStatus(p.id, s.value)) })),
       "sep",
+      { label: chosen.has(p.id) ? "Take out of the selection" : "Select, then pick more", icon: IconListCheck, onSelect: () => toggle(p.id) },
       { label: "Edit name and dates…", icon: IconEdit, onSelect: () => setEditing({ phase: p, at: { x: e.clientX, y: e.clientY } }) },
       ...(p.status !== "done" && d.startsOn !== today ? [{ label: "Move to start today", icon: IconTarget, onSelect: () => save(p.id, today, addDays(today, length)) }] : []),
       { group: "Running behind?" },
@@ -163,9 +275,13 @@ export function ScheduleBoard({ projects, editable, linkJobs = false, shadeWeeke
 
   /** Clicking a phase's name brings its bar into view, wherever the board is scrolled. */
   function reveal(e: React.MouseEvent, p: BoardPhase) {
+    if (editable && (choosing || e.shiftKey || e.metaKey || e.ctrlKey)) return toggle(p.id);
     const d = dates(p);
-    scrollToDay(d.startsOn);
-    if (editable) phaseMenu(e, p);
+    if (!editable) return scrollToDay(d.startsOn);
+    // Scrolling closes a menu, so the board gets there first.
+    const at = { clientX: e.clientX, clientY: e.clientY };
+    scrollToDay(d.startsOn, "instant");
+    requestAnimationFrame(() => requestAnimationFrame(() => phaseMenu(at, p)));
   }
 
   /** "+ New phase": no dragging needed, which also makes it work on a phone. */
@@ -192,7 +308,7 @@ export function ScheduleBoard({ projects, editable, linkJobs = false, shadeWeeke
   }
 
   /* Drag across a lane to sketch a new phase. */
-  const sketch = useRef<{ project: string; lane: string; from: string } | null>(null);
+  const sketch = useRef<{ project: string; lane: string; from: string; row: number; add: boolean } | null>(null);
   const [sketching, setSketching] = useState(false);
   function dayAt(e: React.PointerEvent, el: HTMLElement) {
     const x = e.clientX - el.getBoundingClientRect().left;
@@ -204,19 +320,30 @@ export function ScheduleBoard({ projects, editable, linkJobs = false, shadeWeeke
     const el = e.currentTarget as HTMLElement;
     el.setPointerCapture(e.pointerId);
     const d = dayAt(e, el);
-    sketch.current = { project, lane, from: d };
+    sketch.current = { project, lane, from: d, row: laneAt(e.clientY), add: e.shiftKey };
+    // With a selection showing, a click on empty space lets go of it.
+    if (choosing && !e.shiftKey) return clear();
+    if (e.shiftKey) return;
     setSketching(true);
     setDraft({ project, lane, from: d, to: d });
   }
   function onLaneMove(e: React.PointerEvent) {
     const s = sketch.current;
+    if (sweep.current) return sweepTo(e.clientY);
     if (!s) return;
+    if (laneAt(e.clientY) !== s.row) {
+      setDraft(null);
+      setSketching(false);
+      return startSweep(s.row, e.clientY, s.add);
+    }
+    if (!sketching) return;
     const d = dayAt(e, e.currentTarget as HTMLElement);
     setDraft({ project: s.project, lane: s.lane, from: d < s.from ? d : s.from, to: d < s.from ? s.from : d });
   }
   function onLaneUp(e: React.PointerEvent) {
     const at = { x: e.clientX, y: e.clientY };
-    if (sketch.current) setDraft((d) => d && { ...d, at });
+    if (sketch.current && !sweep.current) setDraft((d) => d && { ...d, at });
+    endSweep();
     sketch.current = null;
     setSketching(false);
   }
@@ -226,7 +353,17 @@ export function ScheduleBoard({ projects, editable, linkJobs = false, shadeWeeke
 
   return (
     <div className="sb" style={{ "--dw": `${dayWidth}px` } as React.CSSProperties} data-editable={editable ? "" : undefined}>
-      <div className="sb__nav">
+      {choosing && (
+        <div className="sb__nav sb__chosen" role="toolbar" aria-label="Selected phases">
+          <b role="status">{several} selected</b>
+          <span className="spacer" />
+          <button type="button" className="btn btn--outline btn--xs" onClick={(e) => openMenu(e, [{ label: "Done", icon: IconCircleCheckFilled, onSelect: () => markPicked("done") }, { label: "Not started", icon: IconCircleDashed, onSelect: () => markPicked("todo") }])}>Status<IconChevronDown className="ti" size={12} aria-hidden /></button>
+          <button type="button" className="btn btn--outline btn--xs" onClick={(e) => openMenu(e, [{ label: "1 day later", icon: IconArrowRight, onSelect: () => movePicked(1) }, { label: "1 week later", icon: IconChevronRight, onSelect: () => movePicked(7) }, "sep", { label: "1 day earlier", icon: IconArrowLeft, onSelect: () => movePicked(-1) }, { label: "1 week earlier", icon: IconChevronLeft, onSelect: () => movePicked(-7) }])}>Move<IconChevronDown className="ti" size={12} aria-hidden /></button>
+          <button type="button" className="btn btn--danger btn--xs" onClick={() => void removePicked()}><IconTrash className="ti" size={12} aria-hidden />Delete</button>
+          <button type="button" className="icon-btn" aria-label="Clear the selection" onClick={clear}><IconX className="ti" size={16} aria-hidden /></button>
+        </div>
+      )}
+      <div className="sb__nav" hidden={choosing}>
         <button type="button" className="icon-btn" onClick={() => scroller.current?.scrollBy({ left: -ZOOM[zoom].step * dayWidth, behavior: "smooth" })} aria-label="Earlier">
           <IconChevronLeft className="ti" size={16} aria-hidden />
         </button>
@@ -239,10 +376,10 @@ export function ScheduleBoard({ projects, editable, linkJobs = false, shadeWeeke
         </button>
         <Segmented label="Zoom" value={zoom} onChange={changeZoom} options={[{ value: "days", label: "Days" }, { value: "weeks", label: "Weeks" }, { value: "months", label: "Months" }]} />
         <span className="spacer" />
-        {editable && <span className="t-caption muted sb__hint">Click a bar for status and more · drag to move or resize</span>}
+        {editable && <span className="t-caption muted sb__hint">Click a bar for status and more · drag past a line to select several</span>}
       </div>
       <div className="sb__grid">
-        <div className="sb__labels">
+        <div className="sb__labels" onPointerDown={onLabelsDown} onClickCapture={(e) => { if (swept.current) (swept.current = false, e.stopPropagation(), e.preventDefault()); }}>
           <div className="sb__corner" />
           {projects.map((p) => {
             const shut = closed.has(p.id);
@@ -259,7 +396,7 @@ export function ScheduleBoard({ projects, editable, linkJobs = false, shadeWeeke
                 {!shut && p.phases.map((ph) => {
                   const late = p.live ? daysLate({ status: ph.status, endsOn: dates(ph).endsOn }, today) : 0;
                   return (
-                    <button key={ph.id} type="button" className="sb__label sb__label--phase" data-s={ph.status} onClick={(e) => reveal(e, ph)}>
+                    <button key={ph.id} type="button" className="sb__label sb__label--phase" data-s={ph.status} data-chosen={chosen.has(ph.id) ? "" : undefined} onClick={(e) => reveal(e, ph)}>
                       <span className="sb__dot" />
                       <span className="sb__label-text">
                         <span className="sb__name truncate">{ph.name}</span>
@@ -306,7 +443,7 @@ export function ScheduleBoard({ projects, editable, linkJobs = false, shadeWeeke
                 })}
               </div>
             </div>
-            <div className="sb__body" style={{ backgroundSize: `${dayWidth * 7}px 100%`, backgroundPositionX: 0 }}>
+            <div ref={body} className="sb__body" style={{ backgroundSize: `${dayWidth * 7}px 100%`, backgroundPositionX: 0 }}>
               {/* The canvas starts on a Monday, so each week's last two days are the weekend. */}
               {shadeWeekends && <span className="sb__weekends" aria-hidden style={{ backgroundImage: `repeating-linear-gradient(90deg, transparent 0 ${dayWidth * 5}px, var(--well) ${dayWidth * 5}px ${dayWidth * 7}px)` }} />}
               <span className="sb__today" style={{ left: col(today) * dayWidth + dayWidth / 2 }} />
@@ -331,13 +468,13 @@ export function ScheduleBoard({ projects, editable, linkJobs = false, shadeWeeke
                       const hidden = !ph.startsOn && !override[ph.id];
                       const late = p.live ? daysLate({ status: ph.status, endsOn: d.endsOn }, today) : 0;
                       return (
-                        <div key={ph.id} className="sb__lane" onPointerDown={(e) => onLaneDown(e, p.id, ph.id)} onPointerMove={onLaneMove} onPointerUp={onLaneUp}>
+                        <div key={ph.id} className="sb__lane" data-phase={ph.id} data-chosen={chosen.has(ph.id) ? "" : undefined} onPointerDown={(e) => onLaneDown(e, p.id, ph.id)} onPointerMove={onLaneMove} onPointerUp={onLaneUp} onPointerCancel={onLaneUp}>
                           {!hidden && (
                             <span
                               className="sb-bar"
                               data-s={ph.waiting ? "blocked" : ph.status}
                               data-late={late ? "" : undefined}
-                              data-drag={drag?.phase === ph.id && drag.moved ? "" : undefined}
+                              data-drag={drag?.moved && (drag.phase === ph.id || drag.others.some((x) => x.id === ph.id)) ? "" : undefined}
                               style={{ left, width: Math.max(6, w - 4) }}
                               tabIndex={0}
                               role={editable ? "button" : undefined}

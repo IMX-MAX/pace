@@ -153,7 +153,7 @@ export const guides: Guide[] = [
       { h: "If you fall behind" },
       { p: "Look for work that doesn't depend on the thing you're waiting for. Closet shelves, trim in another room, painting the ceiling. Then move the dates once and tell the client the same day." },
       { h: "Fill it in with Pace" },
-      { p: "On a job's Schedule tab, choose Ready-made and pick Kitchen. Every step above gets its dates from the start day you choose, and weekends are skipped unless you work them. Drag anything that doesn't fit your crew, then save it to use on the next one." },
+      { p: "On a job's Schedule tab, choose Plan it and pick Kitchen. Every step above gets its dates from the start day you choose, and weekends are skipped unless you work them. Drag anything that doesn't fit your crew, then save it to use on the next one." },
     ],
   },
   {

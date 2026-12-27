@@ -57,17 +57,31 @@ try {
 
   // Schedule
   await page.goto(job("schedule"));
-  await page.getByRole("button", { name: "Ready-made" }).click();
+  await page.getByRole("button", { name: "Plan it" }).click();
   await page.getByRole("radio", { name: /Kitchen/ }).first().click();
   await snap(page, "ready");
   await page.getByRole("button", { name: "Fill it in" }).click();
   await see(page, "14 phases added");
   await see(page, "Backsplash");
+  // Drag up past a couple of lines, then delete what's selected
+  await page.locator(".sb__label--phase").nth(4).scrollIntoViewIfNeeded();
+  const line = (i) => page.locator(".sb__label--phase").nth(i).boundingBox();
+  const [low, high] = [await line(4), await line(2)];
+  await page.mouse.move(low.x + 60, low.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(high.x + 60, high.y + 20, { steps: 6 });
+  await page.mouse.up();
+  await see(page, "3 phases selected");
+  const had = await page.locator(".sb__label--phase").count();
+  await page.keyboard.press("Delete");
+  await page.locator(".dialog--confirm").getByRole("button", { name: "Delete" }).click();
+  await see(page, "3 phases deleted");
+  await page.waitForFunction((n) => document.querySelectorAll(".sb__label--phase").length === n, had - 3).catch(() => fail(`deleting 3 of ${had} didn't leave ${had - 3}`));
   await page.getByRole("button", { name: "Save for next time" }).click();
   await page.locator('.dialog[data-open] input[name="name"]').fill(`My kitchen ${stamp}`);
   await page.getByRole("button", { name: "Save schedule" }).click();
-  await see(page, "under Ready-made");
-  await page.getByRole("button", { name: "Ready-made" }).click();
+  await see(page, "under Plan it");
+  await page.getByRole("button", { name: "Plan it" }).click();
   await page.getByRole("radio", { name: new RegExp(`My kitchen ${stamp}`) }).waitFor();
   await snap(page, "ready-mine");
   await page.getByRole("button", { name: `Delete My kitchen ${stamp}` }).click();

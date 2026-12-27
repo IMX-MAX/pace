@@ -1,5 +1,7 @@
 import "server-only";
+import { todayString } from "@/lib/dates";
 import { and, asc, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
+import { cache } from "react";
 import { readPrefs } from "@/content/preferences";
 import { getDb, schema } from "@/db";
 import { agreedTotals, progressOf, taxOn } from "../totals";
@@ -11,7 +13,7 @@ export type ChangeOrder = typeof changeOrders.$inferSelect;
 export type Decision = typeof decisions.$inferSelect;
 
 /** Everything the dashboard, quotes list, schedule and sidebar read, in two round trips. */
-export async function loadOrg(orgId: string, today: string) {
+export const loadOrg = cache(async (orgId: string) => {
   const db = getDb();
   const rows = await db
     .select({ project: projects, client: clients, prefs: organizations.prefs })
@@ -38,7 +40,7 @@ export async function loadOrg(orgId: string, today: string) {
     db.select().from(selections).where(and(inArray(selections.projectId, ids), isNull(selections.decidedAt))).orderBy(asc(selections.createdAt)),
     db.select().from(todos).where(and(inArray(todos.projectId, ids), isNull(todos.doneAt))).orderBy(sql`${todos.dueOn} asc nulls last`, asc(todos.createdAt)),
     db.select().from(progressInvoices).where(and(inArray(progressInvoices.projectId, ids), eq(progressInvoices.status, "sent"))).orderBy(asc(progressInvoices.dueOn)),
-    db.select({ projectId: dailyLogs.projectId }).from(dailyLogs).where(and(inArray(dailyLogs.projectId, ids), eq(dailyLogs.day, today))),
+    db.select({ projectId: dailyLogs.projectId }).from(dailyLogs).where(and(inArray(dailyLogs.projectId, ids), eq(dailyLogs.day, todayString()))),
     db
       .select({ projectId: invoices.projectId, number: invoices.number, taxRateBps: invoices.taxRateBps, subtotal: sql<number>`coalesce(sum(${invoiceLines.amountCents}), 0)::int` })
       .from(invoices)
@@ -86,7 +88,7 @@ export async function loadOrg(orgId: string, today: string) {
       waitingOnClient: open.length + picks.length + totals.pending.length,
     };
   });
-}
+});
 
 export type Job = Awaited<ReturnType<typeof loadOrg>>[number];
 
@@ -95,10 +97,11 @@ export const jobLabel = (job: Pick<Job, "project" | "client">) =>
   job.client ? `${job.client.name.split(" ").at(-1)} · ${job.project.name}` : job.project.name;
 
 /** Archived jobs, kept off every other list. */
-export const loadArchived = (orgId: string) =>
+export const loadArchived = cache(async (orgId: string) =>
   getDb()
     .select({ project: projects, client: clients })
     .from(projects)
     .leftJoin(clients, eq(clients.id, projects.clientId))
     .where(and(eq(projects.organizationId, orgId), eq(projects.status, "archived")))
-    .orderBy(desc(projects.updatedAt));
+    .orderBy(desc(projects.updatedAt)),
+);

@@ -1,5 +1,5 @@
-import { loadNotifications, loadOnTheClock, loadOrg } from "@/server/queries/cached";
-import { clientFirstName, type Job, jobLabel } from "@/server/queries/org";
+import { loadNotifications } from "@/server/queries/messages";
+import { clientFirstName, type Job, jobLabel, loadOrg } from "@/server/queries/org";
 import { readPrefs } from "@/content/preferences";
 import { STATUS_LABEL } from "@/content/project-status";
 import { aiReady } from "@/server/ai/mistral";
@@ -9,6 +9,7 @@ import { LiveRefresh } from "@/components/shared/live-refresh";
 import { CrewShell } from "@/components/clock/crew-shell";
 import { RunningPill } from "@/components/clock/running-pill";
 import { liveChannel } from "@/server/live-channel";
+import { loadOnTheClock } from "@/server/queries/time";
 import { MobileNav } from "./mobile-nav";
 import { Assistant } from "./assistant/assistant";
 import { QuickAdd } from "./quick-add";

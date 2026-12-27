@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ScheduleWorkspace } from "@/components/schedule/schedule-workspace";
 import { readPrefs } from "@/content/preferences";
-import { loadOrg } from "@/server/queries/cached";
+import { loadOrg } from "@/server/queries/org";
 import { requireMember } from "@/server/session";
 
 export const metadata: Metadata = { title: "Schedule", robots: { index: false } };

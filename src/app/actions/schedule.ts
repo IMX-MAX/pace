@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, max, ne } from "drizzle-orm";
+import { and, eq, inArray, max, ne } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { addDays, fmtDayLong } from "@/lib/dates";
 import { day, pickIcon, requiredText } from "@/server/form";
@@ -186,4 +186,47 @@ export async function shiftPhases(phaseId: string, days: number): Promise<Action
     },
     "Schedule moved",
   );
+}
+
+/** The same change to several phases at once: remove them, mark them, or move them some days. Only this company's phases are touched. */
+export async function changePhases(ids: string[], change: { remove: true } | { status: "todo" | "done" } | { by: number }): Promise<ActionResult<Moved>> {
+  return attempt("changePhases", async () => {
+    const { org } = await memberForAction();
+    if (!Array.isArray(ids) || !ids.length || ids.length > 300 || ids.some((id) => !/^[0-9a-f-]{36}$/i.test(String(id)))) throw new UserError("Select some phases first.");
+    const p = schema.phases;
+    const db = getDb();
+    const rows = await db
+      .select({ phase: p, project: schema.projects })
+      .from(p)
+      .innerJoin(schema.projects, eq(schema.projects.id, p.projectId))
+      .where(and(inArray(p.id, [...new Set(ids)]), eq(schema.projects.organizationId, org.id)));
+    if (!rows.length) throw new UserError("Those phases don't exist anymore.");
+    const mine = rows.map((r) => r.phase.id);
+    const projects = [...new Map(rows.map((r) => [r.project.id, r.project])).values()];
+    let moved: Moved = null;
+
+    if ("remove" in change) await db.delete(p).where(inArray(p.id, mine));
+    else if ("status" in change) {
+      if (change.status !== "todo" && change.status !== "done") throw new UserError("That isn't a phase status.");
+      await db.update(p).set({ status: change.status }).where(inArray(p.id, mine));
+    } else {
+      const { by } = change;
+      if (!Number.isInteger(by) || !by || Math.abs(by) > 365) throw new UserError("Pick how many days to move.");
+      const dated = rows.filter((r) => r.phase.startsOn);
+      if (!dated.length) throw new UserError("Give the phases dates first.");
+      const [first, ...rest] = dated.map(({ phase }) => db.update(p).set({ startsOn: addDays(phase.startsOn!, by), endsOn: addDays(phase.endsOn ?? phase.startsOn!, by) }).where(eq(p.id, phase.id)));
+      await db.batch([first, ...rest]);
+      const all = await db.select({ projectId: p.projectId, startsOn: p.startsOn, endsOn: p.endsOn }).from(p).where(inArray(p.projectId, projects.map((x) => x.id)));
+      for (const project of projects) {
+        const its = all.filter((x) => x.projectId === project.id && x.startsOn);
+        const finishesOn = its.reduce((m, x) => ((x.endsOn ?? x.startsOn!) > m ? (x.endsOn ?? x.startsOn!) : m), "");
+        const startsOn = its.reduce((m, x) => (x.startsOn! < m ? x.startsOn! : m), project.startsOn ?? "9999");
+        if (finishesOn) await db.update(schema.projects).set({ finishesOn, startsOn }).where(eq(schema.projects.id, project.id));
+        // With one job selected, its client can be told. Several at once would be a pile of prompts.
+        if (projects.length === 1) moved = await finishMoved(project, finishesOn);
+      }
+    }
+    for (const project of projects) refreshRecord(project.clientLinkToken);
+    return moved;
+  }, "remove" in change ? `${ids.length} ${ids.length === 1 ? "phase" : "phases"} deleted` : undefined);
 }
