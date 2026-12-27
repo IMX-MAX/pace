@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { DitherScene } from "@/components/art/dither-scene";
 import { CompareMark } from "@/components/site/compare-mark";
 import { PageHero } from "@/components/site/page-hero";
+import { IconArrowLeft } from "@/lib/icons";
 import { CHECKED, FEATURES, getRival, PACE, rivals } from "@/content/compare";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -20,7 +21,7 @@ export default async function RivalPage({ params }: Props) {
   if (!r) notFound();
   return (
     <>
-      <PageHero title={`Pace and ${r.name}`} lead={r.summary} before={<Link className="link intro__back" href="/compare">All comparisons</Link>} art={<DitherScene scene="site" />}>
+      <PageHero title={`Pace and ${r.name}`} lead={r.summary} before={<Link className="intro__back" href="/compare"><IconArrowLeft className="ti" size={16} aria-hidden />All comparisons</Link>} art={<DitherScene scene="site" />}>
         <Link className="action" href="/sign-up">Start a project</Link>
         <Link className="action action--quiet" href="/demo">Book a demo</Link>
       </PageHero>

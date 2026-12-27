@@ -8,7 +8,7 @@ import { refuseAfterFinalBill } from "@/server/final-bill";
 import { loadQuote, loadSharedRecord } from "@/server/queries/project";
 import { getMembership } from "@/server/session";
 import { notify } from "@/server/notify";
-import { refreshRecord } from "@/server/revalidate";
+import { bumpOrg, refreshRecord } from "@/server/revalidate";
 import { reopenSelection } from "@/server/selections";
 import { tellClientAfter } from "@/server/tell-client";
 import { agreedTotals, taxOn } from "@/server/totals";
@@ -25,6 +25,7 @@ async function projectByToken(token: string) {
   if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) throw new UserError("This link isn't valid anymore. Ask your contractor for a new one.");
   const [project] = await getDb().select().from(schema.projects).where(eq(schema.projects.clientLinkToken, token)).limit(1);
   if (!project) throw new UserError("This link isn't valid anymore. Ask your contractor for a new one.");
+  bumpOrg(project.organizationId);
   return project;
 }
 

@@ -4,13 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PaceLogo } from "@/components/brand/pace-logo";
-import { navItems } from "@/content/site";
 import { MobileMenu } from "./mobile-menu";
-import { NavMenu } from "./nav-menu";
+import { NavMenus } from "./nav-menu";
 
 export function SiteNav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [menu, setMenu] = useState(false);
   const burger = useRef<HTMLButtonElement>(null);
   const [lastPath, setLastPath] = useState(pathname);
   if (lastPath !== pathname) {
@@ -31,22 +31,12 @@ export function SiteNav() {
   }, []);
 
   return (
-    <header className="mast" data-open={open || undefined} data-clear={(!moved && !open) || undefined}>
+    <header className="mast" data-open={open || undefined} data-menu={menu || undefined} data-clear={(!moved && !open && !menu) || undefined}>
       <div className="mast__bar">
         <Link href="/" aria-label="Pace home" className="mast__logo">
           <PaceLogo title="" />
         </Link>
-        <nav aria-label="Main" className="mast__links">
-          {navItems.map((l) =>
-            l.menu ? (
-              <NavMenu key={`${l.href}${pathname}`} item={l} />
-            ) : (
-              <Link key={l.href} href={l.href} aria-current={pathname.startsWith(l.href) ? "page" : undefined}>
-                {l.label}
-              </Link>
-            ),
-          )}
-        </nav>
+        <NavMenus pathname={pathname} onOpenChange={setMenu} />
         <div className="mast__acts">
           <Link href="/demo" className="mast__in">
             Book a demo

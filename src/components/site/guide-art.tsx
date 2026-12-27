@@ -1,158 +1,162 @@
-/* Small diagrams for the resource cards: what the article is about, drawn in a few marks. */
+/* The drawings on the guides: what the article is about, in a few marks and a few real words. */
 
-const tick = (x: number, y: number) => <path d={`M${x} ${y}l5 5 10-11`} className="ga-tick" />;
+/** Done has a tick, "now" is the one in signal, and an empty state is still to come. */
+type State = "done" | "now" | "";
 
-function Tree() {
-  const rows = [34, 84, 134];
+export type Drawing =
+  | { kind: "tree"; root: [string, string]; items: [string, string, State][] }
+  | { kind: "steps"; items: [string, string, State][] }
+  /** A number between 0 and 1 draws a bar. The third value marks the row to look at. */
+  | { kind: "panel"; title: string; rows: [string, string | number, boolean?][] }
+  | { kind: "bars"; bars: [string, string, number][] }
+  | { kind: "voice"; said: string; lines: [string, string][] };
+
+const W = 360;
+const H = 220;
+
+function Node({ x, y, state }: { x: number; y: number; state: State }) {
+  if (state === "now") return <circle className="ga-ring" cx={x} cy={y} r="7" />;
   return (
     <>
-      {rows.map((y) => (
-        <path key={y} className="ga-line" d={`M74 84 C 116 84 104 ${y} 146 ${y}`} />
+      <circle className="ga-node" cx={x} cy={y} r="10" />
+      {state === "done" && <path className="ga-tick" d={`M${x - 4} ${y + 0.5}l3 3 5.5-6.5`} />}
+    </>
+  );
+}
+
+function Tree({ root, items }: Extract<Drawing, { kind: "tree" }>) {
+  const gap = items.length > 3 ? 50 : 60;
+  const top = H / 2 - ((items.length - 1) * gap) / 2;
+  const mid = H / 2 - 12;
+  return (
+    <>
+      {items.map(([label], i) => {
+        const y = top + i * gap;
+        return <path key={label} className="ga-line" d={`M96 ${mid}C150 ${mid} 132 ${y} 186 ${y}`} />;
+      })}
+      <circle className="ga-ring" cx="86" cy={mid} r="9" />
+      <text className="ga-label" x="97" y={mid + 34} textAnchor="end">{root[0]}</text>
+      <text className="ga-note" x="97" y={mid + 50} textAnchor="end">{root[1]}</text>
+      {items.map(([label, note, state], i) => {
+        const y = top + i * gap;
+        return (
+          <g key={label}>
+            <Node x={196} y={y} state={state} />
+            <text className="ga-label" x="216" y={y}>{label}</text>
+            <text className="ga-note" x="216" y={y + 15}>{note}</text>
+          </g>
+        );
+      })}
+    </>
+  );
+}
+
+function Steps({ items }: Extract<Drawing, { kind: "steps" }>) {
+  return items.map(([label, note, state], i) => {
+    const x = 22 + i * 66;
+    const y = 18 + i * 66;
+    return (
+      <g key={label}>
+        {i > 0 && <path className="ga-line" d={`M${x - 44} ${y - 14}V${y + 16}a10 10 0 0 0 10 10h34`} />}
+        <rect className="ga-card" x={x} y={y} width="184" height="52" rx="12" />
+        <Node x={x + 24} y={y + 26} state={state} />
+        <text className="ga-label" x={x + 46} y={y + 23}>{label}</text>
+        <text className="ga-note" x={x + 46} y={y + 38}>{note}</text>
+      </g>
+    );
+  });
+}
+
+function Panel({ title, rows }: Extract<Drawing, { kind: "panel" }>) {
+  const tall = 48 + rows.length * 34;
+  const top = (H - tall) / 2;
+  return (
+    <>
+      <rect className="ga-card" x="44" y={top} width="272" height={tall} rx="14" />
+      <text className="ga-label ga-label--strong" x="62" y={top + 28}>{title}</text>
+      {rows.map(([label, value, hot], i) => {
+        const y = top + 44 + i * 34;
+        return (
+          <g key={label}>
+            <path className="ga-rule" d={`M62 ${y}h236`} />
+            {hot && typeof value === "string" && <circle className="ga-ring" cx="67" cy={y + 17} r="4.5" />}
+            <text className="ga-label" x={hot && typeof value === "string" ? 80 : 62} y={y + 21}>{label}</text>
+            {typeof value === "number" ? (
+              <>
+                <rect className="ga-track" x="164" y={y + 14} width="134" height="6" rx="3" />
+                <rect className={hot ? "ga-hot" : "ga-fill"} x="164" y={y + 14} width={134 * value} height="6" rx="3" />
+              </>
+            ) : (
+              <text className="ga-note ga-note--ink" x="298" y={y + 21} textAnchor="end">{value}</text>
+            )}
+          </g>
+        );
+      })}
+    </>
+  );
+}
+
+function Bars({ bars }: Extract<Drawing, { kind: "bars" }>) {
+  const wide = 74;
+  const floor = 172;
+  return (
+    <>
+      <path className="ga-line" d={`M36 ${floor}H${W - 36}`} />
+      {bars.map(([label, share, h], i) => {
+        const x = 50 + i * 93;
+        const tall = h * 150;
+        return (
+          <g key={label}>
+            <rect className={i === bars.length - 1 ? "ga-hot" : "ga-card"} x={x} y={floor - tall} width={wide} height={tall} rx="10" />
+            <text className={`ga-label ga-label--strong${i === bars.length - 1 ? " ga-label--on" : ""}`} x={x + wide / 2} y={floor - tall + 24} textAnchor="middle">{share}</text>
+            <text className="ga-note" x={x + wide / 2} y={floor + 20} textAnchor="middle">{label}</text>
+          </g>
+        );
+      })}
+    </>
+  );
+}
+
+const WAVE = [6, 12, 20, 9, 16, 24, 11, 7, 18, 13, 8, 15, 22, 10, 17, 6, 12, 19, 9, 14, 7, 11, 5];
+
+function Voice({ said, lines }: Extract<Drawing, { kind: "voice" }>) {
+  return (
+    <>
+      <circle className="ga-hot" cx="60" cy="38" r="15" />
+      <path className="ga-mic" d="M60 30v8M55.5 37.5a4.5 4.5 0 0 0 9 0M60 42v4" />
+      {WAVE.map((h, i) => (
+        <rect key={i} className="ga-fill" x={88 + i * 9.4} y={38 - h / 2} width="3.5" height={h} rx="1.75" />
       ))}
-      <rect className="ga-hot" x="38" y="66" width="36" height="36" rx="6" />
-      <path className="ga-tick" d="M48 84h16M56 76v16" />
-      {rows.map((y, i) => (
-        <g key={y}>
-          <rect className="ga-card" x="146" y={y - 17} width="136" height="34" rx="6" />
-          {i < 2 ? tick(158, y) : <circle className="ga-line" cx="166" cy={y} r="6" />}
-          <path className="ga-text" d={`M186 ${y}h${70 - i * 14}`} />
-        </g>
-      ))}
+      <text className="ga-note" x="44" y="76">{`\u201c${said}\u201d`}</text>
+      <rect className="ga-card" x="44" y="92" width="272" height={lines.length * 34 + 8} rx="14" />
+      {lines.map(([label, price], i) => {
+        const y = 96 + i * 34;
+        return (
+          <g key={label}>
+            {i > 0 && <path className="ga-rule" d={`M62 ${y}h236`} />}
+            <text className="ga-label" x="62" y={y + 21}>{label}</text>
+            <text className="ga-note ga-note--ink" x="298" y={y + 21} textAnchor="end">{price}</text>
+          </g>
+        );
+      })}
     </>
   );
 }
 
-function Ticks() {
-  return [30, 66, 102, 138].map((y, i) => (
-    <g key={y}>
-      <rect className="ga-card" x="54" y={y - 14} width="212" height="28" rx="6" />
-      {i < 3 ? tick(66, y) : <circle className="ga-hot" cx="74" cy={y} r="6" />}
-      <path className="ga-text" d={`M94 ${y}h${[120, 92, 136, 74][i]}`} />
-    </g>
-  ));
+function Draw({ art }: { art: Drawing }) {
+  switch (art.kind) {
+    case "tree": return <Tree {...art} />;
+    case "steps": return <Steps {...art} />;
+    case "panel": return <Panel {...art} />;
+    case "bars": return <Bars {...art} />;
+    case "voice": return <Voice {...art} />;
+  }
 }
 
-function Form() {
+export function GuideArt({ art }: { art: Drawing }) {
   return (
-    <>
-      <rect className="ga-card" x="70" y="14" width="180" height="140" rx="8" />
-      <path className="ga-text ga-text--strong" d="M88 38h74" />
-      <path className="ga-text" d="M88 60h118M88 78h96" />
-      <path className="ga-line" d="M88 98h144" />
-      <path className="ga-text ga-text--strong" d="M194 114h38" />
-      <path className="ga-text" d="M88 114h50" />
-      <rect className="ga-hot" x="88" y="126" width="78" height="16" rx="4" />
-      <rect className="ga-line" x="174" y="126" width="58" height="16" rx="4" />
-    </>
-  );
-}
-
-function Split() {
-  return (
-    <>
-      <path className="ga-line" d="M40 134h240" />
-      {[[56, 44], [128, 62], [200, 92]].map(([x, h], i) => (
-        <g key={x}>
-          <rect className={i === 2 ? "ga-hot" : "ga-card"} x={x} y={134 - h} width="60" height={h} rx="5" />
-          {tick(x + 22, 134 - h / 2)}
-          <path className="ga-text" d={`M${x + 12} 150h36`} />
-        </g>
-      ))}
-    </>
-  );
-}
-
-function Thread() {
-  return (
-    <>
-      <rect className="ga-card" x="44" y="18" width="160" height="38" rx="8" />
-      <path className="ga-text" d="M60 37h112" />
-      <rect className="ga-card" x="44" y="64" width="126" height="38" rx="8" />
-      <path className="ga-text" d="M60 83h78" />
-      <rect className="ga-hot" x="170" y="112" width="106" height="38" rx="8" />
-      {tick(186, 131)}
-      <path className="ga-tick" d="M212 131h46" />
-    </>
-  );
-}
-
-function Mic() {
-  const bars = [20, 44, 28, 56, 36, 48, 22];
-  return (
-    <>
-      <rect className="ga-card" x="38" y="34" width="96" height="100" rx="8" />
-      {bars.map((h, i) => (
-        <rect
-          key={i}
-          className={i === 3 ? "ga-hot" : "ga-text"}
-          x={52 + i * 11}
-          y={84 - h / 2}
-          width="5"
-          height={h}
-          rx="2.5"
-        />
-      ))}
-      <path className="ga-line" d="M134 84h26" />
-      <rect className="ga-card" x="160" y="34" width="122" height="30" rx="6" />
-      <path className="ga-text ga-text--strong" d="M174 49h58" />
-      <path className="ga-text" d="M244 49h24" />
-      <rect className="ga-card" x="160" y="70" width="122" height="30" rx="6" />
-      <path className="ga-text ga-text--strong" d="M174 85h46" />
-      <path className="ga-text" d="M240 85h28" />
-      <rect className="ga-hot" x="160" y="106" width="122" height="28" rx="6" />
-      {tick(174, 120)}
-      <path className="ga-tick" d="M198 120h62" />
-    </>
-  );
-}
-
-function Assist() {
-  return (
-    <>
-      <rect className="ga-card" x="42" y="22" width="144" height="34" rx="8" />
-      <path className="ga-text" d="M58 39h98" />
-      <rect className="ga-card" x="88" y="68" width="190" height="78" rx="8" />
-      <path className="ga-text ga-text--strong" d="M106 90h84" />
-      <path className="ga-line" d="M106 106h154" />
-      <rect className="ga-hot" x="106" y="116" width="76" height="18" rx="5" />
-      <rect className="ga-line" x="190" y="116" width="60" height="18" rx="5" />
-      <circle className="ga-hot" cx="62" cy="107" r="10" />
-      {tick(55, 107)}
-    </>
-  );
-}
-
-function Receipt() {
-  return (
-    <>
-      <path className="ga-line" d="M56 36V20h18M246 20h18v16M56 132v16h18M246 148h18v-16" />
-      <rect className="ga-card" x="96" y="24" width="128" height="120" rx="6" />
-      <path className="ga-text ga-text--strong" d="M114 48h56" />
-      <path className="ga-text" d="M114 68h90M114 84h72M114 100h82" />
-      <path className="ga-line" d="M74 92h172" />
-      <rect className="ga-hot" x="114" y="114" width="92" height="16" rx="4" />
-      <path className="ga-tick" d="M126 122h40" />
-    </>
-  );
-}
-
-const bySlug: Record<string, () => React.ReactNode> = {
-  "how-to-price-change-orders": Tree,
-  "talk-through-a-quote": Mic,
-  "pace-job-assistant": Assist,
-  "scan-receipts-into-job-costs": Receipt,
-  "client-communication-playbook": Thread,
-  "change-order-template": Form,
-  "quote-checklist": Ticks,
-  "final-walkthrough-checklist": Ticks,
-  "deposit-and-payment-schedule-template": Split,
-};
-
-export function GuideArt({ slug }: { slug: string }) {
-  const Drawing = bySlug[slug] ?? Ticks;
-  return (
-    <svg viewBox="0 0 320 168" className="guide-art" aria-hidden>
-      <Drawing />
+    <svg viewBox={`0 0 ${W} ${H}`} className="guide-art" aria-hidden>
+      <Draw art={art} />
     </svg>
   );
 }

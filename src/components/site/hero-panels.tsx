@@ -1,52 +1,17 @@
-import Link from "next/link";
 import { AppRail, JobPage } from "@/components/preview/job-window";
 import { faqGroups } from "@/content/faq";
-import { getResource } from "@/content/resources";
-import { money } from "@/lib/format";
+import type { ProjectTab } from "@/content/project-tabs";
 
-/* Product: the job page itself, on the quote. */
-export function ProductPanel() {
+/* Product: the job page itself, on the quote unless told otherwise. */
+export function ProductPanel({ tab = "quote", label = "A job page in Pace, open on its quote, with the agreed total and private job costs beside it." }: { tab?: ProjectTab; label?: string }) {
   return (
     <div className="shot real">
-      <div className="app" role="img" aria-label="A job page in Pace, open on its quote, with the agreed total and private job costs beside it.">
-        <AppRail tab="quote" waiting={false} />
+      <div className="app" role="img" aria-label={label}>
+        <AppRail tab={tab} waiting={false} />
         <div className="desk__page" aria-hidden inert>
-          <JobPage tab="quote" decision="approved" />
+          <JobPage tab={tab} decision="approved" />
         </div>
       </div>
-    </div>
-  );
-}
-
-/* Resources: the two pages people copy from most often, already open. */
-export function ResourcesPanel() {
-  const open = [
-    { slug: "talk-through-a-quote", action: "See how it works" },
-    { slug: "change-order-template", action: "Open the template" },
-  ];
-  return (
-    <div className="panes">
-      {open.map(({ slug, action }) => {
-        const r = getResource(slug);
-        const list = r?.body.find((b) => b.list)?.list;
-        if (!r || !list) return null;
-        return (
-          <div className="pane" key={slug}>
-            <header>
-              <h2>{r.title}</h2>
-              <span className="mono">{r.minutes} min</span>
-            </header>
-            <ul className="pane__ticks">
-              {list.slice(0, 5).map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-            <Link href={`/resources/${slug}`} className="link">
-              {action}
-            </Link>
-          </div>
-        );
-      })}
     </div>
   );
 }

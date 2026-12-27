@@ -3,7 +3,7 @@ import { IconHomeFilled } from "@/lib/icons";
 import type { Metadata } from "next";
 import { JobWizard } from "@/components/app/job-wizard/job-wizard";
 import { Page, Topbar } from "@/components/app/topbar";
-import { loadClients } from "@/server/queries/clients";
+import { loadClients } from "@/server/queries/cached";
 import { requireMember } from "@/server/session";
 
 export const metadata: Metadata = { title: "New job", robots: { index: false } };

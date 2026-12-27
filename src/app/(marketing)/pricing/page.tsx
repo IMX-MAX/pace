@@ -80,7 +80,6 @@ export default function PricingPage() {
         <div className="wrap">
           <header className="band__head">
             <h2>Compare the plans.</h2>
-            <p>What you get with each one.</p>
           </header>
           <table className="matrix">
             <thead>

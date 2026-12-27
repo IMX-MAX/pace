@@ -7,7 +7,10 @@ import { PriceCompare } from "@/components/landing/price-compare";
 import { PricingTiers } from "@/components/landing/pricing-tiers";
 import { Features } from "@/components/landing/features";
 import { TwoViews } from "@/components/landing/two-views";
+import { GuideCard } from "@/components/site/card-feed";
 import { homeFaq } from "@/content/faq";
+import { guideCard } from "@/content/guide-cards";
+import { getGuide, guides } from "@/content/guides";
 
 export default function HomePage() {
   return (
@@ -45,6 +48,22 @@ export default function HomePage() {
       </section>
 
       <PriceCompare />
+
+      <section className="band" id="guides">
+        <div className="wrap">
+          <header className="band__head band__head--row">
+            <h2>Free guides for the parts nobody teaches.</h2>
+            <Link href="/guides" className="link">
+              See all {guides.length} guides
+            </Link>
+          </header>
+          <div className="listing__grid">
+            {["know-if-a-job-made-money", "plan-a-kitchen-schedule", "deposit-and-payment-schedule-template"].map((slug) => (
+              <GuideCard key={slug} card={guideCard(getGuide(slug)!)} />
+            ))}
+          </div>
+        </div>
+      </section>
 
       <section className="band band--split" id="faq">
         <div className="wrap">

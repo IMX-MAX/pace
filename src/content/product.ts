@@ -29,7 +29,7 @@ export const features: Feature[] = [
       { title: "An assistant that knows your jobs", body: "Ask who owes you an answer or which invoices are late." },
       { title: "You approve every change", body: "Pace writes a first version. You decide what gets saved or sent." },
     ],
-    more: { href: "/resources/talk-through-a-quote", label: "See how to talk through a quote" },
+    more: { href: "/guides/talk-through-a-quote", label: "See how to talk through a quote" },
   },
   {
     id: "progress",

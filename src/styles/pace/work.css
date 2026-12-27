@@ -403,7 +403,7 @@ a.dash-row:hover, .jobrow:hover { background: color-mix(in srgb, var(--card), va
 .app :is(.status-pill, .asst-btn, .tool, .work__views button, .icon-pick__btn, .side-search, .starter__foot a) { corner-shape: round; }
 .app :is(.status-pill, .tool, .work__views button, .icon-pick__btn, .starter__foot a) { border-radius: 9px; }
 .app .side-search { border-radius: 10px; }
-.app .asst-btn { border: 0; border-radius: 13px; background: var(--btn-light-bg); color: var(--btn-light-fg); box-shadow: var(--btn-light-shadow), 0 14px 30px -14px rgb(25 25 24 / 0.3); }
+.app .asst-btn { border: 0; border-radius: 13px; background: var(--btn-light-bg); color: var(--btn-light-fg); box-shadow: var(--btn-light-shadow), 0 14px 30px -14px rgb(25 25 24 / 0.3); transition: box-shadow 160ms var(--ease-out), background-color 160ms var(--ease-out), scale 160ms var(--ease-out); }
 .app .asst-btn:hover { background: var(--btn-light-bg-hover); box-shadow: var(--btn-light-shadow-hover), 0 16px 32px -14px rgb(25 25 24 / 0.34); }
 .app .main .squish { min-height: 38px; }
 .btn--ghost.btn--sm { border-radius: 9px; }

@@ -6,6 +6,7 @@ import { cache } from "react";
 import { getDb, schema } from "@/db";
 import { auth } from "@/lib/auth/server";
 import { UserError } from "./result";
+import { bumpOrg } from "./revalidate";
 
 export const getUser = cache(async () => {
   await connection();
@@ -60,6 +61,8 @@ export async function memberForAction({ read = false, crew = false }: { read?: b
   if (!m.member || !m.org) throw new UserError("Set up your company first.");
   if (!crew && isCrew(m)) throw new UserError("Your account is for clocking in and out. Ask an admin for more access.");
   if (!read && m.member.role === "viewer") throw new UserError("Viewers can look but not change anything. Ask an admin for edit access.");
+  // Whoever asks for more than reading is about to change something.
+  if (!read) bumpOrg(m.org.id);
   return m as Membership;
 }
 

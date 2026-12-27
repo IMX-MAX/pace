@@ -3,9 +3,12 @@ import Link from "next/link";
 import { BillCompare } from "@/components/landing/bill-compare";
 import { ChangeDemo } from "@/components/landing/change-demo";
 import { QuoteBuilder } from "@/components/landing/quote-builder";
+import { PortalDemo } from "@/components/landing/portal-demo";
 import { FeatureSection } from "@/components/site/feature-section";
+import { GuideArt } from "@/components/site/guide-art";
 import { ProductPanel } from "@/components/site/hero-panels";
 import { PageHero } from "@/components/site/page-hero";
+import { getGuide } from "@/content/guides";
 import { productLinks } from "@/content/site";
 import { features } from "@/content/product";
 
@@ -18,6 +21,14 @@ const demos: Record<string, React.ReactNode> = {
   quotes: <QuoteBuilder />,
   changes: <ChangeDemo />,
   billing: <BillCompare />,
+  voice: (
+    <div className="plate">
+      <GuideArt art={getGuide("talk-through-a-quote")!.art} />
+    </div>
+  ),
+  progress: <ProductPanel tab="schedule" label="The schedule of a job in Pace, with each phase and its dates." />,
+  portal: <PortalDemo />,
+  costs: <ProductPanel tab="money" label="The Money page of a job in Pace, with receipts, spending and what's left over." />,
 };
 
 export default function ProductPage() {

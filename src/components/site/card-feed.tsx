@@ -10,10 +10,11 @@ type CardFeedProps = {
   /** Choices after "All". */
   filters: { value: string; label: string }[];
   label: string;
+  rss: string;
 };
 
 /** A filterable list: the first card runs the full width, the rest sit three across. */
-export function CardFeed({ cards, filters, label }: CardFeedProps) {
+export function CardFeed({ cards, filters, label, rss }: CardFeedProps) {
   const [group, setGroup] = useState("all");
   const shown = cards.filter((c) => group === "all" || c.group === group);
   return (
@@ -26,24 +27,35 @@ export function CardFeed({ cards, filters, label }: CardFeedProps) {
             </button>
           ))}
         </div>
+        <a className="mono listing__rss" href={rss}>
+          RSS
+        </a>
       </div>
-      <div className="listing__grid">
+      {/* Keyed by the choice, so a new set of cards comes in together. */}
+      <div className="listing__grid" key={group}>
         {shown.map((c, i) => (
-          <Link key={c.href} href={c.href} className="fcard" data-lead={i === 0 ? "" : undefined}>
-            <div className="fcard__text">
-              <p className="mono">
-                {c.pinned && <b>Pinned</b>}
-                {c.label} <i>/</i> {c.meta}
-              </p>
-              <h2>{c.title}</h2>
-              <p>{c.summary}</p>
-            </div>
-            <div className="fcard__art" aria-hidden>
-              {c.art}
-            </div>
-          </Link>
+          <GuideCard key={c.href} card={c} lead={i === 0} />
         ))}
       </div>
     </section>
+  );
+}
+
+export function GuideCard({ card, lead }: { card: FeedCard; lead?: boolean }) {
+  return (
+    <Link href={card.href} className="gcard" data-lead={lead || undefined}>
+      <div className="gcard__art" aria-hidden>
+        {card.art}
+      </div>
+      <div className="gcard__text">
+        <p className="mono">
+          {card.pinned && <b>Pinned</b>}
+          <span>{card.label}</span>
+          <span>{card.meta}</span>
+        </p>
+        <h2>{card.title}</h2>
+        <p>{card.summary}</p>
+      </div>
+    </Link>
   );
 }

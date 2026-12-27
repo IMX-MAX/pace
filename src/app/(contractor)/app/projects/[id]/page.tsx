@@ -2,7 +2,6 @@ import { InfoTip } from "@/components/ui/info-tip";
 import { liveThread } from "@/server/realtime";
 import { SignatureMark } from "@/components/signing/signature-mark";
 import { fmtMinutes, workedMinutes } from "@/lib/hours";
-import { loadJobHours } from "@/server/queries/time";
 import { IconClock, IconEdit, IconEye, IconTemplate, IconHomeFilled, IconLockFilled, IconNote, IconReceipt } from "@/lib/icons";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -30,7 +29,6 @@ import { PhotoGrid } from "@/components/app/photo-grid";
 import { EditJobButton, ProjectStatusButton, JobMoreButton } from "@/components/app/project-status";
 import { ProjectThread } from "@/components/app/project-thread";
 import { RecordIconPicker } from "@/components/ui/icon-picker";
-import { loadThread } from "@/server/queries/messages";
 import { AddPhaseDialog, AskDecisionDialog, RecordPaymentDialog, SendChangeDialog } from "@/components/app/project-dialogs";
 import { ProjectTabs } from "@/components/app/project-tabs";
 import { DeleteCost, DeleteNote, NudgeButton, WithdrawChange, WithdrawDecision } from "@/components/app/record-actions";
@@ -48,9 +46,8 @@ import { notePreview, noteTitle } from "@/lib/markdown";
 import { cents } from "@/lib/money";
 import { daysLate, lateLabel, worstLate } from "@/lib/health";
 import { dayInZone } from "@/lib/dates";
-import { loadTeam } from "@/server/queries/team";
 import { billingOf } from "@/server/totals";
-import { loadFiles, loadLogs, loadPrivateRecord, loadSchedules, loadSharedRecord, projectInOrg } from "@/server/queries/project";
+import { loadJobRoom, loadPeople, loadSharedRecord } from "@/server/queries/cached";
 import { requireMember } from "@/server/session";
 import { readPrefs } from "@/content/preferences";
 import { NewNoteButton } from "@/components/notes/new-note-button";
@@ -62,21 +59,10 @@ const COST_LABEL = { materials: "Materials", labour: "Labour", subcontractor: "S
 
 export default async function ProjectPage({ params }: { params: Promise<{ id: string }> }) {
   const [{ id }, { org, member }] = await Promise.all([params, requireMember()]);
-  if (!(await projectInOrg(org.id, id))) notFound();
-  const [r, priv, thread, live, logs, files, team, hours, taggable, comments, savedSchedules] = await Promise.all([
-    loadSharedRecord(id),
-    loadPrivateRecord(id),
-    loadThread(id),
-    liveThread(id, { projectId: id }),
-    loadLogs(id, { sharedOnly: false }),
-    loadFiles(id, { sharedOnly: false }),
-    loadTeam(org.id),
-    loadJobHours(id),
-    loadTaggable(org.id),
-    loadComments(id),
-    loadSchedules(org.id),
-  ]);
-  if (!r) notFound();
+  const [r, room, { team, taggable, savedSchedules }] = await Promise.all([loadSharedRecord(org.id, id), loadJobRoom(org.id, id), loadPeople(org.id)]);
+  if (!r || !room) notFound();
+  const { priv, thread, logs, files, hours, comments } = room;
+  const live = await liveThread(id, { projectId: id });
 
   /* The office sees every drawing; the shared record only carries ones meant for the client. */
   const people = { people: taggable, me: member.id, boss: member.role === "owner" || member.role === "admin" };

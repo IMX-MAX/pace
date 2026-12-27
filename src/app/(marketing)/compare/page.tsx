@@ -45,7 +45,6 @@ export default function ComparePage() {
         <div className="wrap">
           <header className="band__head">
             <h2>Which one is right for you?</h2>
-            <p>When to pick them, and when to pick us.</p>
           </header>
           <ul className="rivals">
             {rivals.map((r) => (

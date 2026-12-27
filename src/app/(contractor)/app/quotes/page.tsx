@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { QuoteList } from "@/components/app/quote-list";
 import { dayInZone } from "@/lib/dates";
-import { loadOrg } from "@/server/queries/org";
+import { loadOrg } from "@/server/queries/cached";
 import { requireMember } from "@/server/session";
 
 export const metadata: Metadata = { title: "Quotes", robots: { index: false } };

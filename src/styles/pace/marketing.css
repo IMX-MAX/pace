@@ -94,7 +94,7 @@
   --border: var(--mk-mortar);
   --primary-foreground: #191918;
 }
-.landing .wrap { width: min(1328px, 100% - 2 * clamp(20px, 4vw, 56px)); margin: 0 auto; }
+.landing .wrap { width: min(1300px, 100% - 2 * clamp(20px, 4vw, 56px)); margin: 0 auto; }
 .landing .layer { position: relative; z-index: 1; padding-top: 72px; }
 .landing .kicker,
 .landing .chapter__step,
@@ -186,10 +186,10 @@
 .landing .feat__copy h2,
 .landing .pagesec__head h2 {
   margin: 10px 0 0;
-  font-size: clamp(32px, 4.2vw, 48px);
-  line-height: 1.09;
-  letter-spacing: -0.05em;
-  font-weight: 500;
+  font-size: clamp(30px, 3.2vw, 46px);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  font-weight: 400;
 }
 .landing .lsec__head p {
   margin: 14px 0 0;

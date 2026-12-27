@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 const FAST = 6_000;
@@ -13,9 +13,6 @@ const IDLE_AFTER = 2 * 60_000;
  */
 export function LiveRefresh({ channel }: { channel: string }) {
   const router = useRouter();
-  const path = usePathname();
-  const project = path.match(/^\/app\/projects\/([0-9a-f-]{36})/i)?.[1];
-  const query = `c=${channel}${project ? `&project=${project}` : ""}`;
 
   useEffect(() => {
     let last: string | null = null;
@@ -27,7 +24,7 @@ export function LiveRefresh({ channel }: { channel: string }) {
     async function tick() {
       if (stopped || document.hidden) return;
       try {
-        const res = await fetch(`/api/live?${query}`, { cache: "no-store", signal: ctrl.signal });
+        const res = await fetch(`/api/live?c=${channel}`, { cache: "no-store", signal: ctrl.signal });
         if (res.ok) {
           const { v } = (await res.json()) as { v: string };
           if (last !== null && v !== last) router.refresh();
@@ -64,7 +61,7 @@ export function LiveRefresh({ channel }: { channel: string }) {
       document.removeEventListener("visibilitychange", onVisible);
       for (const s of signals) window.removeEventListener(s, onTouch);
     };
-  }, [query, router]);
+  }, [channel, router]);
 
   return null;
 }

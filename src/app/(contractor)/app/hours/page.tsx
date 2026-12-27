@@ -11,8 +11,8 @@ import { addDays, fmtDay, todayString } from "@/lib/dates";
 import { costOf, fmtMinutes, fmtTime, timeInZone, weekStart, workedMinutes } from "@/lib/hours";
 import { IconChevronLeft, IconChevronRight, IconDownload } from "@/lib/icons";
 import { cents } from "@/lib/money";
-import { loadClockJobs, loadLastJob, loadOnTheClock, loadWeek, type TimeRow } from "@/server/queries/time";
-import { loadTeam } from "@/server/queries/team";
+import { loadHours, loadOnTheClock, loadPeople } from "@/server/queries/cached";
+import type { TimeRow } from "@/server/queries/time";
 import { requireMember } from "@/server/session";
 
 export const metadata: Metadata = { title: "Hours", robots: { index: false } };
@@ -30,7 +30,7 @@ export default async function HoursPage({ searchParams }: { searchParams: Promis
   const thisWeek = weekStart(today);
   const week = asked && DAY.test(asked) && weekStart(asked) <= thisWeek ? weekStart(asked) : thisWeek;
   const on = readPrefs(org.prefs).clock;
-  const [rows, running, jobs, lastJob, team] = await Promise.all([loadWeek(org.id, week, everyone ? undefined : member.id), loadOnTheClock(org.id), loadClockJobs(org.id), loadLastJob(member.id), boss ? loadTeam(org.id) : []]);
+  const [{ rows, jobs, lastJob }, running, { team }] = await Promise.all([loadHours(org.id, week, member.id, everyone), loadOnTheClock(org.id), boss ? loadPeople(org.id) : { team: [] }]);
   const done = rows.filter((r) => r.endedAt);
   const mine = running.find((r) => r.memberId === member.id) ?? null;
   const others = everyone ? running.filter((r) => r !== mine) : [];

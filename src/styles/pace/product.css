@@ -89,9 +89,10 @@
 .send:hover:not(:disabled) { background: var(--btn-dark-bg-hover); box-shadow: var(--btn-dark-shadow-hover); }
 /* Destructive actions are tinted, not solid: they should be findable, never the loudest thing. */
 .btn--danger, .btn--danger:hover, .btn--destructive { border-radius: 10px; corner-shape: round; background: color-mix(in srgb, var(--destructive) 12%, var(--background)); color: var(--destructive); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--destructive) 22%, transparent); }
-.btn--danger:hover, .btn--destructive:hover { background: color-mix(in srgb, var(--destructive) 20%, var(--background)); }
+.btn--danger:hover, .btn--destructive:hover { background: color-mix(in srgb, var(--destructive) 6%, var(--surface)); }
 .tpill { height: 34px; border-radius: 10px; corner-shape: round; background: var(--btn-light-bg); box-shadow: var(--btn-light-shadow); color: var(--btn-light-fg); letter-spacing: -0.02em; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .tpill:is(a, button):hover, .tpill[aria-expanded="true"] { background: var(--btn-light-bg-hover); box-shadow: var(--btn-light-shadow-hover); }
+.tpill:is(a, button), .capsule, .send { transition: box-shadow 160ms var(--ease-out), background-color 160ms var(--ease-out), scale 160ms var(--ease-out); }
 /* What a page is called, at the left of the top bar: a label, not a button. */
 .app .topbar > span.tpill:first-child { padding: 0 4px; background: none; box-shadow: none; font-size: 15px; font-weight: 500; color: var(--foreground); }
 .capsule { border-radius: 10px; corner-shape: round; background: var(--btn-light-bg); box-shadow: var(--btn-light-shadow); color: var(--btn-light-fg); }

@@ -18,6 +18,11 @@ const nextConfig: NextConfig = {
     },
     { source: "/((?!api/).*)", headers: [{ key: "Content-Security-Policy", value: "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" }] },
   ],
+  // The guides used to live at /resources. Old links still work.
+  redirects: async () => [
+    { source: "/resources", destination: "/guides", permanent: true },
+    { source: "/resources/:slug", destination: "/guides/:slug", permanent: true },
+  ],
   experimental: { serverActions: { bodySizeLimit: "4.4mb" } },
   turbopack: {
     rules: {

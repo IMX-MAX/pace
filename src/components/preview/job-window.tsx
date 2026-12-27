@@ -492,6 +492,7 @@ const FIRST = "2026-11-16";
 /* The schedule board, opened on the sample job's present week. */
 function Board() {
   const days = Array.from({ length: 35 }, (_, i) => addDays(FIRST, i));
+  const months = [...new Set(days.map((d) => fmtDay(d).split(" ")[0]))].map((label) => ({ label, days: days.filter((d) => fmtDay(d).startsWith(label)).length }));
   const col = (d: string) => daysBetween(FIRST, d);
   return (
     <div className="sb" style={{ "--dw": `${DAY}px` } as React.CSSProperties}>
@@ -513,15 +514,20 @@ function Board() {
         <div className="sb__scroll" tabIndex={0} role="group" aria-label="Schedule by day">
           <div className="sb__canvas" style={{ width: days.length * DAY }}>
             <div className="sb__head">
-              {days.map((d, i) => {
-                const dt = toDay(d);
-                return (
-                  <div key={d} className="sb__day" data-weekend={dt.getUTCDay() % 6 === 0 ? "" : undefined} data-today={d === today ? "" : undefined}>
-                    {(i === 0 || dt.getUTCDate() === 1) && <span className="sb__month">{fmtDay(d).split(" ")[0]}</span>}
-                    <span className="sb__num">{dt.getUTCDate()}</span>
+              <div className="sb__months">
+                {months.map((m) => (
+                  <div key={m.label} className="sb__month-cell" style={{ width: m.days * DAY }}>
+                    <span>{m.label}</span>
                   </div>
-                );
-              })}
+                ))}
+              </div>
+              <div className="sb__days">
+                {days.map((d) => (
+                  <div key={d} className="sb__day" data-weekend={toDay(d).getUTCDay() % 6 === 0 ? "" : undefined} data-today={d === today ? "" : undefined}>
+                    <span className="sb__num">{toDay(d).getUTCDate()}</span>
+                  </div>
+                ))}
+              </div>
             </div>
             <div className="sb__body" style={{ backgroundSize: `${DAY * 7}px 100%` }}>
               <span className="sb__today" style={{ left: col(today) * DAY + DAY / 2 }} />

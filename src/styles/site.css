@@ -35,9 +35,9 @@
 
 /* -- Product page ------------------------------------------------------------- */
 .ptoc { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 auto 24px; }
-.ptoc__item { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 999px; font-size: 13.5px; font-weight: 500; color: var(--foreground); text-decoration: none; background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); transition: box-shadow 160ms var(--ease-out), translate var(--dur-spring-swap) var(--spring-swap); }
+.ptoc__item { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 15px; border-radius: 12px; corner-shape: round; font-size: 14.5px; font-weight: 500; letter-spacing: -0.015em; color: var(--btn-light-fg); text-decoration: none; background: var(--btn-light-bg); box-shadow: var(--btn-light-shadow); transition: box-shadow 160ms var(--ease-out); }
 .ptoc__item svg { color: var(--pace-ink); }
-.ptoc__item:hover { translate: 0 -2px; box-shadow: inset 0 0 0 1px var(--pace-line); }
+.ptoc__item:hover { box-shadow: var(--btn-light-shadow-hover); }
 .feat { padding: 72px 0; scroll-margin-top: 80px; border-top: 1px solid var(--border); }
 .feat__grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 56px; align-items: start; }
 .feat__grid--flip .feat__copy { order: 2; }
@@ -60,11 +60,11 @@
 /* -- FAQ page ----------------------------------------------------------------- */
 .faqpage { display: grid; grid-template-columns: 200px 1fr; gap: 48px; padding-bottom: 72px; }
 .faqpage__toc { position: sticky; top: 96px; align-self: start; display: flex; flex-direction: column; gap: 2px; }
-.faqpage__toc a { padding: 8px 12px; border-radius: 10px; font-size: 14px; font-weight: 500; color: var(--muted-foreground); text-decoration: none; }
+.faqpage__toc a { margin-left: -12px; padding: 8px 12px; border-radius: 10px; font-size: 14px; font-weight: 500; color: var(--muted-foreground); text-decoration: none; }
 .faqpage__toc a:hover { color: var(--foreground); background: color-mix(in oklab, var(--foreground) 5%, transparent); }
 .faqpage__group { scroll-margin-top: 96px; margin-bottom: 40px; }
 .faqpage__group h2 { margin: 0 0 14px; font-size: 22px; letter-spacing: -0.03em; font-weight: 650; }
-@media (max-width: 800px) { .faqpage { grid-template-columns: 1fr; gap: 16px; } .faqpage__toc { position: static; flex-direction: row; flex-wrap: wrap; } }
+@media (max-width: 800px) { .faqpage { grid-template-columns: 1fr; gap: 16px; } .faqpage__toc { position: static; flex-direction: row; flex-wrap: wrap; padding-left: 12px; } }
 
 /* -- Demo page ---------------------------------------------------------------- */
 .demo__form { display: grid; gap: 14px; padding: 20px 0 4px; }

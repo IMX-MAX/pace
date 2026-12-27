@@ -1,5 +1,5 @@
 import type { SceneName } from "@/components/art/scenes";
-import type { Block } from "./resources";
+import type { Block } from "./guides";
 
 export type PostKind = "announcement" | "tutorial";
 
