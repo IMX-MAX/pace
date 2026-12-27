@@ -2,11 +2,13 @@
 
 import { and, eq, max, ne } from "drizzle-orm";
 import { getDb, schema } from "@/db";
-import { addDays } from "@/lib/dates";
+import { addDays, fmtDayLong } from "@/lib/dates";
 import { day, pickIcon, requiredText } from "@/server/form";
 import { type ActionResult, attempt, UserError } from "@/server/result";
 import { refreshRecord } from "@/server/revalidate";
 import { memberForAction, projectForAction } from "@/server/session";
+import { portalEmailReady } from "@/server/email";
+import { tellClient } from "@/server/tell-client";
 
 export type PhaseStatus = (typeof schema.phaseStatus.enumValues)[number];
 
@@ -76,11 +78,36 @@ function checkRange(startsOn: string, endsOn: string) {
   if (endsOn < startsOn) throw new UserError("The phase ends before it starts.");
 }
 
+/** A finish date the client was counting on that just moved, so the schedule can offer to tell them. */
+export type Moved = { projectId: string; from: string; to: string; client: string } | null;
+
+async function finishMoved(project: typeof schema.projects.$inferSelect, to: string | null | undefined): Promise<Moved> {
+  if (project.status !== "active" || !project.finishesOn || !to || to === project.finishesOn || !project.clientId || !portalEmailReady("dates_moved")) return null;
+  const [client] = await getDb().select({ name: schema.clients.name, email: schema.clients.email }).from(schema.clients).where(eq(schema.clients.id, project.clientId)).limit(1);
+  return client?.email ? { projectId: project.id, from: project.finishesOn, to, client: client.name.trim().split(/\s+/)[0] } : null;
+}
+
+/** Emails the client the new finish date. `from` is the one they knew. */
+export async function emailNewDates(projectId: string, from: string): Promise<ActionResult> {
+  return attempt(
+    "emailNewDates",
+    async () => {
+      if (!DAY.test(from) || Number.isNaN(Date.parse(from))) throw new UserError("Those dates don't look right.");
+      const { project } = await projectForAction(projectId);
+      if (!project.finishesOn) throw new UserError("This job has no finish date yet.");
+      const sent = await tellClient(project.id, "dates_moved", { details: { endDate: fmtDayLong(project.finishesOn), oldDate: from === project.finishesOn ? "" : fmtDayLong(from) }, key: `dates:${project.id}:${from}:${project.finishesOn}` });
+      if (!sent) throw new UserError("We couldn't send that email. Your client can still see the new dates on their link.");
+    },
+    "New dates emailed",
+  );
+}
+
 async function stretchProject(project: typeof schema.projects.$inferSelect, startsOn: string, endsOn: string) {
   const set: Partial<typeof schema.projects.$inferInsert> = {};
   if (!project.finishesOn || endsOn > project.finishesOn) set.finishesOn = endsOn;
   if (!project.startsOn || startsOn < project.startsOn) set.startsOn = startsOn;
   if (Object.keys(set).length) await getDb().update(schema.projects).set(set).where(eq(schema.projects.id, project.id));
+  return set.finishesOn;
 }
 
 /** Drag-to-create on the schedule board. */
@@ -103,18 +130,19 @@ export async function createPhase(projectId: string, input: { name: string; star
 }
 
 /** Drag-to-move and drag-to-resize on the schedule board. */
-export async function updatePhaseDates(phaseId: string, startsOn: string, endsOn: string): Promise<ActionResult> {
+export async function updatePhaseDates(phaseId: string, startsOn: string, endsOn: string): Promise<ActionResult<Moved>> {
   return attempt("updatePhaseDates", async () => {
     checkRange(startsOn, endsOn);
     const { phase, project } = await phaseForAction(phaseId);
     await getDb().update(schema.phases).set({ startsOn, endsOn }).where(eq(schema.phases.id, phase.id));
-    await stretchProject(project, startsOn, endsOn);
+    const finish = await stretchProject(project, startsOn, endsOn);
     refreshRecord(project.clientLinkToken);
+    return finishMoved(project, finish);
   });
 }
 
 /** Edit a phase's name and dates together, from its panel. */
-export async function updatePhase(phaseId: string, input: { name: string; startsOn: string; endsOn: string }): Promise<ActionResult> {
+export async function updatePhase(phaseId: string, input: { name: string; startsOn: string; endsOn: string }): Promise<ActionResult<Moved>> {
   return attempt(
     "updatePhase",
     async () => {
@@ -123,15 +151,16 @@ export async function updatePhase(phaseId: string, input: { name: string; starts
       checkRange(input.startsOn, input.endsOn);
       const { phase, project } = await phaseForAction(phaseId);
       await getDb().update(schema.phases).set({ name, startsOn: input.startsOn, endsOn: input.endsOn }).where(eq(schema.phases.id, phase.id));
-      await stretchProject(project, input.startsOn, input.endsOn);
+      const finish = await stretchProject(project, input.startsOn, input.endsOn);
       refreshRecord(project.clientLinkToken);
+      return finishMoved(project, finish);
     },
     "Phase saved",
   );
 }
 
 /** When work slips: moves this phase and every unfinished one after it, and the job's finish date with them. */
-export async function shiftPhases(phaseId: string, days: number): Promise<ActionResult> {
+export async function shiftPhases(phaseId: string, days: number): Promise<ActionResult<Moved>> {
   return attempt(
     "shiftPhases",
     async () => {
@@ -153,6 +182,7 @@ export async function shiftPhases(phaseId: string, days: number): Promise<Action
       }, "");
       if (last) await db.update(schema.projects).set({ finishesOn: last }).where(eq(schema.projects.id, project.id));
       refreshRecord(project.clientLinkToken);
+      return finishMoved(project, last);
     },
     "Schedule moved",
   );

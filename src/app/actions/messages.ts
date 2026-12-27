@@ -7,6 +7,7 @@ import { notify } from "@/server/notify";
 import { type ActionResult, attempt, UserError } from "@/server/result";
 import { refreshRecord } from "@/server/revalidate";
 import { projectForAction } from "@/server/session";
+import { tellClientAfter } from "@/server/tell-client";
 
 const clean = (body: string) => {
   const text = String(body ?? "").trim();
@@ -19,7 +20,12 @@ export async function sendContractorMessage(projectId: string, body: string): Pr
   return attempt("sendContractorMessage", async () => {
     const { project, member } = await projectForAction(projectId);
     const db = getDb();
-    await db.insert(schema.messages).values({ projectId: project.id, author: "contractor", memberId: member.id, body: clean(body) });
+    const text = clean(body);
+    // Several messages in a row send one email, with the first of them.
+    const m = schema.messages;
+    const [recent] = await db.select({ id: m.id }).from(m).where(and(eq(m.projectId, project.id), eq(m.author, "contractor"), gt(m.createdAt, new Date(Date.now() - 15 * 60_000)))).limit(1);
+    await db.insert(m).values({ projectId: project.id, author: "contractor", memberId: member.id, body: text });
+    if (!recent) tellClientAfter(project.id, "message", { details: { message: text, senderName: member.name.trim().split(/\s+/)[0] } });
     await db.update(schema.messages).set({ readAt: new Date() }).where(and(eq(schema.messages.projectId, project.id), eq(schema.messages.author, "client"), isNull(schema.messages.readAt)));
     refreshRecord(project.clientLinkToken);
   });

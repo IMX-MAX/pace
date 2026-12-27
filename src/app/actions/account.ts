@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { getDb, schema } from "@/db";
 import { auth } from "@/lib/auth/server";
-import { removeContractor } from "@/server/email";
+import { removeContractor, sendAccountEmail } from "@/server/email";
 import { type ActionResult, attempt, UserError } from "@/server/result";
 import { memberForAction } from "@/server/session";
 
@@ -29,7 +29,10 @@ export async function deleteAccount(confirm: string): Promise<ActionResult> {
       console.error("[deleteAccount] auth user", err);
     }
     await auth.signOut().catch(() => {});
-    after(() => removeContractor({ userId: member.userId, email: member.email }));
+    after(async () => {
+      await sendAccountEmail("account_deleted", member.email, {}, `deleted:${member.userId}`);
+      await removeContractor({ userId: member.userId, email: member.email });
+    });
   });
   if (result.ok) redirect("/?deleted=1");
   return result;

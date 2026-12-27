@@ -20,6 +20,9 @@ export default function SignInPage() {
         </Field>
       </AuthForm>
       <p className="door__alt">
+        <Link href="/forgot-password">Forgot your password?</Link>
+      </p>
+      <p className="door__alt">
         New to Pace? <Link href="/sign-up">Create an account</Link>
       </p>
       <p className="door__alt">Here as a client? Open the link your contractor sent you. You don&apos;t need an account.</p>

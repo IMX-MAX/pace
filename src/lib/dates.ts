@@ -40,6 +40,16 @@ export function fmtDay(value: string | null | undefined, opts: { year?: boolean;
   });
 }
 
+/** "January 8" or "Monday, December 14", for emails and anywhere there's room to spell it out. */
+export function fmtDayLong(value: string, { weekday = false } = {}): string {
+  return toDay(value).toLocaleDateString("en-US", { timeZone: "UTC", month: "long", day: "numeric", ...(weekday ? { weekday: "long" } : {}) });
+}
+
+/** "December 8, 2:14 PM" */
+export function fmtStampLong(value: Date): string {
+  return value.toLocaleString("en-US", { timeZone: APP_TIME_ZONE, month: "long", day: "numeric", hour: "numeric", minute: "2-digit" }).replace(" at ", ", ");
+}
+
 export function fmtStamp(value: Date | null | undefined): string {
   if (!value) return "—";
   return value.toLocaleString("en-US", { timeZone: APP_TIME_ZONE, month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });

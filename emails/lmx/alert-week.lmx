@@ -62,5 +62,5 @@
   <Divider color="#E2E2DD" borderWidth="1" paddingTop="12" paddingBottom="0" />
 </Section>
 <Button href="{{SITE_URL}}/app" align="left" paddingTop="22" paddingBottom="22">Open Pace</Button>
-<Paragraph fontSize="14" lineHeight="155" paddingBottom="14"><Text textColor="#62625E">Don't want this on Mondays? Reply and we'll turn it off.</Text></Paragraph>
+<Paragraph fontSize="14" lineHeight="155" paddingBottom="14"><Text textColor="#62625E">Don't want this on Mondays? Turn it off in Settings, under Preferences.</Text></Paragraph>
 <Paragraph fontSize="13" lineHeight="150" paddingTop="16"><Text textColor="#62625E">Pace Labs Inc., Toronto, Canada</Text></Paragraph>

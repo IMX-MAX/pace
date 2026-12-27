@@ -8,6 +8,7 @@ import { type MenuEntry, useContextMenu } from "@/components/ui/context-menu";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Segmented } from "@/components/ui/segmented";
 import { useRunAction } from "@/components/ui/use-run-action";
+import { useMove } from "./use-move";
 import { addDays, daysBetween, fmtDay, toDay, todayString } from "@/lib/dates";
 import { daysLate, lateLabel } from "@/lib/health";
 import { IconCircleCheckFilled, IconCircleDashed, IconCircleDot, IconEdit, IconPlus, IconTarget, IconTrash, IconChevronLeft, IconChevronRight, IconArrowRight, IconChevronDown, IconX } from "@/lib/icons";
@@ -47,6 +48,7 @@ const ZOOM: Record<Zoom, { width: number; minDays: number; step: number }> = {
 export function ScheduleBoard({ projects, editable, linkJobs = false, shadeWeekends = false }: { projects: BoardProject[]; editable: boolean; linkJobs?: boolean; shadeWeekends?: boolean }) {
   const today = todayString();
   const run = useRunAction();
+  const move = useMove();
   const openMenu = useContextMenu();
   const [override, setOverride] = useState<Override>({});
   const [drag, setDrag] = useState<Drag | null>(null);
@@ -102,7 +104,7 @@ export function ScheduleBoard({ projects, editable, linkJobs = false, shadeWeeke
 
   function save(id: string, s: string, e: string) {
     setOverride((o) => ({ ...o, [id]: { startsOn: s, endsOn: e } }));
-    void run(() => updatePhaseDates(id, s, e)).finally(() =>
+    void move(() => updatePhaseDates(id, s, e)).finally(() =>
       setOverride((o) => {
         const { [id]: _, ...rest } = o;
         return rest;
@@ -150,9 +152,9 @@ export function ScheduleBoard({ projects, editable, linkJobs = false, shadeWeeke
       { label: "Edit name and dates…", icon: IconEdit, onSelect: () => setEditing({ phase: p, at: { x: e.clientX, y: e.clientY } }) },
       ...(p.status !== "done" && d.startsOn !== today ? [{ label: "Move to start today", icon: IconTarget, onSelect: () => save(p.id, today, addDays(today, length)) }] : []),
       { group: "Running behind?" },
-      { label: "Push this and later phases 1 day", icon: IconArrowRight, onSelect: () => run(() => shiftPhases(p.id, 1)) },
-      { label: "Push this and later phases 1 week", icon: IconChevronRight, onSelect: () => run(() => shiftPhases(p.id, 7)) },
-      { label: "Pull them in 1 week", icon: IconChevronLeft, onSelect: () => run(() => shiftPhases(p.id, -7)) },
+      { label: "Push this and later phases 1 day", icon: IconArrowRight, onSelect: () => move(() => shiftPhases(p.id, 1)) },
+      { label: "Push this and later phases 1 week", icon: IconChevronRight, onSelect: () => move(() => shiftPhases(p.id, 7)) },
+      { label: "Pull them in 1 week", icon: IconChevronLeft, onSelect: () => move(() => shiftPhases(p.id, -7)) },
       "sep",
       { label: "Remove phase", icon: IconTrash, danger: true, onSelect: () => run(() => deletePhase(p.id), { confirm: { title: `Remove “${p.name}”?`, body: "It comes off the schedule for you and your client.", confirmLabel: "Remove", tone: "danger" } }) },
     ];
@@ -394,7 +396,7 @@ export function ScheduleBoard({ projects, editable, linkJobs = false, shadeWeeke
           submit="Save"
           onCancel={() => setEditing(null)}
           onSubmit={async (v) => {
-            if (await run(() => updatePhase(editing.phase.id, v))) setEditing(null);
+            if (await move(() => updatePhase(editing.phase.id, v))) setEditing(null);
           }}
         />
       )}

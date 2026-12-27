@@ -153,6 +153,9 @@
 .scrim { background: rgb(25 25 24 / 0.5); }
 .toast { border-radius: 6px; background: #191918; color: #f2f2ef; box-shadow: 0 0 0 1px #3a3a36, var(--shadow-float); }
 .toast .toast__err { color: #ff8a7d; }
+.toast__act { margin: -2px -6px -2px 4px; padding: 5px 10px; border-radius: 5px; background: #33332f; color: #fff; font: inherit; white-space: nowrap; cursor: pointer; transition: background 140ms var(--ease-out), scale 140ms var(--ease-out); }
+.toast__act:hover { background: #42423d; }
+.toast__act:active { scale: .97; }
 
 
 /* -- Client link ------------------------------------------------------------- */

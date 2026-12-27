@@ -221,7 +221,7 @@ async function build() {
   );
 
   const table = groups
-    .map((g) => `## ${g.name}\n\n${g.about}\n\n| Email | When it goes out | Subject | Sent today? | Template |\n| --- | --- | --- | --- | --- |\n${emails.filter((e) => e.group === g.id).map((e) => `| ${e.name} | ${e.when} | ${e.subject.replaceAll("|", "\\|")} | ${e.app === "now" ? "Yes" : "Not yet"} | \`${e.id}\`${e.env ? ` · \`${e.env}\`` : e.trigger ? ` · ${e.trigger}` : ""} |`).join("\n")}`)
+    .map((g) => `## ${g.name}\n\n${g.about}\n\n| Email | When it goes out | Subject | Who sends it | Template |\n| --- | --- | --- | --- | --- |\n${emails.filter((e) => e.group === g.id).map((e) => `| ${e.name} | ${e.when} | ${e.subject.replaceAll("|", "\\|")} | ${{ now: "By Pace", loops: "By a Loops workflow", hand: "By you, in Loops", next: "Not yet" }[e.app]} | \`${e.id}\`${e.env ? ` · \`${e.env}\`` : e.trigger ? ` · ${e.trigger}` : ""} |`).join("\n")}`)
     .join("\n\n");
   fs.writeFileSync(path.join(ROOT, "docs/emails.md"), `# Pace emails\n\nBuilt from \`emails/catalog.mjs\` by \`bun run emails:build\`. Don't edit this list by hand.\n\n"Sent today" means the app has the code to send it once Loops is set up. The rest are designed and ready to be connected.\n\n${table}\n`);
   console.log(`${emails.length} emails built`);

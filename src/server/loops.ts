@@ -7,6 +7,9 @@ export type LoopsPropValue = string | number | boolean;
 export type LoopsMailingLists = Record<string, boolean>;
 export type LoopsDataVariables = Record<string, string | number | undefined | null>;
 
+/** Accounts made by our own test scripts. Mail to them would bounce and hurt the sending domain. */
+const isTestAddress = (email: string) => /@pace-test\.dev$/.test(email);
+
 export const loopsReady = () => Boolean(process.env.LOOPS_API_KEY?.trim());
 
 /** Splits a full display name into Loops' firstName / lastName contact fields. */
@@ -70,7 +73,7 @@ export type TransactionalInput = {
 export async function sendTransactional({ transactionalId, email, dataVariables, addToAudience = false, idempotencyKey }: TransactionalInput): Promise<boolean> {
   const id = transactionalId?.trim();
   const to = email?.trim().toLowerCase();
-  if (!id || !to) return false;
+  if (!id || !to || isTestAddress(to)) return false;
   const vars = cleanDataVariables(dataVariables);
   return call(
     "/transactional",
@@ -102,7 +105,7 @@ export type UpsertContactInput = {
 export async function upsertContact({ email, userId, firstName, lastName, source, userGroup, subscribed, mailingLists, properties }: UpsertContactInput): Promise<boolean> {
   const cleanEmail = email?.trim().toLowerCase() || undefined;
   const cleanUserId = userId?.trim() || undefined;
-  if (!cleanEmail && !cleanUserId) return false;
+  if ((!cleanEmail && !cleanUserId) || (cleanEmail && isTestAddress(cleanEmail))) return false;
   const lists = mailingLists && Object.keys(mailingLists).length ? mailingLists : undefined;
   return call("/contacts/update", "PUT", {
     ...compact(properties),
@@ -135,7 +138,7 @@ export async function sendEvent({ email, userId, eventName, eventProperties, con
   const cleanEmail = email?.trim().toLowerCase() || undefined;
   const cleanUserId = userId?.trim() || undefined;
   const name = eventName?.trim();
-  if ((!cleanEmail && !cleanUserId) || !name) return false;
+  if ((!cleanEmail && !cleanUserId) || !name || (cleanEmail && isTestAddress(cleanEmail))) return false;
   const evtProps = compact(eventProperties);
   const lists = mailingLists && Object.keys(mailingLists).length ? mailingLists : undefined;
   return call(

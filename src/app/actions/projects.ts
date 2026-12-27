@@ -18,6 +18,7 @@ import { metered } from "@/server/ai/usage";
 import { sendClientPortalEmail, syncContractor } from "@/server/email";
 import { refreshRecord } from "@/server/revalidate";
 import { memberForAction, projectForAction } from "@/server/session";
+import { tellClientAfter } from "@/server/tell-client";
 
 /** A new job's banner. If this fails, its page asks again when it's first opened. */
 async function drawNewJob(orgId: string, job: { id: string; name: string; address: string | null }) {
@@ -175,6 +176,8 @@ export async function setProjectStatus(ids: string | string[], status: ProjectSt
       if (!PROJECT_STATUSES.includes(status)) throw new UserError("That status doesn't exist.");
       const rows = await ownedProjects(list);
       await getDb().update(schema.projects).set({ status, updatedAt: new Date() }).where(inArray(schema.projects.id, rows.map((r) => r.id)));
+      // Only work that was under way gets the goodbye. A restored job was finished long ago.
+      if (status === "complete") rows.filter((r) => r.status === "active").forEach((r) => tellClientAfter(r.id, "job_done", { key: `done:${r.id}` }));
       rows.forEach((r) => refreshRecord(r.token));
     },
     list.length > 1 ? `${STATUS_DONE[status]}: ${list.length} jobs` : STATUS_DONE[status],

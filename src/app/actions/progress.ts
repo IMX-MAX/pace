@@ -5,6 +5,7 @@ import { getDb, schema } from "@/db";
 import { addDays, fmtDay, todayString } from "@/lib/dates";
 import { cents } from "@/lib/money";
 import { sendClientPortalEmail } from "@/server/email";
+import { thankForPayment } from "@/server/payment-email";
 import { day, money, requiredText } from "@/server/form";
 import { nextInvoiceNumber } from "@/server/invoice-number";
 import { loadSharedRecord } from "@/server/queries/project";
@@ -109,6 +110,8 @@ export async function markInvoicePaid(id: string): Promise<ActionResult> {
       if (!paid) throw new UserError("This invoice is already marked paid.");
       try {
         await db.insert(schema.payments).values({ projectId: invoice.projectId, progressInvoiceId: id, label: `${invoice.label} · ${invoice.number}`, amountCents: invoice.amountCents, receivedOn: todayString() });
+        // Keyed to the bill, so undoing and marking it paid again doesn't thank them twice.
+        thankForPayment(invoice.projectId, { id, label: invoice.label, amountCents: invoice.amountCents, receivedOn: todayString() });
       } catch (error) {
         await db.update(schema.progressInvoices).set({ status: "sent", paidAt: null }).where(eq(schema.progressInvoices.id, id));
         throw error;

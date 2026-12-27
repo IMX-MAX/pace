@@ -6,7 +6,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { getDb, schema } from "@/db";
-import { appOrigin, sendTeamInvite, syncContractor } from "@/server/email";
+import { appOrigin, roleLabel, sendAccountEmail, sendTeamInvite, syncContractor } from "@/server/email";
 import { limit } from "@/server/limit";
 import { type ActionResult, attempt, UserError } from "@/server/result";
 import { refreshRecord } from "@/server/revalidate";
@@ -152,6 +152,16 @@ export async function acceptInvite(token: string): Promise<ActionResult> {
         contactProperties: { hasWorkspace: true },
       }),
     );
+    after(async () => {
+      try {
+        if (!inv.invitedBy) return;
+        const team = await db.select({ id: schema.members.id, email: schema.members.email }).from(schema.members).where(eq(schema.members.organizationId, inv.organizationId));
+        const inviter = team.find((t) => t.id === inv.invitedBy);
+        if (inviter) await sendAccountEmail("team_joined", inviter.email, { memberName, orgName: org?.name ?? "your team", roleLabel: roleLabel(inv.role), seats: String(team.length) }, `joined:${inv.id}`);
+      } catch (error) {
+        console.error("[email] team_joined", error);
+      }
+    });
   });
   if (result.ok) redirect("/app");
   return result;

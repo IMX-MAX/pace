@@ -12,7 +12,17 @@ export type PortalEmailKind =
   | "decision_requested"
   | "selection_requested"
   | "invoice_sent"
-  | "bill_sent";
+  | "bill_sent"
+  | "quote_updated"
+  | "quote_approved"
+  | "change_approved"
+  | "bill_reminder"
+  | "payment_received"
+  | "work_starts"
+  | "dates_moved"
+  | "weekly_update"
+  | "message"
+  | "job_done";
 
 const env = (name: string) => process.env[name]?.trim() || undefined;
 
@@ -38,7 +48,7 @@ const ROLE_LABEL: Record<string, string> = {
 };
 
 /** Only the first set of templates used these. They stay so a workspace still on those keeps sending. */
-const PORTAL_LABELS: Record<PortalEmailKind, { kindLabel: string; amountLabel: string; dueLabel: string }> = {
+const PORTAL_LABELS: Partial<Record<PortalEmailKind, { kindLabel: string; amountLabel: string; dueLabel: string }>> = {
   quote_sent: { kindLabel: "QUOTE READY", amountLabel: "Quote total", dueLabel: "Due" },
   change_sent: { kindLabel: "CHANGE ORDER", amountLabel: "Price difference", dueLabel: "Due" },
   decision_requested: { kindLabel: "DECISION NEEDED", amountLabel: "Amount", dueLabel: "Needed by" },
@@ -69,16 +79,28 @@ const PORTAL_TEMPLATES: Record<PortalEmailKind, string[]> = {
   selection_requested: ["LOOPS_TX_SELECTION_REQUESTED_ID"],
   invoice_sent: ["LOOPS_TX_INVOICE_SENT_ID"],
   bill_sent: ["LOOPS_TX_BILL_SENT_ID"],
+  quote_updated: ["LOOPS_TX_QUOTE_UPDATED_ID", "LOOPS_TX_QUOTE_SENT_ID"],
+  quote_approved: ["LOOPS_TX_QUOTE_COPY_ID"],
+  change_approved: ["LOOPS_TX_CHANGE_COPY_ID"],
+  bill_reminder: ["LOOPS_TX_BILL_REMINDER_ID"],
+  payment_received: ["LOOPS_TX_PAYMENT_RECEIVED_ID"],
+  work_starts: ["LOOPS_TX_WORK_STARTS_ID"],
+  dates_moved: ["LOOPS_TX_DATES_MOVED_ID"],
+  weekly_update: ["LOOPS_TX_WEEKLY_UPDATE_ID"],
+  message: ["LOOPS_TX_CLIENT_MESSAGE_ID"],
+  job_done: ["LOOPS_TX_JOB_DONE_ID"],
 };
 
 const firstSet = (names: string[]) => names.map(env).find(Boolean);
-const portalTemplateId = (kind: PortalEmailKind) => firstSet([...PORTAL_TEMPLATES[kind], "LOOPS_TX_PORTAL_UPDATE_ID"]);
+/** Only the first kinds have words for the general update; the rest wait for their own design. */
+const portalTemplateId = (kind: PortalEmailKind) => firstSet([...PORTAL_TEMPLATES[kind], ...(PORTAL_LABELS[kind] ? ["LOOPS_TX_PORTAL_UPDATE_ID"] : [])]);
+export const portalEmailReady = (kind: PortalEmailKind) => loopsReady() && Boolean(portalTemplateId(kind));
 const alertTemplateId = (kind: string) => firstSet([`LOOPS_TX_ALERT_${kind.toUpperCase()}_ID`, "LOOPS_TX_CONTRACTOR_ALERT_ID"]);
 
-type Org = { id: string; name: string; logoType: string | null; updatedAt: Date };
+export type EmailOrg = { id: string; name: string; logoType: string | null; updatedAt: Date };
 
 /** Mail apps don't show SVG pictures, so those companies go by name alone. */
-const logoUrl = (org: Org) => (org.logoType && org.logoType !== "image/svg+xml" ? `${appOrigin()}/api/logo/${org.id}?v=${org.updatedAt.getTime()}` : "");
+const logoUrl = (org: EmailOrg) => (org.logoType && org.logoType !== "image/svg+xml" ? `${appOrigin()}/api/logo/${org.id}?v=${org.updatedAt.getTime()}` : "");
 
 export const contractorAlertReady = () => loopsReady() && Object.keys(ALERT_LABEL).some(alertTemplateId);
 
@@ -109,7 +131,7 @@ export async function sendTeamInvite({
       replyTo: inviterEmail,
       orgName,
       role,
-      roleLabel: ROLE_LABEL[role] ?? role,
+      roleLabel: roleLabel(role),
       inviteUrl,
     },
   });
@@ -133,24 +155,27 @@ export async function sendClientPortalEmail({
   token,
   amount,
   dueOn,
+  details,
   idempotencyKey,
 }: {
   kind: PortalEmailKind;
   to: string | null | undefined;
   clientName: string;
-  org: Org;
+  org: EmailOrg;
   replyTo?: string | null;
   projectName: string;
-  subject: string;
-  heading: string;
-  body: string;
-  ctaLabel: string;
+  subject?: string;
+  heading?: string;
+  body?: string;
+  ctaLabel?: string;
   title?: string;
   number?: string;
   note?: string;
   token: string;
   amount?: string;
   dueOn?: string;
+  /** What only this kind of email shows, like the old total. */
+  details?: Record<string, string>;
   idempotencyKey?: string;
 }): Promise<boolean> {
   const email = to?.trim();
@@ -165,13 +190,13 @@ export async function sendClientPortalEmail({
     idempotencyKey,
     dataVariables: {
       kind,
-      kindLabel: labels.kindLabel,
-      amountLabel: labels.amountLabel,
-      dueLabel: labels.dueLabel,
-      subject,
-      heading,
-      body,
-      ctaLabel,
+      kindLabel: labels?.kindLabel ?? "",
+      amountLabel: labels?.amountLabel ?? "",
+      dueLabel: labels?.dueLabel ?? "",
+      subject: subject ?? "",
+      heading: heading ?? "",
+      body: body ?? "",
+      ctaLabel: ctaLabel ?? "",
       portalUrl: clientPortalUrl(token),
       orgName: org.name,
       logoUrl: logoUrl(org),
@@ -184,9 +209,29 @@ export async function sendClientPortalEmail({
       replyTo: replyTo?.trim() ?? "",
       amount: amount ?? "",
       dueOn: dueOn ?? "",
+      ...details,
     },
   });
 }
+
+/** Emails about someone's own Pace account or team. One template each, named in emails/catalog.mjs. */
+const ACCOUNT_TEMPLATES = {
+  quote_quiet: "LOOPS_TX_ALERT_QUOTE_QUIET_ID",
+  week: "LOOPS_TX_ALERT_WEEK_ID",
+  confirm_email: "LOOPS_TX_CONFIRM_EMAIL_ID",
+  reset_password: "LOOPS_TX_RESET_PASSWORD_ID",
+  password_changed: "LOOPS_TX_PASSWORD_CHANGED_ID",
+  invite_reminder: "LOOPS_TX_INVITE_REMINDER_ID",
+  team_joined: "LOOPS_TX_TEAM_JOINED_ID",
+  account_deleted: "LOOPS_TX_ACCOUNT_DELETED_ID",
+  usage: "LOOPS_TX_USAGE_ID",
+} as const;
+
+export async function sendAccountEmail(kind: keyof typeof ACCOUNT_TEMPLATES, to: string, details: Record<string, string> = {}, idempotencyKey?: string): Promise<boolean> {
+  return sendTransactional({ transactionalId: env(ACCOUNT_TEMPLATES[kind]), email: to, addToAudience: false, dataVariables: details, idempotencyKey });
+}
+
+export const roleLabel = (role: string) => ROLE_LABEL[role] ?? role;
 
 /** Sends an internal activity alert to a contractor owner/admin via Loops. */
 export async function sendContractorAlert({

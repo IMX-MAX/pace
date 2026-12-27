@@ -134,13 +134,14 @@ export async function sendQuote(quoteId: string, draft: QuoteDraft): Promise<Act
     const amount = cents(totalCents);
     const emailed = client?.email
       ? await sendClientPortalEmail({
-          kind: "quote_sent",
+          // Their old copy has the old price, so a second send says this one replaces it.
+          kind: quote.sentAt ? "quote_updated" : "quote_sent",
           to: client.email,
           clientName: client.name,
           org,
           replyTo: org.email ?? member.email,
           projectName: project.name,
-          subject: `Your quote for ${project.name} is ready`,
+          subject: quote.sentAt ? `New version of your quote for ${project.name}` : `Your quote for ${project.name} is ready`,
           heading: `Your quote for ${project.name} is ready.`,
           body: `${org.name} priced the work for ${project.name}. Look through each part and approve it when you're happy with it.`,
           ctaLabel: "See the quote",

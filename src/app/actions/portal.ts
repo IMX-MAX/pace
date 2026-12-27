@@ -2,14 +2,16 @@
 
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { getDb, schema } from "@/db";
-import { addDays } from "@/lib/dates";
+import { addDays, fmtDayLong, fmtStampLong } from "@/lib/dates";
 import { type ActionResult, attempt, UserError } from "@/server/result";
 import { refuseAfterFinalBill } from "@/server/final-bill";
-import { loadQuote } from "@/server/queries/project";
+import { loadQuote, loadSharedRecord } from "@/server/queries/project";
 import { getMembership } from "@/server/session";
 import { notify } from "@/server/notify";
 import { refreshRecord } from "@/server/revalidate";
 import { reopenSelection } from "@/server/selections";
+import { tellClientAfter } from "@/server/tell-client";
+import { taxOn } from "@/server/totals";
 import { cents } from "@/lib/money";
 
 /* The client link has no account: the unguessable token is the credential, checked on every call. */
@@ -46,10 +48,16 @@ export async function approveQuote(token: string, quoteId: string, total: number
         .update(schema.quotes)
         .set({ status: "approved", approvedAt: new Date() })
         .where(and(eq(schema.quotes.id, quoteId), eq(schema.quotes.projectId, project.id), eq(schema.quotes.allowLinkApproval, true), inArray(schema.quotes.status, ["sent", "viewed"])))
-        .returning({ id: schema.quotes.id });
+        .returning({ id: schema.quotes.id, approvedAt: schema.quotes.approvedAt });
       if (!quote) throw new UserError("This quote can't be approved from here. It may have changed; refresh to see the latest.");
       await db.update(schema.projects).set({ status: "active" }).where(and(eq(schema.projects.id, project.id), eq(schema.projects.status, "quoting")));
       await notify(project, "quote_approved", `Quote approved for ${project.name}`, "quote", undefined, { email: true });
+      const first = shown?.milestones[0];
+      tellClientAfter(project.id, "quote_approved", {
+        amount: cents(total),
+        details: { approvedAt: fmtStampLong(quote.approvedAt ?? new Date()), deposit: first ? `${cents(first.amountCents)} on approval` : "" },
+        key: `quote-approved:${quote.id}`,
+      });
       refreshRecord(token);
     },
     "Quote approved",
@@ -75,6 +83,19 @@ export async function decideChange(token: string, changeId: string, decision: "a
       }
       if (decision === "declined") await reopenSelection(change.id);
       await notify(project, decision === "approved" ? "change_approved" : "change_declined", `CO-${change.number} ${decision}: ${change.title}`, "changes", undefined, { email: true, detail: change.title });
+      if (decision === "approved")
+        tellClientAfter(project.id, "change_approved", async () => {
+          const record = await loadSharedRecord(project.id);
+          if (!record?.quote) return null;
+          const days = change.scheduleDays;
+          return {
+            title: change.title,
+            amount: cents(change.amountCents, { sign: true }),
+            note: days && record.project.finishesOn ? `${fmtDayLong(record.project.finishesOn)}, ${Math.abs(days)} ${Math.abs(days) === 1 ? "day" : "days"} ${days > 0 ? "later" : "sooner"}` : "",
+            details: { newTotal: cents(record.totals.agreed + taxOn(record.totals.agreed, record.quote.taxRateBps)), approvedAt: fmtStampLong(change.decidedAt ?? new Date()) },
+            key: `change-approved:${change.id}`,
+          };
+        });
       refreshRecord(token);
     },
     decision === "approved" ? "Change approved. Your total is updated" : "Change declined",

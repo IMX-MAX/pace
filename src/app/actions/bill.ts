@@ -5,6 +5,7 @@ import { getDb, schema } from "@/db";
 import { todayString } from "@/lib/dates";
 import { cents } from "@/lib/money";
 import { sendClientPortalEmail } from "@/server/email";
+import { thankForPayment } from "@/server/payment-email";
 import { day, money, requiredText } from "@/server/form";
 import { nextInvoiceNumber } from "@/server/invoice-number";
 import { loadSharedRecord } from "@/server/queries/project";
@@ -99,19 +100,20 @@ export async function recordPayment(_prev: ActionResult | null, form: FormData):
       if (amountCents === 0) throw new UserError("A payment needs an amount.");
       const db = getDb();
       const record = await loadSharedRecord(project.id);
-      await db.insert(schema.payments).values({
+      const [payment] = await db.insert(schema.payments).values({
         projectId: project.id,
         invoiceId: record?.invoice?.id ?? null,
         label: requiredText(form, "label", { label: "what the payment was for", max: 80 }),
         amountCents,
         receivedOn: day(form, "receivedOn", { label: "the date received" }) ?? todayString(),
-      });
+      }).returning();
       const invoice = record?.invoice;
       if (invoice && invoice.status === "sent") {
         const paid = record.payments.reduce((a, p) => a + p.amountCents, 0) + amountCents;
         const subtotal = invoice.lines.reduce((a, l) => a + l.amountCents, 0);
         if (paid >= subtotal + taxOn(subtotal, invoice.taxRateBps)) await db.update(schema.invoices).set({ status: "paid" }).where(eq(schema.invoices.id, invoice.id));
       }
+      thankForPayment(project.id, payment);
       refreshRecord(project.clientLinkToken);
     },
     "Payment recorded",

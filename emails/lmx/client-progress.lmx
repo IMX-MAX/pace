@@ -67,5 +67,5 @@
   </Columns>
   <Divider color="#E2E2DD" borderWidth="1" paddingTop="12" paddingBottom="0" />
 </Section>
-<Button href="{data.portalUrl}" align="left" paddingTop="22" paddingBottom="22">See the photos</Button>
+<Button href="{data.portalUrl}" align="left" paddingTop="22" paddingBottom="22">Open my page</Button>
 <Paragraph fontSize="13" lineHeight="150" paddingTop="16"><Text textColor="#62625E">Sent by {data.orgName} using Pace. Replies go straight to them.</Text></Paragraph>

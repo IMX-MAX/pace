@@ -41,19 +41,5 @@
   <Paragraph fontSize="34" lineHeight="110" paddingBottom="4"><Strong textColor="#191918">{data.amount}</Strong></Paragraph>
   <Paragraph fontSize="14" lineHeight="145"><Text textColor="#62625E">New total</Text></Paragraph>
 </Section>
-<Section if="{data.oldAmount}" paddingTop="12" paddingBottom="0" paddingLeft="0" paddingRight="0">
-  <Columns gap="16" widths="38,62" verticalAlignment="top" stackOnMobile="false">
-    <ColumnItem><Paragraph fontSize="15" lineHeight="145"><Text textColor="#62625E">Before</Text></Paragraph></ColumnItem>
-    <ColumnItem><Paragraph fontSize="15" lineHeight="145"><Strong textColor="#191918">{data.oldAmount}</Strong></Paragraph></ColumnItem>
-  </Columns>
-  <Divider color="#E2E2DD" borderWidth="1" paddingTop="12" paddingBottom="0" />
-</Section>
-<Section if="{data.note}" paddingTop="12" paddingBottom="0" paddingLeft="0" paddingRight="0">
-  <Columns gap="16" widths="38,62" verticalAlignment="top" stackOnMobile="false">
-    <ColumnItem><Paragraph fontSize="15" lineHeight="145"><Text textColor="#62625E">What changed</Text></Paragraph></ColumnItem>
-    <ColumnItem><Paragraph fontSize="15" lineHeight="145"><Strong textColor="#191918">{data.note}</Strong></Paragraph></ColumnItem>
-  </Columns>
-  <Divider color="#E2E2DD" borderWidth="1" paddingTop="12" paddingBottom="0" />
-</Section>
 <Button href="{data.portalUrl}" align="left" paddingTop="22" paddingBottom="22">See the new quote</Button>
 <Paragraph fontSize="13" lineHeight="150" paddingTop="16"><Text textColor="#62625E">Sent by {data.orgName} using Pace. Replies go straight to them.</Text></Paragraph>
