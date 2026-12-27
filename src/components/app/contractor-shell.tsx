@@ -6,6 +6,10 @@ import { aiReady } from "@/server/ai/mistral";
 import { requireMember } from "@/server/session";
 import { CommandPalette, type SearchItem } from "./command-palette";
 import { LiveRefresh } from "@/components/shared/live-refresh";
+import { CrewShell } from "@/components/clock/crew-shell";
+import { RunningPill } from "@/components/clock/running-pill";
+import { liveChannel } from "@/server/live-channel";
+import { loadOnTheClock } from "@/server/queries/time";
 import { MobileNav } from "./mobile-nav";
 import { Assistant } from "./assistant/assistant";
 import { QuickAdd } from "./quick-add";
@@ -13,15 +17,27 @@ import { ScrollEdge } from "./scroll-edge";
 import { Sidebar } from "./sidebar";
 
 export async function ContractorShell({ children }: { children: React.ReactNode }) {
-  const { org, member } = await requireMember();
+  const { org, member } = await requireMember({ crew: true });
+  const logo = org.logoType ? `/api/logo/${org.id}?v=${org.updatedAt.getTime()}` : null;
+  const channel = liveChannel(org.id);
+  if (member.role === "crew")
+    return (
+      <CrewShell orgName={org.name} logo={logo} userName={member.name} email={member.email}>
+        {children}
+        {channel && <LiveRefresh channel={channel} />}
+      </CrewShell>
+    );
   const prefs = readPrefs(org.prefs);
-  const [jobs, bell] = await Promise.all([loadOrg(org.id), loadNotifications(org.id)]);
+  const [jobs, bell, working] = await Promise.all([loadOrg(org.id), loadNotifications(org.id), loadOnTheClock(org.id)]);
+  const mine = working.find((w) => w.memberId === member.id);
   const open = jobs.filter((j) => j.project.status !== "complete").map((j) => ({ id: j.project.id, label: jobLabel(j), first: clientFirstName(j) }));
   return (
     <div className="app pace">
       <Sidebar
         orgName={org.name}
-        logo={org.logoType ? `/api/logo/${org.id}?v=${org.updatedAt.getTime()}` : null}
+        logo={logo}
+        working={member.role === "member" ? 0 : working.length}
+        clock={prefs.clock || Boolean(mine)}
         bell={bell}
         icons={Object.fromEntries(jobs.map((j) => [j.project.id, j.project.icon]))}
         colors={Object.fromEntries(jobs.map((j) => [j.project.id, j.project.color]))}
@@ -33,9 +49,10 @@ export async function ContractorShell({ children }: { children: React.ReactNode 
       />
       <main className="main">{children}</main>
       <ScrollEdge />
-      {prefs.liveUpdates && <LiveRefresh />}
+      {prefs.liveUpdates && channel && <LiveRefresh channel={channel} />}
+      {mine && <RunningPill clock={mine} />}
       <MobileNav bell={bell} />
-      <QuickAdd jobs={open} photos={prefs.photos} costs={prefs.costs} />
+      <QuickAdd jobs={open} photos={prefs.photos} costs={prefs.costs} clock={prefs.clock && member.role !== "viewer" ? (mine ? "on" : "off") : null} />
       <Assistant jobs={open} connected={aiReady()} />
       <CommandPalette items={searchIndex(jobs)} />
     </div>

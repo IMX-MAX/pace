@@ -1,9 +1,9 @@
 import type { schema } from "@/db";
-import { fmtDay, fmtStampDay } from "@/lib/dates";
+import { fmtDay, fmtStampDay, fmtStampLong } from "@/lib/dates";
 import { cents } from "@/lib/money";
 import type { SharedRecord } from "@/server/queries/project";
 
-export type PaperOrg = Pick<typeof schema.organizations.$inferSelect, "id" | "name" | "brandColor" | "logoType" | "updatedAt" | "phone" | "email" | "website" | "taxNumber">;
+export type PaperOrg = Pick<typeof schema.organizations.$inferSelect, "id" | "name" | "brandColor" | "logoType" | "updatedAt" | "phone" | "email" | "website" | "taxNumber" | "terms">;
 type Line = { text: string; note?: string; amount?: string };
 export type PaperDoc = {
   /** Names the PDF when it's saved. */
@@ -19,6 +19,10 @@ export type PaperDoc = {
   sums: { label: string; note?: string; amount: string; big?: boolean }[];
   schedule?: { title: string; lines: Line[] };
   foot: string;
+  /** The contractor's own terms. */
+  terms?: string;
+  /** Where the client signs, or the signature they gave. */
+  sign?: { name: string; path: string | null; date: string } | "blank";
 };
 
 const money = (v: number) => cents(v, { exact: true });
@@ -29,12 +33,15 @@ const taxLine = (bps: number, tax: number) => (bps > 0 ? [{ label: `Tax (${perce
  * One printable document from the job's shared record: "quote", "bill", or the id of an invoice sent along the way.
  * The client gets the same paper, but never a draft. Costs and notes aren't in the shared record, so they can't end up here.
  */
-export function paperDoc(r: SharedRecord, org: Pick<PaperOrg, "name">, doc: string, { client }: { client: boolean }): PaperDoc | null {
+export function paperDoc(r: SharedRecord, org: Pick<PaperOrg, "name" | "terms">, doc: string, { client }: { client: boolean }): PaperDoc | null {
   const job = r.project.name;
 
   if (doc === "quote") {
     const q = r.quote;
     if (!q || (client && q.status === "draft")) return null;
+    const mark = q.status === "approved" ? r.signatures.find((x) => x.quoteId === q.id) : undefined;
+    // Once signed, the terms are the ones that were signed, whatever Settings says today.
+    const terms = mark?.document.kind === "quote" ? mark.document.terms : org.terms?.trim();
     return {
       file: `Quote ${q.number} - ${job}`,
       heading: "Quote",
@@ -51,6 +58,8 @@ export function paperDoc(r: SharedRecord, org: Pick<PaperOrg, "name">, doc: stri
       sums: [{ label: "Subtotal", amount: money(q.subtotal) }, ...taxLine(q.taxRateBps, q.tax), { label: "Total", amount: money(q.total), big: true }],
       schedule: q.milestones.length ? { title: "Payment schedule", lines: q.milestones.map((m) => ({ text: m.label, amount: money(m.amountCents) })) } : undefined,
       foot: "Any change to this work is priced and sent for approval before it starts.",
+      terms: terms || undefined,
+      sign: mark ? { name: mark.signerName, path: mark.path, date: fmtStampLong(mark.signedAt) } : q.status === "approved" ? undefined : "blank",
     };
   }
 

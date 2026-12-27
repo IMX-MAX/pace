@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { getDb, schema } from "@/db";
-import { getMembership } from "@/server/session";
+import { officeOrg } from "@/server/session";
 
 /** Serves a scanned receipt image to the contractor's team only. Receipts never reach the client link. */
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -13,7 +13,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
       .innerJoin(schema.projects, eq(schema.projects.id, schema.receipts.projectId))
       .where(eq(schema.receipts.id, id))
       .limit(1);
-    if (!row?.data || (await getMembership())?.org?.id !== row.orgId) return new Response("Not found", { status: 404 });
+    if (!row?.data || (await officeOrg())?.id !== row.orgId) return new Response("Not found", { status: 404 });
     return new Response(new Uint8Array(row.data), { headers: { "Content-Type": row.type ?? "image/jpeg", "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "sandbox" } });
   } catch (error) {
     console.error("[receipts] read failed", error);

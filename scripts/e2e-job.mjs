@@ -1,6 +1,7 @@
 // The running of a job, end to end: progress invoices, budget, selections, daily log, to-dos and files,
 // and that nothing private reaches the client link. Runs beside e2e.mjs on its own account.
 // Usage: SITE_URL=http://localhost:3100 node scripts/e2e-job.mjs
+import { sign } from "./e2e-sign.mjs";
 import { chromium } from "playwright-core";
 
 const base = process.env.SITE_URL ?? "http://localhost:3100";
@@ -65,11 +66,10 @@ try {
   step("talked lines checked, repriced and added to the quote");
   await page.click("button:has-text('Send to Maria')");
   await page.waitForURL(new RegExp(`projects/${id}$`));
-  const token = (await page.evaluate(async (u) => (await fetch(u)).text(), job)).match(/\/p\/([A-Za-z0-9_-]{20,})/)[1];
+  const token = (await page.evaluate(async (u) => (await fetch(`${u}/client-page`)).text(), job)).match(/\/p\/([A-Za-z0-9_-]{20,})/)[1];
   const link = `${base}/p/${token}`;
   await cp.goto(link);
-  await cp.click("button:has-text('Approve quote')");
-  await agree(cp, "Approve quote");
+  await sign(cp);
   await see(cp, "Your total");
   step("job set up, quote approved");
 
@@ -128,10 +128,10 @@ try {
   await cp.reload();
   await cp.click(".picks__opt:has-text('Handmade zellige')");
   await agree(cp, "Pick this");
-  await cp.locator("button:has-text('Approve')").first().waitFor();
+  await cp.locator("button:has-text('Sign and approve')").first().waitFor();
   const before = await page.locator(".facts__value").first().innerText();
-  await cp.locator("button:has-text('Approve')").first().click();
-  await see(cp, "Approved. Your total is now");
+  await sign(cp);
+  await see(cp, "Signed. Your total is updated");
   await page.goto(`${job}?tab=changes`);
   const after = await page.locator(".facts__value").first().innerText();
   if (cents(after) - cents(before) !== 65000) throw new Error(`total went ${before} to ${after}`);

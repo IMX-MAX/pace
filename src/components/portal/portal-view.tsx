@@ -3,24 +3,33 @@ import { DitherScene } from "@/components/art/dither-scene";
 import { PaceLogo } from "@/components/brand/pace-logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { loadPortal } from "@/server/queries/portal";
-import { getMembership } from "@/server/session";
+import { getMembership, isCrew } from "@/server/session";
 import { PortalBody } from "./portal-body";
 import { ViewedPing } from "./portal-actions";
 import { readPrefs } from "@/content/preferences";
 import { LiveRefresh } from "@/components/shared/live-refresh";
 import { PortalChat } from "./portal-chat";
 import { BrandClientFrame } from "./brand-frame";
+import { liveChannel } from "@/server/live-channel";
+import { loadFiles } from "@/server/queries/project";
+import { readPage } from "@/lib/client-page";
+import { DraftRefresh } from "./draft-refresh";
 import { readBrand } from "@/content/branding";
 
-export async function PortalView({ params }: { params: Promise<{ token: string }> }) {
-  const { token } = await params;
+export async function PortalView({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ draft?: string }> }) {
+  const [{ token }, { draft }] = await Promise.all([params, searchParams]);
   const p = await loadPortal(token);
   if (!p) return <LinkGone />;
   const viewer = await getMembership().catch(() => null);
-  const preview = Boolean(viewer?.member) && viewer?.org?.id === p.project.organizationId;
+  const preview = Boolean(viewer?.member) && !isCrew(viewer) && viewer?.org?.id === p.project.organizationId;
+  // Only the contractor's own team can look at a page they haven't published.
+  const drafting = preview && draft === "1";
+  const page = readPage(drafting ? (p.project.clientPageDraft ?? p.project.clientPage) : p.project.clientPage);
+  const blockFiles = drafting ? await loadFiles(p.project.id, { sharedOnly: false }) : p.files;
   const initials = p.org.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
   const style = readBrand(p.org.prefs);
   const prefs = readPrefs(p.org.prefs);
+  const channel = liveChannel(p.project.organizationId, p.project.id);
   const contractorFirst = p.contractor?.name.split(" ")[0] ?? p.org.name;
   const contacts = [
     p.org.phone && { href: `tel:${p.org.phone.replace(/[^\d+]/g, "")}`, label: p.org.phone, Icon: IconPhone },
@@ -30,7 +39,8 @@ export async function PortalView({ params }: { params: Promise<{ token: string }
 
   return (
     <BrandClientFrame color={p.org.brandColor} style={style}>
-      {prefs.liveUpdates && <LiveRefresh token={token} />}
+      {prefs.liveUpdates && channel && <LiveRefresh channel={channel} />}
+      {drafting && <DraftRefresh />}
       {!preview && p.quote && ["sent", "viewed"].includes(p.quote.status) && <ViewedPing token={token} />}
       <div className="client__bar">
         {p.org.logoType ? (
@@ -51,7 +61,7 @@ export async function PortalView({ params }: { params: Promise<{ token: string }
         {prefs.messages && <PortalChat token={token} items={p.thread} live={p.live} contractorFirst={contractorFirst} preview={preview} />}
       </div>
       <div className="client__page">
-        {preview && (
+        {preview && !drafting && (
           <div className="notice notice--brand"><IconEyeFilled className="ti" size={16} aria-hidden /><span>You&apos;re previewing what your client sees. Approvals here are disabled.</span></div>
         )}
         {p.org.welcome && (
@@ -60,7 +70,7 @@ export async function PortalView({ params }: { params: Promise<{ token: string }
             <span className="t-caption muted">{p.contractor?.name ?? p.org.name}</span>
           </div>
         )}
-        <PortalBody p={p} token={token} preview={preview} />
+        <PortalBody p={{ ...p, page, blockFiles }} token={token} preview={preview} />
         {p.org.portalShowContact && contacts.length > 0 && (
           <div className="card client__contact">
             <span className="t-ui">{p.org.name}</span>

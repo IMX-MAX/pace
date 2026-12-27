@@ -1,5 +1,6 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
+import { bumpOrg } from "./revalidate";
 import { after } from "next/server";
 import { and, desc, eq, gt, inArray, isNull } from "drizzle-orm";
 import { getDb, schema } from "@/db";
@@ -26,6 +27,7 @@ export async function notify(project: Project, kind: string, title: string, tab?
         const count = recent.count + 1;
         await db.update(n).set({ count, title: burstTitle ? burstTitle(count) : title, createdAt: new Date() }).where(eq(n.id, recent.id));
         revalidatePath("/app", "layout");
+        bumpOrg(project.organizationId);
         return;
       }
     }
@@ -76,6 +78,7 @@ export async function notify(project: Project, kind: string, title: string, tab?
       });
     }
     revalidatePath("/app", "layout");
+    bumpOrg(project.organizationId);
   } catch (error) {
     console.error("[notify] failed", error);
   }

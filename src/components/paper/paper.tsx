@@ -1,4 +1,7 @@
+import { DitherScene } from "@/components/art/dither-scene";
+import { artOf } from "@/lib/job-art";
 import { HEX_COLOR } from "@/content/branding";
+import { SignatureInk } from "@/components/signing/signature-mark";
 import type { SharedRecord } from "@/server/queries/project";
 import type { PaperDoc, PaperOrg } from "./paper-doc";
 
@@ -7,8 +10,20 @@ export function Paper({ doc, org, r }: { doc: PaperDoc; org: PaperOrg; r: Pick<S
   const brand = org.brandColor && HEX_COLOR.test(org.brandColor) ? org.brandColor : "#191918";
   const contact = [org.phone, org.email, org.website?.replace(/^https?:\/\//i, "").replace(/\/$/, ""), doc.taxed && org.taxNumber && `GST/HST ${org.taxNumber}`].filter(Boolean);
   const [what, from, amount] = doc.columns;
+  const cover = doc.heading === "Quote" && Boolean(r.project.clientPage?.cover);
   return (
     <article className="paper" style={{ "--paper-brand": brand } as React.CSSProperties}>
+      {cover && (
+        <section className="paper__cover">
+          <div className="paper__cover-art" aria-hidden><DitherScene scene={artOf(r.project)} /></div>
+          <div className="paper__cover-org">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {org.logoType ? <img src={`/api/logo/${org.id}?v=${org.updatedAt.getTime()}`} alt={org.name} /> : <b>{org.name}</b>}
+          </div>
+          <div className="paper__cover-title"><b>{r.project.name}</b><span>{[r.client && `For ${r.client.name}`, r.project.address].filter(Boolean).join(", ")}</span></div>
+          <div className="paper__cover-foot"><span>{doc.heading} {doc.number}</span><span>{doc.dates[0]?.[1]}</span></div>
+        </section>
+      )}
       <header className="paper__head">
         <div className="paper__from">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -50,6 +65,15 @@ export function Paper({ doc, org, r }: { doc: PaperDoc; org: PaperOrg; r: Pick<S
           {doc.sums.map((s, i) => <div key={i} data-big={s.big ? "" : undefined}><span>{s.label}{s.note && <small>{s.note}</small>}</span><b>{s.amount}</b></div>)}
         </section>
       </div>
+      {doc.terms && <section className="paper__terms"><h2>Terms</h2><p>{doc.terms}</p></section>}
+      {doc.sign && (
+        <div className="paper__sign">
+          <div>
+            {doc.sign === "blank" ? <div className="paper__sign-blank" /> : <SignatureInk path={doc.sign.path} name={doc.sign.name} />}
+            <div className="paper__sign-line">{doc.sign === "blank" ? "Signature and date" : <><b>{doc.sign.name}</b>Signed {doc.sign.date}</>}</div>
+          </div>
+        </div>
+      )}
       <p className="paper__foot">{doc.foot}</p>
     </article>
   );

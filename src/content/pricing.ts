@@ -3,7 +3,7 @@ export type Billing = "monthly" | "annual";
 export const clientPlan = {
   name: "Client",
   audience: "For the homeowner on every job",
-  features: ["One private link, nothing to sign up for", "Quotes, photos and schedule", "Approve changes from a phone", "The total, always up to date"],
+  features: ["One private link, nothing to sign up for", "Quotes, photos and schedule", "Sign quotes and changes from a phone", "The total, always up to date"],
 };
 
 /* Online payment isn't connected yet, so nothing here describes a card being charged. */
@@ -22,7 +22,8 @@ export const starterPlan = {
   features: [
     "Unlimited jobs and client links",
     "Line-by-line quotes with a payment schedule",
-    "Change orders clients approve from their phone",
+    "Quotes and changes clients sign on their phone",
+    "A time clock for your crew",
     "Bill in stages, with a final bill that matches what was agreed",
     "Clients pick finishes, with allowances",
     "Budgets, job costs and receipts, kept private",
@@ -59,7 +60,8 @@ export const comparison: { group: string; rows: ComparisonRow[] }[] = [
     group: "Quotes, changes and billing",
     rows: [
       { feature: "Line-by-line quotes and payment schedules", starter: true, enterprise: true },
-      { feature: "Change orders clients approve from their phone", starter: true, enterprise: true },
+      { feature: "Quotes and changes clients sign on their phone", starter: true, enterprise: true },
+      { feature: "Time clock, free for crew", starter: true, enterprise: true },
       { feature: "Clients pick finishes, with allowances", starter: true, enterprise: true },
       { feature: "Bill in stages as the job moves along", starter: true, enterprise: true },
       { feature: "Final bill checked against what was agreed", starter: true, enterprise: true },

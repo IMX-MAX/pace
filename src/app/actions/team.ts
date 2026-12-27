@@ -8,6 +8,7 @@ import { after } from "next/server";
 import { getDb, schema } from "@/db";
 import { appOrigin, roleLabel, sendAccountEmail, sendTeamInvite, syncContractor } from "@/server/email";
 import { limit } from "@/server/limit";
+import { runningEntry, stopEntry } from "@/server/time";
 import { type ActionResult, attempt, UserError } from "@/server/result";
 import { refreshRecord } from "@/server/revalidate";
 import { adminForAction, getMembership } from "@/server/session";
@@ -95,6 +96,9 @@ export async function removeMember(memberId: string): Promise<ActionResult> {
     const [target] = await db.select().from(schema.members).where(and(eq(schema.members.id, memberId), eq(schema.members.organizationId, org.id))).limit(1);
     if (!target) throw new UserError("They're not on the team anymore.");
     if (target.role === "owner" && member.role !== "owner") throw new UserError("Only an owner can remove another owner.");
+    // Their hours stay on the jobs, so a clock left running is stopped first.
+    const running = await runningEntry(target.id);
+    if (running) await stopEntry(running, new Date());
     await db.delete(schema.members).where(eq(schema.members.id, target.id));
     refreshRecord();
   }, "Removed from the team");

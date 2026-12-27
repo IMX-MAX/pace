@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 // End-to-end flow against a running `next start` and the real Neon database:
 // sign up → onboarding → new job → quote → client approval → change → decision → photo → bill.
 // Usage: SITE_URL=http://localhost:3100 bun scripts/e2e.mjs
+import { sign } from "./e2e-sign.mjs";
 import { chromium } from "playwright-core";
 
 const base = process.env.SITE_URL ?? "http://localhost:3100";
@@ -96,7 +97,7 @@ try {
   await expectText(page, "Not opened");
   step("dashboard shows quote awaiting approval");
 
-  const href = await page.evaluate(async (id) => (await fetch(`/app/projects/${id}`)).text(), projectId);
+  const href = await page.evaluate(async (id) => (await fetch(`/app/projects/${id}/client-page`)).text(), projectId);
   const token = href.match(/\/p\/([A-Za-z0-9_-]{20,})/)?.[1];
   if (!token) throw new Error("no client token in project page");
 
@@ -104,8 +105,7 @@ try {
   cp.on("pageerror", (e) => errors.push(`client pageerror: ${e.message}`));
   await cp.goto(`${base}/p/${token}`);
   await expectText(cp, "Your quote");
-  await cp.click("button:has-text('Approve quote')");
-  await cp.click(".dialog--confirm[data-open] button:has-text('Approve quote')");
+  await sign(cp);
   await expectText(cp, "Your total");
   step("client approved quote on phone");
 
@@ -178,8 +178,8 @@ try {
   await expectText(cp, "Two extra island outlets");
   await cp.click("button:has-text('Warm grey')");
   await expectText(cp, "Saved: Warm grey");
-  await cp.click("button:has-text('Approve'):not(:has-text('quote'))");
-  await expectText(cp, "Approved. Your total is now");
+  await sign(cp, { typed: true });
+  await expectText(cp, "Signed. Your total is updated");
   const photoOk = await cp.evaluate(() => [...document.querySelectorAll(".photo img")].every((i) => i.complete && i.naturalWidth > 0));
   if (!photoOk) throw new Error("photo failed to load on client link");
   step("client picked grout, approved CO-1, sees photo");

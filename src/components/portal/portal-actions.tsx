@@ -1,30 +1,33 @@
 "use client";
 
-import { IconCheck, IconX } from "@/lib/icons";
+import { IconX } from "@/lib/icons";
 import { useEffect, useState, useTransition } from "react";
 import { answerDecision, approveQuote, decideChange, markQuoteViewed, pickSelection } from "@/app/actions/portal";
 import { ActionButton } from "@/components/app/action-button";
+import { SignDialog } from "@/components/signing/sign-dialog";
 import { cents } from "@/lib/money";
 import { useToast } from "@/components/ui/toast";
 
-export function ChangeButtons({ token, id, newTotal }: { token: string; id: string; newTotal: string }) {
+/** What one change or quote needs before it can be signed. `seen` is the fingerprint of exactly what's shown. */
+export function ChangeButtons({ token, id, seen, name, amount, newTotal, days }: { token: string; id: string; seen: string; name: string; amount: string; newTotal: string; days: string | null }) {
   return (
     <>
       <ActionButton run={() => decideChange(token, id, "declined")} className="btn btn--outline" confirm={{ title: "Decline this change?", body: "Your contractor will see that you said no.", confirmLabel: "Decline", tone: "danger" }} success="Change declined. Your contractor has been told">
         <IconX className="ti" size={16} aria-hidden />Decline
       </ActionButton>
-      <ActionButton run={() => decideChange(token, id, "approved")} className="btn btn--good" pendingLabel="Approving…" success={`Approved. Your total is now ${newTotal}`}>
-        <IconCheck className="ti" size={16} aria-hidden />Approve
-      </ActionButton>
+      <SignDialog trigger="Sign and approve" title="Approve this change" name={name} submitLabel="Sign and approve" agree="By signing, you agree to this change, its price and any extra days." run={(s) => decideChange(token, id, "approved", seen, s)}>
+        <div className="sign__sum"><b>{amount}</b><span>Your total becomes {newTotal}{days ? `, and the finish date moves ${days}` : ""}</span></div>
+      </SignDialog>
     </>
   );
 }
 
-export function ApproveQuoteButton({ token, quoteId, total }: { token: string; quoteId: string; total: number }) {
+export function SignQuote({ token, quoteId, seen, name, number, total, taxed, terms }: { token: string; quoteId: string; seen: string; name: string; number: string; total: number; taxed: boolean; terms: string | null }) {
   return (
-    <ActionButton run={() => approveQuote(token, quoteId, total)} className="btn btn--good" pendingLabel="Approving…" confirm={{ title: `Approve this quote for ${cents(total)}?`, body: "Your contractor will schedule the work. After this, the total only changes through changes you approve.", confirmLabel: "Approve quote", tone: "good" }} success="Quote approved. Your contractor will schedule the work">
-      <IconCheck className="ti" size={16} aria-hidden />Approve quote
-    </ActionButton>
+    <SignDialog trigger="Sign and approve" title="Approve your quote" name={name} submitLabel="Sign and approve" agree={`By signing, you agree to quote ${number}, its payment schedule${terms ? " and the terms above" : ""}. After this, the total only changes when you sign a change.`} run={(s) => approveQuote(token, quoteId, seen, s)}>
+      <div className="sign__sum"><b>{cents(total, { exact: true })}</b><span>Quote {number}{taxed ? ", tax included" : ""}</span></div>
+      {terms && <div className="sign__terms" tabIndex={0} role="region" aria-label="Terms"><b>Terms</b>{terms}</div>}
+    </SignDialog>
   );
 }
 

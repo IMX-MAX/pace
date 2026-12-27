@@ -1,22 +1,11 @@
 import { eq, inArray } from "drizzle-orm";
 import { strToU8, zipSync } from "fflate";
 import { getDb, schema } from "@/db";
-import { getMembership } from "@/server/session";
+import { csv, type Row } from "@/lib/csv";
+import { getMembership, isCrew } from "@/server/session";
 
-type Row = Record<string, unknown>;
 const BINARY = new Set(["data", "logoData", "logoDarkData", "imageData"]);
 
-function csv(rows: Row[]): string {
-  if (!rows.length) return "";
-  const cols = Object.keys(rows[0]).filter((c) => !BINARY.has(c));
-  const cell = (v: unknown) => {
-    let s = v == null ? "" : v instanceof Date ? v.toISOString() : typeof v === "object" ? JSON.stringify(v) : String(v);
-    // Clients type some of this. A spreadsheet runs a cell that starts like a formula, so those are marked as text.
-    if (typeof v === "string" && /^[=+\-@\t\r]/.test(s) && !/^[-+]?[\d\s().-]+$/.test(s)) s = `'${s}`;
-    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-  };
-  return [cols.join(","), ...rows.map((r) => cols.map((c) => cell(r[c])).join(","))].join("\n");
-}
 const strip = (rows: Row[]) => rows.map((r) => Object.fromEntries(Object.entries(r).filter(([k]) => !BINARY.has(k))));
 const ext = (type: string | null) => (type?.split("/")[1] ?? "bin").replace("svg+xml", "svg").replace("jpeg", "jpg");
 
@@ -24,18 +13,20 @@ const ext = (type: string | null) => (type?.split("/")[1] ?? "bin").replace("svg
 export async function GET() {
   const m = await getMembership().catch(() => null);
   if (!m?.member || !m.org) return new Response("Sign in first.", { status: 401 });
+  if (isCrew(m)) return new Response("Only the office can export.", { status: 403 });
+  const boss = m.member.role === "owner" || m.member.role === "admin";
   const db = getDb();
   const org = m.org;
   const projects = await db.select().from(schema.projects).where(eq(schema.projects.organizationId, org.id));
   const ids = projects.map((p) => p.id);
-  const byProject = async <T extends typeof schema.phases | typeof schema.photos | typeof schema.decisions | typeof schema.internalNotes | typeof schema.changeOrders | typeof schema.jobCosts | typeof schema.receipts | typeof schema.invoices | typeof schema.payments | typeof schema.messages | typeof schema.quotes | typeof schema.progressInvoices | typeof schema.sectionBudgets | typeof schema.dailyLogs | typeof schema.todos | typeof schema.projectFiles | typeof schema.selections>(t: T) =>
+  const byProject = async <T extends typeof schema.phases | typeof schema.photos | typeof schema.decisions | typeof schema.internalNotes | typeof schema.changeOrders | typeof schema.jobCosts | typeof schema.receipts | typeof schema.invoices | typeof schema.payments | typeof schema.messages | typeof schema.quotes | typeof schema.progressInvoices | typeof schema.sectionBudgets | typeof schema.dailyLogs | typeof schema.todos | typeof schema.projectFiles | typeof schema.selections | typeof schema.signatures | typeof schema.timeEntries>(t: T) =>
     ids.length ? ((await db.select().from(t as typeof schema.phases).where(inArray((t as typeof schema.phases).projectId, ids))) as Row[]) : [];
-  const [clients, members, phases, photos, decisions, notes, changes, costs, receipts, invoices, payments, messages, quotes, progress, budgets, logs, todos, jobFiles, selections] = await Promise.all([
+  const [clients, members, phases, photos, decisions, notes, changes, costs, receipts, invoices, payments, messages, quotes, progress, budgets, logs, todos, jobFiles, selections, signatures, time] = await Promise.all([
     db.select().from(schema.clients).where(eq(schema.clients.organizationId, org.id)) as Promise<Row[]>,
     db.select({ name: schema.members.name, email: schema.members.email, role: schema.members.role, createdAt: schema.members.createdAt }).from(schema.members).where(eq(schema.members.organizationId, org.id)) as Promise<Row[]>,
     byProject(schema.phases), byProject(schema.photos), byProject(schema.decisions), byProject(schema.internalNotes), byProject(schema.changeOrders),
     byProject(schema.jobCosts), byProject(schema.receipts), byProject(schema.invoices), byProject(schema.payments), byProject(schema.messages), byProject(schema.quotes),
-    byProject(schema.progressInvoices), byProject(schema.sectionBudgets), byProject(schema.dailyLogs), byProject(schema.todos), byProject(schema.projectFiles), byProject(schema.selections),
+    byProject(schema.progressInvoices), byProject(schema.sectionBudgets), byProject(schema.dailyLogs), byProject(schema.todos), byProject(schema.projectFiles), byProject(schema.selections), byProject(schema.signatures), byProject(schema.timeEntries),
   ]);
   const quoteIds = quotes.map((q) => q.id as string);
   const sections = quoteIds.length ? ((await db.select().from(schema.quoteSections).where(inArray(schema.quoteSections.quoteId, quoteIds))) as Row[]) : [];
@@ -50,17 +41,20 @@ export async function GET() {
     selectionIds.length ? (db.select().from(schema.selectionOptions).where(inArray(schema.selectionOptions.selectionId, selectionIds)) as Promise<Row[]>) : [],
   ]);
 
+  const [{ logoData, logoDarkData }] = await db.select({ logoData: schema.organizations.logoData, logoDarkData: schema.organizations.logoDarkData }).from(schema.organizations).where(eq(schema.organizations.id, org.id));
+  // What each person costs an hour is for owners and admins, here as in the app.
+  const hours = boss ? time : time.map(({ hourlyCostCents: _, ...t }) => t);
+  const jobCosts = boss ? costs : costs.filter((c) => !c.timeEntryId);
   const tables: Record<string, Row[]> = {
     projects: projects as Row[], clients, members, quotes, quote_sections: sections, quote_line_items: lineItems, phases, photos, decisions, change_orders: changes,
-    job_costs: costs, receipts, receipt_items: receiptItems, internal_notes: notes, invoices, invoice_lines: invoiceLines, payments, messages,
-    progress_invoices: progress, section_budgets: budgets, daily_logs: logs, todos, files: jobFiles, selections, selection_options: selectionOptions,
+    job_costs: jobCosts, receipts, receipt_items: receiptItems, internal_notes: notes, invoices, invoice_lines: invoiceLines, payments, messages,
+    progress_invoices: progress, section_budgets: budgets, daily_logs: logs, todos, files: jobFiles, selections, selection_options: selectionOptions, signatures, hours,
   };
-  const { logoData, logoDarkData, ...company } = org;
   const files: Record<string, Uint8Array> = {
-    "workspace.json": strToU8(JSON.stringify({ exportedAt: new Date().toISOString(), company, ...Object.fromEntries(Object.entries(tables).map(([k, v]) => [k, strip(v)])) }, null, 2)),
+    "workspace.json": strToU8(JSON.stringify({ exportedAt: new Date().toISOString(), company: org, ...Object.fromEntries(Object.entries(tables).map(([k, v]) => [k, strip(v)])) }, null, 2)),
     "README.txt": strToU8(`Pace export for ${org.name}\nworkspace.json has everything. csv/ has one file per table. Money is in cents.\n`),
   };
-  for (const [name, rows] of Object.entries(tables)) files[`csv/${name}.csv`] = strToU8(csv(rows));
+  for (const [name, rows] of Object.entries(tables)) files[`csv/${name}.csv`] = strToU8(csv(rows, BINARY));
   for (const p of photos) if (p.data) files[`photos/${p.id}.${ext(p.contentType as string)}`] = new Uint8Array(p.data as Buffer);
   for (const r of receipts) if (r.imageData) files[`receipts/${r.id}.${ext(r.imageType as string)}`] = new Uint8Array(r.imageData as Buffer);
   for (const f of jobFiles) files[`files/${String(f.id).slice(0, 8)}-${String(f.name).replace(/[^\w.\- ]+/g, "_")}`] = new Uint8Array(f.data as Buffer);

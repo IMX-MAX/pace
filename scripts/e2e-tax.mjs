@@ -1,6 +1,7 @@
 // The tax switch and the GST/HST number, end to end: every place that adds or names tax follows Preferences,
 // a price the client already approved never moves, and an editor left open can't put tax back.
 // Usage: SITE_URL=http://localhost:3100 node scripts/e2e-tax.mjs
+import { sign } from "./e2e-sign.mjs";
 import { chromium } from "playwright-core";
 
 const base = process.env.SITE_URL ?? "http://localhost:3100";
@@ -84,7 +85,7 @@ try {
   await page.goto(`${job}/quote`);
   await page.click("button:has-text('Send to Maria')");
   await page.waitForURL(new RegExp(`projects/${id}$`));
-  const token = (await page.evaluate(async (u) => (await fetch(u)).text(), job)).match(/\/p\/([A-Za-z0-9_-]{20,})/)[1];
+  const token = (await page.evaluate(async (u) => (await fetch(`${u}/client-page`)).text(), job)).match(/\/p\/([A-Za-z0-9_-]{20,})/)[1];
   const link = `${base}/p/${token}`;
   must(await words(cp, link), /\+ \$[\d,.]+ tax/, "client link before");
   const stale = await ctx.newPage();
@@ -121,8 +122,7 @@ try {
 
   // An approved price never moves
   await cp.goto(link);
-  await cp.click("button:has-text('Approve quote')");
-  await cp.click(".dialog--confirm[data-open] button:has-text('Approve quote')");
+  await sign(cp);
   await see(cp, "Your total");
   await setTax(true);
   mustNot(await words(page, `${job}/print/quote`), TAX, "approved quote after turning tax on");

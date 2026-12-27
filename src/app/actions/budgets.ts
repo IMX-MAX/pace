@@ -47,7 +47,7 @@ export async function setCostSection(costId: string, sectionId: string | null): 
     const { org } = await memberForAction();
     const db = getDb();
     const [cost] = await db
-      .select({ projectId: schema.jobCosts.projectId })
+      .select({ projectId: schema.jobCosts.projectId, timeEntryId: schema.jobCosts.timeEntryId })
       .from(schema.jobCosts)
       .innerJoin(schema.projects, eq(schema.projects.id, schema.jobCosts.projectId))
       .where(and(eq(schema.jobCosts.id, costId), eq(schema.projects.organizationId, org.id)))
@@ -55,6 +55,7 @@ export async function setCostSection(costId: string, sectionId: string | null): 
     if (!cost) throw new UserError("That cost doesn't exist anymore.");
     if (sectionId && !(await sectionsOf(cost.projectId)).some((s) => s.id === sectionId)) throw new UserError("That section isn't on this job's quote.");
     await db.update(schema.jobCosts).set({ sectionId }).where(eq(schema.jobCosts.id, costId));
+    if (cost.timeEntryId) await db.update(schema.timeEntries).set({ sectionId }).where(eq(schema.timeEntries.id, cost.timeEntryId));
     refreshRecord();
   });
 }

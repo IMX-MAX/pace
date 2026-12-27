@@ -1,6 +1,9 @@
 import { InfoTip } from "@/components/ui/info-tip";
 import { liveThread } from "@/server/realtime";
-import { IconEdit, IconEye, IconHomeFilled, IconLockFilled, IconNote, IconReceipt } from "@/lib/icons";
+import { SignatureMark } from "@/components/signing/signature-mark";
+import { fmtMinutes, workedMinutes } from "@/lib/hours";
+import { loadJobHours } from "@/server/queries/time";
+import { IconClock, IconEdit, IconEye, IconTemplate, IconHomeFilled, IconLockFilled, IconNote, IconReceipt } from "@/lib/icons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -55,7 +58,7 @@ const COST_LABEL = { materials: "Materials", labour: "Labour", subcontractor: "S
 export default async function ProjectPage({ params }: { params: Promise<{ id: string }> }) {
   const [{ id }, { org, member }] = await Promise.all([params, requireMember()]);
   if (!(await projectInOrg(org.id, id))) notFound();
-  const [r, priv, thread, live, logs, files, team] = await Promise.all([
+  const [r, priv, thread, live, logs, files, team, hours] = await Promise.all([
     loadSharedRecord(id),
     loadPrivateRecord(id),
     loadThread(id),
@@ -63,6 +66,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
     loadLogs(id, { sharedOnly: false }),
     loadFiles(id, { sharedOnly: false }),
     loadTeam(org.id),
+    loadJobHours(id),
   ]);
   if (!r) notFound();
 
@@ -76,6 +80,15 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   const blocked = new Map(openDecisions.filter((d) => d.blocksPhaseId).map((d) => [d.blocksPhaseId!, `Waiting: ${d.title}`]));
   const byKind = Object.entries(COST_LABEL).map(([k, label]) => ({ label, amount: priv.costs.filter((c) => c.kind === k).reduce((a, c) => a + c.amountCents, 0) })).filter((x) => x.amount);
   const margin = totals.agreed - priv.spent;
+  // Costs from the clock are one line here, so nobody's wage can be read off the list.
+  const spentBy = priv.costs.filter((c) => !c.timeEntryId);
+  const clocked = priv.costs.filter((c) => c.timeEntryId).reduce((a, c) => a + c.amountCents, 0);
+  const finished = hours.filter((h) => h.endedAt);
+  const minutes = finished.reduce((a, h) => a + workedMinutes(h), 0);
+  const boss = member.role === "owner" || member.role === "admin";
+  const crew = [...new Set(finished.map((h) => h.memberName))].map((name) => ({ name, minutes: finished.filter((h) => h.memberName === name).reduce((a, h) => a + workedMinutes(h), 0) })).sort((a, b) => b.minutes - a.minutes);
+  const quoteMark = approved ? r.signatures.find((x) => x.quoteId === quote.id) : undefined;
+  const marks = new Map(r.signatures.flatMap((x) => (x.changeOrderId ? [[x.changeOrderId, x] as const] : [])));
   const pending = r.changes.filter((c) => c.status === "pending");
   const late = project.status === "active" ? worstLate(r.phases, today) : undefined;
   const tab = (t: string) => `/app/projects/${id}?tab=${t}`;
@@ -151,9 +164,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                 <IconReceipt className="ti" size={16} aria-hidden />Final bill
               </Link>
             )}
-            <Link className="tpill" href={`/p/${project.clientLinkToken}`} target="_blank" style={{ textDecoration: "none" }}>
-              <IconEye className="ti" size={16} aria-hidden />Preview
-            </Link>
+            {member.role === "viewer" ? (
+              <Link className="tpill" href={`/p/${project.clientLinkToken}`} target="_blank" style={{ textDecoration: "none" }}><IconEye className="ti" size={16} aria-hidden />Preview</Link>
+            ) : (
+              <Link className="tpill" href={`/app/projects/${id}/client-page`} style={{ textDecoration: "none" }}><IconTemplate className="ti" size={16} aria-hidden />Client page</Link>
+            )}
             <CopyLink token={project.clientLinkToken} />
             {approved && !finalOut && <SendChangeDialog projectId={id} clientFirst={first} />}
           </>
@@ -246,6 +261,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                     )}
                     {approved && <span className="t-caption muted">Approved by {first} {fmtStampDay(quote.approvedAt)}</span>}
                   </div>
+                  {quoteMark && <div className="signed--row"><SignatureMark mark={quoteMark} /></div>}
                   {quote?.sections.map((s) => (
                     <div key={s.id}>
                       <div className="qsec__head"><span className="t-ui">{s.title}</span><span className="spacer" /><span className="num t-ui">{cents(s.totalCents)}</span></div>
@@ -318,7 +334,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                   </div>}
                   <div className="card">
                     <div className="panel__head" style={{ paddingBottom: 4 }}><h3>Change history</h3></div>
-                    <History changes={r.changes} />
+                    <History changes={r.changes} marks={marks} />
                   </div>
                 </div>
               ),
@@ -344,6 +360,16 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                       <div className="panel__head"><h3>Agreed total</h3><span className="spacer" /><span className="t-caption muted">{first} sees this</span></div>
                       <Ledger totals={totals} approvedAt={quote?.approvedAt ?? null} taxRateBps={quote?.taxRateBps} />
                     </div>
+                    {(prefs.clock || minutes > 0) && prefs.costs && <div className="card private-card">
+                      <div className="panel__head"><h3>Hours</h3><span className="spacer" /><Link className="btn btn--outline btn--sm" href="/app/hours">{boss ? "All hours" : "My hours"}</Link></div>
+                      {minutes === 0 ? <p className="next__clear">Hours your crew clocks on this job add up here.</p> : (
+                        <div className="ledger">
+                          {boss && crew.map((c) => <div key={c.name} className="ledger__row"><span className="truncate">{c.name}</span><b>{fmtMinutes(c.minutes)}</b></div>)}
+                          <div className="ledger__total"><span className="t-ui">Worked so far</span><span className="t-heading num" style={{ marginLeft: "auto" }}>{fmtMinutes(minutes)}</span></div>
+                          {boss && finished.some((h) => h.hourlyCostCents === null) && <div className="ledger__row"><Link className="head-link" href="/app/settings/team">Set hourly costs to count these</Link></div>}
+                        </div>
+                      )}
+                    </div>}
                     <div className="card">
                       <div className="panel__head"><h3>Payments</h3><span className="spacer" />{approved && <RecordPaymentDialog projectId={id} />}</div>
                       <div className="ledger">
@@ -363,7 +389,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                       <div className="panel__body">
                 <div className="stack" style={{ gap: 2, margin: "0 -8px" }}>
                   {priv.costs.length === 0 && <span className="t-caption muted" style={{ padding: "4px 8px" }}>Costs and receipts you add stay private.</span>}
-                  {priv.costs.map((c) => (
+                  {clocked > 0 && <div className="srow"><IconClock className="ti" size={16} aria-hidden /><span className="srow__label">Clocked hours</span><span className="srow__meta">{fmtMinutes(minutes)} · {cents(clocked, { exact: true })}</span></div>}
+                  {spentBy.map((c) => (
                     <div key={c.id} className="srow">
                       {c.receiptId ? (
                         <OpenReceipt projectId={id} receiptId={c.receiptId}>

@@ -3,10 +3,10 @@
 import { IconMinus, IconPlus } from "@/lib/icons";
 import { useState } from "react";
 
-type StepperProps = { name: string; defaultValue?: number; min: number; max: number; "aria-label"?: string; unit?: string };
+type StepperProps = { name: string; defaultValue?: number; min: number; max: number; "aria-label"?: string; unit?: string; step?: number };
 
 /** Whole-number field with − and + buttons, in place of the native number spinner. */
-export function Stepper({ name, defaultValue = 0, min, max, unit, ...rest }: StepperProps) {
+export function Stepper({ name, defaultValue = 0, min, max, unit, step = 1, ...rest }: StepperProps) {
   const [text, setText] = useState(String(defaultValue));
   const clamp = (n: number) => Math.min(max, Math.max(min, Number.isFinite(n) ? Math.round(n) : 0));
   const value = clamp(Number(text));
@@ -14,7 +14,7 @@ export function Stepper({ name, defaultValue = 0, min, max, unit, ...rest }: Ste
 
   return (
     <div className="stepper">
-      <button type="button" className="stepper__btn" aria-label="Decrease" disabled={value <= min} onClick={() => bump(-1)}>
+      <button type="button" className="stepper__btn" aria-label="Decrease" disabled={value <= min} onClick={() => bump(-step)}>
         <IconMinus className="ti" size={14} aria-hidden />
       </button>
       <input
@@ -33,7 +33,7 @@ export function Stepper({ name, defaultValue = 0, min, max, unit, ...rest }: Ste
         }}
       />
       {unit && <span className="stepper__unit">{unit}</span>}
-      <button type="button" className="stepper__btn" aria-label="Increase" disabled={value >= max} onClick={() => bump(1)}>
+      <button type="button" className="stepper__btn" aria-label="Increase" disabled={value >= max} onClick={() => bump(step)}>
         <IconPlus className="ti" size={14} aria-hidden />
       </button>
     </div>

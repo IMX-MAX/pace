@@ -20,6 +20,9 @@ export default async function ClientLinkSettings() {
       <Field label="Welcome message" hint="Shown at the top of every client link">
         <textarea className="input" name="portalWelcome" rows={3} maxLength={400} defaultValue={org.portalWelcome ?? ""} placeholder="Thanks for choosing us. Everything about your job lives here: the quote, schedule, photos and any changes." />
       </Field>
+      <Field label="Your terms" hint="Clients read these above the box where they sign a quote. They print on the quote too">
+        <textarea className="input" name="terms" rows={6} maxLength={6000} defaultValue={org.terms ?? ""} placeholder="Your warranty, how late payments work, what happens if there's a delay…" />
+      </Field>
       <div className="field">
         <span className="field__label" id="tl-show">Show on the client link</span>
         <fieldset className="toggle-list" aria-labelledby="tl-show">

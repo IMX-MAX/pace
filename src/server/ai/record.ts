@@ -58,7 +58,7 @@ export async function jobText(job: Job, ref: string, prefs: Prefs) {
     prefs.decisions && r.decisions.length && `Decisions: ${r.decisions.map((d) => `${d.title}: ${d.decidedAt ? "answered" : "not answered"}`).join("; ")}`,
     r.payments.length && `Payments received: ${r.payments.map((p) => `${cents(p.amountCents)} on ${p.receivedOn}`).join("; ")}`,
     r.progressInvoices.length && `Invoices: ${r.progressInvoices.map((i) => `${i.number} ${i.label} ${cents(i.amountCents)}, ${i.status}`).join("; ")}`,
-    prefs.costs && `Private costs so far: ${cents(mine.spent)}${mine.costs.length ? ` (${mine.costs.slice(0, 25).map((x) => `${x.vendor ?? x.kind} ${cents(x.amountCents)}`).join("; ")})` : ""}`,
+    prefs.costs && `Private costs so far: ${cents(mine.spent)}${mine.costs.length ? ` (${mine.costs.filter((x) => !x.timeEntryId).slice(0, 25).map((x) => `${x.vendor ?? x.kind} ${cents(x.amountCents)}`).join("; ")})` : ""}`,
     mine.notes.length && `Private notes: ${mine.notes.slice(0, 8).map((n) => `${n.title ? `${n.title}: ` : ""}${n.body.slice(0, 400)}`).join(" | ")}`,
     logs.length && `Daily logs: ${logs.slice(0, 10).map((l) => `${l.day}: ${l.work}${l.delays ? ` Delays: ${l.delays}` : ""}`).join(" | ")}`,
     prefs.messages && chat.length && `Latest messages: ${chat.reverse().map((m) => `${m.author} ${dayInZone(m.at)}: ${m.body.slice(0, 300)}`).join(" | ")}`,

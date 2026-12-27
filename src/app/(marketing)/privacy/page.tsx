@@ -24,6 +24,7 @@ const sections: LegalSection[] = [
           <li><b>Your account.</b> Your name, email and sign-in credentials.</li>
           <li><b>Your company.</b> Its name, trade, city, phone, email, website, logo and brand colour, and the teammates you invite.</li>
           <li><b>Your jobs.</b> Client names, emails and phone numbers, project addresses, quotes, changes, schedules, photos, messages, bills, payments you record, receipts, job costs and notes.</li>
+          <li><b>Your crew’s hours.</b> When each person clocks in and out, on which job, their breaks, and the hourly cost you set for them. We don’t track where they are.</li>
           <li><b>Requests to us.</b> What you enter when you book a demo or ask for email updates.</li>
           <li><b>Technical information.</b> Our hosting provider processes details such as your IP address, browser and the pages you request in order to deliver and protect the service.</li>
         </ul>
@@ -35,7 +36,7 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>Clients don’t create an account. Each project has a private link with a long random code, and anyone who has the link can open the page, send messages, and respond to quotes, changes and questions.</p>
-        <p>When someone approves or declines from a link, we record the decision and the time. Receipts, internal notes and job costs are not included on the client page.</p>
+        <p>When someone approves or declines from a link, we record the decision and the time. When they sign, we also keep their name, their signature and a copy of what they signed, and you both can see it. Receipts, internal notes, hours and job costs are not included on the client page.</p>
       </>
     ),
   },
@@ -112,5 +113,5 @@ const sections: LegalSection[] = [
 ];
 
 export default function PrivacyPage() {
-  return <LegalPage title="Privacy Policy" effective="December 25, 2026" version="2026-12-25" sections={sections} />;
+  return <LegalPage title="Privacy Policy" effective="December 27, 2026" version="2026-12-27" sections={sections} />;
 }

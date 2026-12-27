@@ -12,12 +12,13 @@ import { lineTotal } from "@/lib/money";
 import { readTaxNumber } from "@/lib/tax-number";
 import { splitPayments, taxOn } from "@/server/totals";
 import { type ActionResult, attempt, UserError } from "@/server/result";
+import { refreshRecord } from "@/server/revalidate";
 import { adminForAction } from "@/server/session";
 
 const LOGO_TYPES = ["image/png", "image/jpeg", "image/webp", "image/svg+xml"];
 
 function refresh() {
-  revalidatePath("/app", "layout");
+  refreshRecord();
   revalidatePath("/p", "layout");
 }
 
@@ -111,6 +112,7 @@ export async function saveClientLink(_: unknown, form: FormData): Promise<Action
       .update(schema.organizations)
       .set({
         portalWelcome: text(form, "portalWelcome", { label: "a welcome message", max: 400 }),
+        terms: text(form, "terms", { label: "your terms", max: 6000 }),
         portalShowPhotos: flag("portalShowPhotos"),
         portalShowTimeline: flag("portalShowTimeline"),
         portalShowHistory: flag("portalShowHistory"),

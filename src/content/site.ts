@@ -14,7 +14,7 @@ export type NavLink = { href: string; title: string; description: string; icon: 
 export const productLinks: NavLink[] = [
   { href: "/product#quotes", title: "Quotes", description: "Priced line by line, approved from a phone.", icon: IconFileDollarFilled },
   { href: "/product#voice", title: "Quotes by voice", description: "Say the work out loud. Pace writes it up.", icon: IconMicrophone },
-  { href: "/product#changes", title: "Change orders", description: "The work, the price and any extra days. Clients tap to approve.", icon: IconClipboardListFilled },
+  { href: "/product#changes", title: "Change orders", description: "The work, the price and any extra days. Clients sign on their phone.", icon: IconClipboardListFilled },
   { href: "/product#progress", title: "Progress + photos", description: "Dates and photos your client can see.", icon: IconPhotoFilled },
   { href: "/product#billing", title: "Invoices + final bills", description: "Bill as you go. Nothing on the last bill is a surprise.", icon: IconFileInvoiceFilled },
   { href: "/product#portal", title: "Client link", description: "One private page. Nothing for them to sign up for.", icon: IconDeviceMobileFilled },

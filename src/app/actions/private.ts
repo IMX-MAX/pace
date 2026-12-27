@@ -56,7 +56,8 @@ export async function deleteCost(costId: string): Promise<ActionResult> {
   return attempt("deleteCost", async () => {
     await owned("cost", costId);
     const db = getDb();
-    const [cost] = await db.select({ receiptId: schema.jobCosts.receiptId }).from(schema.jobCosts).where(eq(schema.jobCosts.id, costId)).limit(1);
+    const [cost] = await db.select({ receiptId: schema.jobCosts.receiptId, timeEntryId: schema.jobCosts.timeEntryId }).from(schema.jobCosts).where(eq(schema.jobCosts.id, costId)).limit(1);
+    if (cost?.timeEntryId) throw new UserError("This cost comes from clocked hours. Change them under Hours.");
     if (cost?.receiptId) await db.delete(schema.receipts).where(eq(schema.receipts.id, cost.receiptId));
     else await db.delete(schema.jobCosts).where(eq(schema.jobCosts.id, costId));
     refreshRecord();

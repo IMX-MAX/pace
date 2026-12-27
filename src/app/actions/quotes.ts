@@ -1,7 +1,7 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { after } from "next/server";
 import { getDb, schema } from "@/db";
 import { isIconKey } from "@/content/icons";
@@ -201,6 +201,7 @@ export async function setQuoteStatus(quoteId: string, status: SetQuoteStatus): P
     await db.batch([
       set,
       db.update(s.projects).set({ status: jobStatus }).where(eq(s.projects.id, project.id)),
+      ...(quote.status === "approved" && status !== "approved" ? [db.update(s.signatures).set({ voidedAt: new Date() }).where(and(eq(s.signatures.quoteId, quote.id), isNull(s.signatures.voidedAt)))] : []),
       ...(goingOut ? sending(quote.id, full.sections.flatMap((x) => x.items), quote.taxRateBps) : []),
     ]);
     if (status === "sent" && goingOut && project.clientId) {

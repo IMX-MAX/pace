@@ -33,6 +33,7 @@ const sections: LegalSection[] = [
       <>
         <p>Anyone with a client link can open the project and respond to what is waiting there. Pace records the decision and the time. It does not verify who was holding the phone.</p>
         <p>Contractors should send links only to the right people. Clients should not approve something they don’t have the authority to approve.</p>
+        <p>A signature drawn or typed on a client link is meant to stand for the client’s agreement. Pace keeps the signature with a copy of what was signed. Your own terms, and whether an electronic signature is enough for a particular contract, are up to you and your client.</p>
       </>
     ),
   },
@@ -108,5 +109,5 @@ const sections: LegalSection[] = [
 ];
 
 export default function TermsPage() {
-  return <LegalPage title="Terms and Conditions" effective="December 25, 2026" version="2026-12-25" sections={sections} />;
+  return <LegalPage title="Terms and Conditions" effective="December 27, 2026" version="2026-12-27" sections={sections} />;
 }

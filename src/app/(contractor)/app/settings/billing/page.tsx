@@ -1,4 +1,4 @@
-import { count, eq } from "drizzle-orm";
+import { and, count, eq, ne } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getDb, schema } from "@/db";
@@ -25,7 +25,7 @@ const Ticks = ({ share, label }: { share: number; label: string }) => (
 /** Plan, seats, AI usage and invoices. Read-only until payments are connected. */
 export default async function BillingSettings() {
   const { org, member } = await requireMember();
-  const [[{ n }], ai] = await Promise.all([getDb().select({ n: count() }).from(schema.members).where(eq(schema.members.organizationId, org.id)), loadAiUsage(org.id)]);
+  const [[{ n }], ai] = await Promise.all([getDb().select({ n: count() }).from(schema.members).where(and(eq(schema.members.organizationId, org.id), ne(schema.members.role, "crew"))), loadAiUsage(org.id)]);
   const connected = aiReady();
   const share = ai.total / MONTHLY_AI;
   const aiRows = [
@@ -58,7 +58,7 @@ export default async function BillingSettings() {
         <div className="bill-row">
           <div>
             <b>Seats</b>
-            <p>{used} of {SEATS} used · {left ? `${left} left` : "all taken"}</p>
+            <p>{used} of {SEATS} used · {left ? `${left} left` : "all taken"}. Crew who only clock in are free.</p>
             <Ticks share={used / SEATS} label={`${used} of ${SEATS} seats used`} />
           </div>
           <Link className="btn btn--soft" href="/app/settings/team">Manage team</Link>

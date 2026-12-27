@@ -45,7 +45,7 @@ export const features: Feature[] = [
   {
     id: "changes",
     title: "Get changes approved before you do the work.",
-    lead: "Each change shows the work, what it costs and any extra days. Your client taps to approve, and you both see the new total.",
+    lead: "Each change shows the work, what it costs and any extra days. Your client signs on their phone, and you both see the new total.",
     points: [
       { title: "Numbered automatically", body: "CO-1, CO-2, CO-3, in order." },
       { title: "Price and days together", body: "They see the new total and finish date before they decide." },

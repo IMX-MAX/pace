@@ -2,6 +2,7 @@ import "server-only";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { lineTotal } from "@/lib/money";
+import { loadSignatures } from "../signing";
 import { agreedTotals, progressOf, sumItems, taxOn } from "../totals";
 
 const s = schema;
@@ -31,7 +32,7 @@ export type QuoteRecord = NonNullable<Awaited<ReturnType<typeof loadQuote>>>;
 /** The shared record: what both the contractor and the client can see. */
 export async function loadSharedRecord(projectId: string) {
   const db = getDb();
-  const [[row], quote, phases, photos, changes, decisions, [invoice], payments, progressInvoices, picks, options] = await Promise.all([
+  const [[row], quote, phases, photos, changes, decisions, [invoice], payments, progressInvoices, picks, options, signatures] = await Promise.all([
     db.select({ project: s.projects, client: s.clients }).from(s.projects).leftJoin(s.clients, eq(s.clients.id, s.projects.clientId)).where(eq(s.projects.id, projectId)).limit(1),
     loadQuote(projectId),
     db.select().from(s.phases).where(eq(s.phases.projectId, projectId)).orderBy(asc(s.phases.position)),
@@ -52,6 +53,7 @@ export async function loadSharedRecord(projectId: string) {
       .innerJoin(s.selections, eq(s.selections.id, s.selectionOptions.selectionId))
       .where(eq(s.selections.projectId, projectId))
       .orderBy(asc(s.selectionOptions.position)),
+    loadSignatures(projectId),
   ]);
   if (!row) return null;
   const lines = invoice
@@ -76,6 +78,7 @@ export async function loadSharedRecord(projectId: string) {
     totals: agreedTotals(approvedQuote?.subtotal ?? 0, changes),
     invoice: invoice ? { ...invoice, lines } : null,
     payments,
+    signatures,
   };
 }
 

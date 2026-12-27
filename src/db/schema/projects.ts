@@ -2,6 +2,7 @@ import { customType, date, index, integer, jsonb, pgEnum, pgTable, text, timesta
 
 const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
 import { createdAt, id, updatedAt } from "./_shared";
+import type { ClientPage } from "@/lib/client-page";
 import type { JobArt } from "@/lib/job-art";
 import { clients, members, organizations } from "./organizations";
 
@@ -29,6 +30,10 @@ export const projects = pgTable(
     color: text("color"),
     /** What the job's banner shows, composed from its name and quote. */
     art: jsonb("art").$type<JobArt>(),
+    /** How this client's page is arranged. Null uses the standard layout. */
+    clientPage: jsonb("client_page").$type<ClientPage>(),
+    /** Changes to the page the contractor hasn't published yet. Never sent to the client. */
+    clientPageDraft: jsonb("client_page_draft").$type<ClientPage>(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

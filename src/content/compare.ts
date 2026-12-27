@@ -21,12 +21,12 @@ export type Rival = {
 export const FEATURES = [
   { key: "link", label: "Clients don't need to sign in", pace: true },
   { key: "quotes", label: "Line-by-line quotes", pace: true },
-  { key: "changes", label: "Change orders clients approve online", pace: true },
+  { key: "changes", label: "Change orders clients sign online", pace: true },
   { key: "selections", label: "Clients pick finishes, with allowances", pace: true },
   { key: "logs", label: "Daily logs", pace: true },
   { key: "costing", label: "Tracks what each job costs you", pace: true },
   { key: "payments", label: "Clients can pay by card", pace: "Not yet" },
-  { key: "clock", label: "Time clock for your crew", pace: "Not yet" },
+  { key: "clock", label: "Time clock for your crew", pace: true },
   { key: "unlimited", label: "No limit on people", pace: "Enterprise" },
 ] as const satisfies readonly { key: string; label: string; pace: Mark }[];
 export type FeatureKey = (typeof FEATURES)[number]["key"];
@@ -59,7 +59,7 @@ export const rivals: Rival[] = [
     basis: "US$199, less 20% for paying yearly, plus two people at US$16 each",
     users: "1 included, then per person",
     summary: "JobTread is strong on estimates and budgets, with everything in one plan. It costs more for a crew of three, and the price grows with each person.",
-    theirs: ["You want detailed estimates, supplier logins and purchase orders", "You need card payments and a time clock today"],
+    theirs: ["You want detailed estimates, supplier logins and purchase orders", "You need card payments today"],
     ours: ["Three people should cost one price", "You want your client's page to be the simple part", "You'd rather pay in Canadian dollars"],
     marks: { link: null, quotes: true, changes: true, selections: true, logs: true, costing: true, payments: true, clock: true, unlimited: "Per person" },
     sources: [
@@ -91,7 +91,7 @@ export const rivals: Rival[] = [
     basis: "Pro at US$199 with one person, plus two at US$50 each",
     users: "1 on Pro, 5 on Teams",
     summary: "Houzz Pro comes with a spot on Houzz, where homeowners look for contractors. If you don't need work from there, you're paying for it anyway.",
-    theirs: ["You get work from Houzz, or want to", "You want design tools beside your estimates", "You need card payments and a time clock today"],
+    theirs: ["You get work from Houzz, or want to", "You want design tools beside your estimates", "You need card payments today"],
     ours: ["Your work comes from referrals", "You'd rather pay monthly than commit to 12 months", "Three people should cost one price"],
     marks: { link: null, quotes: true, changes: true, selections: true, logs: true, costing: true, payments: true, clock: true, unlimited: "Enterprise" },
     sources: [

@@ -3,7 +3,7 @@ import { createdAt, id, updatedAt } from "./_shared";
 
 const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
 
-export const memberRole = pgEnum("member_role", ["owner", "admin", "member", "viewer"]);
+export const memberRole = pgEnum("member_role", ["owner", "admin", "member", "viewer", "crew"]);
 
 /** A contractor company. Everything private hangs off an organization. */
 export const organizations = pgTable("organizations", {
@@ -26,6 +26,8 @@ export const organizations = pgTable("organizations", {
   portalShowTimeline: boolean("portal_show_timeline").notNull().default(true),
   portalShowHistory: boolean("portal_show_history").notNull().default(true),
   portalShowContact: boolean("portal_show_contact").notNull().default(true),
+  /** The contractor's own terms. Clients read them above the signature on a quote. */
+  terms: text("terms"),
   trade: text("trade"),
   city: text("city"),
   phone: text("phone"),
@@ -54,6 +56,8 @@ export const members = pgTable(
     name: text("name").notNull(),
     email: text("email").notNull(),
     role: memberRole("role").notNull().default("member"),
+    /** What an hour of this person's work costs the company. Owners and admins only. */
+    hourlyCostCents: integer("hourly_cost_cents"),
     createdAt: createdAt(),
   },
   (t) => [uniqueIndex("members_org_email_idx").on(t.organizationId, t.email)],

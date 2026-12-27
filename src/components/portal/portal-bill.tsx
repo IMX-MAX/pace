@@ -20,7 +20,7 @@ export function PortalBill({ invoice, payments, token, taxNumber }: { taxNumber:
         <span className={`badge ${invoice.status === "paid" || due === 0 ? "badge--good" : "badge--wait"}`}>{invoice.status === "paid" || due === 0 ? "Paid in full" : `${cents(due)} due`}</span>
         <PaperLink icon href={`/p/${token}/print/bill`} label="Open the final bill as a PDF" />
       </div>
-      <div className="t-caption muted" style={{ padding: "0 16px 8px" }}>
+      <div className="t-caption muted" style={{ padding: "8px 16px 10px" }}>
         Sent {fmtStampDay(invoice.sentAt)}
         {invoice.issuedOn ? ` · issued ${fmtDay(invoice.issuedOn)}` : ""}. Every line comes from the quote you approved or a change you approved.
       </div>

@@ -4,6 +4,7 @@ export const PREFS = [
   { key: "photos", label: "Progress photos", hint: "The Photos tab and photos on client links", on: true },
   { key: "decisions", label: "Client decisions", hint: "Ask clients to pick finishes and options", on: true },
   { key: "costs", label: "Costs and receipts", hint: "Private job costs, receipts and margin", on: true },
+  { key: "clock", label: "Time clock", hint: "Your crew clocks in from their phones, and hours count toward each job's cost", on: true },
   { key: "liveUpdates", label: "Live updates", hint: "Pages refresh on their own when something changes", on: true },
   { key: "weekends", label: "Work weekends", hint: "Turn off to shade Saturdays and Sundays on the schedule", on: true },
   { key: "clientNotes", label: "Tell clients what happened", hint: "When you message them, get their payment or finish the job", on: true, email: true },

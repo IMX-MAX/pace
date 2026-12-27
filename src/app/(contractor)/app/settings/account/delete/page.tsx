@@ -9,7 +9,7 @@ import { requireMember } from "@/server/session";
 export const metadata: Metadata = { title: "Delete account · Settings", robots: { index: false } };
 
 export default async function DeleteAccountPage() {
-  const { org, member } = await requireMember();
+  const { org, member } = await requireMember({ crew: true });
   const db = getDb();
   const total = async (table: typeof schema.projects | typeof schema.clients) => (await db.select({ n: count() }).from(table).where(eq(table.organizationId, org.id)))[0].n;
   const [others, jobs, clients] = await Promise.all([

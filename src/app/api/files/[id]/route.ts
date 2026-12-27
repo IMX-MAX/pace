@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { getDb, schema } from "@/db";
-import { getMembership } from "@/server/session";
+import { officeOrg } from "@/server/session";
 
 const VIEWABLE = new Set(["application/pdf", "image/jpeg", "image/png", "image/webp"]);
 
@@ -20,7 +20,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       .where(eq(f.id, id))
       .limit(1);
     if (!row) return missing();
-    const allowed = token ? row.shared && token === row.token : (await getMembership())?.org?.id === row.orgId;
+    const allowed = (token !== null && row.shared && token === row.token) || (await officeOrg())?.id === row.orgId;
     if (!allowed) return missing();
     const [file] = await db.select({ data: f.data }).from(f).where(eq(f.id, id)).limit(1);
     if (!file) return missing();
@@ -29,7 +29,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
         "Content-Type": row.type,
         "Content-Disposition": `${VIEWABLE.has(row.type) ? "inline" : "attachment"}; filename*=UTF-8''${encodeURIComponent(row.name).replace(/['()*]/g, (c) => `%${c.charCodeAt(0).toString(16)}`)}`,
         "X-Content-Type-Options": "nosniff",
-        "Cache-Control": "private, no-store",
+        "Cache-Control": "private, max-age=300",
       },
     });
   } catch (error) {

@@ -16,7 +16,7 @@ const initials = (name: string) =>
     .toUpperCase();
 
 /** The badge at the foot of the sidebar; opens settings, team and sign out. */
-export function ProfileMenu({ userName, orgName, email }: { userName: string; orgName: string; email: string }) {
+export function ProfileMenu({ userName, orgName, email, crew }: { userName: string; orgName: string; email: string; crew?: boolean }) {
   const { open, setOpen, trigger, menu, pos, mounted } = usePopover(232);
   useFocusInside(menu, open, ".menu__item");
   const close = () => setOpen(false);
@@ -39,7 +39,7 @@ export function ProfileMenu({ userName, orgName, email }: { userName: string; or
               <span className="truncate">{email}</span>
             </div>
             <div className="menu__sep" />
-            <Link role="menuitem" className="menu__item" href="/app/settings" onClick={close}>
+            {!crew && <><Link role="menuitem" className="menu__item" href="/app/settings" onClick={close}>
               <IconSettings className="ti" size={16} aria-hidden />
               Settings
             </Link>
@@ -52,7 +52,8 @@ export function ProfileMenu({ userName, orgName, email }: { userName: string; or
               Search
               <span className="kbd">Ctrl K</span>
             </button>
-            <div className="menu__sep" />
+            <div className="menu__sep" /></>}
+            {crew && <Link role="menuitem" className="menu__item" href="/app/settings/account/delete" onClick={close}>Delete my account</Link>}
             <form action={signOut}>
               <button role="menuitem" type="submit" className="menu__item">
                 <IconLogout className="ti" size={16} aria-hidden />

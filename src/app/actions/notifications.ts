@@ -1,7 +1,7 @@
 "use server";
 
 import { and, eq, isNull } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
+import { refreshRecord } from "@/server/revalidate";
 import { getDb, schema } from "@/db";
 import { type ActionResult, attempt } from "@/server/result";
 import { memberForAction } from "@/server/session";
@@ -14,7 +14,7 @@ export async function markNotificationsRead(id?: string): Promise<ActionResult> 
       .update(n)
       .set({ readAt: new Date() })
       .where(and(eq(n.organizationId, org.id), isNull(n.readAt), id ? eq(n.id, id) : undefined));
-    revalidatePath("/app", "layout");
+    refreshRecord();
   });
 }
 
@@ -24,6 +24,6 @@ export async function dismissNotifications(id?: string): Promise<ActionResult> {
     const { org } = await memberForAction({ read: true });
     const n = schema.notifications;
     await getDb().delete(n).where(and(eq(n.organizationId, org.id), id ? eq(n.id, id) : undefined));
-    revalidatePath("/app", "layout");
+    refreshRecord();
   });
 }

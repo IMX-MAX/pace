@@ -1,0 +1,46 @@
+/* Signing: the box a client signs in, and the signature wherever it shows afterwards. */
+@font-face { font-family: "Pace Signature"; src: url("/fonts/signature.woff2") format("woff2"); font-display: swap; }
+.ink { display: block; width: 100%; height: auto; overflow: visible; }
+.ink path { fill: none; stroke: currentColor; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
+.ink--typed { font-family: "Pace Signature", "Snell Roundhand", "Segoe Script", cursive; font-size: 40px; font-weight: 400; line-height: 1.2; letter-spacing: 0; overflow-wrap: anywhere; }
+
+.sign { max-width: 480px; }
+.sign:focus { outline: none; }
+.sign__sum { display: grid; gap: 2px; padding: 14px 16px; border-radius: var(--radius); background: var(--well); }
+.sign__sum > b { font-size: 28px; line-height: 1.15; font-weight: 500; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.sign__sum > span { font-size: 14px; color: var(--muted-foreground); letter-spacing: -0.01em; }
+.sign__terms { max-height: 168px; overflow-y: auto; padding: 14px 16px; border-radius: var(--radius); background: var(--well); font-size: 14px; line-height: 1.5; letter-spacing: -0.01em; color: var(--foreground-soft); white-space: pre-wrap; overflow-wrap: anywhere; }
+.sign__terms b { display: block; margin-bottom: 4px; font-weight: 500; color: var(--foreground); }
+.sign__bar { display: flex; align-items: center; gap: 14px; }
+.sign__bar button { padding: 4px 0; border: 0; background: none; color: var(--muted-foreground); font: inherit; font-size: 13px; cursor: pointer; transition: color 0.15s; }
+.sign__bar button:hover { color: var(--foreground); }
+.sign__agree { margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted-foreground); }
+
+.pad { position: relative; display: grid; aspect-ratio: 3 / 1; border-radius: var(--radius); background: var(--well); color: var(--foreground); overflow: hidden; }
+.pad > svg { height: 100%; cursor: crosshair; touch-action: none; user-select: none; -webkit-user-select: none; }
+.pad > * { grid-area: 1 / 1; }
+.pad__line { align-self: end; height: 1px; margin: 0 20px 24%; margin-bottom: 11%; background: color-mix(in srgb, currentColor 18%, transparent); pointer-events: none; }
+.pad__hint { place-self: center; font-size: 14px; color: var(--muted-foreground); pointer-events: none; }
+.pad--typed { place-items: center; padding: 0 20px; text-align: center; animation: pad-in 0.25s var(--ease-out); }
+@keyframes pad-in { from { opacity: 0; transform: translateY(4px); } }
+
+.signed { display: flex; align-items: center; gap: 16px; padding: 10px 14px; border-radius: var(--radius); background: var(--well); }
+.signed > .ink { flex: none; width: 132px; }
+.signed > .ink--typed { width: auto; max-width: 55%; font-size: 30px; }
+.signed__by { display: grid; min-width: 0; }
+.signed__by b { font-weight: 500; overflow-wrap: anywhere; }
+.signed--row { margin: 0 16px 16px; }
+.signed-list { display: grid; gap: 8px; }
+
+/* On paper it sits on a line, like it would with a pen. */
+.paper__sign { display: grid; grid-template-columns: minmax(0, 300px) 1fr; gap: 40px; margin-top: 36px; }
+.paper__sign .ink { max-width: 240px; color: #16233f; }
+.paper__sign-line { margin-top: 4px; padding-top: 6px; border-top: 1px solid var(--ink); font-size: 13px; color: var(--soft); }
+.paper__sign-line b { display: block; font-size: 14px; font-weight: 500; color: var(--ink); }
+.paper__sign-blank { height: 64px; }
+.paper__terms { margin-top: 32px; }
+.paper__terms h2 { margin: 0 0 4px; font-size: 15px; font-weight: 500; letter-spacing: inherit; }
+.paper__terms p { margin: 0; font-size: 13px; color: var(--soft); white-space: pre-wrap; overflow-wrap: anywhere; }
+@media screen and (max-width: 700px) { .paper__sign { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
+@media print { .paper__sign, .paper__terms h2 { break-inside: avoid; } .paper__terms h2 { break-after: avoid; } }
+@media (prefers-reduced-motion: reduce) { .pad--typed { animation: none; } }

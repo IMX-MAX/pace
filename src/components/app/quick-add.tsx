@@ -12,7 +12,7 @@ import { Select } from "@/components/ui/select";
 import { Stepper } from "@/components/ui/stepper";
 import { useToast } from "@/components/ui/toast";
 import { FILE_TYPES, fmtBytes, MAX_FILE_BYTES, WEATHER } from "@/content/worksite";
-import { IconAlertCircleFilled, IconFile, IconCamera, IconChecklist, IconNote, IconPlus, IconReceipt, IconX } from "@/lib/icons";
+import { IconAlertCircleFilled, IconFile, IconCamera, IconChecklist, IconClock, IconNote, IconPlus, IconReceipt, IconX } from "@/lib/icons";
 import { resizePhoto } from "@/lib/resize-photo";
 import { Field } from "./form-dialog";
 import { type PanelMode, ReceiptPanel } from "./receipts/receipt-panel";
@@ -31,7 +31,7 @@ export const openQuickAdd = () => window.dispatchEvent(new Event(EVENT));
 const typing = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
 
 /** One sheet for everything that happens on site. It opens on the job you're looking at, or the last one you added to. */
-export function QuickAdd({ jobs, photos, costs }: { jobs: QuickJob[]; photos: boolean; costs: boolean }) {
+export function QuickAdd({ jobs, photos, costs, clock }: { jobs: QuickJob[]; photos: boolean; costs: boolean; clock: "on" | "off" | null }) {
   const path = usePathname();
   const router = useRouter();
   const toast = useToast();
@@ -146,11 +146,13 @@ export function QuickAdd({ jobs, photos, costs }: { jobs: QuickJob[]; photos: bo
 
   function pick(go: string) {
     if (go === "log" || go === "todo") return setView(go);
+    if (go === "clock") return setOpen(false), router.push("/app/hours");
     (go === "photo" ? photo : go === "scan" ? scan : file).current?.click();
   }
 
   if (!mounted) return null;
   const tiles = [
+    ...(clock ? [{ label: clock === "on" ? "Your clock" : "Clock in", note: clock === "on" ? "Take a break or stop" : "Start your hours", icon: IconClock, go: "clock" }] : []),
     ...(photos ? [{ label: "Photo", note: job && `${job.first} sees it`, icon: IconCamera, go: "photo" }] : []),
     ...(costs ? [{ label: "Receipt", note: "Snap it, only you see it", icon: IconReceipt, go: "scan" }] : []),
     { label: "Today's log", note: "What got done", icon: IconNote, go: "log" },

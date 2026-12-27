@@ -11,11 +11,14 @@ import { notify } from "@/server/notify";
 import { refreshRecord } from "@/server/revalidate";
 import { reopenSelection } from "@/server/selections";
 import { tellClientAfter } from "@/server/tell-client";
-import { taxOn } from "@/server/totals";
+import { agreedTotals, taxOn } from "@/server/totals";
+import { changeDocument, fingerprint, quoteDocument, readSignature } from "@/server/signing";
+import type { SignatureInput } from "@/lib/signature";
 import { cents } from "@/lib/money";
 
 /* The client link has no account: the unguessable token is the credential, checked on every call. */
 
+const GONE = "This quote can't be approved from here. It may have changed; refresh to see the latest.";
 const SETTLED = "The final bill is already out, so the total can't change from here. Ask your contractor.";
 
 async function projectByToken(token: string) {
@@ -32,39 +35,51 @@ async function decidingProject(token: string) {
   return project;
 }
 
-/** `total` is the price on the client's screen. If the quote changed since, they get to read it again first. */
-export async function approveQuote(token: string, quoteId: string, total: number): Promise<ActionResult> {
+/** `seen` is the fingerprint of what was on the client's screen. If anything in it changed since, they get to read it again before signing. */
+export async function approveQuote(token: string, quoteId: string, seen: string, signature: SignatureInput): Promise<ActionResult> {
   return attempt(
     "approveQuote",
     async () => {
       const project = await decidingProject(token);
+      const signed = readSignature(signature);
       const db = getDb();
-      const shown = await loadQuote(project.id);
-      if (shown?.id === quoteId && shown.total !== total) {
+      const [shown, [org]] = await Promise.all([loadQuote(project.id), db.select({ terms: schema.organizations.terms }).from(schema.organizations).where(eq(schema.organizations.id, project.organizationId)).limit(1)]);
+      if (!shown || shown.id !== quoteId) throw new UserError(GONE);
+      const document = quoteDocument(shown, org?.terms ?? null);
+      const print = fingerprint(document);
+      const total = shown.total;
+      if (print !== seen) {
         refreshRecord(token);
-        throw new UserError(`The price changed to ${cents(shown.total)} while you were reading. Look it over, then approve.`);
+        throw new UserError("The quote changed while you were reading. Look it over, then sign.");
       }
       const [quote] = await db
         .update(schema.quotes)
         .set({ status: "approved", approvedAt: new Date() })
         .where(and(eq(schema.quotes.id, quoteId), eq(schema.quotes.projectId, project.id), eq(schema.quotes.allowLinkApproval, true), inArray(schema.quotes.status, ["sent", "viewed"])))
         .returning({ id: schema.quotes.id, approvedAt: schema.quotes.approvedAt });
-      if (!quote) throw new UserError("This quote can't be approved from here. It may have changed; refresh to see the latest.");
+      if (!quote) throw new UserError(GONE);
+      try {
+        await db.insert(schema.signatures).values({ projectId: project.id, quoteId: quote.id, ...signed, document, fingerprint: print, signedAt: quote.approvedAt ?? new Date() });
+      } catch (error) {
+        // An approval without its signature would look like one the client never gave.
+        await db.update(schema.quotes).set({ status: shown.status, approvedAt: null }).where(eq(schema.quotes.id, quote.id));
+        throw error;
+      }
       await db.update(schema.projects).set({ status: "active" }).where(and(eq(schema.projects.id, project.id), eq(schema.projects.status, "quoting")));
       await notify(project, "quote_approved", `Quote approved for ${project.name}`, "quote", undefined, { email: true });
       const first = shown?.milestones[0];
       tellClientAfter(project.id, "quote_approved", {
         amount: cents(total),
-        details: { approvedAt: fmtStampLong(quote.approvedAt ?? new Date()), deposit: first ? `${cents(first.amountCents)} on approval` : "" },
+        details: { approvedAt: `${fmtStampLong(quote.approvedAt ?? new Date())}, signed by ${signed.signerName}`, deposit: first ? `${cents(first.amountCents)} on approval` : "" },
         key: `quote-approved:${quote.id}`,
       });
       refreshRecord(token);
     },
-    "Quote approved",
+    "Signed and approved",
   );
 }
 
-export async function decideChange(token: string, changeId: string, decision: "approved" | "declined"): Promise<ActionResult> {
+export async function decideChange(token: string, changeId: string, decision: "approved" | "declined", seen?: string, signature?: SignatureInput): Promise<ActionResult> {
   return attempt(
     "decideChange",
     async () => {
@@ -72,12 +87,33 @@ export async function decideChange(token: string, changeId: string, decision: "a
       const project = await decidingProject(token);
       if (decision === "approved") await refuseAfterFinalBill(project.id, SETTLED);
       const db = getDb();
+      const c = schema.changeOrders;
+      const signed = decision === "approved" ? readSignature(signature) : null;
+      let document: ReturnType<typeof changeDocument> | null = null;
+      if (signed) {
+        const [quote, all] = await Promise.all([loadQuote(project.id), db.select().from(c).where(eq(c.projectId, project.id))]);
+        const asked = all.find((x) => x.id === changeId);
+        if (!asked || asked.status !== "pending") throw new UserError("This change was already decided or withdrawn. Refresh to see the latest.");
+        document = changeDocument(asked, agreedTotals(quote?.status === "approved" ? quote.subtotal : 0, all).agreed);
+        if (fingerprint(document) !== seen) {
+          refreshRecord(token);
+          throw new UserError("Your total changed while you were reading. Look it over, then sign.");
+        }
+      }
       const [change] = await db
         .update(schema.changeOrders)
         .set({ status: decision, decidedAt: new Date() })
         .where(and(eq(schema.changeOrders.id, changeId), eq(schema.changeOrders.projectId, project.id), eq(schema.changeOrders.status, "pending")))
         .returning();
       if (!change) throw new UserError("This change was already decided or withdrawn. Refresh to see the latest.");
+      if (signed && document) {
+        try {
+          await db.insert(schema.signatures).values({ projectId: project.id, changeOrderId: change.id, ...signed, document, fingerprint: fingerprint(document), signedAt: change.decidedAt ?? new Date() });
+        } catch (error) {
+          await db.update(c).set({ status: "pending", decidedAt: null }).where(eq(c.id, change.id));
+          throw error;
+        }
+      }
       if (decision === "approved" && change.scheduleDays && project.finishesOn) {
         await db.update(schema.projects).set({ finishesOn: addDays(project.finishesOn, change.scheduleDays) }).where(eq(schema.projects.id, project.id));
       }
@@ -92,13 +128,13 @@ export async function decideChange(token: string, changeId: string, decision: "a
             title: change.title,
             amount: cents(change.amountCents, { sign: true }),
             note: days && record.project.finishesOn ? `${fmtDayLong(record.project.finishesOn)}, ${Math.abs(days)} ${Math.abs(days) === 1 ? "day" : "days"} ${days > 0 ? "later" : "sooner"}` : "",
-            details: { newTotal: cents(record.totals.agreed + taxOn(record.totals.agreed, record.quote.taxRateBps)), approvedAt: fmtStampLong(change.decidedAt ?? new Date()) },
+            details: { newTotal: cents(record.totals.agreed + taxOn(record.totals.agreed, record.quote.taxRateBps)), approvedAt: `${fmtStampLong(change.decidedAt ?? new Date())}, signed by ${signed!.signerName}` },
             key: `change-approved:${change.id}`,
           };
         });
       refreshRecord(token);
     },
-    decision === "approved" ? "Change approved. Your total is updated" : "Change declined",
+    decision === "approved" ? "Signed. Your total is updated" : "Change declined",
   );
 }
 

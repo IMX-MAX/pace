@@ -2,6 +2,7 @@ import { customType, date, index, integer, jsonb, numeric, pgEnum, pgTable, text
 import { createdAt, id } from "./_shared";
 import { changeOrders } from "./changes";
 import { projects } from "./projects";
+import { timeEntries } from "./time";
 import { paymentMilestones, quoteSections } from "./quotes";
 
 export const costKind = pgEnum("cost_kind", ["materials", "labour", "subcontractor", "permit", "other"]);
@@ -22,6 +23,8 @@ export const jobCosts = pgTable(
     receiptKey: text("receipt_key"),
     /** Set when this cost was entered as a full receipt; the receipt holds the line items. */
     receiptId: uuid("receipt_id").references(() => receipts.id, { onDelete: "cascade" }),
+    /** Set when this cost comes from clocked hours. It follows the entry: edit or delete the hours, not this. */
+    timeEntryId: uuid("time_entry_id").unique().references(() => timeEntries.id, { onDelete: "cascade" }),
     /** The quote section this was spent on, so it counts against that section's budget. */
     sectionId: uuid("section_id").references(() => quoteSections.id, { onDelete: "set null" }),
     note: text("note"),

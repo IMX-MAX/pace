@@ -3,6 +3,7 @@
 import { openQuickAdd } from "./quick-add";
 import {
   IconCalendarFilled,
+  IconClockFilled,
   IconFileDollarFilled,
   IconHomeFilled,
   IconLayoutDashboardFilled,
@@ -25,16 +26,17 @@ import { type BellItem, NotificationBell } from "./notification-bell";
 
 export type SidebarJob = { id: string; label: string; name: string; waiting: boolean; status: ProjectStatus; token: string };
 
-type SidebarProps = { orgName: string; userName: string; email: string; jobs: SidebarJob[]; openQuotes: number; logo: string | null; bell: { items: BellItem[]; unread: number }; icons: Record<string, string | null>; colors: Record<string, string | null>; hideTabs: ProjectTab[] };
+type SidebarProps = { orgName: string; userName: string; email: string; jobs: SidebarJob[]; openQuotes: number; logo: string | null; bell: { items: BellItem[]; unread: number }; icons: Record<string, string | null>; colors: Record<string, string | null>; hideTabs: ProjectTab[]; working: number; clock: boolean };
 
 const NAV = [
   { href: "/app", label: "Dashboard", icon: IconLayoutDashboardFilled, exact: true },
   { href: "/app/quotes", label: "Quotes", icon: IconFileDollarFilled },
   { href: "/app/schedule", label: "Schedule", icon: IconCalendarFilled },
+  { href: "/app/hours", label: "Hours", icon: IconClockFilled },
   { href: "/app/clients", label: "Clients", icon: IconUsers },
 ];
 
-export function Sidebar({ orgName, userName, email, jobs, openQuotes, logo, bell, icons, colors, hideTabs }: SidebarProps) {
+export function Sidebar({ orgName, userName, email, jobs, openQuotes, logo, bell, icons, colors, hideTabs, working, clock }: SidebarProps) {
   const path = usePathname();
   const jobMenu = useJobMenu();
   const on = (href: string, exact = false) => (exact ? path === href : path === href || path.startsWith(`${href}/`));
@@ -67,11 +69,12 @@ export function Sidebar({ orgName, userName, email, jobs, openQuotes, logo, bell
       </button>
       <SearchButton />
       <nav className="sidebar__scroll" aria-label="Back office">
-        {NAV.map(({ href, label, icon: Icon, exact }) => (
+        {NAV.filter((n) => clock || n.href !== "/app/hours").map(({ href, label, icon: Icon, exact }) => (
           <Link key={href} className="srow" href={href} aria-current={on(href, exact) ? "page" : undefined}>
             <Icon className="ti" size={16} aria-hidden />
             <span className="srow__label">{label}</span>
             {href === "/app/quotes" && openQuotes > 0 && <span className="srow__meta">{openQuotes}</span>}
+            {href === "/app/hours" && working > 0 && <span className="srow__meta srow__live"><i aria-hidden />{working}<span className="sr-only"> on the clock</span></span>}
           </Link>
         ))}
         {jobs.length > 0 && <div className="sgroup-label">Jobs</div>}

@@ -44,6 +44,7 @@ const ROLE_LABEL: Record<string, string> = {
   owner: "Owner",
   admin: "Admin",
   member: "Team member",
+  crew: "Crew",
   viewer: "Viewer",
 };
 

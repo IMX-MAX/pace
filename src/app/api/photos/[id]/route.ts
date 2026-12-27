@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { getDb, schema } from "@/db";
-import { getMembership } from "@/server/session";
+import { officeOrg } from "@/server/session";
 
 /** Serves a photo to the contractor's team, or to whoever holds that project's client link. */
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -15,10 +15,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       .where(and(eq(schema.photos.id, id)))
       .limit(1);
     if (!row?.data) return new Response("Not found", { status: 404 });
-    const allowed = token ? token === row.token : (await getMembership())?.org?.id === row.orgId;
+    const allowed = token ? token === row.token : (await officeOrg())?.id === row.orgId;
     if (!allowed) return new Response("Not found", { status: 404 });
     return new Response(new Uint8Array(row.data), {
-      headers: { "Content-Type": row.type ?? "image/jpeg", "Cache-Control": "private, max-age=86400, immutable", "X-Content-Type-Options": "nosniff" },
+      headers: { "Content-Type": row.type ?? "image/jpeg", "Cache-Control": "private, max-age=604800, immutable", "X-Content-Type-Options": "nosniff" },
     });
   } catch (error) {
     console.error("[photos] read failed", error);
