@@ -14,7 +14,7 @@ export function Hero() {
             Start a project
           </Link>
           <Link className="action open__second" href="/demo">
-            Not sure? Book a free demo
+            Book a demo
           </Link>
         </div>
       </div>
