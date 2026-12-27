@@ -6,8 +6,11 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { InfoTip } from "@/components/ui/info-tip";
 import { Select } from "@/components/ui/select";
 import { useToast } from "@/components/ui/toast";
+import { canTalk, type Team, Thread, useNoted } from "@/components/team/team-thread";
+import { initials } from "@/components/team/mention-box";
+import type { TeamComment } from "@/server/comments";
 import { daysBetween, fmtDay } from "@/lib/dates";
-import { IconCalendar, IconCheck, IconChevronRight, IconPlus, IconTrash, IconX } from "@/lib/icons";
+import { IconCalendar, IconCheck, IconChevronRight, IconMessageCircle, IconPlus, IconTrash, IconX } from "@/lib/icons";
 
 export type TodoItem = { id: string; title: string; punch: boolean; assigneeId: string | null; dueOn: string | null; done: boolean };
 type Member = { id: string; name: string };
@@ -25,7 +28,16 @@ function due(day: string, today: string) {
   if (n < 2) return { text: n ? "Tomorrow" : "Today", tone: n ? undefined : "today" };
   return { text: n < 7 ? fmtDay(day, { weekday: true }).split(",")[0] : fmtDay(day), tone: undefined };
 }
-const initials = (name: string) => name.split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+
+/** Opens an item's notes when an alert's link points at it, and brings it into view. */
+function Noted({ id, onNoted }: { id: string; onNoted: () => void }) {
+  const here = useRef<HTMLSpanElement>(null);
+  useNoted(id, () => {
+    onNoted();
+    requestAnimationFrame(() => here.current?.parentElement?.scrollIntoView({ block: "center", behavior: "smooth" }));
+  });
+  return <span ref={here} hidden />;
+}
 
 /** Writing an item, new or old: the words, who has it and when it's due. Enter saves, Escape leaves. */
 function Composer({ start, field, example, members, busy, submit, onSave, onCancel, onDelete }: { start: Draft; field: string; example: string; members: Member[]; busy: boolean; submit: string; onSave: (d: Draft) => void; onCancel: () => void; onDelete?: () => void }) {
@@ -63,11 +75,12 @@ function Composer({ start, field, example, members, busy, submit, onSave, onCanc
 }
 
 /** One list, to-dos or the punch list, with its own heading and count. Ticking is instant and settles once the server agrees. */
-export function TodoList({ projectId, items, members, today, punch, info, aside }: { projectId: string; items: TodoItem[]; members: Member[]; today: string; punch: boolean; info?: string; aside?: ReactNode }) {
+export function TodoList({ projectId, items, members, today, punch, info, aside, team, comments }: { team: Team; comments: Map<string, TeamComment[]>; projectId: string; items: TodoItem[]; members: Member[]; today: string; punch: boolean; info?: string; aside?: ReactNode }) {
   const [list, change] = useOptimistic(items, (all, c: Change) => (c.gone ? all.filter((t) => t.id !== c.id) : all.map((t) => (t.id === c.id ? { ...t, ...c } : t))));
   const [adding, setAdding] = useState(false);
   const [round, setRound] = useState(0);
   const [editing, setEditing] = useState<string | null>(null);
+  const [talking, setTalking] = useState<string | null>(null);
   const [showDone, setShowDone] = useState(false);
   const [pending, start] = useTransition();
   const opener = useRef<HTMLButtonElement>(null);
@@ -111,6 +124,7 @@ export function TodoList({ projectId, items, members, today, punch, info, aside 
         </li>
       );
     const who = members.length > 1 ? members.find((m) => m.id === t.assigneeId)?.name : undefined;
+    const said = comments.get(t.id) ?? [];
     const when = t.dueOn && !t.done ? due(t.dueOn, today) : null;
     return (
       <li key={t.id} className="tick" data-done={t.done ? "" : undefined}>
@@ -123,7 +137,14 @@ export function TodoList({ projectId, items, members, today, punch, info, aside 
           {when && <span className="tick__due" data-tone={when.tone} title={fmtDay(t.dueOn)}><IconCalendar size={13} aria-hidden />{when.text}</span>}
           {who && <span className="tick__who" title={who}><span aria-hidden>{initials(who)}</span><span className="sr-only">{who}</span></span>}
         </button>
+        {canTalk(team, said) && (
+          <button type="button" className="icon-btn tick__talk" data-n={said.length || undefined} aria-expanded={talking === t.id} aria-label={said.length ? `${said.length} team note${said.length > 1 ? "s" : ""} on ${t.title}` : `Note to your team about ${t.title}`} onClick={() => setTalking(talking === t.id ? null : t.id)}>
+            <IconMessageCircle size={15} aria-hidden />{said.length > 0 && said.length}
+          </button>
+        )}
         {t.done && <button type="button" className="icon-btn tick__x" aria-label={`Delete ${t.title}`} onClick={() => remove(t)}><IconX className="ti" size={13} aria-hidden /></button>}
+        {talking === t.id && <Thread target={{ kind: "todo", id: t.id }} comments={said} team={team} focus onClose={() => setTalking(null)} />}
+        <Noted id={t.id} onNoted={() => (setTalking(t.id), t.done && setShowDone(true))} />
       </li>
     );
   };

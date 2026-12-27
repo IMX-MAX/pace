@@ -37,7 +37,7 @@ export async function saveBudgets(_prev: ActionResult | null, form: FormData): P
       await db.batch([db.delete(schema.sectionBudgets).where(eq(schema.sectionBudgets.projectId, project.id)), ...(values.length ? [db.insert(schema.sectionBudgets).values(values)] : [])]);
       refreshRecord();
     },
-    "Budget saved. Only you can see it",
+    "Budget saved. Only your team can see it",
   );
 }
 

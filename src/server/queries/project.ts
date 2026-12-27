@@ -1,6 +1,7 @@
 import "server-only";
-import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import { getDb, schema } from "@/db";
+import type { Marks } from "@/lib/marks";
 import { lineTotal } from "@/lib/money";
 import { loadSignatures } from "../signing";
 import { agreedTotals, progressOf, sumItems, taxOn } from "../totals";
@@ -37,7 +38,7 @@ export async function loadSharedRecord(projectId: string) {
     loadQuote(projectId),
     db.select().from(s.phases).where(eq(s.phases.projectId, projectId)).orderBy(asc(s.phases.position)),
     db
-      .select({ id: s.photos.id, caption: s.photos.caption, takenAt: s.photos.takenAt, createdAt: s.photos.createdAt, phaseId: s.photos.phaseId })
+      .select({ id: s.photos.id, caption: s.photos.caption, takenAt: s.photos.takenAt, createdAt: s.photos.createdAt, phaseId: s.photos.phaseId, /* Only a drawing meant for the client; loadPrivateRecord has the rest. */ marks: sql<Marks | null>`case when ${s.photos.marksShared} then ${s.photos.marks} end` })
       .from(s.photos)
       .where(eq(s.photos.projectId, projectId))
       .orderBy(desc(s.photos.createdAt)),
@@ -48,7 +49,7 @@ export async function loadSharedRecord(projectId: string) {
     db.select().from(s.progressInvoices).where(eq(s.progressInvoices.projectId, projectId)).orderBy(asc(s.progressInvoices.sentAt)),
     db.select().from(s.selections).where(eq(s.selections.projectId, projectId)).orderBy(asc(s.selections.createdAt)),
     db
-      .select({ id: s.selectionOptions.id, selectionId: s.selectionOptions.selectionId, name: s.selectionOptions.name, priceCents: s.selectionOptions.priceCents })
+      .select({ id: s.selectionOptions.id, selectionId: s.selectionOptions.selectionId, name: s.selectionOptions.name, priceCents: s.selectionOptions.priceCents, url: s.selectionOptions.url, picture: sql<boolean>`${s.selectionOptions.imageData} is not null` })
       .from(s.selectionOptions)
       .innerJoin(s.selections, eq(s.selections.id, s.selectionOptions.selectionId))
       .where(eq(s.selections.projectId, projectId))
@@ -87,13 +88,14 @@ export type SharedRecord = NonNullable<Awaited<ReturnType<typeof loadSharedRecor
 /** Contractor-only: costs, receipts and notes. Never call this from the client link. */
 export async function loadPrivateRecord(projectId: string) {
   const db = getDb();
-  const [costs, notes, todos, budgets] = await Promise.all([
+  const [costs, notes, todos, budgets, drawn] = await Promise.all([
     db.select().from(s.jobCosts).where(eq(s.jobCosts.projectId, projectId)).orderBy(desc(s.jobCosts.incurredOn), desc(s.jobCosts.createdAt)),
     db.select().from(s.internalNotes).where(eq(s.internalNotes.projectId, projectId)).orderBy(desc(s.internalNotes.createdAt)),
     db.select().from(s.todos).where(eq(s.todos.projectId, projectId)).orderBy(sql`${s.todos.dueOn} asc nulls last`, asc(s.todos.createdAt)),
     db.select().from(s.sectionBudgets).where(eq(s.sectionBudgets.projectId, projectId)),
+    db.select({ id: s.photos.id, marks: s.photos.marks, shared: s.photos.marksShared }).from(s.photos).where(and(eq(s.photos.projectId, projectId), isNotNull(s.photos.marks))),
   ]);
-  return { costs, notes, todos, budgets, spent: costs.reduce((a, c) => a + c.amountCents, 0) };
+  return { costs, notes, todos, budgets, drawings: new Map(drawn.map((d) => [d.id, d])), spent: costs.reduce((a, c) => a + c.amountCents, 0) };
 }
 
 /** Daily logs, newest first. The client link must ask for shared ones only. */
@@ -125,4 +127,9 @@ export async function projectInOrg(orgId: string, projectId: string) {
     .where(and(eq(s.projects.id, projectId), eq(s.projects.organizationId, orgId)))
     .limit(1);
   return p ?? null;
+}
+
+/** The schedules this company saved from its own jobs. */
+export async function loadSchedules(orgId: string) {
+  return getDb().select({ id: s.scheduleTemplates.id, name: s.scheduleTemplates.name, steps: s.scheduleTemplates.steps }).from(s.scheduleTemplates).where(eq(s.scheduleTemplates.organizationId, orgId)).orderBy(desc(s.scheduleTemplates.createdAt));
 }

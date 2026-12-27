@@ -35,6 +35,11 @@ import { AddPhaseDialog, AskDecisionDialog, RecordPaymentDialog, SendChangeDialo
 import { ProjectTabs } from "@/components/app/project-tabs";
 import { DeleteCost, DeleteNote, NudgeButton, WithdrawChange, WithdrawDecision } from "@/components/app/record-actions";
 import { QuoteBadge } from "@/components/app/status-badge";
+import { KeepScheduleDialog, ReadyScheduleDialog } from "@/components/app/job/ready-schedule";
+import { Shot } from "@/components/photos/marks-layer";
+import { TeamNotes } from "@/components/team/team-thread";
+import { nextWorkday } from "@/lib/schedule-plan";
+import { loadComments, loadTaggable } from "@/server/comments";
 import { ScheduleBoard } from "@/components/schedule/schedule-board";
 import { Page, Topbar } from "@/components/app/topbar";
 import { fmtDay, fmtStamp, fmtStampDay, todayString } from "@/lib/dates";
@@ -45,7 +50,7 @@ import { daysLate, lateLabel, worstLate } from "@/lib/health";
 import { dayInZone } from "@/lib/dates";
 import { loadTeam } from "@/server/queries/team";
 import { billingOf } from "@/server/totals";
-import { loadFiles, loadLogs, loadPrivateRecord, loadSharedRecord, projectInOrg } from "@/server/queries/project";
+import { loadFiles, loadLogs, loadPrivateRecord, loadSchedules, loadSharedRecord, projectInOrg } from "@/server/queries/project";
 import { requireMember } from "@/server/session";
 import { readPrefs } from "@/content/preferences";
 import { NewNoteButton } from "@/components/notes/new-note-button";
@@ -58,7 +63,7 @@ const COST_LABEL = { materials: "Materials", labour: "Labour", subcontractor: "S
 export default async function ProjectPage({ params }: { params: Promise<{ id: string }> }) {
   const [{ id }, { org, member }] = await Promise.all([params, requireMember()]);
   if (!(await projectInOrg(org.id, id))) notFound();
-  const [r, priv, thread, live, logs, files, team, hours] = await Promise.all([
+  const [r, priv, thread, live, logs, files, team, hours, taggable, comments, savedSchedules] = await Promise.all([
     loadSharedRecord(id),
     loadPrivateRecord(id),
     loadThread(id),
@@ -67,8 +72,15 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
     loadFiles(id, { sharedOnly: false }),
     loadTeam(org.id),
     loadJobHours(id),
+    loadTaggable(org.id),
+    loadComments(id),
+    loadSchedules(org.id),
   ]);
   if (!r) notFound();
+
+  /* The office sees every drawing; the shared record only carries ones meant for the client. */
+  const people = { people: taggable, me: member.id, boss: member.role === "owner" || member.role === "admin" };
+  const photos = r.photos.map((x) => ({ ...x, marks: priv.drawings.get(x.id)?.marks ?? null }));
 
   const { project, client, quote, totals, invoice } = r;
   const prefs = readPrefs(org.prefs);
@@ -139,15 +151,15 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
     ...openDecisions.map((d) => ({ id: d.id, who: first, tone: "wait" as const, title: d.title, detail: d.dueOn ? `Needed by ${fmtDay(d.dueOn)}` : "Waiting for an answer", action: go("Open", tab("changes")) })),
     ...(project.status === "active" && r.phases.length > 0 && r.phases.every((x) => x.status === "done") && !finalOut ? [{ id: "close", who: "You", tone: "you" as const, title: "Every phase is done", detail: "Draw up the final bill and close it out", action: <Link className="btn btn--outline btn--sm" href={`/app/projects/${id}/bill`}>Final bill</Link> }] : []),
   ];
-  const photosOn = (day: string) => (prefs.photos ? r.photos : []).filter((x) => dayInZone(x.takenAt ?? x.createdAt) === day).slice(0, 6);
+  const photosOn = (day: string) => (prefs.photos ? photos : []).filter((x) => dayInZone(x.takenAt ?? x.createdAt) === day).slice(0, 6);
   const logEntry = (l: (typeof logs)[number], tools = true) => (
     <LogEntry key={l.id} log={l} tools={tools && <><Link className="icon-btn" href={`/app/projects/${id}/log/${l.id}`} aria-label="Edit log"><IconEdit className="ti" size={14} aria-hidden /></Link><LogTools log={l} /></>}>
       {photosOn(l.day).length > 0 && (
         <div className="log__photos">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          {photosOn(l.day).map((x) => <img key={x.id} src={`/api/photos/${x.id}`} alt={x.caption ?? "Site photo"} loading="lazy" />)}
+          {photosOn(l.day).map((x) => <Shot key={x.id} src={`/api/photos/${x.id}`} alt={x.caption ?? "Site photo"} marks={x.marks} />)}
         </div>
       )}
+      {tools && <TeamNotes target={{ kind: "log", id: l.id }} comments={comments.get(l.id) ?? []} team={people} />}
     </LogEntry>
   );
   const logDay = <Link className="btn btn--outline btn--sm" href={`/app/projects/${id}/log/new`}><IconNote className="ti" size={14} aria-hidden />Log a day</Link>;
@@ -210,10 +222,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                       <NextSteps steps={steps} empty={`Nothing is waiting on you or ${first}.`} />
                     </section>
                     <section className="card">
-                      <TodoList projectId={id} items={todoItems.filter((t) => !t.punch)} members={members} today={today} punch={false} aside={<span className="private-tag"><IconLockFilled className="ti" size={12} aria-hidden />Only you</span>} />
+                      <TodoList projectId={id} team={people} comments={comments} items={todoItems.filter((t) => !t.punch)} members={members} today={today} punch={false} aside={<span className="private-tag"><IconLockFilled className="ti" size={12} aria-hidden />Team only</span>} />
                     </section>
                     <section className="card">
-                      <TodoList projectId={id} items={todoItems.filter((t) => t.punch)} members={members} today={today} punch info="What's left to fix before handover" />
+                      <TodoList projectId={id} team={people} comments={comments} items={todoItems.filter((t) => t.punch)} members={members} today={today} punch info="What's left to fix before handover" />
                     </section>
                   </div>
                   <div className="job-col">
@@ -285,8 +297,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
               ),
               schedule: (
                 <section className="card">
-                  <div className="panel__head">
+                  <div className="panel__head sched-head">
                     <h3>Schedule</h3><span className="spacer" />
+                    {r.phases.some((x) => x.startsOn) && <KeepScheduleDialog projectId={id} name={project.name} />}
+                    <ReadyScheduleDialog projectId={id} saved={savedSchedules} first={first} have={r.phases.length} defaultStart={r.phases.length ? nextWorkday(r.phases.reduce((m, x) => ((x.endsOn ?? x.startsOn ?? m) > m ? (x.endsOn ?? x.startsOn)! : m), today)) : (project.startsOn ?? today)} />
                     <AddPhaseDialog projectId={id} defaultStart={r.phases.at(-1)?.endsOn ?? project.startsOn ?? todayString()} />
                   </div>
                   <ScheduleBoard editable shadeWeekends={!prefs.weekends} projects={[{ id, name: project.name, live: project.status === "active", phases: r.phases.map((p) => ({ id: p.id, name: p.name, startsOn: p.startsOn, endsOn: p.endsOn, status: p.status, waiting: blocked.get(p.id)?.replace(/^Waiting: /, "") })) }]} />
@@ -297,7 +311,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                   <div className="panel__head"><h3>Progress photos</h3><InfoTip>Posted photos show on the client link</InfoTip><span className="spacer" /></div>
                   <div className="panel__body stack" style={{ gap: 20 }}>
                     <PhotoForm projectId={id} phases={r.phases.map((p) => ({ id: p.id, name: p.name }))} />
-                    <PhotoGrid photos={r.photos} phases={new Map(r.phases.map((p) => [p.id, p.name]))} editable empty="No photos yet. Clients like seeing progress, so post a few from site." />
+                    <PhotoGrid office={{ first, team: people, comments, shared: [...priv.drawings.values()].flatMap((d) => (d.shared ? [d.id] : [])) }} photos={photos} phases={new Map(r.phases.map((p) => [p.id, p.name]))} editable empty="No photos yet. Clients like seeing progress, so post a few from site." />
                   </div>
                 </section>
               ),
@@ -351,7 +365,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                       </div>
                     </section>
                     {prefs.costs && <section className="card private-card">
-                      <div className="panel__head"><h3>Budget and actual</h3><span className="spacer" /><span className="private-tag"><IconLockFilled className="ti" size={12} aria-hidden />Only you</span>{approved && <BudgetDialog projectId={id} sections={budgetRows.map((b) => ({ id: b.id, title: b.title, price: cents(b.price), budget: b.budget === null ? "" : (b.budget / 100).toFixed(2).replace(/\.00$/, "") }))} />}</div>
+                      <div className="panel__head"><h3>Budget and actual</h3><span className="spacer" /><span className="private-tag"><IconLockFilled className="ti" size={12} aria-hidden />Team only</span>{approved && <BudgetDialog projectId={id} sections={budgetRows.map((b) => ({ id: b.id, title: b.title, price: cents(b.price), budget: b.budget === null ? "" : (b.budget / 100).toFixed(2).replace(/\.00$/, "") }))} />}</div>
                       {approved ? <BudgetTable rows={budgetRows} unassigned={unassigned} /> : <p className="next__clear">Set what you plan to spend per section once the quote is approved.</p>}
                     </section>}
                   </div>

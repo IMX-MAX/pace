@@ -31,7 +31,11 @@ export function SelectionsCard({ taxed, selections, changes, approved, settled, 
                 const diff = o.priceCents - s.allowanceCents;
                 return (
                   <li key={o.id} data-on={o.id === s.chosenOptionId ? "" : undefined}>
-                    <span className="truncate">{o.name}</span>
+                    <span className="selrow__name">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- bytes come from our own access-checked route */}
+                      {o.picture && <img src={`/api/options/${o.id}`} alt="" loading="lazy" />}
+                      {o.url ? <a className="truncate" href={o.url} target="_blank" rel="noopener noreferrer nofollow">{o.name}</a> : <span className="truncate">{o.name}</span>}
+                    </span>
                     <span className="num">{cents(o.priceCents)}</span>
                     <span className="t-caption muted num">{diff ? cents(diff, { sign: true }) : "included"}{o.id === s.chosenOptionId && co ? ` · CO-${co.number} ${co.status}` : ""}</span>
                   </li>

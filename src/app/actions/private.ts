@@ -25,7 +25,7 @@ export async function addCost(_prev: ActionResult | null, form: FormData): Promi
       });
       refreshRecord();
     },
-    "Cost added. Only you can see it",
+    "Cost added. Only your team can see it",
   );
 }
 
@@ -38,7 +38,7 @@ export async function addNote(_prev: ActionResult | null, form: FormData): Promi
       await getDb().insert(schema.internalNotes).values({ projectId: project.id, authorId: member.id, body });
       refreshRecord();
     },
-    "Note saved. Only you can see it",
+    "Note saved. Only your team can see it",
   );
 }
 

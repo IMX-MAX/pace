@@ -4,12 +4,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useState } from "react";
 import { saveLog } from "@/app/actions/logs";
+import { Shot } from "@/components/photos/marks-layer";
+import { MentionBox } from "@/components/team/mention-box";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Stepper } from "@/components/ui/stepper";
 import { useToast } from "@/components/ui/toast";
 import { WEATHER } from "@/content/worksite";
 import { fmtDay } from "@/lib/dates";
 import { IconAlertCircleFilled, IconDroplet, IconFlame, IconSunFilled, IconCloud, type Icon, IconSnowflake, IconTemperatureMinus } from "@/lib/icons";
+import type { Marks } from "@/lib/marks";
+import type { Person } from "@/lib/mentions";
 import { submitWith } from "@/lib/submit";
 import type { ActionResult } from "@/server/result";
 import type { LogItem } from "./money";
@@ -23,17 +27,20 @@ type LogFormProps = {
   log?: LogItem;
   /** Other days already written up, to point out a second log for the same day. */
   logged: { id: string; day: string }[];
-  photos: { id: string; caption: string | null; day: string }[];
+  photos: { id: string; caption: string | null; day: string; marks: Marks | null }[];
+  /** Teammates who can be tagged. */
+  people: Person[];
 };
 
 /** One day on site, on its own page: the writing on the left, the facts of the day on the right. */
-export function LogForm({ projectId, first, today, log, logged, photos }: LogFormProps) {
+export function LogForm({ projectId, first, today, log, logged, photos, people }: LogFormProps) {
   const router = useRouter();
   const toast = useToast();
   const back = `/app/projects/${projectId}?tab=log`;
   const [day, setDay] = useState(log?.day ?? today);
   const [weather, setWeather] = useState(log?.weather ?? "");
   const [work, setWork] = useState(log?.work ?? "");
+  const [tell, setTell] = useState("");
   const [delayed, setDelayed] = useState(Boolean(log?.delays));
   const [state, action, pending] = useActionState(async (prev: ActionResult | null, form: FormData) => {
     const r = await saveLog(prev, form).catch((): ActionResult => ({ ok: false, error: "We couldn't reach Pace. Check your connection and try again." }));
@@ -65,12 +72,17 @@ export function LogForm({ projectId, first, today, log, logged, photos }: LogFor
           {/* eslint-disable-next-line jsx-a11y/no-autofocus -- it appears because the switch was just turned on */}
           {delayed && <input className="input" name="delays" autoFocus={!log?.delays} required maxLength={400} defaultValue={log?.delays ?? ""} placeholder="Countertop delivery moved to Thursday" aria-label="What held you up" />}
         </section>
+        {!log && people.length > 0 && (
+          <section className="card daylog__tell">
+            <h3>Note to your team</h3>
+            <MentionBox name="tell" value={tell} onChange={setTell} people={people} rows={2} label="Note to your team" placeholder={`Type @ to tag someone. ${first} never sees this.`} />
+          </section>
+        )}
         <section className="card daylog__shots">
           <h3>Photos from {day === today ? "today" : fmtDay(day)}</h3>
           {shots.length ? (
             <div className="log__photos">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              {shots.map((x) => <img key={x.id} src={`/api/photos/${x.id}`} alt={x.caption ?? "Site photo"} loading="lazy" />)}
+              {shots.map((x) => <Shot key={x.id} src={`/api/photos/${x.id}`} alt={x.caption ?? "Site photo"} marks={x.marks} />)}
             </div>
           ) : (
             <p className="muted">None posted for this day. Photos you post on the job show up here by date.</p>

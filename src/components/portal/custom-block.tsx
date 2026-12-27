@@ -2,9 +2,10 @@ import { IconExternalLink } from "@/lib/icons";
 import type { CustomBlock as Block } from "@/lib/client-page";
 import { FileList } from "@/components/app/job/file-list";
 import type { JobFile } from "@/server/queries/project";
+import type { Marks } from "@/lib/marks";
 import { PickedPhotos } from "./picked-photos";
 
-type Photo = { id: string; caption: string | null; createdAt: Date };
+type Photo = { id: string; caption: string | null; marks: Marks | null; createdAt: Date };
 
 /** Whether there's anything to draw: a file can be deleted or a photo taken down after the page was arranged. */
 export const blockReady = (b: Block, photos: Photo[], files: JobFile[]) =>
@@ -25,7 +26,7 @@ export function CustomBlock({ block: b, token, photos, files }: { block: Block; 
     return (
       <section className="card pblock">
         {b.title && <div className="panel__head"><h3>{b.title}</h3></div>}
-        <PickedPhotos token={token} photos={picked.map((x) => ({ id: x.id, caption: x.caption, at: x.createdAt.toISOString() }))} />
+        <PickedPhotos token={token} photos={picked.map((x) => ({ id: x.id, caption: x.caption, marks: x.marks, at: x.createdAt.toISOString() }))} />
       </section>
     );
   }

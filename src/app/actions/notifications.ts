@@ -3,17 +3,18 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { refreshRecord } from "@/server/revalidate";
 import { getDb, schema } from "@/db";
+import { onBellOf } from "@/server/queries/messages";
 import { type ActionResult, attempt } from "@/server/result";
 import { memberForAction } from "@/server/session";
 
 export async function markNotificationsRead(id?: string): Promise<ActionResult> {
   return attempt("markNotificationsRead", async () => {
-    const { org } = await memberForAction({ read: true });
+    const { org, member } = await memberForAction({ read: true });
     const n = schema.notifications;
     await getDb()
       .update(n)
       .set({ readAt: new Date() })
-      .where(and(eq(n.organizationId, org.id), isNull(n.readAt), id ? eq(n.id, id) : undefined));
+      .where(and(onBellOf(org.id, member.id), isNull(n.readAt), id ? eq(n.id, id) : undefined));
     refreshRecord();
   });
 }
@@ -21,9 +22,9 @@ export async function markNotificationsRead(id?: string): Promise<ActionResult> 
 /** Removes one notification, or every one when no id is given. */
 export async function dismissNotifications(id?: string): Promise<ActionResult> {
   return attempt("dismissNotifications", async () => {
-    const { org } = await memberForAction({ read: true });
+    const { org, member } = await memberForAction({ read: true });
     const n = schema.notifications;
-    await getDb().delete(n).where(and(eq(n.organizationId, org.id), id ? eq(n.id, id) : undefined));
+    await getDb().delete(n).where(and(onBellOf(org.id, member.id), id ? eq(n.id, id) : undefined));
     refreshRecord();
   });
 }

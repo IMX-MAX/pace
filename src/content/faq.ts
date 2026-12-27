@@ -29,6 +29,7 @@ export const faqGroups: { id: string; title: string; items: Faq[] }[] = [
       { q: "How long does setup take?", a: "Most crews send their first client link within ten minutes. On the Enterprise plan, we set you up and move your jobs over for you." },
       { q: "Who on my team can see what?", a: "You choose. Some people can change everything, some can only look, and crew can only clock in and out. The Pace plan covers 3 people, not counting crew who only clock in. Enterprise has no limit." },
       { q: "Can my crew track their hours?", a: "Yes. They tap Start on their phone, pick the job and tap Stop at the end of the day. The hours count toward what the job costs you, and you can download each week for payroll." },
+      { q: "Can we leave notes for each other?", a: "Yes. Type @ and a name on a photo, a to-do or a daily log, and that person gets an alert. Your client never sees these notes." },
       { q: "Can I change what a client sees?", a: "Yes. Every job has its own client page. Put the parts in the order you like, hide what you don't need, and add notes, photos, PDFs and links." },
     ],
   },

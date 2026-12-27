@@ -1,6 +1,6 @@
 "use client";
 
-import { IconX } from "@/lib/icons";
+import { IconExternalLink, IconPhotoOff, IconX } from "@/lib/icons";
 import { useEffect, useState, useTransition } from "react";
 import { answerDecision, approveQuote, decideChange, markQuoteViewed, pickSelection } from "@/app/actions/portal";
 import { ActionButton } from "@/components/app/action-button";
@@ -31,25 +31,36 @@ export function SignQuote({ token, quoteId, seen, name, number, total, taxed, te
   );
 }
 
-export type PickOption = { id: string; name: string; price: string; difference: string | null };
+export type PickOption = { id: string; name: string; price: string; difference: string | null; url: string | null; picture: string | null };
+
+const storeOf = (url: string) => new URL(url).hostname.replace(/^www\./, "");
 
 /** Options for one selection. A pick that differs from the allowance says so before it's made. */
 export function PickButtons({ token, id, options, preview }: { token: string; id: string; options: PickOption[]; preview: boolean }) {
+  const pictured = options.some((o) => o.picture);
   return (
-    <div className="picks">
+    <div className="picks" data-pictured={pictured ? "" : undefined}>
       {options.map((o) => (
+        <div key={o.id} className="picks__cell">
         <ActionButton
-          key={o.id}
           run={() => pickSelection(token, id, o.id)}
           disabled={preview}
           className="picks__opt"
           confirm={{ title: `Pick ${o.name}?`, body: o.difference ? `It's ${o.price}, which is ${o.difference} against the allowance. You'll get that as a change to approve before it counts.` : "It's covered by your quote, so your total stays the same.", confirmLabel: "Pick this", tone: "good" }}
           success={o.difference ? "Saved. Approve the price difference above" : "Saved. Your total stays the same"}
         >
+          {pictured && (
+            <span className="picks__pic">
+              {/* eslint-disable-next-line @next/next/no-img-element -- bytes come from our own access-checked route */}
+              {o.picture ? <img src={o.picture} alt="" loading="lazy" /> : <IconPhotoOff size={20} aria-hidden />}
+            </span>
+          )}
           <b>{o.name}</b>
           <span className="num">{o.price}</span>
           <span className="t-caption muted num">{o.difference ?? "Covered by your quote"}</span>
         </ActionButton>
+        {o.url && <a className="picks__link" href={o.url} target="_blank" rel="noopener noreferrer nofollow">See it at {storeOf(o.url)}<IconExternalLink size={13} aria-hidden /></a>}
+        </div>
       ))}
     </div>
   );

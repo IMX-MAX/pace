@@ -32,6 +32,8 @@ export const notifications = pgTable(
       .notNull()
       .references(() => organizations.id, { onDelete: "cascade" }),
     projectId: uuid("project_id").references(() => projects.id, { onDelete: "cascade" }),
+    /** Set when it's for one person, like a tag. Empty means everyone in the office sees it. */
+    memberId: uuid("member_id").references(() => members.id, { onDelete: "cascade" }),
     kind: text("kind").notNull(),
     title: text("title").notNull(),
     href: text("href"),

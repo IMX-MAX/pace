@@ -32,7 +32,7 @@ export async function projectVersion(projectId: string): Promise<string> {
       (select string_agg(status::text || updated_at::text, ',') from quotes where project_id = ${projectId}),
       (select string_agg(status::text, ',') from invoices where project_id = ${projectId}),
       (select count(*)::text || coalesce(sum(amount_cents), 0)::text from payments where project_id = ${projectId}),
-      (select count(*)::text from photos where project_id = ${projectId}),
+      (select count(*)::text || coalesce(max(marked_at)::text, '') from photos where project_id = ${projectId}),
       (select string_agg(id::text || status::text, ',' order by id) from progress_invoices where project_id = ${projectId}),
       (select string_agg(id::text || coalesce(decided_at::text, ''), ',' order by id) from selections where project_id = ${projectId}),
       (select count(*)::text || coalesce(max(updated_at)::text, '') from daily_logs where project_id = ${projectId} and shared),
@@ -48,6 +48,7 @@ export async function orgVersion(orgId: string): Promise<string> {
     select md5(concat_ws('|',
       (select count(*)::text || coalesce(max(created_at)::text, '') || count(read_at)::text from notifications where organization_id = ${orgId}),
       (select count(*)::text || coalesce(max(updated_at)::text, '') from projects where organization_id = ${orgId}),
+      (select count(*)::text || coalesce(max(c.created_at)::text, '') from team_comments c join projects p on p.id = c.project_id where p.organization_id = ${orgId}),
       (select count(*)::text || coalesce(max(updated_at)::text, '') from time_entries where organization_id = ${orgId})
     )) as v`);
   return rows[0]?.v ?? "";

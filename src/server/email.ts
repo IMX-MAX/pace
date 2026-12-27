@@ -67,6 +67,7 @@ const ALERT_LABEL: Record<string, string> = {
   change_declined: "CHANGE DECLINED",
   decision_answered: "CLIENT DECISION",
   message: "NEW MESSAGE",
+  mention: "YOU WERE TAGGED",
 };
 
 /** Each email has its own design, then an older shared one, then the general update. Names match emails/catalog.mjs. */

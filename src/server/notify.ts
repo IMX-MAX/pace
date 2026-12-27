@@ -83,3 +83,19 @@ export async function notify(project: Project, kind: string, title: string, tab?
     console.error("[notify] failed", error);
   }
 }
+
+/** Tells particular people on the team, on their bell only, and by email when that's set up. Never throws. */
+export async function notifyMembers(project: Project & { name: string }, memberIds: string[], alert: { kind: string; title: string; detail: string; href: string; orgName: string }) {
+  try {
+    const db = getDb();
+    const m = schema.members;
+    await db.insert(schema.notifications).values(memberIds.map((memberId) => ({ organizationId: project.organizationId, projectId: project.id, memberId, kind: alert.kind, title: alert.title, href: alert.href })));
+    if (contractorAlertReady())
+      after(async () => {
+        const people = await db.select({ name: m.name, email: m.email }).from(m).where(and(eq(m.organizationId, project.organizationId), inArray(m.id, memberIds)));
+        await Promise.allSettled(people.map((p) => sendContractorAlert({ to: p.email, contractorName: p.name, orgName: alert.orgName, projectName: project.name, kind: alert.kind, title: alert.title, detail: alert.detail, href: alert.href })));
+      });
+  } catch (error) {
+    console.error("[notify] failed", error);
+  }
+}

@@ -148,7 +148,7 @@ export function JobPage({ tab, decision, onTab = () => {}, thread }: JobPageProp
   const only = (
     <span className="private-tag">
       <IconLockFilled className="ti" size={12} aria-hidden />
-      Only you
+      Team only
     </span>
   );
 

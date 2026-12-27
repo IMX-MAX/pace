@@ -20,6 +20,7 @@ import type { JobFile } from "@/server/queries/project";
 import { FileList } from "@/components/app/job/file-list";
 import { LogEntry } from "@/components/app/job/money";
 import { dayInZone, todayString } from "@/lib/dates";
+import { Shot } from "@/components/photos/marks-layer";
 import { ChangeButtons, ChoiceButtons, PickButtons, SignQuote } from "./portal-actions";
 
 /** Titles of the open questions holding up each phase. */
@@ -84,8 +85,7 @@ export function PortalBody({ p, token, preview }: { p: PageRecord; token: string
                   <LogEntry key={l.id} log={{ ...l, shared: undefined, author: null }}>
                     {p.org.portalShowPhotos && readPrefs(p.org.prefs).photos && p.photos.some((x) => dayInZone(x.takenAt ?? x.createdAt) === l.day) && (
                       <div className="log__photos">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        {p.photos.filter((x) => dayInZone(x.takenAt ?? x.createdAt) === l.day).slice(0, 6).map((x) => <img key={x.id} src={`/api/photos/${x.id}?t=${token}`} alt={x.caption ?? "Site photo"} loading="lazy" />)}
+                        {p.photos.filter((x) => dayInZone(x.takenAt ?? x.createdAt) === l.day).slice(0, 6).map((x) => <Shot key={x.id} src={`/api/photos/${x.id}?t=${token}`} alt={x.caption ?? "Site photo"} marks={x.marks} />)}
                       </div>
                     )}
                   </LogEntry>
@@ -178,8 +178,8 @@ export function PortalBody({ p, token, preview }: { p: PageRecord; token: string
           </div>
         )}
         <div className="change__facts">
-          <div className="stat"><b className="truncate">{p.current?.name ?? "Not started"}</b><span>happening now</span></div>
-          <div className="stat"><b className="truncate">{p.next ? `${p.next.name} · ${fmtDay(p.next.startsOn)}` : "—"}</b><span>what happens next</span></div>
+          <div className="stat"><b>{p.current?.name ?? "Not started"}</b><span>happening now</span></div>
+          <div className="stat"><b>{p.next ? `${p.next.name} · ${fmtDay(p.next.startsOn)}` : "—"}</b><span>what happens next</span></div>
           <div className="stat"><b>{toDecide}</b><span>need{toDecide === 1 ? "s" : ""} your decision</span></div>
         </div>
       </section>
@@ -207,7 +207,7 @@ export function PortalBody({ p, token, preview }: { p: PageRecord; token: string
             <span className="t-caption muted">{cents(x.allowanceCents)} allowance in your quote</span>
           </div>
           <div><div className="t-heading">{x.title}</div>{x.detail && <div className="t-label muted" style={{ marginTop: 2 }}>{x.detail}</div>}</div>
-          <PickButtons token={token} id={x.id} preview={preview} options={x.options.map((o) => ({ id: o.id, name: o.name, price: cents(o.priceCents), difference: o.priceCents === x.allowanceCents ? null : cents(o.priceCents - x.allowanceCents, { sign: true }) }))} />
+          <PickButtons token={token} id={x.id} preview={preview} options={x.options.map((o) => ({ id: o.id, name: o.name, url: o.url, picture: o.picture ? `/api/options/${o.id}?t=${token}` : null, price: cents(o.priceCents), difference: o.priceCents === x.allowanceCents ? null : cents(o.priceCents - x.allowanceCents, { sign: true }) }))} />
         </div>
       ))}
       {questions.map((d) => {

@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, isNull, or, sql } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 
 const m = schema.messages;
@@ -18,12 +18,18 @@ export async function loadThread(projectId: string) {
 
 export type ThreadMessage = Awaited<ReturnType<typeof loadThread>>[number];
 
-export async function loadNotifications(orgId: string) {
+/** What belongs on one person's bell: everything for the whole office, and anything meant just for them. */
+export const onBellOf = (orgId: string, memberId: string) => {
+  const n = schema.notifications;
+  return and(eq(n.organizationId, orgId), or(isNull(n.memberId), eq(n.memberId, memberId)));
+};
+
+export async function loadNotifications(orgId: string, memberId: string) {
   const n = schema.notifications;
   const db = getDb();
   const [items, [{ unread }]] = await Promise.all([
-    db.select().from(n).where(eq(n.organizationId, orgId)).orderBy(desc(n.createdAt)).limit(30),
-    db.select({ unread: sql<number>`count(*)::int` }).from(n).where(and(eq(n.organizationId, orgId), isNull(n.readAt))),
+    db.select().from(n).where(onBellOf(orgId, memberId)).orderBy(desc(n.createdAt)).limit(30),
+    db.select({ unread: sql<number>`count(*)::int` }).from(n).where(and(onBellOf(orgId, memberId), isNull(n.readAt))),
   ]);
   return { items, unread };
 }

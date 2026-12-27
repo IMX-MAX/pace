@@ -79,7 +79,7 @@ export const posts: Post[] = [
     date: "2026-12-25",
     scene: "rooftops",
     body: [
-      { p: "Job costs live beside the quote, in a panel marked Only you. Your client never sees it on their link." },
+      { p: "Job costs live beside the quote, in a panel marked Team only. Your client never sees it on their link." },
       { h: "Add one" },
       { p: "On the job, choose Add cost and pick a photo or a PDF. Pace reads the store, date, items and tax from it and fills in the form." },
       { h: "Check it" },

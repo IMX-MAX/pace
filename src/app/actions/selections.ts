@@ -7,10 +7,14 @@ import { fmtDay } from "@/lib/dates";
 import { cents, MAX_CENTS, parseCents } from "@/lib/money";
 import { sendClientPortalEmail } from "@/server/email";
 import { day, money, requiredText, text } from "@/server/form";
+import { pictureType } from "@/server/product-page";
+import { publicUrl } from "@/server/public-fetch";
 import { refuseAfterFinalBill } from "@/server/final-bill";
 import { type ActionResult, attempt, UserError } from "@/server/result";
 import { refreshRecord } from "@/server/revalidate";
 import { memberForAction, projectForAction } from "@/server/session";
+
+const MAX_PICTURE = 700 * 1024;
 
 /** Asks the client to pick a finish. The allowance is what the quote already set aside for it. */
 export async function askSelection(_prev: ActionResult | null, form: FormData): Promise<ActionResult> {
@@ -22,13 +26,28 @@ export async function askSelection(_prev: ActionResult | null, form: FormData): 
     await refuseAfterFinalBill(project.id);
     const names = form.getAll("optionName").map((v) => String(v).trim());
     const prices = form.getAll("optionPrice").map((v) => String(v).trim());
+    const links = form.getAll("optionUrl").map((v) => String(v).trim());
+    const shots = form.getAll("optionPhoto");
+    const files = await Promise.all(
+      names.map(async (_, i) => {
+        const file = shots[i];
+        if (!(file instanceof File) || !file.size) return {};
+        if (file.size > MAX_PICTURE) throw new UserError("One of those photos is too big. Try a smaller one.");
+        const imageData = Buffer.from(await file.arrayBuffer());
+        const imageType = pictureType(imageData);
+        if (!imageType || imageType === "image/avif") throw new UserError("Photos need to be JPEG, PNG or WebP.");
+        return { imageData, imageType };
+      }),
+    );
     const options = names.flatMap((name, i) => {
-      if (!name && !prices[i]) return [];
+      if (!name && !prices[i] && !links[i] && !files[i].imageData) return [];
       if (!name) throw new UserError("Every option needs a name.");
       if (name.length > 80) throw new UserError("Option names are 80 characters max.");
       const priceCents = parseCents(prices[i] ?? "");
       if (priceCents === null || priceCents < 0 || priceCents > MAX_CENTS) throw new UserError(`Give "${name}" a price. Use 0 if it's included.`);
-      return [{ name, priceCents }];
+      const url = links[i] ? publicUrl(links[i])?.href : null;
+      if (url === undefined) throw new UserError(`The link for "${name}" doesn't look right. Copy it again, or clear it.`);
+      return [{ name, priceCents, url, imageData: null, imageType: null, ...files[i] }];
     });
     if (options.length < 2) throw new UserError("Give the client at least two options.");
     if (options.length > 6) throw new UserError("Keep it to six options or fewer.");

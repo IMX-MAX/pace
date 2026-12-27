@@ -115,7 +115,7 @@ export function LogEntry({ log, children, tools }: { log: LogItem; children?: Re
         <div className="log__facts">
           {log.crew > 0 && <span>{log.crew} on site</span>}
           {log.weather && <span>{log.weather}</span>}
-          {log.shared !== undefined && <span>{log.shared ? "Client can see" : "Only you"}</span>}
+          {log.shared !== undefined && <span>{log.shared ? "Client can see" : "Team only"}</span>}
           {log.author && <span>{log.author}</span>}
           {tools && <span className="log__tools">{tools}</span>}
         </div>

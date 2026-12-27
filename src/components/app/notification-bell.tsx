@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  IconAt,
   IconBell,
   IconCheck,
   IconCircleCheckFilled,
@@ -33,6 +34,7 @@ const KIND_ICON: Record<string, typeof IconBell> = {
   decision_answered: IconMessageQuestion,
   quote_viewed: IconEye,
   message: IconMessageCircleFilled,
+  mention: IconAt,
 };
 
 function ago(d: Date) {

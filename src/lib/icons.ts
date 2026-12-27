@@ -1,6 +1,6 @@
 /* The app's icon set: Tabler, as in the Whirl design kit. Filled names use Tabler's filled style, the rest outline. */
 export {
-  IconAlertCircleFilled, IconAlertTriangleFilled, IconArchive, IconArrowLeft, IconArrowRight, IconArrowsHorizontal,
+  IconAt, IconPencil, IconArrowUpRight, IconCircle, IconPhotoOff, IconCalendarTime, IconDeviceFloppy, IconAlertCircleFilled, IconAlertTriangleFilled, IconArchive, IconArrowLeft, IconArrowRight, IconArrowsHorizontal,
   IconBath, IconBell, IconBolt, IconBoltFilled, IconBookFilled, IconBrush, IconBuildingWarehouse, IconBulb, IconMicrophone, IconCalendar,
   IconCalendarEvent, IconCalendarFilled, IconCalendarPlus, IconCamera, IconCameraFilled, IconPhotoPlus,
   IconMessageDots as IconChatUnread, IconCheck, IconChecklist, IconChevronDown, IconChevronLeft, IconChevronRight,

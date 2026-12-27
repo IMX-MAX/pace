@@ -4,6 +4,7 @@ import { and, eq } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { WEATHER } from "@/content/worksite";
 import { todayString } from "@/lib/dates";
+import { MAX_COMMENT, postComment } from "@/server/comments";
 import { day, int, requiredText, text, uuid } from "@/server/form";
 import { type ActionResult, attempt, UserError } from "@/server/result";
 import { refreshRecord } from "@/server/revalidate";
@@ -26,7 +27,8 @@ export async function saveLog(_prev: ActionResult | null, form: FormData): Promi
   return attempt(
     "saveLog",
     async () => {
-      const { project, member } = await projectForAction(String(form.get("projectId") ?? ""));
+      const who = await projectForAction(String(form.get("projectId") ?? ""));
+      const { project, member } = who;
       const weather = String(form.get("weather") ?? "");
       const on = day(form, "day", { label: "the day" }) ?? todayString();
       if (on > todayString()) throw new UserError("A log is for a day that has happened. Pick today or earlier.");
@@ -44,10 +46,14 @@ export async function saveLog(_prev: ActionResult | null, form: FormData): Promi
         const { log } = await owned(id);
         if (log.projectId !== project.id) throw new UserError("That log belongs to another job.");
         await db.update(schema.dailyLogs).set(values).where(eq(schema.dailyLogs.id, id));
-      } else await db.insert(schema.dailyLogs).values({ ...values, projectId: project.id, authorId: member.id });
+      } else {
+        const tell = text(form, "tell", { label: "the note to your team", max: MAX_COMMENT });
+        const [log] = await db.insert(schema.dailyLogs).values({ ...values, projectId: project.id, authorId: member.id }).returning({ id: schema.dailyLogs.id });
+        if (tell) await postComment(who, { kind: "log", id: log.id }, tell);
+      }
       refreshRecord(project.clientLinkToken);
     },
-    form.get("shared") === "on" ? "Log saved. Your client can see it" : "Log saved. Only you can see it",
+    form.get("shared") === "on" ? "Log saved. Your client can see it" : "Log saved. Only your team can see it",
   );
 }
 

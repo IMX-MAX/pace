@@ -1,9 +1,11 @@
-import { customType, date, index, integer, jsonb, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, customType, date, index, integer, jsonb, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
 import { createdAt, id, updatedAt } from "./_shared";
 import type { ClientPage } from "@/lib/client-page";
 import type { JobArt } from "@/lib/job-art";
+import type { Marks } from "@/lib/marks";
+import type { Step } from "@/lib/schedule-plan";
 import { clients, members, organizations } from "./organizations";
 
 export const projectStatus = pgEnum("project_status", ["quoting", "active", "complete", "archived"]);
@@ -71,10 +73,29 @@ export const photos = pgTable(
     storageKey: text("storage_key"),
     contentType: text("content_type"),
     data: bytea("data"),
+    /** Circles, arrows and notes drawn over the photo. The photo itself is never changed. */
+    marks: jsonb("marks").$type<Marks>(),
+    marksShared: boolean("marks_shared").notNull().default(false),
+    markedAt: timestamp("marked_at", { withTimezone: true }),
     takenAt: timestamp("taken_at", { withTimezone: true }),
     createdAt: createdAt(),
   },
   (t) => [index("photos_project_idx").on(t.projectId)],
+);
+
+/** A company's own schedules, kept to fill in the next job. Days are counted in working days from the start. */
+export const scheduleTemplates = pgTable(
+  "schedule_templates",
+  {
+    id: id(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    steps: jsonb("steps").$type<Step[]>().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("schedule_templates_org_idx").on(t.organizationId)],
 );
 
 /** Client choices with no price difference, e.g. a grout color. */

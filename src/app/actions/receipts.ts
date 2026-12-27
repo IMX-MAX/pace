@@ -121,7 +121,7 @@ export async function saveReceipt(form: FormData): Promise<ActionResult<{ id: st
       refreshRecord();
       return { id };
     },
-    "Receipt saved. Only you can see it",
+    "Receipt saved. Only your team can see it",
   );
 }
 

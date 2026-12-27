@@ -13,6 +13,7 @@ import { Stepper } from "@/components/ui/stepper";
 import { useRunAction } from "@/components/ui/use-run-action";
 import { IconEdit, IconEye, IconEyeOff, IconNote, IconPalette, IconPlus, IconReceipt, IconRuler2, IconTrash, IconX } from "@/lib/icons";
 import type { LogItem } from "./money";
+import { OptionRow } from "./option-row";
 
 /* -- Invoices --------------------------------------------------------------- */
 
@@ -101,7 +102,7 @@ export function AskSelectionDialog({ taxed, projectId, first }: { taxed: boolean
       submitLabel={`Send to ${first}`}
       action={askSelection}
       hidden={{ projectId }}
-      width={480}
+      width={560}
       onDone={(r) => r.ok && setRows([Date.now(), Date.now() + 1])}
     >
       <Field label="What they're picking"><input className="input" name="title" required maxLength={100} placeholder="Backsplash tile" /></Field>
@@ -112,13 +113,7 @@ export function AskSelectionDialog({ taxed, projectId, first }: { taxed: boolean
       <Field label="Details"><input className="input" name="detail" maxLength={400} placeholder="Optional. Supply and install, 58 sq ft." /></Field>
       <div className="opts">
         <span className="field__label">Options and their full price</span>
-        {rows.map((k, i) => (
-          <div key={k} className="opts__row">
-            <input className="input" name="optionName" maxLength={80} placeholder={["White subway", "Handmade zellige"][i] ?? "Another option"} aria-label={`Option ${i + 1}`} />
-            <input className="input num" name="optionPrice" inputMode="decimal" placeholder={["1200", "1850"][i] ?? "0"} aria-label={`Price of option ${i + 1}`} />
-            <button type="button" className="icon-btn" aria-label={`Remove option ${i + 1}`} disabled={rows.length <= 2} onClick={() => setRows((r) => r.filter((x) => x !== k))}><IconX className="ti" size={14} aria-hidden /></button>
-          </div>
-        ))}
+        {rows.map((k, i) => <OptionRow key={k} n={i + 1} example={([["White subway", "1200"], ["Handmade zellige", "1850"]] as [string, string][])[i]} onRemove={rows.length > 2 ? () => setRows((r) => r.filter((x) => x !== k)) : undefined} />)}
         {rows.length < 6 && <button type="button" className="btn btn--ghost btn--sm self-start" onClick={() => setRows((r) => [...r, Math.max(...r) + 1])}><IconPlus className="ti" size={14} aria-hidden />Add option</button>}
       </div>
     </FormDialog>

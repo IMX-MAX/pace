@@ -28,7 +28,7 @@ export async function ContractorShell({ children }: { children: React.ReactNode 
       </CrewShell>
     );
   const prefs = readPrefs(org.prefs);
-  const [jobs, bell, working] = await Promise.all([loadOrg(org.id), loadNotifications(org.id), loadOnTheClock(org.id)]);
+  const [jobs, bell, working] = await Promise.all([loadOrg(org.id), loadNotifications(org.id, member.id), loadOnTheClock(org.id)]);
   const mine = working.find((w) => w.memberId === member.id);
   const open = jobs.filter((j) => j.project.status !== "complete").map((j) => ({ id: j.project.id, label: jobLabel(j), first: clientFirstName(j) }));
   return (

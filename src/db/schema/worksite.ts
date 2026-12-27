@@ -1,8 +1,9 @@
-import { boolean, customType, date, index, integer, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, check, customType, date, index, integer, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import { createdAt, id, updatedAt } from "./_shared";
 import { changeOrders } from "./changes";
 import { members } from "./organizations";
-import { projects } from "./projects";
+import { photos, projects } from "./projects";
 
 const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
 
@@ -96,6 +97,26 @@ export const selectionOptions = pgTable(
     position: integer("position").notNull(),
     name: text("name").notNull(),
     priceCents: integer("price_cents").notNull(),
+    /** The product's page at the store. */
+    url: text("url"),
+    imageType: text("image_type"),
+    imageData: bytea("image_data"),
   },
   (t) => [index("selection_options_selection_idx").on(t.selectionId, t.position)],
+);
+
+/** What the team says to each other about a log, a photo or a to-do. Contractor-only: never load these for the client link. */
+export const teamComments = pgTable(
+  "team_comments",
+  {
+    id: id(),
+    projectId: project(),
+    authorId: uuid("author_id").references(() => members.id, { onDelete: "set null" }),
+    logId: uuid("log_id").references(() => dailyLogs.id, { onDelete: "cascade" }),
+    photoId: uuid("photo_id").references(() => photos.id, { onDelete: "cascade" }),
+    todoId: uuid("todo_id").references(() => todos.id, { onDelete: "cascade" }),
+    body: text("body").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("team_comments_project_idx").on(t.projectId, t.createdAt), check("team_comments_one_target", sql`num_nonnulls(${t.logId}, ${t.photoId}, ${t.todoId}) = 1`)],
 );

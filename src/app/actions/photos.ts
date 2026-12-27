@@ -2,6 +2,7 @@
 
 import { and, eq } from "drizzle-orm";
 import { getDb, schema } from "@/db";
+import { type Marks, readMarks } from "@/lib/marks";
 import { text, uuid } from "@/server/form";
 import { type ActionResult, attempt, UserError } from "@/server/result";
 import { refreshRecord } from "@/server/revalidate";
@@ -40,18 +41,40 @@ export async function postPhoto(_prev: ActionResult | null, form: FormData): Pro
   );
 }
 
+async function owned(photoId: string) {
+  const { org } = await memberForAction();
+  const [row] = /^[0-9a-f-]{36}$/i.test(photoId)
+    ? await getDb()
+        .select({ token: schema.projects.clientLinkToken })
+        .from(schema.photos)
+        .innerJoin(schema.projects, eq(schema.projects.id, schema.photos.projectId))
+        .where(and(eq(schema.photos.id, photoId), eq(schema.projects.organizationId, org.id)))
+        .limit(1)
+    : [];
+  if (!row) throw new UserError("That photo doesn't exist anymore.");
+  return row;
+}
+
+/** Keeps what was drawn beside the photo. An empty drawing takes it off. The photo itself is never touched. */
+export async function savePhotoMarks(photoId: string, drawing: Marks, shared: boolean): Promise<ActionResult> {
+  const marks = readMarks(drawing);
+  const empty = !marks?.items.length;
+  return attempt(
+    "savePhotoMarks",
+    async () => {
+      if (!marks) throw new UserError("We couldn't read that drawing. Try again with fewer lines.");
+      const { token } = await owned(photoId);
+      await getDb().update(schema.photos).set({ marks: empty ? null : marks, marksShared: !empty && Boolean(shared), markedAt: new Date() }).where(eq(schema.photos.id, photoId));
+      refreshRecord(token);
+    },
+    empty ? "Drawing removed" : shared ? "Saved. Your client sees it too" : "Saved. Only your team sees it",
+  );
+}
+
 export async function deletePhoto(photoId: string): Promise<ActionResult> {
   return attempt("deletePhoto", async () => {
-    const { org } = await memberForAction();
-    const db = getDb();
-    const [row] = await db
-      .select({ token: schema.projects.clientLinkToken })
-      .from(schema.photos)
-      .innerJoin(schema.projects, eq(schema.projects.id, schema.photos.projectId))
-      .where(and(eq(schema.photos.id, photoId), eq(schema.projects.organizationId, org.id)))
-      .limit(1);
-    if (!row) throw new UserError("That photo doesn't exist anymore.");
-    await db.delete(schema.photos).where(eq(schema.photos.id, photoId));
-    refreshRecord(row.token);
+    const { token } = await owned(photoId);
+    await getDb().delete(schema.photos).where(eq(schema.photos.id, photoId));
+    refreshRecord(token);
   });
 }

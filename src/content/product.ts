@@ -37,9 +37,9 @@ export const features: Feature[] = [
     lead: "Your client sees what's done, what's happening now and what's next, with dates. Photos you post from site show up on their link right away.",
     points: [
       { title: "What's happening, in plain words", body: "\u201cDrywall is going up this week\u201d sits at the top of the client link." },
-      { title: "All your jobs on one schedule", body: "See what's coming up on every job, and what's being held up." },
+      { title: "Schedules that fill themselves in", body: "Pick kitchen, bathroom or basement and a start date. Every phase gets its dates, and you adjust from there." },
       { title: "Daily logs and photos", body: "Who was there, what got done, what held it up. Share a day or keep it private." },
-      { title: "Answers you're waiting on", body: "Grout colours and fixtures, with a due date and a quick reminder." },
+      { title: "Draw on a photo", body: "Circle the problem, add an arrow or write a note. Show your client, or keep it for the crew." },
     ],
   },
   {
@@ -50,7 +50,7 @@ export const features: Feature[] = [
       { title: "Numbered automatically", body: "CO-1, CO-2, CO-3, in order." },
       { title: "Price and days together", body: "They see the new total and finish date before they decide." },
       { title: "The date and time, saved", body: "When it was sent, and when it was approved or declined." },
-      { title: "Finishes and allowances", body: "Clients pick a finish. If it costs more than you allowed, the difference becomes a change to approve." },
+      { title: "Finishes and allowances", body: "Clients pick from pictures and prices. If it costs more than you allowed, the difference becomes a change to approve." },
     ],
   },
   {
@@ -82,7 +82,7 @@ export const features: Feature[] = [
     points: [
       { title: "Receipts", body: "Store, date and amount, kept with the job." },
       { title: "Expected profit", body: "What you've spent so far next to what the client is paying." },
-      { title: "Private notes", body: "\u201cMaria works from home Tue/Thu, keep saw work to mornings.\u201d" },
+      { title: "Notes to your team", body: "Type @ and a name on a photo, a to-do or a daily log, and they get an alert." },
       { title: "Planned and spent", body: "For each part of the job: what you charged, what you planned to spend and what you've spent." },
     ],
   },

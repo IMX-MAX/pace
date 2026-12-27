@@ -2,20 +2,26 @@
 
 import { type PointerEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { IconChevronLeft, IconChevronRight, IconDownload, IconX } from "@/lib/icons";
+import { MarksLayer } from "@/components/photos/marks-layer";
+import { IconChevronLeft, IconChevronRight, IconDownload, IconEye, IconEyeOff, IconX } from "@/lib/icons";
+import { MARK_WIDTH, type Marks } from "@/lib/marks";
+import { saveMarked } from "@/lib/save-marked";
 
-export type LightboxItem = { id: string; src: string; title: string; meta?: string };
+export type LightboxItem = { id: string; src: string; title: string; meta?: string; marks?: Marks | null };
 
 type LightboxProps = {
   items: LightboxItem[];
   index: number | null;
   onIndex: (i: number | null) => void;
   actions?: (item: LightboxItem) => ReactNode;
+  /** Something to read beside the photo. */
+  aside?: (item: LightboxItem) => ReactNode;
 };
 
 /** Full-screen photo viewer: arrows or swipe to page, click to zoom where you clicked, Esc to close. */
-export function Lightbox({ items, index, onIndex, actions }: LightboxProps) {
+export function Lightbox({ items, index, onIndex, actions, aside }: LightboxProps) {
   const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null);
+  const [bare, setBare] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
@@ -45,9 +51,11 @@ export function Lightbox({ items, index, onIndex, actions }: LightboxProps) {
     back.current ??= document.activeElement as HTMLElement | null;
     closeBtn.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (document.querySelector(".dialog-root")) return;
+      if (document.querySelector(".dialog[data-open], .marker")) return;
+      const typing = (e.target as HTMLElement).closest?.("textarea, input");
+      if (typing && e.key !== "Tab") return void (e.key === "Escape" && (typing as HTMLElement).blur());
       if (e.key === "Tab") {
-        const els = [...(root.current?.querySelectorAll<HTMLElement>("a[href], button:not(:disabled)") ?? [])];
+        const els = [...(root.current?.querySelectorAll<HTMLElement>("a[href], button:not(:disabled), textarea") ?? [])];
         if (!els.length) return;
         const [first, last] = [els[0], els[els.length - 1]];
         const inside = root.current!.contains(document.activeElement);
@@ -71,8 +79,10 @@ export function Lightbox({ items, index, onIndex, actions }: LightboxProps) {
   }, [open]);
 
   if (!item) return null;
+  const panel = aside?.(item);
+  const drawn = item.marks ?? null;
 
-  const toggleZoom = (e: React.MouseEvent<HTMLImageElement>) => {
+  const toggleZoom = (e: React.MouseEvent<HTMLElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     setZoom((z) => (z ? null : { x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 }));
   };
@@ -88,7 +98,7 @@ export function Lightbox({ items, index, onIndex, actions }: LightboxProps) {
   };
 
   return createPortal(
-    <div ref={root} className="lightbox" role="dialog" aria-modal="true" aria-label={`Photo ${index! + 1} of ${items.length}`} data-leaving={leaving ? "" : undefined}>
+    <div ref={root} className="lightbox" role="dialog" aria-modal="true" aria-label={`Photo ${index! + 1} of ${items.length}`} data-leaving={leaving ? "" : undefined} data-aside={panel ? "" : undefined}>
       <div className="lightbox__scrim" onClick={close} />
       <header className="lightbox__bar">
         <div className="lightbox__info">
@@ -101,25 +111,37 @@ export function Lightbox({ items, index, onIndex, actions }: LightboxProps) {
         </div>
         <span className="spacer" />
         {actions?.(item)}
-        <a className="lightbox__btn" href={item.src} download aria-label="Download photo">
-          <IconDownload className="ti" size={18} aria-hidden />
-        </a>
+        {drawn && (
+          <button type="button" className="lightbox__btn" onClick={() => setBare(!bare)} aria-label={bare ? "Show the drawing" : "Hide the drawing"}>
+            {bare ? <IconEye className="ti" size={18} aria-hidden /> : <IconEyeOff className="ti" size={18} aria-hidden />}
+          </button>
+        )}
+        {drawn && !bare ? (
+          <button type="button" className="lightbox__btn" onClick={() => saveMarked(item.src, drawn).catch(() => window.open(item.src))} aria-label="Download with the drawing">
+            <IconDownload className="ti" size={18} aria-hidden />
+          </button>
+        ) : (
+          <a className="lightbox__btn" href={item.src} download aria-label="Download photo">
+            <IconDownload className="ti" size={18} aria-hidden />
+          </a>
+        )}
         <button ref={closeBtn} type="button" className="lightbox__btn" onClick={close} aria-label="Close">
           <IconX className="ti" size={18} aria-hidden />
         </button>
       </header>
       <div className="lightbox__stage" onClick={(e) => e.target === e.currentTarget && close()} onPointerDown={down} onPointerUp={up}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- bytes come from our own access-checked route */}
-        <img
+        <span
           key={item.id}
           className="lightbox__img"
-          src={item.src}
-          alt={item.title}
+          data-drawn={drawn ? "" : undefined}
           data-zoom={zoom ? "" : undefined}
-          style={zoom ? { transformOrigin: `${zoom.x}% ${zoom.y}%` } : undefined}
+          style={{ ...(drawn ? { "--r": MARK_WIDTH / drawn.height } : {}), ...(zoom ? { transformOrigin: `${zoom.x}% ${zoom.y}%` } : {}) } as React.CSSProperties}
           onClick={toggleZoom}
-          draggable={false}
-        />
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element -- bytes come from our own access-checked route */}
+          <img src={item.src} alt={item.title} draggable={false} />
+          {drawn && !bare && <MarksLayer marks={drawn} />}
+        </span>
       </div>
       {items.length > 1 && (
         <>
@@ -131,6 +153,7 @@ export function Lightbox({ items, index, onIndex, actions }: LightboxProps) {
           </button>
         </>
       )}
+      {panel && <aside className="lightbox__aside">{panel}</aside>}
     </div>,
     document.body,
   );

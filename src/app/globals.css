@@ -21,6 +21,7 @@
 @import "../styles/paper.css" layer(components);
 @import "../styles/pace/sign.css" layer(components);
 @import "../styles/pace/clock.css" layer(components);
+@import "../styles/pace/team.css" layer(components);
 @import "../styles/pace/client-page.css" layer(components);
 
 @custom-variant dark (&:where(.dark, .dark *));

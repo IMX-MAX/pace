@@ -43,7 +43,7 @@ export function FileDrop({ projectId }: { projectId: string }) {
       setAt(null);
       if (input.current) input.current.value = "";
       if (added) {
-        toast(added > 1 ? `${added} files added. Only you can see them` : "File added. Only you can see it");
+        toast(added > 1 ? `${added} files added. Only your team can see them` : "File added. Only you can see it");
         router.refresh();
       }
     });
