@@ -5,7 +5,7 @@ import { readPrefs } from "@/content/preferences";
 import { getDb, schema } from "@/db";
 import { notify } from "@/server/notify";
 import { type ActionResult, attempt, UserError } from "@/server/result";
-import { refreshRecord } from "@/server/revalidate";
+import { bumpOrg, refreshRecord } from "@/server/revalidate";
 import { projectForAction } from "@/server/session";
 import { tellClientAfter } from "@/server/tell-client";
 
@@ -44,6 +44,7 @@ export async function sendClientMessage(token: string, body: string): Promise<Ac
     const [{ n }] = await db.select({ n: count() }).from(m).where(and(eq(m.projectId, project.id), eq(m.author, "client"), gt(m.createdAt, new Date(Date.now() - 600_000))));
     if (Number(n) >= 30) throw new UserError("That's a lot of messages at once. Wait a few minutes, then try again.");
     await db.insert(schema.messages).values({ projectId: project.id, author: "client", body: text });
+    bumpOrg(project.organizationId);
     await notify(project, "message", `New message on ${project.name}: ${text.slice(0, 80)}`, "messages", (count) => `${count} new messages on ${project.name}`, { email: true, detail: text.slice(0, 600) });
     refreshRecord(token);
   });
@@ -52,8 +53,11 @@ export async function sendClientMessage(token: string, body: string): Promise<Ac
 /** Marks the client's messages on a job as read once the contractor opens the thread. */
 export async function markThreadRead(projectId: string): Promise<void> {
   try {
-    const { project } = await projectForAction(projectId);
-    await getDb().update(schema.messages).set({ readAt: new Date() }).where(and(eq(schema.messages.projectId, project.id), eq(schema.messages.author, "client"), isNull(schema.messages.readAt)));
+    // Most opens have nothing new to mark, and those shouldn't make every page load again.
+    const { project, member } = await projectForAction(projectId, { read: true });
+    if (member.role === "viewer") return;
+    const marked = await getDb().update(schema.messages).set({ readAt: new Date() }).where(and(eq(schema.messages.projectId, project.id), eq(schema.messages.author, "client"), isNull(schema.messages.readAt))).returning({ id: schema.messages.id });
+    if (marked.length) bumpOrg(project.organizationId);
   } catch {
     /* Read receipts are best-effort. */
   }

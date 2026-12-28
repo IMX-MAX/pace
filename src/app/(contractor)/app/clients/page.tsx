@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { ClientList } from "@/components/app/client-list";
 import { dayInZone } from "@/lib/dates";
-import { loadClients } from "@/server/queries/clients";
-import { loadOrg } from "@/server/queries/org";
+import { loadClients, loadOrg } from "@/server/queries/cached";
 import { requireMember } from "@/server/session";
 
 export const metadata: Metadata = { title: "Clients", robots: { index: false } };

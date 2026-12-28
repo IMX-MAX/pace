@@ -8,7 +8,7 @@ import { refuseAfterFinalBill } from "@/server/final-bill";
 import { loadQuote, loadSharedRecord } from "@/server/queries/project";
 import { getMembership } from "@/server/session";
 import { notify } from "@/server/notify";
-import { refreshRecord } from "@/server/revalidate";
+import { bumpOrg, refreshRecord } from "@/server/revalidate";
 import { reopenSelection } from "@/server/selections";
 import { tellClientAfter } from "@/server/tell-client";
 import { agreedTotals, taxOn } from "@/server/totals";
@@ -32,6 +32,7 @@ async function projectByToken(token: string) {
 async function decidingProject(token: string) {
   const project = await projectByToken(token);
   if ((await getMembership().catch(() => null))?.org?.id === project.organizationId) throw new UserError("You're signed in as the contractor. Only your client can answer from this link.");
+  bumpOrg(project.organizationId);
   return project;
 }
 

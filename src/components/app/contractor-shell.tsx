@@ -1,5 +1,6 @@
-import { loadNotifications } from "@/server/queries/messages";
-import { clientFirstName, type Job, jobLabel, loadOrg } from "@/server/queries/org";
+import { loadNotifications, loadOnTheClock, loadOrg } from "@/server/queries/cached";
+import { cachedVersion } from "@/server/queries/live";
+import { clientFirstName, type Job, jobLabel } from "@/server/queries/org";
 import { readPrefs } from "@/content/preferences";
 import { STATUS_LABEL } from "@/content/project-status";
 import { aiReady } from "@/server/ai/mistral";
@@ -9,7 +10,6 @@ import { LiveRefresh } from "@/components/shared/live-refresh";
 import { CrewShell } from "@/components/clock/crew-shell";
 import { RunningPill } from "@/components/clock/running-pill";
 import { liveChannel } from "@/server/live-channel";
-import { loadOnTheClock } from "@/server/queries/time";
 import { MobileNav } from "./mobile-nav";
 import { Assistant } from "./assistant/assistant";
 import { QuickAdd } from "./quick-add";
@@ -20,11 +20,13 @@ export async function ContractorShell({ children }: { children: React.ReactNode 
   const { org, member } = await requireMember({ crew: true });
   const logo = org.logoType ? `/api/logo/${org.id}?v=${org.updatedAt.getTime()}` : null;
   const channel = liveChannel(org.id);
+  // Read before anything else on the page, so it can only be older than what's shown, never newer.
+  const version = await cachedVersion(org.id);
   if (member.role === "crew")
     return (
       <CrewShell orgName={org.name} logo={logo} userName={member.name} email={member.email}>
         {children}
-        {channel && <LiveRefresh channel={channel} />}
+        {channel && <LiveRefresh channel={channel} version={version} />}
       </CrewShell>
     );
   const prefs = readPrefs(org.prefs);
@@ -49,7 +51,7 @@ export async function ContractorShell({ children }: { children: React.ReactNode 
       />
       <main className="main">{children}</main>
       <ScrollEdge />
-      {prefs.liveUpdates && channel && <LiveRefresh channel={channel} />}
+      {prefs.liveUpdates && channel && <LiveRefresh channel={channel} version={version} />}
       {mine && <RunningPill clock={mine} />}
       <MobileNav bell={bell} />
       <QuickAdd jobs={open} photos={prefs.photos} costs={prefs.costs} clock={prefs.clock && member.role !== "viewer" ? (mine ? "on" : "off") : null} />

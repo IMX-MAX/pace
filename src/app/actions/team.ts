@@ -10,7 +10,7 @@ import { appOrigin, roleLabel, sendAccountEmail, sendTeamInvite, syncContractor 
 import { limit } from "@/server/limit";
 import { runningEntry, stopEntry } from "@/server/time";
 import { type ActionResult, attempt, UserError } from "@/server/result";
-import { refreshRecord } from "@/server/revalidate";
+import { bumpOrg, refreshRecord } from "@/server/revalidate";
 import { adminForAction, getMembership } from "@/server/session";
 
 export type Role = (typeof schema.memberRole.enumValues)[number];
@@ -139,6 +139,7 @@ export async function acceptInvite(token: string): Promise<ActionResult> {
       await db.update(schema.invitations).set({ acceptedAt: null }).where(mine);
       throw error;
     }
+    bumpOrg(inv.organizationId);
     (await cookies()).delete(INVITE_COOKIE);
     after(() =>
       syncContractor({

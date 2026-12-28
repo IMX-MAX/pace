@@ -1,7 +1,7 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef } from "react";
 
 const FAST = 6_000;
 const SLOW = 30_000;
@@ -11,14 +11,15 @@ const IDLE_AFTER = 2 * 60_000;
  * Keeps an open page current: polls a version string and refreshes server data when it changes.
  * Pauses while the tab is hidden, slows down when nobody has touched the page for a while, and checks straight away when they come back.
  */
-export function LiveRefresh({ channel }: { channel: string }) {
+export function LiveRefresh({ channel, version }: { channel: string; version: string }) {
   const router = useRouter();
-  const path = usePathname();
-  const project = path.match(/^\/app\/projects\/([0-9a-f-]{36})/i)?.[1];
-  const query = `c=${channel}${project ? `&project=${project}` : ""}`;
+  // What this page was drawn from. Something saved while it was loading shows up as a difference on the first check.
+  const drawn = useRef(version);
+  useEffect(() => {
+    drawn.current = version;
+  }, [version]);
 
   useEffect(() => {
-    let last: string | null = null;
     let timer = 0;
     let stopped = false;
     let touched = Date.now();
@@ -27,11 +28,11 @@ export function LiveRefresh({ channel }: { channel: string }) {
     async function tick() {
       if (stopped || document.hidden) return;
       try {
-        const res = await fetch(`/api/live?${query}`, { cache: "no-store", signal: ctrl.signal });
+        const res = await fetch(`/api/live?c=${channel}`, { cache: "no-store", signal: ctrl.signal });
         if (res.ok) {
           const { v } = (await res.json()) as { v: string };
-          if (last !== null && v !== last) router.refresh();
-          last = v;
+          if (v !== drawn.current) router.refresh();
+          drawn.current = v;
         }
       } catch {
         /* offline or aborted; try again next tick */
@@ -64,7 +65,7 @@ export function LiveRefresh({ channel }: { channel: string }) {
       document.removeEventListener("visibilitychange", onVisible);
       for (const s of signals) window.removeEventListener(s, onTouch);
     };
-  }, [query, router]);
+  }, [channel, router]);
 
   return null;
 }

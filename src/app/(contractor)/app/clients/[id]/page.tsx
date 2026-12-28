@@ -10,7 +10,7 @@ import { fmtDay, fmtStamp, fmtStampDay, todayString } from "@/lib/dates";
 import { daysLate, worstLate } from "@/lib/health";
 import { IconArrowLeft, IconMail, IconPhone, IconPlus } from "@/lib/icons";
 import { cents } from "@/lib/money";
-import { loadClientDetail } from "@/server/queries/client-detail";
+import { loadClientDetail } from "@/server/queries/cached";
 import { requireMember } from "@/server/session";
 
 export const metadata: Metadata = { title: "Client", robots: { index: false } };

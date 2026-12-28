@@ -3,7 +3,7 @@ import { DitherScene } from "@/components/art/dither-scene";
 import { PaceLogo } from "@/components/brand/pace-logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { loadPortal } from "@/server/queries/portal";
-import { getMembership, isCrew } from "@/server/session";
+import { isCrew, viewingAs } from "@/server/session";
 import { PortalBody } from "./portal-body";
 import { ViewedPing } from "./portal-actions";
 import { readPrefs } from "@/content/preferences";
@@ -20,7 +20,7 @@ export async function PortalView({ params, searchParams }: { params: Promise<{ t
   const [{ token }, { draft }] = await Promise.all([params, searchParams]);
   const p = await loadPortal(token);
   if (!p) return <LinkGone />;
-  const viewer = await getMembership().catch(() => null);
+  const viewer = await viewingAs().catch(() => null);
   const preview = Boolean(viewer?.member) && !isCrew(viewer) && viewer?.org?.id === p.project.organizationId;
   // Only the contractor's own team can look at a page they haven't published.
   const drafting = preview && draft === "1";
@@ -39,9 +39,9 @@ export async function PortalView({ params, searchParams }: { params: Promise<{ t
 
   return (
     <BrandClientFrame color={p.org.brandColor} style={style}>
-      {prefs.liveUpdates && channel && <LiveRefresh channel={channel} />}
+      {prefs.liveUpdates && channel && <LiveRefresh channel={channel} version={p.version} />}
       {drafting && <DraftRefresh />}
-      {!preview && p.quote && ["sent", "viewed"].includes(p.quote.status) && <ViewedPing token={token} />}
+      {!preview && p.quote?.status === "sent" && <ViewedPing token={token} />}
       <div className="client__bar">
         {p.org.logoType ? (
           <>

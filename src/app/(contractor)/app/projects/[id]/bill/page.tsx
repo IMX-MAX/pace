@@ -12,7 +12,7 @@ import { PageLead } from "@/components/app/job/job-hero";
 import { Page, Topbar } from "@/components/app/topbar";
 import { fmtDay, fmtStampDay } from "@/lib/dates";
 import { cents } from "@/lib/money";
-import { loadSharedRecord, projectInOrg } from "@/server/queries/project";
+import { loadSharedRecord } from "@/server/queries/cached";
 import { requireMember } from "@/server/session";
 
 export const metadata: Metadata = { title: "Final bill", robots: { index: false } };
@@ -21,8 +21,7 @@ const STATUS = { draft: ["badge badge--outline", "Draft"], sent: ["badge badge--
 
 export default async function BillPage({ params }: { params: Promise<{ id: string }> }) {
   const [{ id }, { org, member }] = await Promise.all([params, requireMember()]);
-  if (!(await projectInOrg(org.id, id))) notFound();
-  const r = await loadSharedRecord(id);
+  const r = await loadSharedRecord(org.id, id);
   if (!r) notFound();
   const { project, client, quote, totals, invoice } = r;
   const first = client?.name.split(" ")[0] ?? "the client";

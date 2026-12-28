@@ -92,8 +92,11 @@ try {
   // Drawing: circle, arrow, pen, note
   await page.goto(job("photos"));
   await page.waitForLoadState("networkidle");
+  const tiles = await page.locator(".ptile").count();
   await page.locator('.pdrop-wrap input[accept="image/jpeg,image/png,image/webp"]').setInputFiles(PHOTO);
   await see(page, "Photo posted");
+  // The newest is first, once it's in the grid
+  await page.waitForFunction((n) => document.querySelectorAll(".ptile").length > n, tiles);
   await page.locator(".ptile").first().click();
   await page.getByRole("button", { name: "Draw on this photo" }).click();
   const photo = page.locator(".marker__photo");

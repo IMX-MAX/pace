@@ -6,8 +6,7 @@ import { LogForm } from "@/components/app/job/log-form";
 import { Page, Topbar } from "@/components/app/topbar";
 import { dayInZone, todayString } from "@/lib/dates";
 import { IconArrowLeft } from "@/lib/icons";
-import { loadTaggable } from "@/server/comments";
-import { loadLogs, loadPrivateRecord, loadSharedRecord, projectInOrg } from "@/server/queries/project";
+import { loadJobRoom, loadPeople, loadSharedRecord } from "@/server/queries/cached";
 import { readPrefs } from "@/content/preferences";
 import { requireMember } from "@/server/session";
 
@@ -16,10 +15,11 @@ export const metadata: Metadata = { title: "Daily log", robots: { index: false }
 /** Writing up a day on site. `new` starts one; anything else is the id of a day already logged. */
 export default async function LogPage({ params }: { params: Promise<{ id: string; logId: string }> }) {
   const [{ id, logId }, { org, member }] = await Promise.all([params, requireMember()]);
-  if (!(await projectInOrg(org.id, id))) notFound();
-  const [r, logs, people, { drawings }] = await Promise.all([loadSharedRecord(id), loadLogs(id, { sharedOnly: false }), loadTaggable(org.id), loadPrivateRecord(id)]);
+  const [r, room, { taggable: people }] = await Promise.all([loadSharedRecord(org.id, id), loadJobRoom(org.id, id), loadPeople(org.id)]);
+  if (!r || !room) notFound();
+  const { logs, priv: { drawings } } = room;
   const log = logs.find((l) => l.id === logId);
-  if (!r || (!log && logId !== "new")) notFound();
+  if ((!log && logId !== "new")) notFound();
 
   return (
     <>

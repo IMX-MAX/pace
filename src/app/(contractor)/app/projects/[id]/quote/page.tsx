@@ -7,15 +7,14 @@ import { PaperLink } from "@/components/paper/print-button";
 import { QuoteBadge } from "@/components/app/status-badge";
 import { Page, Topbar } from "@/components/app/topbar";
 import { aiReady } from "@/server/ai/mistral";
-import { loadSharedRecord, projectInOrg } from "@/server/queries/project";
+import { loadSharedRecord } from "@/server/queries/cached";
 import { requireMember } from "@/server/session";
 
 export const metadata: Metadata = { title: "Quote", robots: { index: false } };
 
 export default async function QuotePage({ params }: { params: Promise<{ id: string }> }) {
   const [{ id }, { org }] = await Promise.all([params, requireMember()]);
-  if (!(await projectInOrg(org.id, id))) notFound();
-  const r = await loadSharedRecord(id);
+  const r = await loadSharedRecord(org.id, id);
   if (!r?.quote) notFound();
   if (r.quote.status === "approved") redirect(`/app/projects/${id}`);
   const first = r.client?.name.split(" ")[0] ?? "the client";

@@ -6,7 +6,7 @@ import { findJob, PROPOSE_TOOLS, READ_TOOL, toProposal } from "@/server/ai/propo
 import { jobRef, jobsText, jobText } from "@/server/ai/record";
 import { answer, sameSite } from "@/server/ai/request";
 import { metered } from "@/server/ai/usage";
-import { loadOrg } from "@/server/queries/org";
+import { loadOrg } from "@/server/queries/cached";
 import { UserError } from "@/server/result";
 import { memberForAction } from "@/server/session";
 

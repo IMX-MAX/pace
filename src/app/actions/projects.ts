@@ -16,7 +16,7 @@ import { composeArt } from "@/server/ai/art";
 import { aiReady } from "@/server/ai/mistral";
 import { metered } from "@/server/ai/usage";
 import { sendClientPortalEmail, syncContractor } from "@/server/email";
-import { refreshRecord } from "@/server/revalidate";
+import { bumpOrg, refreshRecord } from "@/server/revalidate";
 import { memberForAction, projectForAction } from "@/server/session";
 import { tellClientAfter } from "@/server/tell-client";
 
@@ -26,6 +26,7 @@ async function drawNewJob(orgId: string, job: { id: string; name: string; addres
     const art = await metered(orgId, "art", () => composeArt(job));
     if (!art) return;
     await getDb().update(schema.projects).set({ art }).where(eq(schema.projects.id, job.id));
+    bumpOrg(orgId);
   } catch (e) {
     console.error("[art]", e);
   }

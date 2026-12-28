@@ -6,15 +6,14 @@ import { Paper } from "@/components/paper/paper";
 import { paperDoc } from "@/components/paper/paper-doc";
 import { PrintButton } from "@/components/paper/print-button";
 import { IconArrowLeft } from "@/lib/icons";
-import { loadSharedRecord, projectInOrg } from "@/server/queries/project";
+import { loadSharedRecord } from "@/server/queries/cached";
 import { requireMember } from "@/server/session";
 
 type Props = { params: Promise<{ id: string; doc: string }> };
 
 async function load({ params }: Props) {
   const [{ id, doc }, { org }] = await Promise.all([params, requireMember()]);
-  if (!(await projectInOrg(org.id, id))) return null;
-  const r = await loadSharedRecord(id);
+  const r = await loadSharedRecord(org.id, id);
   const paper = r && paperDoc(r, org, doc, { client: false });
   return paper ? { id, doc, org, r, paper } : null;
 }
