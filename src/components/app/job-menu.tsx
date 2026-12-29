@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
-import { deleteProjects, emailClientLink, setProjectStatus } from "@/app/actions/projects";
+import { deleteProjects, emailClientLink, replaceClientLink, setProjectStatus } from "@/app/actions/projects";
 import type { MenuEntry } from "@/components/ui/context-menu";
 import { useToast } from "@/components/ui/toast";
 import { useRunAction } from "@/components/ui/use-run-action";
@@ -9,7 +9,7 @@ import { useJobEditor } from "./job-editor";
 import { type ProjectStatus, STATUS_LABEL } from "@/content/project-status";
 import { copyText } from "@/lib/clipboard";
 import {
-  IconAlertCircleFilled, IconArrowRight, IconEdit, IconCircleCheckFilled, IconCircleDashed, IconCircleDot, IconEye, IconFileDollar, IconLink, IconMail, IconTrash, IconArchive, IconRestart,
+  IconAlertCircleFilled, IconArrowRight, IconEdit, IconCircleCheckFilled, IconCircleDashed, IconCircleDot, IconEye, IconFileDollar, IconLink, IconMail, IconTrash, IconArchive, IconRefresh, IconRestart,
 } from "@/lib/icons";
 
 export type MenuJob = { id: string; name: string; status: ProjectStatus; token: string };
@@ -91,6 +91,18 @@ export function useJobMenu() {
               toast("We couldn't reach Pace. Check your connection and try again.", <IconAlertCircleFilled className="ti toast__err" size={16} aria-hidden />);
             }
           },
+        },
+        {
+          label: "Replace client link…",
+          icon: IconRefresh,
+          onSelect: () =>
+            void run(() => replaceClientLink(job.id), {
+              confirm: {
+                title: "Replace the client link?",
+                body: "The old link stops working for everyone who has it, including links in emails you already sent. You'll need to send your client the new one.",
+                confirmLabel: "Replace link",
+              },
+            }),
         },
       ];
       if (part === "actions") return [...actions, "sep", restoreOrArchive, { label: "Delete job", icon: IconTrash, danger: true, onSelect: del }];

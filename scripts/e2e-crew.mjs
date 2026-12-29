@@ -1,6 +1,7 @@
 // The time clock and the client page editor against a running `next start`.
 // Usage: SITE_URL=http://localhost:3100 ACCT="email projectId token" bun scripts/e2e-crew.mjs
 import { chromium } from "playwright-core";
+import { until } from "./e2e-until.mjs";
 
 const base = process.env.SITE_URL ?? "http://localhost:3100";
 const stamp = Date.now();
@@ -38,7 +39,7 @@ try {
   await page.evaluate(() => { navigator.clipboard.writeText = async (t) => void (window.copied = t); });
   await page.click(".team-invite button[type=submit]");
   await see(page, "Pending invitations");
-  const link = await page.waitForFunction(() => window.copied).then((h) => h.jsonValue());
+  const link = await until(page, () => window.copied);
   await crew.goto(link);
   await crew.getByRole("button", { name: /create|sign up/i }).or(crew.getByRole("link", { name: /create|sign up/i })).first().click();
   await crew.waitForURL(/sign-up/);

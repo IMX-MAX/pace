@@ -2,6 +2,7 @@
 // Usage: SITE_URL=http://localhost:3100 ACCT="email projectId token" PHOTO=site.jpg [SHOP=https://a.store] node scripts/e2e-team.mjs
 // The job's quote has to be approved, because choices only open then. SHOP needs /hood (redirects to a product) and /inside (redirects somewhere private).
 import { chromium } from "playwright-core";
+import { until } from "./e2e-until.mjs";
 
 const base = process.env.SITE_URL ?? "http://localhost:3100";
 const [email, projectId, token] = process.env.ACCT.split(" ");
@@ -41,7 +42,7 @@ try {
   await page.fill('input[type="email"]', `sam+${stamp}@pace-test.dev`);
   await page.evaluate(() => { navigator.clipboard.writeText = async (t) => void (window.copied = t); });
   await page.click(".team-invite button[type=submit]");
-  const link = await page.waitForFunction(() => window.copied).then((h) => h.jsonValue());
+  const link = await until(page, () => window.copied);
   await mate.goto(link);
   await mate.getByRole("button", { name: /create|sign up/i }).or(mate.getByRole("link", { name: /create|sign up/i })).first().click();
   await mate.waitForURL(/sign-up/);
@@ -76,7 +77,7 @@ try {
   await page.keyboard.press("Delete");
   await page.locator(".dialog--confirm").getByRole("button", { name: "Delete" }).click();
   await see(page, "3 phases deleted");
-  await page.waitForFunction((n) => document.querySelectorAll(".sb__label--phase").length === n, had - 3).catch(() => fail(`deleting 3 of ${had} didn't leave ${had - 3}`));
+  await until(page, (n) => document.querySelectorAll(".sb__label--phase").length === n, had - 3).catch(() => fail(`deleting 3 of ${had} didn't leave ${had - 3}`));
   await page.getByRole("button", { name: "Save for next time" }).click();
   await page.locator('.dialog[data-open] input[name="name"]').fill(`My kitchen ${stamp}`);
   await page.getByRole("button", { name: "Save schedule" }).click();
@@ -96,7 +97,7 @@ try {
   await page.locator('.pdrop-wrap input[accept="image/jpeg,image/png,image/webp"]').setInputFiles(PHOTO);
   await see(page, "Photo posted");
   // The newest is first, once it's in the grid
-  await page.waitForFunction((n) => document.querySelectorAll(".ptile").length > n, tiles);
+  await until(page, (n) => document.querySelectorAll(".ptile").length > n, tiles);
   await page.locator(".ptile").first().click();
   await page.getByRole("button", { name: "Draw on this photo" }).click();
   const photo = page.locator(".marker__photo");
@@ -227,7 +228,7 @@ try {
   await client.goto(`${base}/p/${token}`);
   const cards = client.locator(".change", { hasText: `Range hood ${stamp}` });
   await cards.scrollIntoViewIfNeeded();
-  await client.waitForFunction(() => [...document.querySelectorAll(".picks__pic img")].every((i) => i.complete && i.naturalWidth));
+  await until(client, () => [...document.querySelectorAll(".picks__pic img")].every((i) => i.complete && i.naturalWidth));
   await snap(client, "picks");
   const src = await cards.locator(".picks__pic img").first().getAttribute("src");
   const codes = await client.evaluate(async (s) => Promise.all([s, s.split("?")[0], `${s}x`].map(async (u) => (await fetch(u)).status)), src);

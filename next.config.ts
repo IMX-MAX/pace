@@ -1,11 +1,14 @@
 import type { NextConfig } from "next";
+import { contentSecurityPolicy } from "./src/lib/csp";
+
+/** Pages that src/proxy.ts gives a stricter policy. */
+const INSIDE = "app(?:/|$)|onboarding(?:/|$)|p/|invite/|sign-in$|sign-up$|forgot-password$|reset-password$";
 
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
-  // No other site may show Pace in a frame, where a client could be tricked into tapping Approve.
   headers: async () => [
     {
       source: "/:path*",
@@ -16,14 +19,14 @@ const nextConfig: NextConfig = {
         { key: "Permissions-Policy", value: "camera=(self), microphone=(self), geolocation=(), payment=()" },
       ],
     },
-    { source: "/((?!api/).*)", headers: [{ key: "Content-Security-Policy", value: "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" }] },
+    { source: `/((?!api/|${INSIDE}).*)`, headers: [{ key: "Content-Security-Policy", value: contentSecurityPolicy() }] },
   ],
   // The guides used to live at /resources. Old links still work.
   redirects: async () => [
     { source: "/resources", destination: "/guides", permanent: true },
     { source: "/resources/:slug", destination: "/guides/:slug", permanent: true },
   ],
-  experimental: { serverActions: { bodySizeLimit: "4.4mb" } },
+  experimental: { serverActions: { bodySizeLimit: "4.4mb" }, globalNotFound: true },
   turbopack: {
     rules: {
       "*.css": {

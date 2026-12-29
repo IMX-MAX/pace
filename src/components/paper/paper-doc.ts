@@ -3,6 +3,12 @@ import { fmtDay, fmtStampDay, fmtStampLong } from "@/lib/dates";
 import { cents } from "@/lib/money";
 import type { SharedRecord } from "@/server/queries/project";
 
+/** What paper is made from. The client link hands over only these parts of the job and the client. */
+export type PaperRecord = Omit<SharedRecord, "project" | "client"> & {
+  project: Pick<SharedRecord["project"], "id" | "name" | "address" | "art" | "clientPage">;
+  client: Pick<NonNullable<SharedRecord["client"]>, "name" | "email" | "phone"> | null;
+};
+
 export type PaperOrg = Pick<typeof schema.organizations.$inferSelect, "id" | "name" | "brandColor" | "logoType" | "updatedAt" | "phone" | "email" | "website" | "taxNumber" | "terms">;
 type Line = { text: string; note?: string; amount?: string };
 export type PaperDoc = {
@@ -33,7 +39,7 @@ const taxLine = (bps: number, tax: number) => (bps > 0 ? [{ label: `Tax (${perce
  * One printable document from the job's shared record: "quote", "bill", or the id of an invoice sent along the way.
  * The client gets the same paper, but never a draft. Costs and notes aren't in the shared record, so they can't end up here.
  */
-export function paperDoc(r: SharedRecord, org: Pick<PaperOrg, "name" | "terms">, doc: string, { client }: { client: boolean }): PaperDoc | null {
+export function paperDoc(r: PaperRecord, org: Pick<PaperOrg, "name" | "terms">, doc: string, { client }: { client: boolean }): PaperDoc | null {
   const job = r.project.name;
 
   if (doc === "quote") {

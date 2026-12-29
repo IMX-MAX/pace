@@ -38,7 +38,7 @@ import { taxOn } from "@/server/totals";
 import { approvedAt, base, budgetRows, changesFor, client, company, type Decision, files, HST, invoiceRows, logs, phases, progress, project, quoteTax, sections, today, totalsFor } from "./record";
 
 /* The contractor's job page, drawn with the app's own components, classes and labels.
-   When a screen in src/app/(contractor) changes, these follow it or sit right beside it to be changed too. */
+   When a screen in src/app/(inside)/(contractor) changes, these follow it or sit right beside it to be changed too. */
 
 const NAV = [
   ["Dashboard", IconLayoutDashboardFilled],

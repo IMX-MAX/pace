@@ -2,11 +2,10 @@ import { DitherScene } from "@/components/art/dither-scene";
 import { artOf } from "@/lib/job-art";
 import { HEX_COLOR } from "@/content/branding";
 import { SignatureInk } from "@/components/signing/signature-mark";
-import type { SharedRecord } from "@/server/queries/project";
-import type { PaperDoc, PaperOrg } from "./paper-doc";
+import type { PaperDoc, PaperOrg, PaperRecord } from "./paper-doc";
 
 /** A quote, invoice or bill as it looks on letter paper. When one is on the page, printing prints only this (styles/paper.css). */
-export function Paper({ doc, org, r }: { doc: PaperDoc; org: PaperOrg; r: Pick<SharedRecord, "project" | "client"> }) {
+export function Paper({ doc, org, r }: { doc: PaperDoc; org: PaperOrg; r: Pick<PaperRecord, "project" | "client"> }) {
   const brand = org.brandColor && HEX_COLOR.test(org.brandColor) ? org.brandColor : "#191918";
   const contact = [org.phone, org.email, org.website?.replace(/^https?:\/\//i, "").replace(/\/$/, ""), doc.taxed && org.taxNumber && `GST/HST ${org.taxNumber}`].filter(Boolean);
   const [what, from, amount] = doc.columns;

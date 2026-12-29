@@ -6,10 +6,11 @@ import { useEffect, useRef } from "react";
 const FAST = 6_000;
 const SLOW = 30_000;
 const IDLE_AFTER = 2 * 60_000;
+const ASLEEP_AFTER = 30 * 60_000;
 
 /**
  * Keeps an open page current: polls a version string and refreshes server data when it changes.
- * Pauses while the tab is hidden, slows down when nobody has touched the page for a while, and checks straight away when they come back.
+ * Pauses while the tab is hidden, slows down and then stops when nobody has touched the page for a while, and checks straight away when they come back.
  */
 export function LiveRefresh({ channel, version }: { channel: string; version: string }) {
   const router = useRouter();
@@ -33,12 +34,16 @@ export function LiveRefresh({ channel, version }: { channel: string; version: st
           const { v } = (await res.json()) as { v: string };
           if (v !== drawn.current) router.refresh();
           drawn.current = v;
+        } else if (res.status === 401 || res.status === 404) {
+          // Signed out, or this page has been open for days. Loading it again gives it a new channel or sends them to sign in.
+          stopped = true;
+          router.refresh();
         }
       } catch {
         /* offline or aborted; try again next tick */
       }
       window.clearTimeout(timer);
-      if (!stopped) timer = window.setTimeout(tick, idle() ? SLOW : FAST);
+      if (!stopped && Date.now() - touched < ASLEEP_AFTER) timer = window.setTimeout(tick, idle() ? SLOW : FAST);
     }
     const now = () => {
       window.clearTimeout(timer);

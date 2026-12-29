@@ -2,6 +2,7 @@ import { addDays } from "@/lib/dates";
 import { csv } from "@/lib/csv";
 import { costOf, timeInZone, weekStart, workedMinutes } from "@/lib/hours";
 import { loadWeek } from "@/server/queries/time";
+import { allow } from "@/server/limit";
 import { getMembership } from "@/server/session";
 
 /** One week of everyone's hours as a spreadsheet, for payroll. Owners and admins only. */
@@ -9,6 +10,7 @@ export async function GET(req: Request) {
   const m = await getMembership().catch(() => null);
   if (!m?.member || !m.org) return new Response("Sign in first.", { status: 401 });
   if (m.member.role !== "owner" && m.member.role !== "admin") return new Response("Only an owner or admin can download hours.", { status: 403 });
+  if (!allow(`hours:${m.org.id}`, 30, 10)) return new Response("That's a lot of downloads at once. Wait a few minutes, then try again.", { status: 429 });
   const asked = new URL(req.url).searchParams.get("week") ?? "";
   if (!/^20\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(asked)) return new Response("Pick a week.", { status: 400 });
   const week = weekStart(asked);

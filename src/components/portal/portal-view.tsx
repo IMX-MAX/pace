@@ -11,7 +11,7 @@ import { LiveRefresh } from "@/components/shared/live-refresh";
 import { PortalChat } from "./portal-chat";
 import { BrandClientFrame } from "./brand-frame";
 import { liveChannel } from "@/server/live-channel";
-import { loadFiles } from "@/server/queries/project";
+import { loadFiles, loadPageDraft } from "@/server/queries/project";
 import { readPage } from "@/lib/client-page";
 import { DraftRefresh } from "./draft-refresh";
 import { readBrand } from "@/content/branding";
@@ -24,7 +24,7 @@ export async function PortalView({ params, searchParams }: { params: Promise<{ t
   const preview = Boolean(viewer?.member) && !isCrew(viewer) && viewer?.org?.id === p.project.organizationId;
   // Only the contractor's own team can look at a page they haven't published.
   const drafting = preview && draft === "1";
-  const page = readPage(drafting ? (p.project.clientPageDraft ?? p.project.clientPage) : p.project.clientPage);
+  const page = readPage(drafting ? ((await loadPageDraft(p.project.id)) ?? p.project.clientPage) : p.project.clientPage);
   const blockFiles = drafting ? await loadFiles(p.project.id, { sharedOnly: false }) : p.files;
   const initials = p.org.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
   const style = readBrand(p.org.prefs);

@@ -119,6 +119,12 @@ export async function loadFiles(projectId: string, { sharedOnly }: { sharedOnly:
 }
 export type JobFile = Awaited<ReturnType<typeof loadFiles>>[number];
 
+/** A client page that isn't published yet. Only for the contractor's own preview. */
+export async function loadPageDraft(projectId: string) {
+  const [row] = await getDb().select({ draft: s.projects.clientPageDraft }).from(s.projects).where(eq(s.projects.id, projectId)).limit(1);
+  return row?.draft ?? null;
+}
+
 export async function projectInOrg(orgId: string, projectId: string) {
   if (!/^[0-9a-f-]{36}$/i.test(projectId)) return null;
   const [p] = await getDb()

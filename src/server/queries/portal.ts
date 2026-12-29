@@ -34,7 +34,17 @@ export async function loadPortal(token: string) {
   const version = await cachedVersion(project.orgId);
   const [{ record, thread, logs, files }, live] = await Promise.all([loadPortalParts(project.orgId, project.id), liveThread(project.id, { token })]);
   if (!record || !org) return null;
-  return { ...record, version, org, contractor: owner ?? null, token, thread, live, logs, files };
+  const { quote, invoice, client } = record;
+  const { id, organizationId, name, address, art, clientHeadline, clientPage, finishesOn, startsOn } = record.project;
+  return {
+    ...record,
+    // Named one by one, so something added to a job, a client or a draft later never reaches this page by accident.
+    project: { id, organizationId, name, address, art, clientHeadline, clientPage, finishesOn, startsOn },
+    client: client && { name: client.name, email: client.email, phone: client.phone },
+    quote: quote?.status === "draft" ? null : quote,
+    invoice: invoice?.status === "draft" ? null : invoice,
+    version, org, contractor: owner ?? null, token, thread, live, logs, files,
+  };
 }
 
 export type Portal = NonNullable<Awaited<ReturnType<typeof loadPortal>>>;

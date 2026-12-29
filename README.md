@@ -7,8 +7,8 @@ One Next.js app holds everything:
 | Route | What |
 | --- | --- |
 | `src/app/(marketing)` | Marketing site: `/`, `/product`, `/pricing`, `/resources`, `/resources/[slug]`, `/blog`, `/blog/[slug]`, `/blog/rss.xml`, `/faq`, `/demo`, `/privacy`, `/terms` |
-| `src/app/(contractor)` | Contractor back office, starting at `/app` (placeholder) |
-| `src/app/(portal)` | No-account client link at `/p/[token]` (placeholder) |
+| `src/app/(inside)/(contractor)` | Contractor back office, starting at `/app` (placeholder) |
+| `src/app/(inside)/(portal)` | No-account client link at `/p/[token]` (placeholder) |
 | `src/db` | Drizzle schema for Neon Postgres; migrations in `drizzle/` |
 | `prototype/` | The original HTML design kit and screens the app is being built from |
 

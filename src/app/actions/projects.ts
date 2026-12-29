@@ -153,6 +153,20 @@ export async function updateClientHeadline(_prev: ActionResult | null, form: For
   );
 }
 
+/** Swaps the client link for a new one, for when it reached the wrong person. The old one stops working right away, photos and files included. */
+export async function replaceClientLink(projectId: string): Promise<ActionResult> {
+  return attempt(
+    "replaceClientLink",
+    async () => {
+      const { project } = await projectForAction(projectId);
+      const token = randomBytes(24).toString("base64url");
+      await getDb().update(schema.projects).set({ clientLinkToken: token }).where(eq(schema.projects.id, project.id));
+      refreshRecord(project.clientLinkToken);
+    },
+    "New link ready. Send it to your client",
+  );
+}
+
 /** Loads the given jobs, refusing the whole batch if any one belongs to another company. */
 async function ownedProjects(ids: string[]) {
   const { org } = await memberForAction();

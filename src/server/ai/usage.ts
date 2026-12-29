@@ -7,7 +7,9 @@ import { UserError } from "@/server/result";
 export type AiKind = (typeof schema.aiUsage.$inferSelect)["kind"];
 /** What each workspace can use in a month: a question, a minute of talking, a receipt or a job banner each count as one. */
 export const MONTHLY_AI = 1000;
+/** Tries, whether or not they worked, so nothing stuck in a loop can keep going. */
 const PER_MINUTE = 15;
+const PER_DAY = 200;
 
 const { aiUsage } = schema;
 const monthStart = sql`date_trunc('month', now() at time zone ${APP_TIME_ZONE}) at time zone ${APP_TIME_ZONE}`;
@@ -38,10 +40,15 @@ export async function metered<T>(orgId: string, kind: AiKind, work: (took: (unit
       select ${orgId}::uuid, ${kind}, 1
       where (select coalesce(sum(units), 0) from ai_usage where organization_id = ${orgId}::uuid and created_at >= ${monthStart}) < ${MONTHLY_AI}
         and (select count(*) from ai_usage where organization_id = ${orgId}::uuid and created_at > now() - interval '1 minute') < ${PER_MINUTE}
+        and (select count(*) from ai_usage where organization_id = ${orgId}::uuid and created_at > now() - interval '1 day') < ${PER_DAY}
       returning id`),
   ]);
   const id = taken.rows[0]?.id;
-  if (!id) throw new UserError((await loadAiUsage(orgId)).total >= MONTHLY_AI ? SPENT : "That's a lot at once. Give it a minute, then try again.");
+  if (!id) {
+    if ((await loadAiUsage(orgId)).total >= MONTHLY_AI) throw new UserError(SPENT);
+    const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(aiUsage).where(and(eq(aiUsage.organizationId, orgId), gte(aiUsage.createdAt, sql`now() - interval '1 day'`)));
+    throw new UserError(Number(n) >= PER_DAY ? "Your workspace has used a lot of AI today. Try again tomorrow." : "That's a lot at once. Give it a minute, then try again.");
+  }
   let units = 1;
   try {
     return await work((n) => (units = Math.max(1, Math.ceil(n))));

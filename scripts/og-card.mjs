@@ -1,4 +1,4 @@
-// Renders the link preview (Discord, Slack, iMessage, X) to src/app/opengraph-image.png.
+// Renders the link preview (Discord, Slack, iMessage, X) to opengraph-image.png in both halves of src/app.
 // Usage: node scripts/og-card.mjs   (set CHROMIUM to a browser path if Playwright cannot find one)
 import fs from "node:fs";
 import { chromium } from "playwright-core";
@@ -31,5 +31,5 @@ const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, dev
 await page.setContent(html, { waitUntil: "load" });
 await page.evaluate(() => document.fonts.ready);
 const png = await page.screenshot({ type: "png" });
-fs.writeFileSync(new URL("../src/app/opengraph-image.png", import.meta.url), png);
+for (const half of ["(marketing)", "(inside)"]) fs.writeFileSync(new URL(`../src/app/${half}/opengraph-image.png`, import.meta.url), png);
 await browser.close();

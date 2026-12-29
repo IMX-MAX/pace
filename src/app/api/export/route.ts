@@ -2,6 +2,7 @@ import { eq, inArray } from "drizzle-orm";
 import { strToU8, zipSync } from "fflate";
 import { getDb, schema } from "@/db";
 import { csv, type Row } from "@/lib/csv";
+import { allow } from "@/server/limit";
 import { getMembership, isCrew } from "@/server/session";
 
 const BINARY = new Set(["data", "logoData", "logoDarkData", "imageData"]);
@@ -14,6 +15,8 @@ export async function GET() {
   const m = await getMembership().catch(() => null);
   if (!m?.member || !m.org) return new Response("Sign in first.", { status: 401 });
   if (isCrew(m)) return new Response("Only the office can export.", { status: 403 });
+  // This reads everything the company has, so it isn't something to run in a loop.
+  if (!allow(`export:${m.org.id}`, 5, 30)) return new Response("That's a lot of exports at once. Wait half an hour, then try again.", { status: 429 });
   const boss = m.member.role === "owner" || m.member.role === "admin";
   const db = getDb();
   const org = m.org;

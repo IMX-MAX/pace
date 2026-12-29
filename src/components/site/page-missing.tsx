@@ -4,9 +4,9 @@ import { DitherScene } from "@/components/art/dither-scene";
 import { PaceLogo } from "@/components/brand/pace-logo";
 import { IconArrowLeft, IconHome } from "@/lib/icons";
 
-export const metadata: Metadata = { title: "Page not found", robots: { index: false } };
+export const missingMetadata: Metadata = { title: "Page not found", robots: { index: false } };
 
-export default function NotFound() {
+export function PageMissing() {
   return (
     <main className="nf">
       <Link href="/" className="nf__logo" aria-label="Pace home"><PaceLogo /></Link>
